@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "name": "JustPassionStudio",
+    "direction": "Warm Tactile Print Atelier",
+    "version": "1.3.0",
+    "date": "2026-12-12",
+    "revisions": [
+      { "id": "İstem 01-R1", "date": "2026-12-12", "change": "Gövde fontu Plus Jakarta Sans → Manrope (latin-ext, Türkçe karakter destekli). Renk, boşluk, düzen ve bileşenler değişmedi." },
+      { "id": "İstem 01-R2", "date": "2026-12-12", "change": "Başlık ve üst etiket Fraunces (gerçek italik dahil), gövde Plus Jakarta Sans; h1, eyebrow ve satır yüksekliği kuralları güncellendi. Renk paleti, boşluk ve düzen değişmedi." },
+      { "id": "İstem 02", "date": "2026-12-12", "change": "Üç bölgeli header, kırpılmış logo kopyası, favicon, kaydırma durumu. Yeni renk yok." }
+    ],
+    "language": "tr",
+    "source_of_truth": "Bu dosya ve docs/design-system.md birebir aynı kararları taşır. css/tokens.css bu değerlerin uygulamasıdır.",
+    "references": [
+      {
+        "file": "assets/images/logo.png",
+        "description": "500x500 kare logo. Yukarıdan aşağı altın-sarıdan siyaha dikey geçişli zemin üzerinde beyaz wordmark: el yazısı/serif 'just', kalın geometrik 'passion', dikey 'STUDIO'.",
+        "rules": [
+          "Logo yeniden çizilmez, rengi veya oranı değiştirilmez; orijinal logo.png'nin üzerine yazılmaz.",
+          "Header'da boş kenarları kırpılmış kopya justpassion-logo-header.webp (404x178) kullanılır; 6px köşe ve 1px ink/14% çerçeve; filtre veya gölge yok.",
+          "Header yüksekliği 46px (kaydırınca ve telefonda 40px), alternatif metni 'JustPassionStudio'.",
+          "Favicon favicon.png (512x512): orijinalin kare kesiti."
+        ]
+      }
+    ]
+  },
+
+  "design_system": {
+    "color": {
+      "palette": {
+        "warm_ivory":      { "hex": "#FEF3E2", "token": "--color-ivory",      "role": "Ana sayfa zemini" },
+        "soft_cream":      { "hex": "#FFF9F0", "token": "--color-cream",      "role": "Kart ve yüzey zemini; Terracotta buton üzerindeki metin" },
+        "warm_sand":       { "hex": "#E5D3BC", "token": "--color-sand",       "role": "1px kenarlık ve ayırıcı çizgi (dekoratif)" },
+        "espresso_ink":    { "hex": "#2A1A0E", "token": "--color-ink",        "role": "Metin ve koyu bölümler (footer)" },
+        "burnt_ember":     { "hex": "#D4621A", "token": "--color-ember",      "role": "Büyük vurgu ve marka imzası (≥24px metin, çizgi, grafik)" },
+        "deep_terracotta": { "hex": "#B24E10", "token": "--color-terracotta", "role": "Buton zemini, normal boyutlu vurgu metni, açık zeminde odak halkası" },
+        "warm_amber":      { "hex": "#F4AE52", "token": "--color-amber",      "role": "Koyu zeminde eyebrow ve odak halkası" }
+      },
+      "semantic": {
+        "bg-page": "warm_ivory",
+        "bg-surface": "soft_cream",
+        "bg-inverse": "espresso_ink",
+        "text-main": "espresso_ink",
+        "text-inverse": "warm_ivory",
+        "text-accent": "deep_terracotta",
+        "text-display-accent": "burnt_ember",
+        "border-subtle": "warm_sand",
+        "border-strong": "espresso_ink",
+        "action-bg": "deep_terracotta",
+        "action-text": "soft_cream",
+        "focus-ring-light": "deep_terracotta",
+        "focus-ring-dark": "warm_amber"
+      },
+      "contrast_wcag_2_2": [
+        { "fg": "espresso_ink",    "bg": "warm_ivory",      "ratio": 15.27, "result": "AA/AAA tüm metin" },
+        { "fg": "espresso_ink",    "bg": "soft_cream",      "ratio": 16.02, "result": "AA/AAA tüm metin" },
+        { "fg": "deep_terracotta", "bg": "warm_ivory",      "ratio": 4.79,  "result": "AA normal metin" },
+        { "fg": "deep_terracotta", "bg": "soft_cream",      "ratio": 5.03,  "result": "AA normal metin" },
+        { "fg": "soft_cream",      "bg": "deep_terracotta", "ratio": 5.03,  "result": "AA normal metin (buton)" },
+        { "fg": "warm_ivory",      "bg": "espresso_ink",    "ratio": 15.27, "result": "AA/AAA tüm metin" },
+        { "fg": "warm_amber",      "bg": "espresso_ink",    "ratio": 8.8,   "result": "AA/AAA tüm metin" },
+        { "fg": "burnt_ember",     "bg": "warm_ivory",      "ratio": 3.44,  "result": "YALNIZCA büyük metin (≥24px veya ≥18,66px kalın) ve grafik" },
+        { "fg": "burnt_ember",     "bg": "soft_cream",      "ratio": 3.61,  "result": "YALNIZCA büyük metin ve grafik" },
+        { "fg": "burnt_ember",     "bg": "espresso_ink",    "ratio": 4.44,  "result": "YALNIZCA büyük metin ve grafik" },
+        { "fg": "warm_amber",      "bg": "warm_ivory",      "ratio": 1.74,  "result": "BAŞARISIZ — açık zeminde metin olarak kullanılmaz" },
+        { "fg": "warm_sand",       "bg": "warm_ivory",      "ratio": 1.33,  "result": "Yalnızca dekoratif ayırıcı; etkileşimli öğe sınırı olamaz" },
+        { "fg": "deep_terracotta", "bg": "warm_sand",       "ratio": 3.6,   "result": "YALNIZCA büyük metin ve grafik" }
+      ],
+      "logo_measured": {
+        "method": "Logo dosyasından piksel örnekleme (x=10, dikey eksen boyunca)",
+        "gradient_top": "#BE8A15",
+        "gradient_mid": "#72530D",
+        "gradient_bottom": "#010100",
+        "wordmark": "#FFFFFF",
+        "note": "Logonun altın tonları paletteki Warm Amber / Burnt Ember ile aynı sıcak aileden gelir; logo renkleri arayüz tokenı olarak kullanılmaz, logo yalnızca kendi dosyasıyla gösterilir."
+      },
+      "rules": [
+        "Arayüzde yalnızca bu 7 renk kullanılır; şeffaflık türevleri color-mix ile yalnızca bu renklerden üretilir.",
+        "Saf beyaz (#FFFFFF) ve saf siyah arayüz rengi olarak kullanılmaz.",
+        "Burnt Ember asla gövde metni rengi olmaz.",
+        "Warm Amber açık zeminde asla metin olmaz."
+      ]
+    },
+
+    "typography": {
+      "heading": { "family": "Fraunces", "token": "--font-display", "alias": "--font-heading", "weights": "500..700", "styles": ["normal", "italic"], "optical_size": "9..144", "subsets": ["latin", "latin-ext"], "fallback": "Georgia, serif", "character": "Editoryal serif; sıcak, zanaat odaklı" },
+      "body":    { "family": "Plus Jakarta Sans", "token": "--font-body", "weights": [400, 500, 600, 700], "subsets": ["latin", "latin-ext"], "fallback": "sans-serif", "character": "Temiz sans-serif; uzun metinde okunur, Türkçe karakter destekli" },
+      "loading": "Google Fonts, preconnect + display=swap",
+      "scale": {
+        "display": { "token": "--text-display", "value": "clamp(2.25rem, 1.6rem + 3.2vw, 4.5rem)", "px": "36→72", "use": "Sayfa h1 (sayfada tek)" },
+        "h2":      { "token": "--text-h2",      "value": "clamp(1.75rem, 1.35rem + 2vw, 3rem)",    "px": "28→48" },
+        "h3":      { "token": "--text-h3",      "value": "clamp(1.375rem, 1.2rem + 0.8vw, 1.875rem)", "px": "22→30" },
+        "h4":      { "token": "--text-h4",      "value": "1.25rem",  "px": "20" },
+        "lead":    { "token": "--text-lead",    "value": "clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem)", "px": "18→21" },
+        "body":    { "token": "--text-body",    "value": "1rem",     "px": "16" },
+        "small":   { "token": "--text-small",   "value": "0.875rem", "px": "14" },
+        "eyebrow": { "token": "--text-eyebrow", "value": "0.8125rem","px": "13", "style": "Fraunces 500, BÜYÜK HARF, 0.12em aralık, solda 1px yatay çizgi" }
+      },
+      "line_height": { "display": 1.08, "tight": 1.1, "snug": 1.3, "body": 1.65 },
+      "tracking": { "display": "-0.025em", "headings": "-0.02em", "eyebrow": "0.12em" },
+      "accent": { "selector": "h1 em, .accent-italic", "family": "Fraunces", "style": "italic", "weight": 600, "color": "burnt_ember" },
+      "measure": "65ch",
+      "rules": [
+        "Her sayfada tek h1; başlık seviyeleri atlanmaz.",
+        "Gövde metni 16px altına inmez.",
+        "Başlıklarda text-wrap: balance, paragraflarda text-wrap: pretty."
+      ]
+    },
+
+    "spacing": {
+      "base_unit": "8px",
+      "scale": {
+        "--space-half": "4px",
+        "--space-1": "8px",
+        "--space-2": "16px",
+        "--space-3": "24px",
+        "--space-4": "32px",
+        "--space-5": "40px",
+        "--space-6": "48px",
+        "--space-8": "64px",
+        "--space-10": "80px",
+        "--space-12": "96px",
+        "--space-16": "128px"
+      },
+      "section_space": "clamp(64px, 8vw, 128px)",
+      "density": "Ferah; bölümler arasında geniş nefes alanı, kartlar sıkışık dizilmez."
+    },
+
+    "layout": {
+      "container_max": "1200px",
+      "gutter": "clamp(16px, 4vw, 32px)",
+      "grid": { "columns": { "mobile": 1, "600px+": 6, "900px+": 12 }, "gap": "clamp(16px, 2.5vw, 32px)" },
+      "breakpoints": { "sm": "600px", "md": "900px (12 sütun)", "header": "1024px (tek satır header)", "lg": "1200px (container sınırı)" },
+      "rules": [
+        "Sol ve sağ içerik kenarları eşit; her blok .container çizgisine oturur.",
+        "320px genişlikte yatay taşma olmaz.",
+        "Mobil öncelikli: tek sütundan başlar, genişledikçe sütun eklenir."
+      ]
+    },
+
+    "shape": {
+      "radius": { "--radius-sm": "4px", "--radius-md": "8px", "--radius-lg": "12px", "--radius-control": "6px" },
+      "usage": { "sm": "buton, etiket, odak halkası", "md": "kart, form alanı, yer tutucu", "lg": "büyük panel, görsel çerçevesi", "control": "header logosu ve CTA" },
+      "border": "1px solid Warm Sand — tasarımın imzası ince çizgidir",
+      "forbidden": "Hap (pill) butonlar, 16px üstü yarıçap, baloncuk kartlar"
+    },
+
+    "elevation": {
+      "philosophy": "Derinlik gölgeyle değil, zemin tonu (ivory → cream) ve 1px çizgiyle kurulur.",
+      "shadow_lift": "0 1px 2px ink/6%, 0 4px 12px ink/6% — yalnızca hover'da kalkan buton/kart için",
+      "forbidden": "Ağır, geniş, koyu kutu gölgeleri; renkli parıltı gölgeler"
+    },
+
+    "motion": {
+      "durations": { "fast": "180ms", "base": "200ms", "slow": "220ms" },
+      "easing": "cubic-bezier(0.2, 0, 0, 1)",
+      "patterns": [
+        "Buton hover: 1px yukarı + hafif gölge; tıklamada geri iner.",
+        "Menü bağlantısı hover: Burnt Ember alt çizgisi soldan sağa açılır (scaleX, 220ms ease-out).",
+        "Header 24px kaydırınca 84px → 72px daralır (1024px ve üstü)."
+      ],
+      "reduced_motion": "prefers-reduced-motion: reduce durumunda tüm geçişler ~0ms; içerik asla gizli kalmaz.",
+      "forbidden": "Scroll-jacking, sekme/yaylanma, sürekli dönen animasyonlar, her bölümde fade-in"
+    },
+
+    "focus": {
+      "style": "outline 3px solid, outline-offset 4px, radius 4px",
+      "light_surface": "Deep Terracotta",
+      "dark_surface": "Warm Amber",
+      "selector": ":focus-visible",
+      "rule": "Odak halkası hiçbir koşulda kaldırılmaz; 'İçeriğe geç' bağlantısı ilk Tab'da görünür."
+    },
+
+    "components": {
+      "site-header": "Yapışkan, ivory zemin, 1px sand alt çizgi; 84px → 72px; marka kilidi + menü + CTA; kaydırınca ink/6% gölge.",
+      "brand-lockup": "Logo + Fraunces 600 marka adı + Plus Jakarta Sans alt etiket; tek bağlantı.",
+      "nav-toggle": "Henüz yok; mobil menü İstem 03'te.",
+      "site-nav": "5 bağlantı, Plus Jakarta Sans 500 15px; aktif sayfa Terracotta + 2px çizgi. teklif.html'de aria-current CTA'dadır.",
+      "site-footer": "Espresso Ink zemin; 3 sütun (marka, sayfalar, iletişim yer tutucuları).",
+      "btn": "Tek buton ailesi: dolu Terracotta (cream metin) ve çizgili Ink; 48px yükseklik, radius-sm.",
+      "eyebrow": "Fraunces büyük harf; açık zeminde Terracotta metin ve 1px çizgi, koyu zeminde Amber.",
+      "placeholder": "Kesik sand çizgili cream kutu; doldurulmamış alanları dürüstçe işaretler.",
+      "def-list": "Çizgiyle ayrılmış tanım satırları (üretim yöntemleri); kart değildir.",
+      "not_yet_designed": ["hero", "ürün kartı", "galeri", "teklif formu"]
+    }
+  },
+
+  "design_style": {
+    "mood": ["sıcak", "mimari", "net", "zanaat odaklı", "sakin", "güven veren"],
+    "personality": "İşini bilen bir tasarım atölyesi: gösteriş yerine kesinlik, acele yerine özen.",
+    "archetype": "Editoryal atölye / kraft stüdyo — e-ticaret şablonu değil",
+    "visual_language": "Geniş boşluk, 1px ince çizgiler, güçlü tipografi ritmi, kâğıt/kumaş sıcaklığında düz zeminler.",
+    "composition": "Sol hizalı başlık blokları, 12 sütunlu sakin ızgara, bölümler arası cömert dikey ritim; asimetri ölçülü.",
+    "whitespace": "Boşluk bir tasarım öğesidir; içerik sıkıştırılmaz.",
+    "ornamentation": "Minimal: tek süs öğesi eyebrow önündeki ince çizgi ve ember alt çizgilerdir.",
+    "imagery": "Gelecekte yalnızca atölyenin kendi fotoğrafları (makineler, kumaş dokusu, eller, nakış yakın planı). Stok ikon ve stok 'mutlu ekip' görseli yok.",
+    "interaction_feel": "Sessiz ve kısa (180–220ms); her etkileşim görünür bir yanıt verir.",
+    "brand_voice": {
+      "tone": "Sıcak, net, sakin, şeffaf",
+      "do": ["Yöntemleri jargonsuz anlat (Epson DTG, DTF, özel nakış)", "Kısa ve kibar sistem mesajları", "Gerçekleşmeyen işlemi onaylanmış gibi gösterme", "Bilinmeyen bilgiyi köşeli parantezli yer tutucuyla göster"],
+      "dont": ["'En ucuz', 'süper kalite', 'kaçırma', 'hemen tıkla'", "Ünlemli satış cümleleri", "Kumaş gramajı vurgusu (yalnızca kalıp üzerinden anlatılır)", "Uydurma müşteri, yorum veya rakam"]
+    },
+    "forbidden": [
+      "Glassmorphism",
+      "Neon parıltılar",
+      "Mor/mavi yapay zekâ gradientleri",
+      "Ağır kutu gölgeleri",
+      "Aşırı yuvarlatılmış baloncuk kartlar ve hap butonlar",
+      "Ucuz e-ticaret indirim rozetleri",
+      "Gereksiz stok ikonlar",
+      "Sıkışık kart ızgaraları",
+      "Dekoratif kalabalık"
+    ]
+  },
+
+  "visual_effects": {
+    "overview": {
+      "effect_intensity": "minimal",
+      "performance_tier": "light",
+      "note": "Bu marka efektle değil malzemeyle (tipografi, çizgi, fotoğraf) konuşur."
+    },
+    "logo_gradient": {
+      "enabled": true,
+      "scope": "Yalnızca logo dosyasının kendisi",
+      "rule": "Arayüzde gradient zemin kullanılmaz; logo gradienti taklit edilmez."
+    },
+    "canvas_webgl": { "enabled": false },
+    "three_d": { "enabled": false },
+    "particles": { "enabled": false },
+    "shaders": { "enabled": false },
+    "glassmorphism": { "enabled": false, "reason": "Yasak listesinde" },
+    "scroll_effects": {
+      "enabled": false,
+      "future_allowed": "Gerekirse yalnızca CSS scroll-driven animation veya IntersectionObserver ile, tek ve ölçülü bir an; prefers-reduced-motion'da kapalı."
+    },
+    "cursor_effects": { "enabled": false },
+    "texture": {
+      "enabled": false,
+      "future_allowed": "Atölye fotoğraflarında gerçek kumaş dokusu; sahte grain/noise katmanı yok."
+    },
+    "micro_interactions": {
+      "enabled": true,
+      "list": ["buton 1px kalkış", "menü alt çizgisinin açılması", "header daralması"]
+    },
+    "surface_rules": [
+      "Zemin: düz Warm Ivory.",
+      "Yüzey: düz Soft Cream + 1px Warm Sand.",
+      "Koyu bölüm: düz Espresso Ink.",
+      "Gradient, blur, şeffaf cam yüzey yok."
+    ]
+  }
+}

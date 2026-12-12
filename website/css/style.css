@@ -1,0 +1,764 @@
+/* =========================================================================
+   JustPassionStudio — Ortak Stil Dosyası (style.css)
+   -------------------------------------------------------------------------
+   İçerik sırası:
+     0. Sistem değişkenleri (hareket, gölge — tokenlardan türetilir)
+     1. Temel reset
+     2. Tipografi ölçeği
+     3. Odak göstergesi (erişilebilirlik)
+     4. Ortak yerleşim: container, grid, bölüm, yüzeyler
+     5. Ortak header
+     6. Ortak footer
+     7. Temel buton ve bağlantı dili
+     8. Sayfa iskeleti yardımcıları (sayfa başlığı, yer tutucu)
+     9. Hareket azaltma tercihi
+   Kural: Renk, font, boşluk ve radius değerleri YALNIZCA tokens.css'ten gelir.
+   Kırılım noktaları (CSS değişkeni medya sorgusunda kullanılamadığı için
+   burada sabittir): 600px (büyük telefon), 900px (12 sütun), 1024px (tek satır header),
+   1200px (container sınırı).
+   ========================================================================= */
+
+/* 0. SİSTEM DEĞİŞKENLERİ ------------------------------------------------- */
+:root {
+  /* Hareket: 180–220ms, sakin ve kısa. Yaylanma/sekme yok. */
+  --duration-fast: 180ms;
+  --duration-base: 200ms;
+  --duration-slow: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Gölge: yalnızca tek, çok hafif bir kaldırma gölgesi. Ağır kutu gölgesi yasak.
+     Renk, Espresso Ink tokenından şeffaflık ile türetilir. */
+  --shadow-lift: 0 1px 2px color-mix(in srgb, var(--color-ink) 6%, transparent),
+                 0 4px 12px color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+/* 1. TEMEL RESET ---------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Sabit header altında kalmasın diye çapa bağlantıları biraz aşağıda durur. */
+  scroll-padding-top: calc(var(--header-height) + var(--space-2));
+}
+
+/* 1024px altında header iki (dar telefonda üç) satırdır; pay buna göre büyür. */
+@media (max-width: 1023.98px) {
+  html {
+    scroll-padding-top: calc(var(--space-16) + var(--space-1));
+  }
+}
+
+@media (max-width: 360px) {
+  html {
+    scroll-padding-top: calc(var(--space-16) + var(--space-6));
+  }
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  /* 320px'de bile yatay taşma olmasın: uzun kelimeler satır kırar. */
+  overflow-wrap: break-word;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+address {
+  font-style: normal;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+/* 2. TİPOGRAFİ ÖLÇEĞİ ----------------------------------------------------- */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-main);
+  /* Başlık satırlarını dengeler; desteklemeyen tarayıcı normal kırar. */
+  text-wrap: balance;
+  hyphens: auto;
+}
+
+h1 {
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* Başlık içi vurgu: Fraunces'in GERÇEK italiği (tarayıcının eğdiği sahte
+   italik değil) + Burnt Ember. Ember yalnızca büyük metinde kullanılır. */
+h1 em,
+.accent-italic {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: var(--weight-semibold);
+  color: var(--color-ember);
+}
+
+h2 {
+  font-size: var(--text-h2);
+}
+
+h3 {
+  font-size: var(--text-h3);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-semibold);
+}
+
+h4 {
+  font-size: var(--text-h4);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+}
+
+p,
+li,
+dd {
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+.lead {
+  font-size: var(--text-lead);
+  line-height: var(--leading-body);
+}
+
+small,
+.text-small {
+  font-size: var(--text-small);
+}
+
+strong {
+  font-weight: var(--weight-semibold);
+}
+
+/* Eyebrow: başlık üstü küçük etiket (Fraunces, büyük harf).
+   Açık zeminde metin ve soldaki ince çizgi Terracotta'dır (4,79:1).
+   Koyu zeminde (.surface-dark) ikisi de Warm Amber olur. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.eyebrow::before {
+  content: "";
+  inline-size: var(--space-3);
+  block-size: var(--border-width);
+  background-color: currentColor;
+}
+
+/* Büyük vurgu: Burnt Ember yalnızca büyük başlık içindeki kısa vurgu içindir. */
+.accent-display {
+  color: var(--text-display-accent);
+}
+
+/* 3. ODAK GÖSTERGESİ ------------------------------------------------------ */
+/* Klavye odağı her zaman görünür: 3px net çerçeve + 4px boşluk.
+   :focus-visible yalnızca klavye ile gezinmede gösterilir; fare tıklamasında
+   halka çıkmaz. Odak halkası asla "outline: none" ile kaldırılmaz. */
+:focus-visible {
+  outline: 3px solid var(--focus-ring-light);
+  outline-offset: var(--space-half);
+  border-radius: var(--radius-sm);
+}
+
+.surface-dark :focus-visible {
+  outline-color: var(--focus-ring-dark);
+}
+
+/* "İçeriğe geç" bağlantısı: klavyede ilk Tab ile görünür olur. */
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-start: var(--space-1);
+  z-index: 100;
+  padding: var(--space-1) var(--space-2);
+  background-color: var(--bg-inverse);
+  color: var(--text-inverse);
+  font-weight: var(--weight-semibold);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+  outline-color: var(--focus-ring-dark);
+}
+
+/* Yalnızca ekran okuyuculara görünen metin. */
+.visually-hidden {
+  position: absolute !important;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 4. ORTAK YERLEŞİM ------------------------------------------------------- */
+/* Container: içerik en fazla 1200px; iki yanda eşit 16–32px boşluk. */
+.container {
+  inline-size: 100%;
+  max-inline-size: calc(var(--container-max) + (var(--gutter) * 2));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* 12 sütunlu grid. Mobilde tek sütun; 600px üstünde 6, 900px üstünde 12. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+}
+
+@media (min-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* Bölüm: cömert dikey boşluk (64 → 128px). Bölümler 1px sand çizgiyle ayrılır. */
+.section {
+  padding-block: var(--section-space);
+}
+
+.section + .section {
+  border-block-start: var(--border-width) solid var(--border-subtle);
+}
+
+/* Bölüm başlık grubu: eyebrow + h2 + kısa açıklama, alt alta. */
+.section__header {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-end: var(--space-6);
+}
+
+/* Akış: art arda gelen metin öğeleri arasında tutarlı boşluk. */
+.flow > * + * {
+  margin-block-start: var(--space-2);
+}
+
+/* Yüzeyler */
+.surface-cream {
+  background-color: var(--bg-surface);
+}
+
+.surface-dark {
+  background-color: var(--bg-inverse);
+  color: var(--text-inverse);
+}
+
+.surface-dark :is(h1, h2, h3, h4) {
+  color: var(--text-inverse);
+}
+
+.surface-dark .eyebrow {
+  color: var(--color-amber);
+}
+
+/* İnce çizgi: tasarımın imzası. */
+.rule {
+  border: 0;
+  border-block-start: var(--border-width) solid var(--border-subtle);
+}
+
+/* 5. ORTAK HEADER --------------------------------------------------------- */
+/* Üç bölge: marka kilidi · menü · "Teklif Al". Mobil öncelikli:
+   1024px altında menü ikinci satırdadır, üstünde üçü tek satırdadır.
+   İstem 03'te mobil menü düğmesi "brand" ile "cta" arasına eklenebilir. */
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 50;
+  background-color: var(--bg-page);
+  border-block-end: var(--border-width) solid var(--border-subtle);
+  transition: margin-block-end var(--duration-slow) ease-out,
+              border-color var(--duration-slow) ease-out,
+              box-shadow var(--duration-slow) ease-out;
+}
+
+/* Sayfa 24px'ten fazla kaydırıldı (script.js): çizgi netleşir, sıcak gölge belirir. */
+.site-header.is-scrolled {
+  border-block-end-color: color-mix(in srgb, var(--color-ink) 18%, var(--color-sand));
+  box-shadow: var(--shadow-header);
+}
+
+.site-header__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand cta"
+    "nav   nav";
+  align-items: center;
+  column-gap: var(--space-1);
+  padding-block-start: var(--space-1);
+}
+
+/* Marka kilidi: logo + iki satırlık tipografik ad, tek bağlantı. */
+.brand {
+  grid-area: brand;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 44px;
+  color: var(--text-main);
+  text-decoration: none;
+}
+
+/* Logo: orijinal dosyanın kırpılmış kopyası. Yalnızca yükseklik verilir,
+   genişlik orandan hesaplanır (esneme olmaz). Filtre yok. */
+.brand__logo {
+  flex: none;
+  max-inline-size: none;
+  inline-size: auto;
+  block-size: var(--logo-height-scrolled);
+  border: var(--border-width) solid var(--logo-frame);
+  border-radius: var(--radius-control);
+  transition: block-size var(--duration-slow) ease-out;
+}
+
+.brand__text {
+  display: grid;
+  gap: var(--space-half);
+  white-space: nowrap;
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+}
+
+.brand__tagline {
+  font-size: var(--text-brand-tagline-compact);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+/* Çok dar ekranda (≤360px) yazı yalnızca görsel olarak gizlenir; logo kalır. */
+@media (max-width: 360px) {
+  .brand__text {
+    display: none;
+  }
+
+  /* Beş bağlantı tek satıra sığmaz; tek başına kalan link yerine düzenli 3 + 2. */
+  .site-header .site-nav__list {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+
+  .site-header .site-nav__link {
+    justify-self: start;
+  }
+}
+
+.site-nav {
+  grid-area: nav;
+}
+
+.site-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--space-1);
+}
+
+.site-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: var(--text-nav);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Alt çizgi: hover'da soldan sağa açılır (yalnızca transform canlandırılır). */
+.site-nav__link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--space-1);
+  block-size: 2px;
+  background-color: var(--color-ember);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-slow) ease-out;
+}
+
+.site-nav__link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Bulunulan sayfa: kalıcı Terracotta metin ve çizgi. */
+.site-nav__link[aria-current="page"] {
+  color: var(--text-accent);
+}
+
+.site-nav__link[aria-current="page"]::after {
+  background-color: var(--text-accent);
+  transform: scaleX(1);
+}
+
+/* Birincil CTA. Temel görünüm .btn'den gelir; burada ölçü ve renk ayarlanır. */
+.btn.site-header__cta {
+  grid-area: cta;
+  position: relative;
+  min-block-size: 44px;
+  padding: var(--space-cta-block) var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-ivory);
+  font-size: var(--text-nav);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.btn.site-header__cta:hover {
+  color: var(--color-ivory);
+}
+
+.btn.site-header__cta:active {
+  transform: translateY(1px);
+}
+
+/* teklif.html'deyken CTA, menüdeki aktif link gibi alt çizgi taşır. */
+.btn.site-header__cta[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--space-half) * -2);
+  block-size: 2px;
+  background-color: var(--text-accent);
+}
+
+/* 361–389px (ör. 375px telefon): kilit ile CTA çakışmasın diye ikisi de biraz küçülür. */
+@media (min-width: 360.02px) and (max-width: 389.98px) {
+  .site-header .brand__logo {
+    block-size: var(--space-4);
+  }
+
+  .site-header .site-header__cta {
+    padding-inline: var(--space-cta-block);
+  }
+}
+
+@media (min-width: 600px) {
+  .site-nav__list {
+    justify-content: flex-start;
+    column-gap: var(--space-3);
+  }
+
+  .brand {
+    gap: var(--space-2);
+  }
+
+  .brand__name {
+    font-size: var(--text-brand);
+  }
+
+  .brand__tagline {
+    font-size: var(--text-brand-tagline);
+    letter-spacing: var(--tracking-eyebrow);
+  }
+
+  .btn.site-header__cta {
+    padding-inline: var(--space-cta-inline);
+  }
+}
+
+/* Masaüstü: tek satır, 84px → 72px.
+   Header sayfa akışında yer kapladığı için, daralan 12px alt boşluk olarak geri
+   verilir. Toplam yükseklik değişmez; içerik zıplamaz ve 24px eşiğinde titreme olmaz. */
+@media (min-width: 1024px) {
+  .site-header__inner {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "brand nav cta";
+    column-gap: var(--space-3);
+    padding-block-start: 0;
+    min-block-size: calc(var(--header-height) - var(--border-width));
+    transition: min-block-size var(--duration-slow) ease-out;
+  }
+
+  .site-nav {
+    justify-self: center;
+  }
+
+  .brand__logo {
+    block-size: var(--logo-height);
+  }
+
+  .site-header.is-scrolled {
+    margin-block-end: calc(var(--header-height) - var(--header-height-scrolled));
+  }
+
+  .is-scrolled .site-header__inner {
+    min-block-size: calc(var(--header-height-scrolled) - var(--border-width));
+  }
+
+  .is-scrolled .brand__logo {
+    block-size: var(--logo-height-scrolled);
+  }
+}
+
+/* Geniş ekranda menü sayfanın tam ortasına oturur. */
+@media (min-width: 1200px) {
+  .site-header__inner {
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .btn.site-header__cta {
+    justify-self: end;
+  }
+}
+
+/* 6. ORTAK FOOTER --------------------------------------------------------- */
+.site-footer {
+  padding-block: var(--space-10) var(--space-5);
+}
+
+.site-footer__grid {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .site-footer__grid {
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--grid-gap);
+  }
+}
+
+.site-footer__heading {
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-amber);
+  margin-block-end: var(--space-2);
+}
+
+.site-footer__list {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.site-footer a {
+  color: var(--text-inverse);
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.site-footer a:hover {
+  color: var(--color-amber);
+}
+
+.site-footer address {
+  font-style: normal;
+}
+
+.site-footer__bottom {
+  margin-block-start: var(--space-8);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid color-mix(in srgb, var(--color-ivory) 20%, transparent);
+  font-size: var(--text-small);
+}
+
+/* 7. TEMEL BUTON VE BAĞLANTI DİLİ ----------------------------------------- */
+a {
+  color: var(--text-accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Tek buton ailesi: dolu (Terracotta) ve çizgili (Ink). Hap/baloncuk form yok. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-block-size: 48px;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--action-bg);
+  border-radius: var(--radius-sm);
+  background-color: var(--action-bg);
+  color: var(--action-text);
+  font-family: var(--font-heading);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease-standard),
+              color var(--duration-base) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard),
+              box-shadow var(--duration-base) var(--ease-standard);
+}
+
+.btn:hover {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-cream);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lift);
+}
+
+.btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn--outline {
+  background-color: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-main);
+}
+
+/* 8. SAYFA İSKELETİ YARDIMCILARI ------------------------------------------ */
+/* Sayfa başlığı: eyebrow + tek h1 + giriş paragrafı. (Hero DEĞİLDİR; hero
+   sonraki istemde tasarlanacak.) */
+.page-intro {
+  padding-block: var(--space-10) var(--space-8);
+}
+
+.page-intro .lead {
+  margin-block-start: var(--space-3);
+}
+
+.page-intro h1 {
+  margin-block-start: var(--space-2);
+}
+
+/* Yer tutucu: sonraki istemlerde doldurulacak alanları açıkça işaretler.
+   Kesik sand çizgi, gerçek içerik olmadığını dürüstçe gösterir. */
+.placeholder {
+  padding: var(--space-4);
+  border: var(--border-width) dashed var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+}
+
+.placeholder__note {
+  font-size: var(--text-small);
+}
+
+/* Basit tanım listesi (ör. üretim yöntemleri) — kart değil, çizgili satır. */
+.def-list {
+  display: grid;
+}
+
+.def-list__item {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block-start: var(--border-width) solid var(--border-subtle);
+}
+
+@media (min-width: 900px) {
+  .def-list__item {
+    grid-template-columns: 4fr 8fr;
+    gap: var(--grid-gap);
+  }
+}
+
+.def-list__item dt {
+  font-family: var(--font-heading);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-semibold);
+}
+
+.def-list__item dd {
+  margin: 0;
+}
+
+/* 9. HAREKET AZALTMA ------------------------------------------------------ */
+/* Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse tüm geçişler
+   neredeyse sıfıra iner; içerik hiçbir zaman gizli kalmaz. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn:hover {
+    transform: none;
+  }
+}
