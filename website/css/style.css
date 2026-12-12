@@ -8,13 +8,14 @@
      3. Odak göstergesi (erişilebilirlik)
      4. Ortak yerleşim: container, grid, bölüm, yüzeyler
      5. Ortak header
+     5b. Mobil menü (İstem 03)
      6. Ortak footer
      7. Temel buton ve bağlantı dili
      8. Sayfa iskeleti yardımcıları (sayfa başlığı, yer tutucu)
      9. Hareket azaltma tercihi
    Kural: Renk, font, boşluk ve radius değerleri YALNIZCA tokens.css'ten gelir.
    Kırılım noktaları (CSS değişkeni medya sorgusunda kullanılamadığı için
-   burada sabittir): 600px (büyük telefon), 900px (12 sütun), 1024px (tek satır header),
+   burada sabittir): 600px (büyük telefon), 900px (12 sütun), 960px (masaüstü header),
    1200px (container sınırı).
    ========================================================================= */
 
@@ -50,15 +51,10 @@ html {
   scroll-padding-top: calc(var(--header-height) + var(--space-2));
 }
 
-/* 1024px altında header iki (dar telefonda üç) satırdır; pay buna göre büyür. */
-@media (max-width: 1023.98px) {
-  html {
-    scroll-padding-top: calc(var(--space-16) + var(--space-1));
-  }
-}
-
-@media (max-width: 360px) {
-  html {
+/* JavaScript kapalıyken 960px altında header iki-üç satırdır; pay buna göre
+   büyür. JavaScript açıkken header tek satırdır. */
+@media (max-width: 959.98px) {
+  html:not(.js) {
     scroll-padding-top: calc(var(--space-16) + var(--space-6));
   }
 }
@@ -241,6 +237,7 @@ strong {
 }
 
 /* Yalnızca ekran okuyuculara görünen metin. */
+.sr-only,
 .visually-hidden {
   position: absolute !important;
   inline-size: 1px;
@@ -328,8 +325,8 @@ strong {
 
 /* 5. ORTAK HEADER --------------------------------------------------------- */
 /* Üç bölge: marka kilidi · menü · "Teklif Al". Mobil öncelikli:
-   1024px altında menü ikinci satırdadır, üstünde üçü tek satırdadır.
-   İstem 03'te mobil menü düğmesi "brand" ile "cta" arasına eklenebilir. */
+   960px altında marka + "Menü" düğmesi (JavaScript yoksa bağlantılar açık
+   satırda kalır), 960px ve üstünde üçü tek satırdadır. */
 .site-header {
   position: sticky;
   inset-block-start: 0;
@@ -403,9 +400,10 @@ strong {
   letter-spacing: 0.04em;
 }
 
-/* Çok dar ekranda (≤360px) yazı yalnızca görsel olarak gizlenir; logo kalır. */
+/* Çok dar ekranda (≤360px) JavaScript yoksa CTA da aynı satırdadır; marka
+   yazısı gizlenir. JavaScript açıkken yazı kalır, kilit küçülür (bkz. 5b). */
 @media (max-width: 360px) {
-  .brand__text {
+  html:not(.js) .brand__text {
     display: none;
   }
 
@@ -538,10 +536,10 @@ strong {
   }
 }
 
-/* Masaüstü: tek satır, 84px → 72px.
+/* Masaüstü (≥960px): tek satır, 84px → 72px.
    Header sayfa akışında yer kapladığı için, daralan 12px alt boşluk olarak geri
    verilir. Toplam yükseklik değişmez; içerik zıplamaz ve 24px eşiğinde titreme olmaz. */
-@media (min-width: 1024px) {
+@media (min-width: 960px) {
   .site-header__inner {
     grid-template-columns: auto 1fr auto;
     grid-template-areas: "brand nav cta";
@@ -580,6 +578,232 @@ strong {
 
   .btn.site-header__cta {
     justify-self: end;
+  }
+}
+
+/* 5b. MOBİL MENÜ (İstem 03) ----------------------------------------------- */
+/* Varsayılan: düğme ve panel kapalıdır. Yalnızca 960px altında ve <html>'de
+   "js" sınıfı varken devreye girer (aşamalı geliştirme). */
+.nav-toggle,
+.mobile-nav-backdrop,
+.mobile-nav-panel {
+  display: none;
+}
+
+@media (max-width: 959.98px) {
+  .js .site-header .site-nav,
+  .js .site-header .site-header__cta {
+    display: none;
+  }
+
+  .js .site-header__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand toggle";
+    min-block-size: calc(var(--header-height-scrolled) - var(--border-width));
+    padding-block: 0;
+  }
+
+  .js .nav-toggle {
+    grid-area: toggle;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-inline-size: var(--touch-min);
+    min-block-size: var(--touch-min);
+    padding-inline: var(--space-cta-block);
+    border: var(--border-width) solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-size: var(--text-nav);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+  }
+
+  .nav-toggle-icon {
+    font-size: var(--text-icon);
+    line-height: 1;
+  }
+
+  /* [hidden] kuralı bozulmasın diye display yalnızca açıkken verilir. */
+  .js .mobile-nav-backdrop:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background-color: var(--backdrop-color);
+    opacity: 0;
+    transition: opacity var(--duration-base) ease-out;
+  }
+
+  .js .mobile-nav-panel:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 70;
+    inline-size: 100%;
+    max-block-size: 100vh;
+    max-block-size: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--bg-page);
+    border-block-end: var(--border-width) solid var(--border-subtle);
+    opacity: 0;
+    transform: translateY(calc(var(--space-2) * -1));
+    transition: opacity var(--duration-base) ease-out,
+                transform var(--duration-base) ease-out;
+  }
+
+  .js .mobile-nav-backdrop.is-open {
+    opacity: 1;
+  }
+
+  .js .mobile-nav-panel.is-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  body.nav-open {
+    overflow: hidden;
+  }
+}
+
+.mobile-nav__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  min-block-size: var(--header-height-scrolled);
+  border-block-end: var(--border-width) solid var(--border-subtle);
+}
+
+.mobile-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.mobile-nav__logo {
+  flex: none;
+  max-inline-size: none;
+  inline-size: auto;
+  block-size: var(--space-4);
+  border: var(--border-width) solid var(--logo-frame);
+  border-radius: var(--radius-control);
+}
+
+.mobile-nav__name {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.mobile-nav__close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--touch-min);
+  block-size: var(--touch-min);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  font-size: var(--text-icon);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mobile-nav__list {
+  padding-block: var(--space-1);
+}
+
+.mobile-nav__list li {
+  max-inline-size: none;
+}
+
+.mobile-nav__list li + li {
+  border-block-start: var(--border-width) solid var(--border-subtle);
+}
+
+.mobile-nav__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: var(--space-8);
+  padding-inline: var(--space-2);
+  color: var(--text-main);
+  font-family: var(--font-display);
+  font-size: var(--text-nav-panel);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.mobile-nav__link[aria-current="page"] {
+  color: var(--text-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.mobile-nav__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-2);
+  inset-inline-start: 0;
+  inline-size: var(--marker-width);
+  background-color: var(--text-accent);
+}
+
+/* Odak halkası panelin kaydırma kenarında kırpılmasın diye içeri çizilir. */
+.mobile-nav__link:focus-visible {
+  outline-offset: calc(var(--space-half) * -1);
+}
+
+.mobile-nav__bottom {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-2) var(--space-3);
+}
+
+.btn.mobile-nav__cta {
+  inline-size: 100%;
+  min-block-size: var(--touch-comfort);
+  border-radius: var(--radius-md);
+  color: var(--color-ivory);
+  font-family: var(--font-body);
+}
+
+.btn.mobile-nav__cta:hover {
+  color: var(--color-ivory);
+}
+
+.btn.mobile-nav__cta[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.mobile-nav__note {
+  max-inline-size: none;
+  text-align: center;
+  font-size: var(--text-small);
+}
+
+/* Dar telefon: kilit dengeli küçülür, "Menü" yazısı ekran okuyucuda kalır. */
+@media (max-width: 360px) {
+  .js .site-header .brand__logo {
+    block-size: var(--space-4);
+  }
+
+  .js .nav-toggle-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -760,5 +984,11 @@ a:hover {
 
   .btn:hover {
     transform: none;
+  }
+
+  /* Mobil menü: geçiş tamamen kapalı, panel anında açılıp kapanır. */
+  .js .mobile-nav-backdrop:not([hidden]),
+  .js .mobile-nav-panel:not([hidden]) {
+    transition: none;
   }
 }

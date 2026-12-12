@@ -2,7 +2,7 @@
 
 > **Tek doğruluk kaynağı.** Bu belge `website/design-dna.json` ile birebir aynı kararları taşır; `website/css/tokens.css` bu kararların koda dökülmüş hâlidir. Bir değer değişecekse üç dosya birlikte güncellenir. Sonraki bütün istemler önce bu belgeyi okur.
 
-Sürüm 1.3.0 · 12 Aralık 2026 · İstem 01 + 01-R1 + 01-R2 + 02 (header ve logo)
+Sürüm 1.4.0 · 12 Aralık 2026 · İstem 01 + 01-R1 + 01-R2 + 02 (header ve logo) + 03 (mobil menü)
 
 ---
 
@@ -164,12 +164,13 @@ Türetilmiş yerleşim boşlukları: `--gutter` 16 → 32px, `--grid-gap` 16 →
 
 | Kırılım | Davranış |
 |---|---|
-| < 600px | Tek sütun; header'da menü ikinci satırda, butonlar dokunma için ≥44px |
+| < 600px | Tek sütun; butonlar dokunma için ≥44px |
+| < 960px | Header: marka · "Menü" düğmesi; bağlantılar ve CTA mobil panelde (JavaScript yoksa açık satırda kalır) |
 | ≥ 600px | 6 sütunlu grid |
 | ≥ 900px | 12 sütun, footer 3 sütun |
-| ≥ 1024px | Header tek satır: marka · menü · CTA |
+| ≥ 960px | Header tek satır: marka · menü · CTA |
 | 1200px | Container sınırı; daha geniş ekranda içerik ortalanır |
-| ≤ 360px | Header'da marka yazısı gizlenir, logo kalır; menü 3 + 2 dizilir |
+| ≤ 360px | Logo küçülür, "Menü" yazısı yalnızca ekran okuyucuya kalır (JavaScript yoksa: marka yazısı gizlenir, menü 3 + 2) |
 | 320px | **Yatay taşma yok** (uzun kelimeler `overflow-wrap: break-word` ile kırılır) |
 
 Kırılım değerleri CSS değişkeni olamadığı için `style.css` ve `script.js` içinde sabittir; değişirse ikisi birlikte güncellenir.
@@ -206,7 +207,7 @@ Mimari ve rafine. **Hap (pill) buton, 12px üstü yarıçap ve baloncuk kart yok
 | `--duration-slow` | 220ms |
 | `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` |
 
-Kalıplar: buton hover'da 1px kalkar ve hafif gölge alır, tıklamada iner · menü bağlantısının Ember alt çizgisi soldan sağa açılır (`scaleX`, 220ms ease-out) · kaydırınca header 84 → 72px daralır (1024px ve üstü).
+Kalıplar: buton hover'da 1px kalkar ve hafif gölge alır, tıklamada iner · menü bağlantısının Ember alt çizgisi soldan sağa açılır (`scaleX`, 220ms ease-out) · kaydırınca header 84 → 72px daralır (960px ve üstü) · mobil panel 200ms opacity/translate ile açılır.
 
 **`prefers-reduced-motion: reduce`** → tüm geçişler ~0ms; içerik asla gizli kalmaz. Scroll-jacking, sekme/yaylanma, her bölümde fade-in yoktur. İleride kaydırmaya bağlı bir an gerekirse yalnızca CSS scroll-driven animation veya IntersectionObserver ile, tek ve ölçülü olarak eklenir.
 
@@ -281,10 +282,10 @@ Proje klasik çok sayfalı (MPA) bir sitedir; derleme aracı veya şablon motoru
 </header>
 ```
 
-- Yapışkan (`sticky`), Ivory zemin, 1px Sand alt çizgi. 24px'ten fazla kaydırınca `.is-scrolled`: çizgi koyulaşır, `--shadow-header` belirir, 1024px ve üstünde yükseklik 84 → 72px. Daralan 12px alt boşluk olarak geri verilir; içerik zıplamaz.
+- Yapışkan (`sticky`), Ivory zemin, 1px Sand alt çizgi. 24px'ten fazla kaydırınca `.is-scrolled`: çizgi koyulaşır, `--shadow-header` belirir, 960px ve üstünde yükseklik 84 → 72px. Daralan 12px alt boşluk olarak geri verilir; içerik zıplamaz.
 - Menü: Plus Jakarta Sans 500, 15px, Ink. Aktif sayfa Terracotta + 2px kalıcı çizgi. `teklif.html`'de `aria-current="page"` CTA'dadır.
 - CTA: Terracotta zemin, Ivory metin (4,79:1), 6px köşe; hover Ink + 1px yükselme, basınca 1px iner.
-- **Mobil hamburger menü ve çekmece İstem 03'te.** O zamana kadar bağlantılar ikinci satırda açık durur; JavaScript gerekmez.
+- **Mobil menü (İstem 03, < 960px):** `.nav-toggle` (≡ + "Menü", ≥44×44px) üstten açılan tam genişlik Ivory paneli (`#mobile-nav-panel`, `role="dialog"`) ve Ink %45 karartmayı açar. Bağlantılar Fraunces 500, 20–22px, satır ≥48px; aktif sayfa Terracotta 600 + 3px sol çizgi. Altta tam genişlik "Teklif Al" ve atölye dipnotu. Kapanma: ×, karartma, Escape, bağlantı, ekranın ≥960px'e büyümesi. Odak panelde döner, kapanınca düğmeye döner; arka plan kaymaz. Geçiş 200ms; hareket azaltmada yok. Token'lar: `tokens.css` bölüm 6. JavaScript yoksa bağlantılar açık satırda kalır.
 
 ### Footer
 

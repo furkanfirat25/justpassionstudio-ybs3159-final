@@ -119,4 +119,14 @@
   --text-brand-tagline-compact: 0.625rem; /* 10px · telefonda */
   --space-cta-block: 0.625rem;       /* 10px */
   --space-cta-inline: 1.25rem;       /* 20px */
+
+  /* ---------------------------------------------------------------------
+     6) MOBİL MENÜ (İstem 03) — yeni renk yoktur
+     --------------------------------------------------------------------- */
+  --touch-min: 2.75rem;              /* 44px · en küçük dokunma alanı */
+  --touch-comfort: 3rem;             /* 48px · panel bağlantıları ve CTA */
+  --text-nav-panel: clamp(1.25rem, 1.1rem + 0.6vw, 1.375rem); /* 20 → 22px */
+  --text-icon: 1.5rem;               /* 24px · ≡ ve × */
+  --marker-width: 3px;               /* aktif sayfa dikey çizgisi */
+  --backdrop-color: color-mix(in srgb, var(--color-ink) 45%, transparent);
 }

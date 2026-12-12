@@ -2,12 +2,13 @@
   "meta": {
     "name": "JustPassionStudio",
     "direction": "Warm Tactile Print Atelier",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "date": "2026-12-12",
     "revisions": [
       { "id": "İstem 01-R1", "date": "2026-12-12", "change": "Gövde fontu Plus Jakarta Sans → Manrope (latin-ext, Türkçe karakter destekli). Renk, boşluk, düzen ve bileşenler değişmedi." },
       { "id": "İstem 01-R2", "date": "2026-12-12", "change": "Başlık ve üst etiket Fraunces (gerçek italik dahil), gövde Plus Jakarta Sans; h1, eyebrow ve satır yüksekliği kuralları güncellendi. Renk paleti, boşluk ve düzen değişmedi." },
-      { "id": "İstem 02", "date": "2026-12-12", "change": "Üç bölgeli header, kırpılmış logo kopyası, favicon, kaydırma durumu. Yeni renk yok." }
+      { "id": "İstem 02", "date": "2026-12-12", "change": "Üç bölgeli header, kırpılmış logo kopyası, favicon, kaydırma durumu. Yeni renk yok." },
+      { "id": "İstem 03", "date": "2026-12-12", "change": "960px altı mobil menü (Menü düğmesi + tam genişlik panel); masaüstü header kırılımı 1024px → 960px. Yeni renk yok." }
     ],
     "language": "tr",
     "source_of_truth": "Bu dosya ve docs/design-system.md birebir aynı kararları taşır. css/tokens.css bu değerlerin uygulamasıdır.",
@@ -130,7 +131,7 @@
       "container_max": "1200px",
       "gutter": "clamp(16px, 4vw, 32px)",
       "grid": { "columns": { "mobile": 1, "600px+": 6, "900px+": 12 }, "gap": "clamp(16px, 2.5vw, 32px)" },
-      "breakpoints": { "sm": "600px", "md": "900px (12 sütun)", "header": "1024px (tek satır header)", "lg": "1200px (container sınırı)" },
+      "breakpoints": { "sm": "600px", "md": "900px (12 sütun)", "header": "960px (tek satır header; altında mobil menü)", "lg": "1200px (container sınırı)" },
       "rules": [
         "Sol ve sağ içerik kenarları eşit; her blok .container çizgisine oturur.",
         "320px genişlikte yatay taşma olmaz.",
@@ -157,7 +158,7 @@
       "patterns": [
         "Buton hover: 1px yukarı + hafif gölge; tıklamada geri iner.",
         "Menü bağlantısı hover: Burnt Ember alt çizgisi soldan sağa açılır (scaleX, 220ms ease-out).",
-        "Header 24px kaydırınca 84px → 72px daralır (1024px ve üstü)."
+        "Header 24px kaydırınca 84px → 72px daralır (960px ve üstü)."
       ],
       "reduced_motion": "prefers-reduced-motion: reduce durumunda tüm geçişler ~0ms; içerik asla gizli kalmaz.",
       "forbidden": "Scroll-jacking, sekme/yaylanma, sürekli dönen animasyonlar, her bölümde fade-in"
@@ -174,7 +175,7 @@
     "components": {
       "site-header": "Yapışkan, ivory zemin, 1px sand alt çizgi; 84px → 72px; marka kilidi + menü + CTA; kaydırınca ink/6% gölge.",
       "brand-lockup": "Logo + Fraunces 600 marka adı + Plus Jakarta Sans alt etiket; tek bağlantı.",
-      "nav-toggle": "Henüz yok; mobil menü İstem 03'te.",
+      "nav-toggle": "960px altında ≡ + Menü, 44px; tam genişlik ivory panel, ink/45% karartma, 200ms; link satırı ≥48px, aktif sayfa terracotta + 3px sol çizgi.",
       "site-nav": "5 bağlantı, Plus Jakarta Sans 500 15px; aktif sayfa Terracotta + 2px çizgi. teklif.html'de aria-current CTA'dadır.",
       "site-footer": "Espresso Ink zemin; 3 sütun (marka, sayfalar, iletişim yer tutucuları).",
       "btn": "Tek buton ailesi: dolu Terracotta (cream metin) ve çizgili Ink; 48px yükseklik, radius-sm.",

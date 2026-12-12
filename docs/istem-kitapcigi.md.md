@@ -271,3 +271,83 @@ boşluk değerlerini kullan; yeni renk uydurma.
 eklenir]
 KABUL KRITERLERI- Altı sayfada header aynı sırada ve aynı görünümde.- Logo her sayfadan index.html'e gidiyor; alt="MOLO".- Her sayfada yalnızca bir bağlantıda aria-current="page" var.- Rezervasyon CTA'sı rezervasyon.html'e gidiyor.- Sticky header içerik başlıklarını örtmüyor (scroll-padding-top tanımlı).- 1024px ve üzerinde linkler tek satırda, yatay taşma yok
 **sonuç:istediğim şekilde bana verdi 3. den yola devam ediyoruz-**
+
+## İSTEM 03 — Mobil Menü (Tam Genişlik Panel) ve Responsive Navigasyon
+**Parça:** Web sitesi / Front-end
+**Araç:** Claude Code
+**Tarih:** 12.12.2026
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio (Bandırma merkezli özel tişört/sweatshirt DTG, DTF ve nakış atölyesi) web sitesinde tasarım sistemi, 6 bağımsız HTML sayfası (index.html, hakkimizda.html, urunler.html, galeri.html, teklif.html, iletisim.html), Fraunces + Plus Jakarta Sans editoryal tipografi ve İstem 02 ile masaüstü sticky header + justpassion-logo-header.webp logo entegrasyonu tamamlandı. Şimdi mobil ve tablet ekranlar için (320px, 390px ve 768px genişliklerde) tam erişilebilir, tek elle rahat kullanılabilen, sade ve marka estetiğiyle %100 uyumlu mobil navigasyon (hamburger düğme + tam genişlik açılır panel) sistemini kuracağız.
+
+O - OBJECTIVE / AMAÇ
+1) Responsive Kırılım (Breakpoint) ve Masaüstü Koruma:
+   - Masaüstü görünümüne (≥ 960px) kesinlikle zarar verme; masaüstünde hamburger düğme ve mobil menü paneli tamamen gizli kalsın.
+   - Mobil ve tablet kırılımında (< 960px) orta masaüstü menü linkleri ve sağdaki masaüstü CTA gizlensin; header'ın sağ tarafında en az 44×44px dokunma alanına (touch target) sahip bir menü düğmesi (<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">) görünsün.
+   - Düğme İçeriği: Düğmenin içinde aria-hidden="true" nitelikli ≡ ikonu (ör. <span class="nav-toggle-icon" aria-hidden="true">≡</span>) ve yanında görünür veya ekran okuyuculara açık (.sr-only) "Menü" metni bulunsun.
+   - 390px ve 320px gibi dar ekranlarda sol taraftaki marka kilidi (logo + metin) taşma yapmadan dengeli şekilde küçülsün; yatay taşma (horizontal overflow) kesinlikle oluşmasın.
+
+2) 6 HTML Sayfasında Ortak Semantik Tam Genişlik Mobil Menü Paneli:
+   - website/ klasöründeki 6 HTML sayfasının tamamına tutarlı bir karartma katmanı (<div class="mobile-nav-backdrop" hidden>) ve tam genişlikte açılan semantik mobil menü paneli (<div id="mobile-nav-panel" class="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="Mobil navigasyon menüsü" hidden>) ekle.
+   - Panel Üst Bölümü: Sol tarafta küçük justpassion-logo-header.webp + Fraunces ile "JustPassionStudio", sağ tarafta en az 44×44px dokunma alanına sahip kapatma (×) düğmesi (aria-label="Menüyü kapat").
+   - Panel Navigasyon Listesi: 5 ana sayfa bağlantısı — Ana Sayfa (index.html), Hakkımızda (hakkimizda.html), Ürünler (urunler.html), Galeri (galeri.html), İletişim (iletisim.html). Her bağlantı en az 48px yüksekliğinde ferah dokunma alanına sahip olsun; her sayfada yalnızca bulunulan sayfa aria-current="page" ile işaretlensin ve Deep Terracotta (#B24E10) renginde + sol tarafında ince 3px dikey vurgu çizgisiyle ayrışsın.
+   - Panel Alt Bölümü: Listenin sonunda tam genişlikte (width: 100%), min-height: 48px boyutunda "Teklif Al" birincil CTA butonu (teklif.html) ve hemen altında sade bir atölye dipnotu ("Bandırma · DTG, DTF & Özel Nakış Atölyesi").
+
+3) Eksiksiz ve Hata Vermeyen JavaScript Mantığı (website/js/script.js):
+   - Mevcut sticky header (.is-scrolled) kodunu koruyarak mobil menü kontrolünü modüler ve temiz Vanilla JS ile ekle (harici kütüphane yok).
+   - Açma/Kapama ve ARIA Senkronizasyonu: Panel açıldığında hidden özelliği kaldırılsın, .is-open sınıfı eklensin ve düğmede aria-expanded="true" olsun; kapandığında hepsi başlangıç durumuna dönsün.
+   - Arka Plan Kaydırma Kilidi (Body Scroll Lock): Panel açıkken arka plandaki sayfanın kayması engellensin (body.nav-open { overflow: hidden; }), kapandığında kilit kalksın.
+   - 4 Güvenli Kapatma Yolu: (a) Kapatma (×) düğmesine tıklama, (b) dışarıdaki karartma alanına (backdrop) tıklama, (c) klavyeden Escape (ESC) tuşuna basma, (d) panel içindeki bir bağlantıya tıklama.
+   - Klavye Odak Tuzağı (Focus Trap) ve Odak İadesi: Panel açıldığında odak panel içindeki ilk etkileşimli öğeye taşınsın; panel açıkken Tab ve Shift + Tab yalnızca panel içinde dönsün, arka sayfaya kaçmasın. Panel kapandığında odak otomatik olarak menü düğmesine geri dönsün.
+   - Pencere Genişletme Güvenliği: window.matchMedia('(min-width: 960px)') dinleyicisi ile panel açıkken ekran masaüstü boyutuna büyütülürse panel otomatik kapansın ve body kaydırma kilidi kalksın.
+
+4) Sade Geçiş ve Hareket Hassasiyeti:
+   - Açık menü paneli en fazla 200ms süren (180ms–200ms ease-out) sade bir transform/opacity geçişiyle açılsın.
+   - @media (prefers-reduced-motion: reduce) aktif olduğunda hiçbir geçiş/animasyon olmasın (transition: none), panel anında açılıp kapansın.
+
+S - STYLE / GÖRSEL ÜSLUP
+- Estetik Yön: Warm Tactile Print Atelier — butik, sıcak kağıt-mürekkep estetiği.
+- Panel Yerleşimi ve Zemin: Açık menü Warm Ivory (#FEF3E2) krem zeminde tam genişlik (width: 100%) panel; alt kenarda 1px solid Border (#E5D3BC). Karartma katmanı (backdrop) yarı saydam sıcak espresso tonunda: rgba(42, 26, 14, 0.45) — backdrop-filter / glassmorphism kesinlikle kullanma.
+- Düğme ve Öğeler: Menü düğmesinde ≡ ikonu (aria-hidden="true") ve görünür veya .sr-only "Menü" metni; her bağlantı en az 48px yüksekliğinde; "Teklif Al" CTA'sı listenin sonunda tam genişlik (width: 100%).
+- Renkler ve Token'lar: Yalnızca website/css/tokens.css değişkenlerini kullan; saf siyah (#000000) veya saf beyaz (#FFFFFF) kullanma.
+- Tipografi: Panel içindeki sayfa linkleri Fraunces (500 ağırlık, 1.25rem–1.375rem, Espresso Ink #2A1A0E), aktif sayfa linki Deep Terracotta (#B24E10) ve 600 ağırlık; "Menü" metni, CTA ve alt dipnot Plus Jakarta Sans.
+- CTA Butonu ("Teklif Al"): Deep Terracotta (#B24E10) zemin üzerinde Warm Ivory (#FEF3E2) metin (kontrast ≥ 4,5:1), border-radius: 8px, tam genişlik.
+- Geçiş: En fazla 200ms sade geçiş; prefers-reduced-motion: reduce altında geçiş yok.
+- Odak Halkası: Tüm düğme ve linklerde net, yüksek kontrastlı :focus-visible halkası.
+
+T - TONE / TON
+Marka dili sıcak, mimari, güven veren ve zanaat odaklı. Değişiklik özetini, dosya listesini ve kabul kriterleri doğrulamasını açık, kısa ve öğretici Türkçeyle yaz.
+
+A - AUDIENCE / HEDEF KİTLE
+Akıllı telefonundan (tek elle) veya tabletinden JustPassionStudio'ya giren, ürünler/galeri/teklif sayfalarına zahmetsizce ulaşmak isteyen ziyaretçiler ile klavye ve ekran okuyucu kullanan erişilebilirlik kullanıcıları.
+
+R - RESPONSE / ÇIKTI
+1) ≡ ikonu (aria-hidden) + "Menü" metinli düğme, backdrop ve tam genişlik mobil menü paneli eklenmiş 6 HTML dosyası (website/*.html)
+2) Responsive header kırılımları, krem zeminde tam genişlik panel, ≥48px linkler, tam genişlik "Teklif Al" CTA, ≤200ms geçiş ve prefers-reduced-motion: reduce kuralları eklenmiş website/css/style.css
+3) Mobil menü aç/kapa, ESC, backdrop, focus trap, odak iadesi, body scroll lock ve matchMedia kontrolü eklenmiş website/js/script.js
+4) 320px, 390px, 768px ve 1280px kırılımları ile kabul kriterlerinin madde madde doğrulama raporu
+
+SKILL KULLANIMI (Design DNA + Taste Skill + Frontend Design + Modern Web Guidance + UI UX Pro Max)
+- Design DNA: website/design-dna.json ve website/css/tokens.css içindeki renk, font, boşluk ve köşe kurallarına %100 uy.
+- Taste Skill: Tam genişlik mobil menü panelini ferah, nefes alan ve butik atölye kalitesinde tasarla; görsel kalabalık veya ucuz efekt kullanma.
+- Frontend Design: GPU dostu ≤200ms sade transform/opacity geçişi ve prefers-reduced-motion uyumu sağla.
+- Modern Web Guidance: Sıfır harici bağımlılık, temiz Vanilla JS, semantik HTML5 ve matchMedia tabanlı güvenli durum yönetimi kullan.
+- UI UX Pro Max: ≥44×44px düğme ve ≥48px link dokunma hedefleri, aria-hidden="true" ikon + "Menü" metni, role="dialog", aria-modal="true", aria-expanded, aria-current="page", focus trap, odak iadesi ve ≥4,5:1 kontrast standartlarını eksiksiz karşıla.
+
+ÖZEL KISITLAR
+- Masaüstü header görünümünü (≥ 960px), sticky .is-scrolled davranışını ve İstem 01-R2 ile kurulan Fraunces + Plus Jakarta Sans tipografisini kesinlikle bozma.
+- Hero bölümüne, ana sayfa içeriklerine, kartlara veya footer'a dokunma.
+- Harici CSS/JS kütüphanesi (Bootstrap, jQuery vb.) ekleme.
+- Orijinal website/assets/images/logo.png ve justpassion-logo-header.webp dosyalarına dokunma.
+
+KABUL KRİTERLERİ
+- 320px, 390px ve 768px genişliklerde yatay taşma (horizontal overflow) kesinlikle yok.
+- 1280px masaüstü görünümünde menü düğmesi gizli ve İstem 02 header düzeni birebir korunuyor.
+- Açık menü Warm Ivory (#FEF3E2) krem zeminde tam genişlik (100%) panel olarak açılıyor.
+- Menü düğmesinde aria-hidden="true" nitelikli ≡ ikonu ve görünür veya .sr-only "Menü" metni bulunuyor; dokunma alanı en az 44×44px.
+- Her menü bağlantısı en az 48px yüksekliğinde; "Teklif Al" CTA'sı listenin sonunda tam genişlikte.
+- 6 HTML sayfasının tamamında mobil menü sorunsuz açılıyor, her sayfada doğru link aria-current="page" ile vurgulu ve tüm bağlantılar çalışıyor.
+- Kapatma (×) düğmesi, karartma alanı (backdrop) ve Escape (ESC) tuşu paneli kapatıyor; kapandığında klavye odağı menü düğmesine geri dönüyor.
+- Panel açıkken arka plandaki sayfa kaymıyor, Tab / Shift+Tab odağı panel içinde kalıyor (focus trap) ve ekran masaüstüne büyütülünce panel otomatik kapanıyor.
+- Geçiş süresi en fazla 200ms; prefers-reduced-motion: reduce altında geçiş tamamen kapalı ve konsolda sıfır JS hatası var.
+--sonuç:gayet yeterli beğendim verdiği çıktıyı ama daha iyi olabilirdi tokenım yok--**

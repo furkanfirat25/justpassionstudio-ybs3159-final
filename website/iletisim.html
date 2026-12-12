@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- JavaScript çalışıyorsa <html>'e "js" sınıfı eklenir; sonraki istemde eklenecek mobil menü bu sınıfı kullanacak. -->
+  <!-- JavaScript çalışıyorsa <html>'e "js" sınıfı eklenir; mobil menü bu sınıfı kullanır. -->
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/script.js" defer></script>
 </head>
@@ -46,8 +46,40 @@
       </nav>
 
       <a class="btn site-header__cta" href="teklif.html">Teklif Al</a>
+      <!-- Mobil menü düğmesi: yalnızca 960px altında ve JavaScript çalışırken görünür. -->
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">
+        <span class="nav-toggle-icon" aria-hidden="true">≡</span>
+        <span class="nav-toggle-label">Menü</span>
+      </button>
     </div>
   </header>
+
+  <!-- ORTAK MOBİL MENÜ · her sayfada aynıdır; yalnızca aria-current="page" yer değiştirir. -->
+  <div class="mobile-nav-backdrop" hidden></div>
+  <div id="mobile-nav-panel" class="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="Mobil navigasyon menüsü" hidden>
+    <div class="container mobile-nav__top">
+      <p class="mobile-nav__brand">
+        <img class="mobile-nav__logo" src="assets/images/justpassion-logo-header.webp" width="404" height="178" alt="">
+        <span class="mobile-nav__name">JustPassionStudio</span>
+      </p>
+      <button class="mobile-nav__close" type="button" aria-label="Menüyü kapat">
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <nav class="container" aria-label="Mobil sayfa menüsü">
+      <ul class="mobile-nav__list" role="list">
+        <li><a class="mobile-nav__link" href="index.html">Ana Sayfa</a></li>
+        <li><a class="mobile-nav__link" href="hakkimizda.html">Hakkımızda</a></li>
+        <li><a class="mobile-nav__link" href="urunler.html">Ürünler</a></li>
+        <li><a class="mobile-nav__link" href="galeri.html">Galeri</a></li>
+        <li><a class="mobile-nav__link" href="iletisim.html" aria-current="page">İletişim</a></li>
+      </ul>
+    </nav>
+    <div class="container mobile-nav__bottom">
+      <a class="btn mobile-nav__cta" href="teklif.html">Teklif Al</a>
+      <p class="mobile-nav__note">Bandırma · DTG, DTF &amp; Özel Nakış Atölyesi</p>
+    </div>
+  </div>
 
   <main id="icerik">
     <section class="page-intro" aria-labelledby="sayfa-basligi">
