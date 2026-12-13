@@ -12,6 +12,7 @@
      6. Ortak footer
      7. Temel buton ve bağlantı dili
      8. Sayfa iskeleti yardımcıları (sayfa başlığı, yer tutucu)
+     8b. Ana sayfa hero (İstem 04) — kendi 768px kırılımıyla
      9. Hareket azaltma tercihi
    Kural: Renk, font, boşluk ve radius değerleri YALNIZCA tokens.css'ten gelir.
    Kırılım noktaları (CSS değişkeni medya sorgusunda kullanılamadığı için
@@ -969,6 +970,269 @@ a:hover {
   margin: 0;
 }
 
+/* 8b. ANA SAYFA HERO (İstem 04) ------------------------------------------- */
+/* Katmanlar (alttan üste): fotoğraf (H01/H02) → video (V01) → sıcak espresso
+   perde → içerik. Yeni renk yoktur: perde ve şeffaf ivory tonları Espresso Ink
+   (#2A1A0E = 42 26 14) ve Warm Ivory (#FEF3E2 = 254 243 226) tokenlarından
+   türetilmiş şeffaflıklardır. Saf siyah, backdrop-filter ve cam efekti yok.
+   Kırılım: 768px (mobil ⇄ masaüstü sahne). */
+.hero {
+  --hero-ivory-90: rgba(254, 243, 226, 0.90);
+  --hero-ivory-78: rgba(254, 243, 226, 0.78);
+  --hero-ivory-55: rgba(254, 243, 226, 0.55);
+  --hero-ivory-22: rgba(254, 243, 226, 0.22);
+  --hero-ivory-12: rgba(254, 243, 226, 0.12);
+  --hero-ease-in: 320ms ease-out;
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-block-size: calc(100svh - 64px);
+  overflow: hidden;
+  background-color: var(--color-ink); /* görsel gelene kadar koyu zemin */
+  color: var(--text-inverse);
+}
+
+/* Medya katmanı: tam ekran (full-bleed), içeriğin arkasında. */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.hero-media picture,
+.hero-image,
+.hero-video,
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.hero-image,
+.hero-video {
+  object-fit: cover;
+  object-position: center top; /* mobil: üstteki ürün net */
+}
+
+/* V01 varsayılan olarak kapalıdır; script.js yalnızca ≥768px, hareket
+   azaltma kapalı ve video gerçekten oynuyorken .is-playing ekler. */
+.hero-video {
+  display: none;
+  opacity: 0;
+  transition: opacity var(--hero-ease-in);
+}
+
+/* Mobil perde: alttan yukarı; üst ürün açık, alt metin alanı koyu. */
+.hero-scrim {
+  background: linear-gradient(0deg,
+    rgba(42, 26, 14, 0.94) 0%,
+    rgba(42, 26, 14, 0.72) 44%,
+    rgba(42, 26, 14, 0.14) 72%,
+    rgba(42, 26, 14, 0) 100%);
+}
+
+/* İçerik: mobilde alta yaslanır, üstte ürün nefes alır. */
+.hero-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* Üst boşluk ürünün nefes payıdır; kalan yükseklik flex-end ile alttan dolar. */
+  padding-block: var(--space-16) var(--space-4);
+}
+
+.hero-content {
+  max-inline-size: 540px;
+  animation: hero-rise var(--hero-ease-in) both;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.hero-eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-amber);
+}
+
+.hero .hero-title {
+  margin-block-start: var(--space-2);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.4vw, 3.8rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.07;
+  letter-spacing: var(--tracking-display);
+  color: var(--text-inverse);
+  hyphens: manual;
+}
+
+/* Tek vurgu kelimesi: Fraunces gerçek italiği + Warm Amber (koyu zeminde 8,8:1). */
+.hero .hero-title em {
+  font-style: italic;
+  font-weight: var(--weight-semibold);
+  color: var(--color-amber);
+}
+
+.hero-lead {
+  max-inline-size: 46ch;
+  margin-block-start: var(--space-2);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--hero-ivory-90);
+}
+
+/* İkili CTA: dar ekranda sığmazsa düzenli biçimde alt satıra iner. */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-cta-block);
+  margin-block-start: var(--space-4);
+}
+
+.hero-btn {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--touch-comfort); /* 48px */
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md); /* 8px */
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--duration-base) var(--ease-standard),
+              border-color var(--duration-base) var(--ease-standard);
+}
+
+.hero-btn:focus-visible {
+  outline: 3px solid var(--focus-ring-dark);
+  outline-offset: 3px;
+  border-radius: var(--radius-md);
+}
+
+.hero-btn--primary {
+  background-color: var(--color-terracotta);
+  border-color: var(--color-terracotta);
+  color: var(--color-ivory);
+}
+
+.hero-btn--primary:hover {
+  background-color: var(--color-ember);
+  border-color: var(--color-ember);
+}
+
+.hero-btn--secondary {
+  background-color: transparent;
+  border-color: var(--hero-ivory-55);
+  color: var(--color-ivory);
+}
+
+.hero-btn--secondary:hover {
+  background-color: var(--hero-ivory-12);
+}
+
+/* Atölye bilgi şeridi: ince üst çizgi + üç kısa, somut bilgi. */
+.hero-facts {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid var(--hero-ivory-22);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.hero-fact__title {
+  color: var(--color-ivory);
+  font-weight: var(--weight-semibold);
+}
+
+.hero-fact__text {
+  color: var(--hero-ivory-78);
+}
+
+/* Mobilde tek satır: "Esnek Adet · Tekli ve toplu üretim" */
+.hero-fact__text::before {
+  content: "· ";
+}
+
+/* Masaüstü sahnesi (≥768px): sol koyu alan metin, sağ ürün. */
+@media (min-width: 768px) {
+  .hero {
+    min-block-size: clamp(580px, calc(100svh - 72px), 840px);
+  }
+
+  .hero-image,
+  .hero-video {
+    object-position: right center;
+  }
+
+  .hero-video {
+    display: block;
+  }
+
+  .hero-video.is-playing {
+    opacity: 1;
+  }
+
+  /* Video yok/hatalı (script.js hidden verir): katman tamamen kalkar. */
+  .hero-video[hidden] {
+    display: none;
+  }
+
+  .hero-scrim {
+    background: linear-gradient(90deg,
+      rgba(42, 26, 14, 0.88) 0%,
+      rgba(42, 26, 14, 0.60) 38%,
+      rgba(42, 26, 14, 0.14) 66%,
+      rgba(42, 26, 14, 0) 100%);
+  }
+
+  .hero-inner {
+    justify-content: center;
+    padding-block: var(--space-8);
+  }
+
+  /* Dar tablette (768–930px) blok sol koyu alanda kalsın, sağdaki ürüne taşmasın. */
+  .hero-content {
+    max-inline-size: min(540px, 58vw);
+  }
+
+  .hero-lead {
+    font-size: var(--text-lead);
+  }
+
+  .hero-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .hero-fact {
+    display: grid;
+    gap: var(--space-half);
+  }
+
+  .hero-fact__text::before {
+    content: none;
+  }
+
+  .hero-btn {
+    flex: 0 0 auto;
+  }
+}
+
 /* 9. HAREKET AZALTMA ------------------------------------------------------ */
 /* Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse tüm geçişler
    neredeyse sıfıra iner; içerik hiçbir zaman gizli kalmaz. */
@@ -990,5 +1254,16 @@ a:hover {
   .js .mobile-nav-backdrop:not([hidden]),
   .js .mobile-nav-panel:not([hidden]) {
     transition: none;
+  }
+
+  /* Hero: giriş hareketi yok, V01 videosu hiç gösterilmez. */
+  .hero-content,
+  .hero-btn {
+    animation: none;
+    transition: none;
+  }
+
+  .hero-video {
+    display: none !important;
   }
 }

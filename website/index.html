@@ -82,13 +82,35 @@
   </div>
 
   <main id="icerik">
-    <!-- HERO ALANI · İstem 02'de tasarlanacak. Şimdilik yalnızca sayfanın tek h1'ini taşıyan sade giriş bölümü var. -->
+    <!-- HERO (İstem 04) · Katmanlar: fotoğraf (H01/H02) → video (V01, yalnızca ≥768px) → sıcak espresso perde → içerik. Sayfanın tek h1'i buradadır. -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-media">
+        <picture>
+          <source media="(max-width: 767px)" srcset="assets/images/hero-mobile.webp" width="1080" height="1920">
+          <img class="hero-image" src="assets/images/hero-desktop.webp" alt="JustPassionStudio atölye tezgâhında koyu espresso pamuk sweatshirt üzerinde DTF baskı, transfer filmi ve renk kartelaları" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async">
+        </picture>
+        <!-- V01: kademeli iyileştirme. Görünürlük ve oynatma kararı script.js'tedir (dosya yoksa/hata verirse/hareket azaltılmışsa gizlenir). -->
+        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/images/hero-desktop.webp" aria-hidden="true">
+          <source src="assets/video/hero-atelier.mp4" type="video/mp4">
+        </video>
+        <div class="hero-scrim" aria-hidden="true"></div>
+      </div>
 
-    <section class="page-intro" aria-labelledby="sayfa-basligi">
-      <div class="container">
-        <p class="eyebrow">Bandırma · Tasarım ve baskı atölyesi</p>
-        <h1 id="sayfa-basligi">Tişört ve sweatshirt için <em class="accent-italic">baskı ve nakış</em> atölyesi</h1>
-        <p class="lead">Markanız, topluluğunuz ya da kendi koleksiyonunuz için tasarımı birlikte hazırlıyor, atölyemizde basıp işliyoruz. Mağazamıza gelebilir ya da sipariş sürecini web sitesi üzerinden yürütebilirsiniz.</p>
+      <div class="container hero-inner">
+        <div class="hero-content">
+          <p class="hero-eyebrow">Bandırma · DTG, DTF &amp; Özel Nakış Atölyesi</p>
+          <h1 id="hero-heading" class="hero-title">Tasarımını kumaşa <em>zanaat</em> kalitesiyle işliyoruz.</h1>
+          <p class="hero-lead">Ağır gramajlı pamuk tişört ve sweatshirtlerde, tek adetten toplu ekip siparişlerine kadar atölyemizde DTG, DTF ve özel nakış üretimi yapıyoruz.</p>
+          <div class="hero-actions">
+            <a class="hero-btn hero-btn--primary" href="teklif.html">Teklif Al</a>
+            <a class="hero-btn hero-btn--secondary" href="urunler.html">Ürünleri İncele</a>
+          </div>
+          <ul class="hero-facts" role="list">
+            <li class="hero-fact"><strong class="hero-fact__title">Esnek Adet</strong> <span class="hero-fact__text">Tekli ve toplu üretim</span></li>
+            <li class="hero-fact"><strong class="hero-fact__title">3 Baskı Tekniği</strong> <span class="hero-fact__text">DTG, DTF ve özel nakış</span></li>
+            <li class="hero-fact"><strong class="hero-fact__title">Hızlı Teslimat</strong> <span class="hero-fact__text">Bandırma atölye &amp; Türkiye kargo</span></li>
+          </ul>
+        </div>
       </div>
     </section>
 

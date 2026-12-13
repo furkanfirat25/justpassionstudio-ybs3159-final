@@ -351,3 +351,97 @@ KABUL KRİTERLERİ
 - Panel açıkken arka plandaki sayfa kaymıyor, Tab / Shift+Tab odağı panel içinde kalıyor (focus trap) ve ekran masaüstüne büyütülünce panel otomatik kapanıyor.
 - Geçiş süresi en fazla 200ms; prefers-reduced-motion: reduce altında geçiş tamamen kapalı ve konsolda sıfır JS hatası var.
 --sonuç:gayet yeterli beğendim verdiği çıktıyı ama daha iyi olabilirdi tokenım yok--**
+
+## İSTEM 04 — Ana Sayfa Tam Ekran Hero (H01 Masaüstü, H02 Mobil & V01 Video)
+**Parça:** Web sitesi / Front-end (`website/index.html`, `website/css/style.css`, `website/js/script.js`)
+**Araç:** Claude Code
+**Tarih:** 13.12.2026
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio (Bandırma merkezli butik DTG, DTF ve özel nakış atölyesi) web sitesinin tasarım sistemi (`tokens.css`, `design-dna.json`), Fraunces + Plus Jakarta Sans editoryal tipografisi, 6 sayfa iskeleti, sticky header + logo yapısı (İstem 02) ve tam genişlik krem mobil menü paneli (İstem 03) tamamlandı.
+
+Ana sayfa vitrini için metin okunabilirliğine göre kurgulanmış medya seti hazırlandı:
+- H01 (`website/assets/images/hero-desktop.*`): 16:9 yatay masaüstü karesi — sağ yarıda sıcak atölye ışığında DTF baskılı koyu espresso sweatshirt, transfer filmi ve renk kartelaları; sol yarıda başlık için sakin, koyu espresso negatif alan.
+- H02 (`website/assets/images/hero-mobile.*`): 9:16 dikey mobil karesi — üst ve orta bölümde baskılı ürün detayı; alt bölümde mobil metin ve butonlar için koyu espresso gölge alanı.
+- V01 (`website/assets/video/hero-atelier.mp4`): H01 ile aynı ışık ve tonda sessiz, döngülü sinematik atölye videosu (mevcutsa masaüstünde kademeli iyileştirme olarak devreye girer).
+
+Şimdi ilk 3 saniyede atölyenin zanaat seviyesini hissettiren, hem masaüstünde hem mobilde ilk ekrana (above the fold) temiz oturan tam ekran (full-bleed) Hero bölümünü kuracağız.
+
+O - OBJECTIVE / AMAÇ
+1) Medya Hazırlığı ve Katmanlı Sahne Mimarisi (`<picture>` + `<video>`):
+   - `website/assets/images/` içindeki `hero-desktop.*` ve `hero-mobile.*` dosyalarını kontrol et; `.webp` değilse kaliteyi koruyarak `hero-desktop.webp` ve `hero-mobile.webp` olarak optimize et (dönüştürme aracı yoksa mevcut uzantıları kırık link bırakmadan kullan).
+   - `website/index.html` içindeki `<main>` başlangıcına semantik `<section class="hero" aria-labelledby="hero-heading">` bölümünü yerleştir.
+   - Tam ekran medya katmanı (`.hero-media`) içinde `<picture>` ile kırılıma göre görsel yükle:
+     * `<source media="(max-width: 767px)" srcset="assets/images/hero-mobile.webp">`
+     * `<img src="assets/images/hero-desktop.webp" alt="JustPassionStudio atölye tezgâhında koyu espresso pamuk sweatshirt üzerinde DTF baskı, transfer filmi ve renk kartelaları" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async">`
+     * Masaüstünde `object-fit: cover; object-position: right center;` ile sağdaki baskı odağını koru; mobilde `object-position: center top;` ile üstteki ürünü net tut.
+   - Video katmanı (V01): `<picture>` üzerine yalnızca geniş ekranlarda (≥ 768px) ve hareket hassasiyeti kapalıyken görünür olacak `<video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/images/hero-desktop.webp" aria-hidden="true">` ve `<source src="assets/video/hero-atelier.mp4" type="video/mp4">` ekle.
+   - Güvenli video kontrolü (`website/js/script.js`): Mevcut sticky header ve mobil menü mantığına dokunmadan küçük, izole bir başlatıcı ekle. `hero-atelier.mp4` henüz klasörde yoksa, yükleme hatası verirse (`error`) veya `prefers-reduced-motion: reduce` aktifse video katmanını gizle ve durdur; ziyaretçi hiçbir kırık görsel veya konsol hatası görmeden doğrudan H01/H02 fotoğrafıyla karşılaşsın. Mobilde (< 768px) video oynatılmasın.
+
+2) Sıcak Espresso Okunabilirlik Perdesi (`.hero-scrim`):
+   - Saf siyah (`#000000`) ve `backdrop-filter` / glassmorphism kesinlikle kullanma.
+   - Masaüstü (≥ 768px): Soldan sağa sıcak espresso degrade uygula (`linear-gradient(90deg, rgba(42, 26, 14, 0.88) 0%, rgba(42, 26, 14, 0.60) 38%, rgba(42, 26, 14, 0.14) 66%, rgba(42, 26, 14, 0) 100%)`). Sağdaki baskı canlı kalsın, sol taraftaki metin yüksek kontrastla okunsun.
+   - Mobil (< 768px): Alttan yukarı sıcak espresso degrade uygula (`linear-gradient(0deg, rgba(42, 26, 14, 0.94) 0%, rgba(42, 26, 14, 0.72) 44%, rgba(42, 26, 14, 0.14) 72%, rgba(42, 26, 14, 0) 100%)`). Üstteki ürün net görünsün, alttaki metin ve butonlar temiz okunsun.
+
+3) Yerleşim, Tipografi ve İçerik Hiyerarşisi (`.hero-content`):
+   - Yükseklik dengesi: Masaüstünde `min-height: clamp(580px, calc(100svh - 72px), 840px)`, mobilde `min-height: calc(100svh - 64px)`. 1280×800 ve 1440×900 ekranlarda header ile birlikte başlık, açıklama, butonlar, güven şeridi ve sağdaki ürün ilk ekrana tam otursun.
+   - Hizalama: Masaüstünde içerik bloğu (`max-width: 540px`) sol yarıda dikey ortalansın ve sağdaki baskının üstüne taşmasın. Mobilde içerik bloğu alt kısma hizalansın (`justify-content: flex-end`); üstteki ürünün rahat nefes alması için dengeli üst boşluk bırakılsın.
+   - İçerik sırası (gerçekçi, abartısız atölye dili):
+     * Üst etiket (Eyebrow): `BANDIRMA · DTG, DTF & ÖZEL NAKIŞ ATÖLYESİ` — Plus Jakarta Sans, küçük, harf aralıklı, Warm Amber (`#F4AE52`).
+     * Ana başlık (`<h1 id="hero-heading">`): Sayfanın tek `<h1>` etiketi. Fraunces ile vurucu, kısa bir editoryal cümle; tek bir vurgu kelimesi gerçek italik (`<em>`) ve Warm Amber (`#F4AE52`) renginde:
+       `Tasarımını kumaşa <em>zanaat</em> kalitesiyle işliyoruz.`
+     * Alt açıklama (Lead): `max-width: 46ch`, 2–3 satır, Warm Ivory (`rgba(254, 243, 226, 0.90)`):
+       `Ağır gramajlı pamuk tişört ve sweatshirtlerde, tek adetten toplu ekip siparişlerine kadar atölyemizde DTG, DTF ve özel nakış üretimi yapıyoruz.`
+     * İkili aksiyon (CTA) grubu:
+       - Birincil buton: `Teklif Al` (`teklif.html`) — Deep Terracotta (`#B24E10`) zemin, Warm Ivory (`#FEF3E2`) metin, en az 48px yükseklik, `border-radius: 8px`, hover'da Burnt Ember (`#D4621A`) geçişi ve belirgin `:focus-visible` halkası.
+       - İkincil buton: `Ürünleri İncele` (`urunler.html`) — şeffaf zemin, `1px solid rgba(254, 243, 226, 0.55)` kenarlık, Warm Ivory (`#FEF3E2`) metin, en az 48px yükseklik, `border-radius: 8px`, hover'da `rgba(254, 243, 226, 0.12)` ince dolgu.
+       - Dar mobil ekranlarda (≤ 480px) butonlar taşmadan düzenli sıralansın.
+     * Atölye bilgi şeridi: CTA'ların altında ince `1px solid rgba(254, 243, 226, 0.22)` üst çizgiyle ayrılan 3 kısa, somut bilgi (uydurma sayaç yok):
+       - `Esnek Adet` · Tekli ve toplu üretim
+       - `3 Baskı Tekniği` · DTG, DTF ve özel nakış
+       - `Hızlı Teslimat` · Bandırma atölye & Türkiye kargo
+
+4) Ölçülü Giriş Ritmi ve Hareket Hassasiyeti:
+   - Yalnızca CSS ile çok sade bir ilk yükleme girişi (opacity 0 → 1, 10px dikey yükselme, ≤ 320ms `ease-out`) ekle.
+   - `@media (prefers-reduced-motion: reduce)` altında tüm geçiş/animasyonları kapat (`animation: none; transition: none;`) ve V01 videosunu gizle.
+
+S - STYLE / GÖRSEL ÜSLUP
+- Estetik yön: Warm Tactile Print Atelier — sinematik tam ekran atölye vitrini; dergi kapağı ölçüsünde tipografi, sıfır SaaS kalabalığı.
+- Renk sistemi: Yalnızca `website/css/tokens.css` paleti (`#2A1A0E` Espresso Ink, `#FEF3E2` Warm Ivory, `#D4621A` Burnt Ember, `#B24E10` Deep Terracotta, `#F4AE52` Warm Amber, `#E5D3BC` Border). Saf siyah, saf beyaz, neon gölge veya bulanık cam efekti kullanma.
+- Tipografi: `<h1>` için Fraunces (`clamp(2.25rem, 4.4vw, 3.8rem)`, `line-height: 1.07`, sıkı letter-spacing), gövde ve arayüz öğeleri için Plus Jakarta Sans.
+- Kontrast: Koyu espresso perde üzerindeki tüm metin ve butonlarda WCAG AA (≥ 4,5:1) kontrastını koru.
+
+T - TONE / TON
+Kendinden emin, sade, zanaat odaklı ve akıcı Türkçe. Uygulama sonunda değiştirilen dosyaları ve kabul kriterlerinin kontrol sonuçlarını kısa, net bir rapor olarak özetle.
+
+A - AUDIENCE / HEDEF KİTLE
+Tek adet özel baskı yaptırmak isteyen bireysel müşteriler, üniversite toplulukları, tasarım markaları ve kurumsal ekip kıyafeti arayan işletmeler.
+
+R - RESPONSE / ÇIKTI
+1) Tam ekran Hero bölümü (`<picture>` H01/H02, `<video>` V01, sıcak espresso scrim ve sol/alt editoryal içerik) eklenmiş `website/index.html`
+2) Hero katman düzeni, masaüstü/mobil degrade yönleri, akışkan tipografi, ikili CTA, bilgi şeridi ve responsive kırılımlar eklenmiş `website/css/style.css`
+3) V01 video hata/yokluk ve `prefers-reduced-motion` kontrolü eklenmiş `website/js/script.js`
+4) 320px, 390px, 768px ve 1280px genişlikler için madde madde kabul kriteri doğrulama raporu
+
+SKILL KULLANIMI (Design DNA + Taste Skill + Frontend Design + Modern Web Guidance + UI UX Pro Max)
+- Design DNA: `website/design-dna.json` ve `website/css/tokens.css` kurallarına eksiksiz uy.
+- Taste Skill: Fotoğrafın kendi ışığına ve kompozisyonuna saygı duy; sağdaki (mobilde üstteki) baskı detayını rozet, kart veya gereksiz öğelerle kapatma.
+- Frontend Design: `<picture>` art direction, `fetchpriority="high"` LCP önceliği ve kademeli video iyileştirmesi (progressive enhancement) uygula.
+- Modern Web Guidance: Sıfır harici bağımlılık, temiz semantik HTML5, tek `<h1>` ve sıfır konsol hatası sağla.
+- UI UX Pro Max: ≥ 48px dokunma hedefleri, ≥ 4,5:1 kontrast, belirgin `:focus-visible` halkaları ve `prefers-reduced-motion` uyumu sağla.
+
+ÖZEL KISITLAR
+- İstem 02 (masaüstü sticky header, logo) ve İstem 03 (mobil menü paneli ve `script.js` menü mantığı) kodlarına kesinlikle zarar verme.
+- Diğer 5 HTML sayfasına (`hakkimizda.html`, `urunler.html`, `galeri.html`, `teklif.html`, `iletisim.html`) dokunma.
+- Hero dışındaki ana sayfa bölümlerini (ürünler, askı galerisi, hakkımızda, footer vb.) bu istemde oluşturma; yalnızca Hero bölümünü tamamla.
+- `website/css/tokens.css` içindeki mevcut değişkenleri değiştirme.
+
+KABUL KRİTERLERİ
+- `website/index.html` içinde tek bir `<h1>` var ve Fraunces + italik vurgu doğru yükleniyor.
+- Masaüstünde (1280px+) H01 (16:9) görseli tam ekran oturuyor; metinler sol koyu alanda, DTF baskılı sweatshirt sağda açık ve engelsiz görünüyor.
+- Mobilde (320px, 390px) H02 (9:16) görseli yükleniyor; baskılı ürün üstte, başlık ve butonlar altta koyu gölgede temiz okunuyor ve yatay taşma kesinlikle yok.
+- `hero-atelier.mp4` (V01) mevcutsa masaüstünde sessiz ve döngülü oynuyor; mevcut değilse veya `prefers-reduced-motion: reduce` açıksa sıfır konsol hatasıyla H01/H02 gösteriliyor.
+- `Teklif Al` (`teklif.html`) ve `Ürünleri İncele` (`urunler.html`) bağlantıları doğru çalışıyor ve en az 48px dokunma yüksekliğine sahip.
+- İstem 02 sticky header ve İstem 03 mobil menü paneli sıfır regresyonla çalışmaya devam ediyor.
+
+**Sonuç notu:** [Claude çalıştırdıktan sonra 1–2 cümleyle buraya yazılacak]

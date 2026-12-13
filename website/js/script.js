@@ -8,6 +8,7 @@
    Modüller:
      1. Header kaydırma durumu (.is-scrolled)
      2. Mobil menü (İstem 03)
+     3. Hero videosu (İstem 04)
 
    Sonraki istemlerde yeni modüller aynı kalıpla eklenecek:
      - Her modül kendi init fonksiyonu içinde yaşar.
@@ -154,10 +155,82 @@
   }
 
   /* -----------------------------------------------------------------------
+     3. HERO VİDEOSU (İstem 04 · V01)
+     Video yalnızca ≥768px'te ve "hareketi azalt" kapalıyken oynar; gerçekten
+     oynamaya başlayınca .is-playing ile fotoğrafın üstünde belirir.
+     Dosya yoksa ya da hata verirse video kalıcı olarak gizlenir; ziyaretçi
+     H01/H02 fotoğrafını görür. Mobilde <source> videodan ayrılır, böylece
+     dosya hiç indirilmez.
+     ----------------------------------------------------------------------- */
+  function initHeroVideo() {
+    var video = document.querySelector(".hero-video");
+    if (!video) return;
+
+    var source = video.querySelector("source");
+    var wide = window.matchMedia("(min-width: 768px)");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var failed = !source;
+
+    // Oynatma kararını autoplay özniteliği değil bu modül verir.
+    video.autoplay = false;
+    video.removeAttribute("autoplay");
+
+    function allowed() {
+      return !failed && wide.matches && !reducedMotion.matches;
+    }
+
+    function stop() {
+      video.classList.remove("is-playing");
+      if (!video.paused) video.pause();
+    }
+
+    function fail() {
+      failed = true;
+      stop();
+      video.hidden = true;
+    }
+
+    function sync() {
+      if (!allowed()) {
+        stop();
+        // Henüz yüklenmediyse kaynağı ayır: mobilde ve hareket azaltmada indirme olmaz.
+        if (source && source.parentNode === video && video.readyState === 0) {
+          video.removeChild(source);
+          video.load();
+        }
+        return;
+      }
+
+      if (source.parentNode !== video) {
+        video.appendChild(source);
+        video.load();
+      }
+
+      var attempt = video.play();
+      if (attempt && typeof attempt.catch === "function") {
+        // Tarayıcı oynatmayı reddederse (ör. güç tasarrufu) fotoğraf kalır.
+        attempt.catch(stop);
+      }
+    }
+
+    if (source) source.addEventListener("error", fail);
+    video.addEventListener("error", fail);
+    video.addEventListener("playing", function () {
+      if (allowed()) video.classList.add("is-playing");
+      else stop();
+    });
+
+    wide.addEventListener("change", sync);
+    reducedMotion.addEventListener("change", sync);
+    sync();
+  }
+
+  /* -----------------------------------------------------------------------
      BAŞLAT
      "defer" sayesinde betik HTML ayrıştırıldıktan sonra çalışır;
      DOMContentLoaded beklemeye gerek yoktur.
      ----------------------------------------------------------------------- */
   initHeaderScroll();
   initMobileNav();
+  initHeroVideo();
 })();
