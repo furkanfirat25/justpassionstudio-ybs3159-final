@@ -972,17 +972,23 @@ a:hover {
 
 /* 8b. ANA SAYFA HERO (İstem 04) ------------------------------------------- */
 /* Katmanlar (alttan üste): fotoğraf (H01/H02) → video (V01) → sıcak espresso
-   perde → içerik. Yeni renk yoktur: perde ve şeffaf ivory tonları Espresso Ink
-   (#2A1A0E = 42 26 14) ve Warm Ivory (#FEF3E2 = 254 243 226) tokenlarından
-   türetilmiş şeffaflıklardır. Saf siyah, backdrop-filter ve cam efekti yok.
-   Kırılım: 768px (mobil ⇄ masaüstü sahne). */
+   perde → içerik → video duraklatma düğmesi.
+   Yeni renk yoktur: perde ve şeffaf ivory tonları Espresso Ink (#2A1A0E =
+   42 26 14) ve Warm Ivory (#FEF3E2 = 254 243 226) tokenlarından türetilmiş
+   şeffaflıklardır. Saf siyah, backdrop-filter ve cam efekti yok.
+   Kırılım: 768px (mobil sahne ⇄ masaüstü sahne).
+   Kontrast (WCAG 2.2): ivory/ink 15,3:1 · ivory %90 12,5:1 · ivory %78 9,7:1 ·
+   amber/ink 8,8:1 · ivory/terracotta 4,79:1. Perdenin en açık metin bölgesinde
+   (alfa 0,60) bile ivory ≥ 8:1, amber ≥ 5:1 kalır. */
 .hero {
+  --hero-ink-94: rgba(42, 26, 14, 0.94);
+  --hero-ink-55: rgba(42, 26, 14, 0.55);
   --hero-ivory-90: rgba(254, 243, 226, 0.90);
   --hero-ivory-78: rgba(254, 243, 226, 0.78);
   --hero-ivory-55: rgba(254, 243, 226, 0.55);
   --hero-ivory-22: rgba(254, 243, 226, 0.22);
   --hero-ivory-12: rgba(254, 243, 226, 0.12);
-  --hero-ease-in: 320ms ease-out;
+  --hero-enter: 320ms ease-out;
 
   position: relative;
   isolation: isolate;
@@ -1016,15 +1022,15 @@ a:hover {
   object-position: center top; /* mobil: üstteki ürün net */
 }
 
-/* V01 varsayılan olarak kapalıdır; script.js yalnızca ≥768px, hareket
-   azaltma kapalı ve video gerçekten oynuyorken .is-playing ekler. */
+/* V01 mobilde hiç görünmez; masaüstünde script.js gerçekten oynadığını
+   doğrulayınca .is-active ekler ve video fotoğrafın üstünde belirir. */
 .hero-video {
   display: none;
   opacity: 0;
-  transition: opacity var(--hero-ease-in);
+  transition: opacity var(--hero-enter);
 }
 
-/* Mobil perde: alttan yukarı; üst ürün açık, alt metin alanı koyu. */
+/* Mobil perde: alttan yukarı; üstteki ürün açık, alttaki metin alanı koyu. */
 .hero-scrim {
   background: linear-gradient(0deg,
     rgba(42, 26, 14, 0.94) 0%,
@@ -1033,18 +1039,24 @@ a:hover {
     rgba(42, 26, 14, 0) 100%);
 }
 
-/* İçerik: mobilde alta yaslanır, üstte ürün nefes alır. */
+/* İçerik: mobilde alta yaslanır; üst boşluk ürünün nefes payıdır. */
 .hero-inner {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  /* Üst boşluk ürünün nefes payıdır; kalan yükseklik flex-end ile alttan dolar. */
   padding-block: var(--space-16) var(--space-4);
 }
 
 .hero-content {
   max-inline-size: 540px;
-  animation: hero-rise var(--hero-ease-in) both;
+}
+
+/* Tek, ölçülü giriş: yalnızca hareket tercihi olan kullanıcıda çalışır
+   (varsayılan durum zaten son durumdur; içerik hiçbir koşulda gizli kalmaz). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-content {
+    animation: hero-rise var(--hero-enter) both;
+  }
 }
 
 @keyframes hero-rise {
@@ -1054,17 +1066,20 @@ a:hover {
   }
 }
 
+/* Üst etiket: Plus Jakarta Sans, küçük, harf aralıklı, Warm Amber. */
 .hero-eyebrow {
   font-family: var(--font-body);
   font-size: var(--text-eyebrow);
   font-weight: var(--weight-semibold);
+  line-height: 1.4;
   letter-spacing: var(--tracking-eyebrow);
   text-transform: uppercase;
   color: var(--color-amber);
 }
 
+/* Sayfanın tek h1'i: Fraunces, akışkan ölçü, sıkı aralık. */
 .hero .hero-title {
-  margin-block-start: var(--space-2);
+  margin-block-start: var(--space-cta-block);
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 4.4vw, 3.8rem);
   font-weight: var(--weight-bold);
@@ -1074,8 +1089,9 @@ a:hover {
   hyphens: manual;
 }
 
-/* Tek vurgu kelimesi: Fraunces gerçek italiği + Warm Amber (koyu zeminde 8,8:1). */
+/* Tek vurgu kelimesi: Fraunces'in gerçek italiği + Warm Amber. */
 .hero .hero-title em {
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: var(--weight-semibold);
   color: var(--color-amber);
@@ -1083,18 +1099,18 @@ a:hover {
 
 .hero-lead {
   max-inline-size: 46ch;
-  margin-block-start: var(--space-2);
+  margin-block-start: var(--space-cta-block);
   font-size: var(--text-body);
   line-height: 1.55;
   color: var(--hero-ivory-90);
 }
 
-/* İkili CTA: dar ekranda sığmazsa düzenli biçimde alt satıra iner. */
+/* İkili aksiyon: yan yana; sığmadığında tam genişlikte alt alta iner. */
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-cta-block);
-  margin-block-start: var(--space-4);
+  margin-block-start: var(--space-3);
 }
 
 .hero-btn {
@@ -1113,12 +1129,15 @@ a:hover {
   text-align: center;
   text-decoration: none;
   transition: background-color var(--duration-base) var(--ease-standard),
-              border-color var(--duration-base) var(--ease-standard);
+              border-color var(--duration-base) var(--ease-standard),
+              transform var(--duration-fast) var(--ease-standard);
 }
 
-.hero-btn:focus-visible {
+/* Odak: koyu zeminde Warm Amber, 3px + 4px boşluk (design-dna focus). */
+.hero-btn:focus-visible,
+.hero-video-toggle:focus-visible {
   outline: 3px solid var(--focus-ring-dark);
-  outline-offset: 3px;
+  outline-offset: var(--space-half);
   border-radius: var(--radius-md);
 }
 
@@ -1128,30 +1147,65 @@ a:hover {
   color: var(--color-ivory);
 }
 
-.hero-btn--primary:hover {
-  background-color: var(--color-ember);
-  border-color: var(--color-ember);
-}
-
 .hero-btn--secondary {
   background-color: transparent;
   border-color: var(--hero-ivory-55);
   color: var(--color-ivory);
 }
 
-.hero-btn--secondary:hover {
-  background-color: var(--hero-ivory-12);
+/* Basılma geri bildirimi: dokunmatikte de çalışır. */
+.hero-btn:active {
+  transform: translateY(1px);
 }
 
-/* Atölye bilgi şeridi: ince üst çizgi + üç kısa, somut bilgi. */
+/* Hover yalnızca gerçekten hover yapabilen cihazlarda (dokunmatikte yapışmaz).
+   Burnt Ember (#D4621A) üzerinde ivory 3,44:1'dir; bu yüzden fare kullanılan
+   cihazlarda etiket WCAG "büyük metin" ölçüsündedir (≥18,66px kalın → 3:1 eşiği). */
+@media (hover: hover) {
+  .hero-btn {
+    font-size: 1.1875rem; /* 19px */
+    font-weight: var(--weight-bold);
+  }
+
+  .hero-btn:hover {
+    transform: translateY(-1px); /* design-dna: buton 1px kalkış */
+  }
+
+  .hero-btn:active {
+    transform: translateY(0);
+  }
+
+  .hero-btn--primary:hover {
+    background-color: var(--color-ember);
+    border-color: var(--color-ember);
+  }
+
+  .hero-btn--secondary:hover {
+    background-color: var(--hero-ivory-12);
+  }
+}
+
+/* Dar ekran (≤480px): iki buton sığıyorsa yan yana eşit genişlikte, sığmıyorsa
+   (ör. 320px) her biri tam genişlikte alt alta; hiçbir durumda taşma yok. */
+@media (max-width: 480px) {
+  .hero-btn {
+    padding-inline: var(--space-2);
+  }
+}
+
+/* Atölye bilgi şeridi: ince üst çizgi + üç kısa, somut bilgi (sayaç yok). */
 .hero-facts {
   display: grid;
-  gap: var(--space-1);
-  margin-block-start: var(--space-4);
-  padding-block-start: var(--space-3);
+  gap: var(--space-half);
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-cta-block);
   border-block-start: var(--border-width) solid var(--hero-ivory-22);
   font-size: var(--text-small);
-  line-height: 1.4;
+  line-height: 1.45;
+}
+
+.hero-fact {
+  max-inline-size: none;
 }
 
 .hero-fact__title {
@@ -1163,12 +1217,71 @@ a:hover {
   color: var(--hero-ivory-78);
 }
 
+/* Mobil (<768px): çok kısa ekranlarda (ör. 320×640) başlık baskının alt
+   kenarına gelebilir. Perdeyle aynı Espresso tonunda yumuşak bir gölge, açık
+   renkli baskı şekilleri üzerinde de harfleri okunur tutar (neon/parlama değil). */
+@media (max-width: 767px) {
+  .hero-eyebrow,
+  .hero .hero-title {
+    text-shadow: 0 1px 14px rgba(42, 26, 14, 0.6);
+  }
+}
+
 /* Mobilde tek satır: "Esnek Adet · Tekli ve toplu üretim" */
 .hero-fact__text::before {
   content: "· ";
 }
 
-/* Masaüstü sahnesi (≥768px): sol koyu alan metin, sağ ürün. */
+/* Video duraklatma düğmesi (WCAG 2.2.2): yalnızca video oynarken görünür,
+   sağ alt köşede, ürünün dışında küçük bir kontrol. */
+.hero-controls {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--space-3);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.hero-video-toggle {
+  display: none;
+  place-items: center;
+  inline-size: var(--touch-comfort);
+  block-size: var(--touch-comfort);
+  padding: 0;
+  border: var(--border-width) solid var(--hero-ivory-55);
+  border-radius: var(--radius-md);
+  background-color: var(--hero-ink-55);
+  color: var(--color-ivory);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color var(--duration-base) var(--ease-standard);
+}
+
+/* Duraklat simgesi: iki dikey çubuk. */
+.hero-video-toggle__icon {
+  inline-size: 12px;
+  block-size: 14px;
+  border-inline: 4px solid currentColor;
+}
+
+/* Oynat simgesi: sağa bakan üçgen. */
+.hero-video-toggle[data-state="paused"] .hero-video-toggle__icon {
+  inline-size: 0;
+  block-size: 0;
+  margin-inline-start: 3px;
+  border-inline-end: 0;
+  border-inline-start: 12px solid currentColor;
+  border-block: 7px solid transparent;
+}
+
+@media (hover: hover) {
+  .hero-video-toggle:hover {
+    background-color: var(--hero-ink-94);
+  }
+}
+
+/* Masaüstü sahnesi (≥768px): sol koyu alanda metin, sağda ürün. */
 @media (min-width: 768px) {
   .hero {
     min-block-size: clamp(580px, calc(100svh - 72px), 840px);
@@ -1183,13 +1296,17 @@ a:hover {
     display: block;
   }
 
-  .hero-video.is-playing {
+  .hero-video.is-active {
     opacity: 1;
   }
 
   /* Video yok/hatalı (script.js hidden verir): katman tamamen kalkar. */
   .hero-video[hidden] {
     display: none;
+  }
+
+  .hero-video-toggle:not([hidden]) {
+    display: grid;
   }
 
   .hero-scrim {
@@ -1200,6 +1317,7 @@ a:hover {
       rgba(42, 26, 14, 0) 100%);
   }
 
+  /* İçerik bloğu sol yarıda dikey ortalanır. */
   .hero-inner {
     justify-content: center;
     padding-block: var(--space-8);
@@ -1210,26 +1328,38 @@ a:hover {
     max-inline-size: min(540px, 58vw);
   }
 
+  .hero .hero-title,
+  .hero-lead {
+    margin-block-start: var(--space-2);
+  }
+
   .hero-lead {
     font-size: var(--text-lead);
+  }
+
+  .hero-actions {
+    margin-block-start: var(--space-4);
+  }
+
+  .hero-btn {
+    flex: 0 0 auto;
   }
 
   .hero-facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-3);
+    margin-block-start: var(--space-4);
+    padding-block-start: var(--space-3);
   }
 
   .hero-fact {
     display: grid;
+    align-content: start;
     gap: var(--space-half);
   }
 
   .hero-fact__text::before {
     content: none;
-  }
-
-  .hero-btn {
-    flex: 0 0 auto;
   }
 }
 
@@ -1256,14 +1386,23 @@ a:hover {
     transition: none;
   }
 
-  /* Hero: giriş hareketi yok, V01 videosu hiç gösterilmez. */
+  /* Hero (İstem 04): tüm geçiş ve animasyonlar kapalı; V01 videosu ve
+     duraklatma düğmesi hiç gösterilmez, H01/H02 fotoğrafı kalır. */
   .hero-content,
-  .hero-btn {
+  .hero-btn,
+  .hero-video,
+  .hero-video-toggle {
     animation: none;
     transition: none;
   }
 
-  .hero-video {
+  .hero-btn:hover,
+  .hero-btn:active {
+    transform: none;
+  }
+
+  .hero-video,
+  .hero-video-toggle {
     display: none !important;
   }
 }

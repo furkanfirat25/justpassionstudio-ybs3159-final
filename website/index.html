@@ -82,15 +82,16 @@
   </div>
 
   <main id="icerik">
-    <!-- HERO (İstem 04) · Katmanlar: fotoğraf (H01/H02) → video (V01, yalnızca ≥768px) → sıcak espresso perde → içerik. Sayfanın tek h1'i buradadır. -->
+    <!-- HERO (İstem 04) · Katmanlar: fotoğraf (H01 masaüstü / H02 mobil) → video (V01, yalnızca ≥768px) → sıcak espresso perde → içerik → video duraklatma düğmesi. Sayfanın tek h1'i buradadır. -->
     <section class="hero" aria-labelledby="hero-heading">
       <div class="hero-media">
+        <!-- H01 / H02: art direction. Fotoğraf LCP öğesidir: eager + fetchpriority="high". -->
         <picture>
           <source media="(max-width: 767px)" srcset="assets/images/hero-mobile.webp" width="1080" height="1920">
           <img class="hero-image" src="assets/images/hero-desktop.webp" alt="JustPassionStudio atölye tezgâhında koyu espresso pamuk sweatshirt üzerinde DTF baskı, transfer filmi ve renk kartelaları" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async">
         </picture>
-        <!-- V01: kademeli iyileştirme. Görünürlük ve oynatma kararı script.js'tedir (dosya yoksa/hata verirse/hareket azaltılmışsa gizlenir). -->
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/images/hero-desktop.webp" aria-hidden="true">
+        <!-- V01: kademeli iyileştirme. Oynatma kararı script.js'tedir: yalnızca ≥768px ve hareket azaltma kapalıyken oynar; dosya yoksa ya da hata verirse gizlenir, fotoğraf kalır. -->
+        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/images/hero-desktop.webp" aria-hidden="true" width="1280" height="720">
           <source src="assets/video/hero-atelier.mp4" type="video/mp4">
         </video>
         <div class="hero-scrim" aria-hidden="true"></div>
@@ -105,12 +106,20 @@
             <a class="hero-btn hero-btn--primary" href="teklif.html">Teklif Al</a>
             <a class="hero-btn hero-btn--secondary" href="urunler.html">Ürünleri İncele</a>
           </div>
-          <ul class="hero-facts" role="list">
+          <ul class="hero-facts" role="list" aria-label="Atölye bilgileri">
             <li class="hero-fact"><strong class="hero-fact__title">Esnek Adet</strong> <span class="hero-fact__text">Tekli ve toplu üretim</span></li>
             <li class="hero-fact"><strong class="hero-fact__title">3 Baskı Tekniği</strong> <span class="hero-fact__text">DTG, DTF ve özel nakış</span></li>
             <li class="hero-fact"><strong class="hero-fact__title">Hızlı Teslimat</strong> <span class="hero-fact__text">Bandırma atölye &amp; Türkiye kargo</span></li>
           </ul>
         </div>
+      </div>
+
+      <!-- Döngülü video için duraklat/oynat (WCAG 2.2.2). Yalnızca video gerçekten oynarken script.js görünür yapar. -->
+      <div class="container hero-controls">
+        <button class="hero-video-toggle" type="button" data-state="playing" hidden>
+          <span class="hero-video-toggle__icon" aria-hidden="true"></span>
+          <span class="hero-video-toggle__label sr-only">Arka plan videosunu duraklat</span>
+        </button>
       </div>
     </section>
 

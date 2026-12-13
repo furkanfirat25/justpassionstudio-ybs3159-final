@@ -156,20 +156,29 @@
 
   /* -----------------------------------------------------------------------
      3. HERO VİDEOSU (İstem 04 · V01)
-     Video yalnızca ≥768px'te ve "hareketi azalt" kapalıyken oynar; gerçekten
-     oynamaya başlayınca .is-playing ile fotoğrafın üstünde belirir.
-     Dosya yoksa ya da hata verirse video kalıcı olarak gizlenir; ziyaretçi
-     H01/H02 fotoğrafını görür. Mobilde <source> videodan ayrılır, böylece
-     dosya hiç indirilmez.
+     Kademeli iyileştirme: ziyaretçi her durumda H01/H02 fotoğrafını görür;
+     video yalnızca şu koşulların hepsi sağlanınca üstüne gelir:
+       - ekran ≥768px (mobilde video oynatılmaz, <source> ayrılır, indirilmez),
+       - "hareketi azalt" kapalı,
+       - dosya var ve hatasız yükleniyor,
+       - hero ekranda (ekran dışındayken pil ve veri için durur),
+       - ziyaretçi duraklatmamış (WCAG 2.2.2 duraklat/oynat düğmesi).
+     Video ancak gerçekten oynamaya başlayınca .is-active alır; bu sayede
+     yükleme sırasında boş ya da kırık bir kare hiç görünmez.
      ----------------------------------------------------------------------- */
   function initHeroVideo() {
     var video = document.querySelector(".hero-video");
     if (!video) return;
 
+    var hero = video.closest(".hero");
     var source = video.querySelector("source");
+    var toggle = hero ? hero.querySelector(".hero-video-toggle") : null;
+    var toggleLabel = toggle ? toggle.querySelector(".hero-video-toggle__label") : null;
     var wide = window.matchMedia("(min-width: 768px)");
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     var failed = !source;
+    var userPaused = false;
+    var inView = true;
 
     // Oynatma kararını autoplay özniteliği değil bu modül verir.
     video.autoplay = false;
@@ -179,20 +188,39 @@
       return !failed && wide.matches && !reducedMotion.matches;
     }
 
-    function stop() {
-      video.classList.remove("is-playing");
+    // Düğme durumu: "hidden" (video yok), "playing" (duraklat), "paused" (oynat).
+    function setToggle(state) {
+      if (!toggle) return;
+      toggle.hidden = state === "hidden";
+      if (state === "hidden") return;
+      toggle.setAttribute("data-state", state);
+      if (toggleLabel) {
+        toggleLabel.textContent = state === "paused"
+          ? "Arka plan videosunu oynat"
+          : "Arka plan videosunu duraklat";
+      }
+    }
+
+    function pause() {
       if (!video.paused) video.pause();
+    }
+
+    // Video katmanını tamamen kaldırır (fotoğraf görünür kalır).
+    function deactivate() {
+      pause();
+      video.classList.remove("is-active");
+      setToggle("hidden");
     }
 
     function fail() {
       failed = true;
-      stop();
+      deactivate();
       video.hidden = true;
     }
 
     function sync() {
       if (!allowed()) {
-        stop();
+        deactivate();
         // Henüz yüklenmediyse kaynağı ayır: mobilde ve hareket azaltmada indirme olmaz.
         if (source && source.parentNode === video && video.readyState === 0) {
           video.removeChild(source);
@@ -206,19 +234,52 @@
         video.load();
       }
 
+      if (userPaused || !inView) {
+        pause();
+        if (userPaused) setToggle("paused");
+        return;
+      }
+
       var attempt = video.play();
       if (attempt && typeof attempt.catch === "function") {
         // Tarayıcı oynatmayı reddederse (ör. güç tasarrufu) fotoğraf kalır.
-        attempt.catch(stop);
+        attempt.catch(function () {
+          if (video.paused) deactivate();
+        });
       }
     }
 
     if (source) source.addEventListener("error", fail);
     video.addEventListener("error", fail);
+
     video.addEventListener("playing", function () {
-      if (allowed()) video.classList.add("is-playing");
-      else stop();
+      if (!allowed()) {
+        deactivate();
+        return;
+      }
+      video.classList.add("is-active");
+      setToggle("playing");
     });
+
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        userPaused = !video.paused;
+        if (userPaused) {
+          pause();
+          setToggle("paused");
+        } else {
+          sync();
+        }
+      });
+    }
+
+    // Hero ekran dışındayken video durur, geri gelince devam eder.
+    if (hero && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[entries.length - 1].isIntersecting;
+        sync();
+      }).observe(hero);
+    }
 
     wide.addEventListener("change", sync);
     reducedMotion.addEventListener("change", sync);
