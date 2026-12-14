@@ -20,6 +20,7 @@
   <!-- JavaScript çalışıyorsa <html>'e "js" sınıfı eklenir; mobil menü bu sınıfı kullanır. -->
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/script.js" defer></script>
+  <script src="js/rail-gallery.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
@@ -120,6 +121,91 @@
           <span class="hero-video-toggle__icon" aria-hidden="true"></span>
           <span class="hero-video-toggle__label sr-only">Arka plan videosunu duraklat</span>
         </button>
+      </div>
+    </section>
+
+    <!-- KIYAFET ASKISI GALERİSİ (İstem 05) · Ürün listesi tek veri kaynağıdır:
+         JavaScript yoksa sade bir liste olarak görünür; varsa js/rail-gallery.js
+         bu listeyi okuyup etkileşimli askıya dönüştürür (modal document.body altına eklenir). -->
+    <section class="section rail-section" id="kaliplar" aria-labelledby="rail-heading" data-rail>
+      <div class="container rail-header">
+        <p class="eyebrow">DOĞAL PAMUK · XS – 3XL</p>
+        <h2 id="rail-heading">Kalıbını seç, tasarımını özgürce uygula.</h2>
+      </div>
+
+      <ol class="container rail-list" role="list" data-rail-list>
+        <li class="rail-item" data-front="assets/images/rail/polo-yaka-on.webp" data-back="assets/images/rail/polo-yaka-arka.webp" data-tag="%95 Pamuk">
+          <img class="rail-item__img" src="assets/images/rail/polo-yaka-on.webp" width="1040" height="1560" alt="Polo Yaka Tişört, önden görünüm" loading="lazy" decoding="async">
+          <h3 class="rail-item__name">Polo Yaka Tişört</h3>
+          <p class="rail-item__desc">Nefes alan dokusu ve formunu uzun süre koruyan yapısıyla günlük ve düzenli kullanıma uygun zamansız kalıp.</p>
+          <ul class="rail-item__details" role="list">
+            <li>%95 Pamuk · %5 Polyester</li>
+            <li>XS – 3XL</li>
+            <li>DTG · DTF · Özel Nakış</li>
+          </ul>
+        </li>
+        <li class="rail-item" data-front="assets/images/rail/regular-tisort-on.webp" data-back="assets/images/rail/regular-tisort-arka.webp" data-tag="%100 Pamuk">
+          <img class="rail-item__img" src="assets/images/rail/regular-tisort-on.webp" width="1040" height="1560" alt="Regular Fit Tişört, önden görünüm" loading="lazy" decoding="async">
+          <h3 class="rail-item__name">Regular Fit Tişört</h3>
+          <p class="rail-item__desc">Ne dar ne bol; her vücut tipine dengeli oturan, doğal ve yumuşak dokulu temel tişört kalıbı.</p>
+          <ul class="rail-item__details" role="list">
+            <li>%100 Pamuk</li>
+            <li>XS – 3XL</li>
+            <li>DTG · DTF · Özel Nakış</li>
+          </ul>
+        </li>
+        <li class="rail-item" data-front="assets/images/rail/oversize-tisort-on.webp" data-back="assets/images/rail/oversize-tisort-arka.webp" data-tag="%100 Pamuk">
+          <img class="rail-item__img" src="assets/images/rail/oversize-tisort-on.webp" width="1040" height="1560" alt="Oversize Tişört, önden görünüm" loading="lazy" decoding="async">
+          <h3 class="rail-item__name">Oversize Tişört</h3>
+          <p class="rail-item__desc">Düşük omuzlu, ferah ve modern kesimiyle tasarımını özgürce öne çıkaran doğal pamuk kalıp.</p>
+          <ul class="rail-item__details" role="list">
+            <li>%100 Pamuk</li>
+            <li>XS – 3XL</li>
+            <li>DTG · DTF · Özel Nakış</li>
+          </ul>
+        </li>
+        <li class="rail-item" data-front="assets/images/rail/sweatshirt-on.webp" data-back="assets/images/rail/sweatshirt-arka.webp" data-tag="%100 Pamuk">
+          <img class="rail-item__img" src="assets/images/rail/sweatshirt-on.webp" width="1040" height="1560" alt="Sweatshirt, önden görünüm" loading="lazy" decoding="async">
+          <h3 class="rail-item__name">Sweatshirt</h3>
+          <p class="rail-item__desc">Bisiklet yakalı, dört mevsim kullanıma uygun, cilde dost ve uzun ömürlü pamuk sweatshirt.</p>
+          <ul class="rail-item__details" role="list">
+            <li>%100 Pamuk</li>
+            <li>XS – 3XL</li>
+            <li>DTG · DTF · Özel Nakış</li>
+          </ul>
+        </li>
+        <li class="rail-item" data-front="assets/images/rail/hoodie-on.webp" data-back="assets/images/rail/hoodie-arka.webp" data-tag="%100 Pamuk">
+          <img class="rail-item__img" src="assets/images/rail/hoodie-on.webp" width="1040" height="1560" alt="Hoodie, önden görünüm" loading="lazy" decoding="async">
+          <h3 class="rail-item__name">Hoodie</h3>
+          <p class="rail-item__desc">Kanguru cepli ve kapüşonlu, doğal pamuktan üretilmiş konforlu ve zamansız kesim.</p>
+          <ul class="rail-item__details" role="list">
+            <li>%100 Pamuk</li>
+            <li>XS – 3XL</li>
+            <li>DTG · DTF · Özel Nakış</li>
+          </ul>
+        </li>
+        <li class="rail-item" data-front="assets/images/rail/fermuarli-hoodie-on.webp" data-back="assets/images/rail/fermuarli-hoodie-arka.webp" data-tag="%100 Pamuk">
+          <img class="rail-item__img" src="assets/images/rail/fermuarli-hoodie-on.webp" width="1040" height="1560" alt="Fermuarlı Hoodie, önden görünüm" loading="lazy" decoding="async">
+          <h3 class="rail-item__name">Fermuarlı Hoodie</h3>
+          <p class="rail-item__desc">Katmanlı giyime uygun, pratik ön fermuarlı ve tamamen doğal pamuktan üretilen kapüşonlu kalıp.</p>
+          <ul class="rail-item__details" role="list">
+            <li>%100 Pamuk</li>
+            <li>XS – 3XL</li>
+            <li>DTG · DTF · Özel Nakış</li>
+          </ul>
+        </li>
+      </ol>
+
+      <!-- Etkileşimli askı sahnesi: içi rail-gallery.js tarafından doldurulur. -->
+      <div class="rail-stage" data-rail-stage hidden></div>
+      <div class="rail-dots" data-rail-dots hidden></div>
+
+      <div class="container rail-footer">
+        <div class="rail-caption" id="rail-caption" aria-live="polite" data-rail-caption>
+          <p class="rail-caption__title" data-default="Tüm kalıplarımızda XS'den 3XL'a kadar beden seçenekleriyle DTG, DTF ve özel nakış uygulaması yapıyoruz.">Tüm kalıplarımızda XS'den 3XL'a kadar beden seçenekleriyle DTG, DTF ve özel nakış uygulaması yapıyoruz.</p>
+          <p class="rail-caption__desc" hidden></p>
+        </div>
+        <a class="btn" href="teklif.html">Teklif Al</a>
       </div>
     </section>
 

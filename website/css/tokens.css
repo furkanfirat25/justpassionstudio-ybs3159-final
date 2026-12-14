@@ -129,4 +129,25 @@
   --text-icon: 1.5rem;               /* 24px · ≡ ve × */
   --marker-width: 3px;               /* aktif sayfa dikey çizgisi */
   --backdrop-color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+
+  /* ---------------------------------------------------------------------
+     7) KIYAFET ASKISI GALERİSİ (İstem 05) — yeni renk yoktur
+     Metal ray, ahşap askı, gölge ve ışık tonları onaylı paletten
+     color-mix() ile türetilir. Saf siyah / saf beyaz kullanılmaz.
+     --------------------------------------------------------------------- */
+  --rail-metal: color-mix(in srgb, var(--color-sand) 55%, var(--color-ink));
+  --rail-metal-light: color-mix(in srgb, var(--color-sand) 60%, var(--color-cream));
+  --rail-metal-dark: color-mix(in srgb, var(--color-sand) 25%, var(--color-ink));
+  --rail-wood-light: color-mix(in srgb, var(--color-amber) 60%, var(--color-terracotta));
+  --rail-wood: color-mix(in srgb, var(--color-terracotta) 72%, var(--color-ink));
+  --rail-wood-dark: color-mix(in srgb, var(--color-terracotta) 40%, var(--color-ink));
+  --rail-shadow-color: var(--color-ink);
+  --rail-highlight: var(--color-cream);
+  --rail-soft-shadow: 0 2px 6px color-mix(in srgb, var(--color-ink) 18%, transparent);
+  --rail-photo-shadow: 6px 12px 8px color-mix(in srgb, var(--color-ink) 22%, transparent);
+  --rail-scrim: rgba(254, 243, 226, 0.94); /* Warm Ivory %94 · modal perdesi */
+  --rail-tag-size: 0.6875rem;        /* 11px · askı etiketi */
+  --rail-dot: 0.5rem;                /* 8px · carousel noktası */
+  --rail-dot-active: 1.5rem;         /* 24px · aktif nokta */
+  --rail-modal-z: 90;                /* header (50) ve mobil menü (70) üstünde */
 }

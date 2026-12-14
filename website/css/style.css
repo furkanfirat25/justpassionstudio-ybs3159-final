@@ -13,6 +13,7 @@
      7. Temel buton ve bağlantı dili
      8. Sayfa iskeleti yardımcıları (sayfa başlığı, yer tutucu)
      8b. Ana sayfa hero (İstem 04) — kendi 768px kırılımıyla
+     8c. Kıyafet askısı galerisi (İstem 05)
      9. Hareket azaltma tercihi
    Kural: Renk, font, boşluk ve radius değerleri YALNIZCA tokens.css'ten gelir.
    Kırılım noktaları (CSS değişkeni medya sorgusunda kullanılamadığı için
@@ -1363,6 +1364,636 @@ a:hover {
   }
 }
 
+/* 8c. KIYAFET ASKISI GALERİSİ (İstem 05) --------------------------------- */
+/* Hero'nun hemen altındaki etkileşimli askı. Konum, sallanma ve dönme
+   değerlerini js/rail-gallery.js her karede inline transform ile yazar;
+   burada yalnızca katman yapısı ve görünüm tanımlanır. JavaScript yoksa
+   .rail-list sade bir ürün listesi olarak görünür. */
+.rail-section {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip; /* askı ve carousel hiçbir genişlikte yatay taşma yaratmaz */
+}
+
+.rail-header {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.rail-header h2 {
+  font-size: var(--text-h2);
+  max-inline-size: 22ch;
+}
+
+/* — JavaScript yokken: sade liste — */
+.rail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--grid-gap);
+  margin-block-start: var(--space-6);
+  padding-block: 0;
+}
+
+.rail-item {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+}
+
+.rail-item__img {
+  inline-size: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: contain;
+}
+
+.rail-item__name {
+  font-size: var(--text-h4);
+}
+
+.rail-item__desc {
+  font-size: var(--text-small);
+}
+
+.rail-item__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+}
+
+.rail-item__details li,
+.rail-modal__details li {
+  padding: var(--space-half) var(--space-1);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+/* JavaScript açıksa liste gizlenir, sahne görünür. */
+.js .rail-list {
+  display: none;
+}
+
+/* — Sahne ve ray — */
+.rail-stage {
+  position: relative;
+  inline-size: 100%;
+  margin-block-start: var(--space-4);
+  touch-action: pan-y; /* dikey sayfa kaydırması serbest, yatay hareket askıya */
+  user-select: none;
+  -webkit-user-select: none;
+  overflow-x: clip;
+}
+
+.rail-stage[hidden],
+.rail-dots[hidden] {
+  display: none;
+}
+
+.rail-defs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+}
+
+.rail-bar {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Rayın altındaki yumuşak gölge */
+.rail-bar__shadow {
+  position: absolute;
+  inset-inline: var(--space-2);
+  block-size: var(--space-1);
+  border-radius: var(--radius-lg);
+  background-color: var(--rail-shadow-color);
+  opacity: 0.1;
+  filter: blur(5px);
+}
+
+/* Fırçalanmış metal boru */
+.rail-bar__tube {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    to bottom,
+    var(--rail-metal-light) 0%,
+    var(--rail-highlight) 18%,
+    var(--rail-metal-light) 38%,
+    var(--rail-metal) 64%,
+    var(--rail-metal-dark) 100%
+  );
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--color-ink) 18%, transparent);
+}
+
+.rail-bar__tube::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.35;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 2px,
+    color-mix(in srgb, var(--rail-highlight) 45%, transparent) 2px 3px,
+    transparent 3px 7px
+  );
+}
+
+/* Rayın iki ucundaki duvar bağlantıları */
+.rail-bar__mount {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: var(--space-2);
+  block-size: 1.75rem;
+  border-radius: var(--radius-sm);
+  transform: translateY(-50%);
+  background: linear-gradient(to right, var(--rail-metal-light), var(--rail-metal) 55%, var(--rail-metal-dark));
+  box-shadow: var(--rail-soft-shadow);
+}
+
+.rail-bar__mount--start {
+  inset-inline-start: var(--space-1);
+}
+
+.rail-bar__mount--end {
+  inset-inline-end: var(--space-1);
+}
+
+/* — Askıdaki her ürün: tek bir buton — */
+.rail-slot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rail-slot:focus-visible {
+  outline-offset: var(--space-1);
+}
+
+.rail-slot.is-lifted {
+  visibility: hidden;
+}
+
+.rail-swing,
+.rail-turn,
+.rail-face,
+.rail-drape {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.rail-turn {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.rail-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rail-drape {
+  transform-origin: top center;
+  transform: skewX(var(--drape, 0deg));
+}
+
+.rail-photo {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  object-position: top center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Askıdaki fotoğraf: yan açıdayken koyulaşır (Lambert ışığı, --lit JS'ten)
+   ve kendi siluetiyle duvara yumuşak gölge düşürür. */
+.rail-drape .rail-photo {
+  filter: brightness(var(--lit, 0.8)) drop-shadow(var(--rail-photo-shadow));
+}
+
+.rail-hanger {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Askı SVG'sinin renkleri: CSS değişkenleri SVG stop'larına sınıfla aktarılır. */
+.rail-stop--wood-light { stop-color: var(--rail-wood-light); }
+.rail-stop--wood { stop-color: var(--rail-wood); }
+.rail-stop--wood-dark { stop-color: var(--rail-wood-dark); }
+.rail-stop--metal-light { stop-color: var(--rail-metal-light); }
+.rail-stop--metal-hi { stop-color: var(--rail-highlight); }
+.rail-stop--metal { stop-color: var(--rail-metal); }
+.rail-stop--metal-dark { stop-color: var(--rail-metal-dark); }
+.rail-stop--grain-0 { stop-color: var(--rail-shadow-color); stop-opacity: 0; }
+.rail-stop--grain-1 { stop-color: var(--rail-shadow-color); stop-opacity: 0.16; }
+.rail-stop--grain-2 { stop-color: var(--rail-highlight); stop-opacity: 0.1; }
+.rail-hanger__shadow { stroke: var(--rail-shadow-color); stroke-opacity: 0.25; }
+.rail-hanger__hi { stroke: var(--rail-highlight); stroke-opacity: 0.35; }
+.rail-hanger__hook-hi { stroke: var(--rail-highlight); stroke-opacity: 0.6; }
+.rail-hanger__hook-tip { fill: var(--rail-shadow-color); fill-opacity: 0.4; }
+.rail-hanger__hook-shine { fill: var(--rail-highlight); fill-opacity: 0.5; }
+
+/* Askı etiketi (hang-tag) */
+.rail-tag {
+  position: absolute;
+  inset-inline-start: 50%;
+  display: block;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.rail-tag__string {
+  display: block;
+  inline-size: var(--border-width);
+  block-size: 0.875rem;
+  margin-inline-start: 3px;
+  background-color: color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+
+.rail-tag__label {
+  position: relative;
+  display: block;
+  transform: translateX(-50%);
+  margin-inline-start: 3px;
+  padding: var(--space-1) var(--space-1) var(--space-half);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  box-shadow: var(--rail-soft-shadow);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: var(--rail-tag-size);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.rail-tag__label::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 50%;
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background-color: color-mix(in srgb, var(--color-ink) 30%, transparent);
+}
+
+/* — Carousel noktaları (dar ekran) — */
+.rail-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-half);
+  margin-block-start: var(--space-1);
+}
+
+/* Görünen nokta küçük, dokunma alanı 44px. */
+.rail-dot {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--touch-min);
+  min-block-size: var(--touch-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.rail-dot::before {
+  content: "";
+  display: block;
+  inline-size: var(--rail-dot);
+  block-size: var(--rail-dot);
+  border-radius: var(--radius-sm);
+  background-color: color-mix(in srgb, var(--color-ink) 25%, transparent);
+  transition: inline-size var(--duration-slow) var(--ease-standard),
+              background-color var(--duration-slow) var(--ease-standard);
+}
+
+.rail-dot[aria-current="true"]::before {
+  inline-size: var(--rail-dot-active);
+  background-color: var(--color-ink);
+}
+
+@media (hover: hover) {
+  .rail-dot:hover::before {
+    background-color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  }
+
+  .rail-dot[aria-current="true"]:hover::before {
+    background-color: var(--color-ink);
+  }
+}
+
+/* — Açıklama ve CTA — */
+.rail-footer {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+  text-align: center;
+}
+
+.rail-caption {
+  min-block-size: 5.5rem;
+  max-inline-size: 46ch;
+}
+
+.rail-caption__title {
+  font-family: var(--font-body);
+  font-weight: var(--weight-medium);
+}
+
+.rail-caption.has-item .rail-caption__title {
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+}
+
+.rail-caption__desc {
+  margin-block-start: var(--space-1);
+  font-size: var(--text-small);
+  color: color-mix(in srgb, var(--color-ink) 78%, var(--color-ivory));
+}
+
+.rail-caption.is-changing > * {
+  animation: rail-fade var(--duration-slow) var(--ease-standard);
+}
+
+@keyframes rail-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* — Detay penceresi (modal) · document.body altına eklenir — */
+.rail-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--rail-modal-z);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: var(--space-3) var(--gutter);
+  color: var(--text-main);
+}
+
+/* Sıcak, yarı saydam krem perde (backdrop-filter yok). */
+.rail-modal__scrim {
+  position: fixed;
+  inset: 0;
+  background-color: var(--rail-scrim);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-standard);
+}
+
+.rail-modal.is-shown .rail-modal__scrim {
+  opacity: 1;
+}
+
+.rail-modal__close {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--touch-min);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-standard),
+              border-color var(--duration-base) var(--ease-standard);
+}
+
+.rail-modal.is-shown .rail-modal__close {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .rail-modal__close:hover {
+    border-color: var(--border-strong);
+  }
+}
+
+.rail-modal__close svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.rail-modal__layout {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: var(--space-4);
+  inline-size: 100%;
+  max-inline-size: 64rem;
+  padding-block-start: var(--space-6);
+}
+
+/* Büyük askı: ürün ve ip */
+.rail-modal__figure {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  block-size: min(56vh, 35rem);
+  max-inline-size: 100%;
+  margin-inline: auto;
+  transform-origin: top center;
+}
+
+.rail-modal__cord {
+  position: absolute;
+  inset-inline-start: 50%;
+  inline-size: 3px;
+  block-size: 40vh;
+  border-radius: var(--radius-sm);
+  transform: translate(-50%, -100%);
+  background: linear-gradient(to right, var(--rail-metal-light), var(--rail-metal), var(--rail-metal-dark));
+}
+
+.rail-modal__spin-area {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.rail-modal__spin-area.is-dragging {
+  cursor: grabbing;
+}
+
+.rail-modal__spin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.rail-modal__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rail-modal__face--back {
+  transform: rotateY(180deg);
+}
+
+.rail-modal__info {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(var(--space-1));
+  transition: opacity 500ms var(--ease-standard) 150ms,
+              transform 500ms var(--ease-standard) 150ms;
+}
+
+.rail-modal.is-shown .rail-modal__info {
+  opacity: 1;
+  transform: none;
+}
+
+.rail-modal__count {
+  font-family: var(--font-body);
+  font-size: var(--text-eyebrow);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--text-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.rail-modal__title {
+  font-size: var(--text-h3);
+  line-height: var(--leading-snug);
+}
+
+.rail-modal__desc {
+  max-inline-size: 42ch;
+}
+
+.rail-modal__details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0;
+  font-size: var(--text-small);
+}
+
+.rail-modal__note {
+  font-size: var(--text-small);
+  color: color-mix(in srgb, var(--color-ink) 78%, var(--color-ivory));
+}
+
+.rail-modal__sides {
+  display: inline-flex;
+  gap: var(--space-3);
+  margin-block-start: var(--space-1);
+}
+
+.rail-modal__side {
+  position: relative;
+  min-block-size: var(--touch-min);
+  padding: var(--space-1) var(--space-half);
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--color-ink) 70%, var(--color-ivory));
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease-standard);
+}
+
+.rail-modal__side::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--space-half);
+  block-size: 2px;
+  background-color: var(--action-bg);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 300ms var(--ease-standard);
+}
+
+.rail-modal__side[aria-pressed="true"] {
+  color: var(--text-main);
+}
+
+.rail-modal__side[aria-pressed="true"]::after {
+  transform: scaleX(1);
+}
+
+@media (hover: hover) {
+  .rail-modal__side:hover {
+    color: var(--text-main);
+  }
+}
+
+@media (min-width: 768px) {
+  .rail-modal__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    gap: var(--space-8);
+  }
+
+  .rail-modal__info {
+    justify-items: start;
+    text-align: start;
+  }
+
+  .rail-modal__details {
+    justify-content: flex-start;
+  }
+}
+
+/* Kısa ekranlarda (yatay telefon) figür küçülür, metin sığar. */
+@media (max-height: 560px) {
+  .rail-modal__figure {
+    block-size: 70vh;
+  }
+}
+
 /* 9. HAREKET AZALTMA ------------------------------------------------------ */
 /* Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse tüm geçişler
    neredeyse sıfıra iner; içerik hiçbir zaman gizli kalmaz. */
@@ -1404,5 +2035,26 @@ a:hover {
   .hero-video,
   .hero-video-toggle {
     display: none !important;
+  }
+
+  /* Kıyafet askısı (İstem 05): sallanma, yay ve 3D geçişler kapalı;
+     JavaScript de bu tercihte konumları anında yazar. */
+  .rail-caption.is-changing > *,
+  .rail-modal__scrim,
+  .rail-modal__close,
+  .rail-modal__info,
+  .rail-modal__side,
+  .rail-modal__side::after,
+  .rail-dot::before {
+    animation: none;
+    transition: none;
+  }
+
+  .rail-modal__info {
+    transform: none;
+  }
+
+  .rail-turn {
+    will-change: auto;
   }
 }

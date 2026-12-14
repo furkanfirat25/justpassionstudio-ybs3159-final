@@ -445,3 +445,85 @@ KABUL KRİTERLERİ
 - İstem 02 sticky header ve İstem 03 mobil menü paneli sıfır regresyonla çalışmaya devam ediyor.
 
 **Sonuç notu:** [Claude çalıştırdıktan sonra tam olarak istedigimi verdi ayrıca sadece her okısmında iyileştirmelere gerek duyabilirim 05ten sonra bakacağım]
+
+## İSTEM 05 — İnteraktif Kıyafet Askısı Galerisi (ClothingRailHero Uyarlaması)
+**Parça:** Web sitesi / Front-end (`website/index.html`, `website/css/style.css`, `website/js/rail-gallery.js`)
+**Araç:** Claude Code
+**Tarih:** 14.12.2026
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio (Bandırma merkezli butik DTG, DTF ve özel nakış atölyesi) web sitesinin tasarım sistemi (`tokens.css`, `design-dna.json`), sticky header (İstem 02), mobil menü (İstem 03) ve tam ekran sinematik Hero bölümü (İstem 04) tamamlandı.
+
+Şimdi ana sayfada (`website/index.html`) Hero bölümünün hemen altına, `docs/ref-clothing-rail.tsx` dosyasındaki 21st.dev `ClothingRailHero` bileşenini referans alarak atölyenin 6 temel kalıbını sergileyen interaktif kıyafet askısı galerisini ekleyeceğiz.
+
+12 adet şeffaf arka planlı (cut-out) ön ve arka ürün görseli `website/assets/images/rail/` klasöründe hazır:
+- `polo-yaka-on.png` / `polo-yaka-arka.png`
+- `regular-tisort-on.png` / `regular-tisort-arka.png`
+- `oversize-tisort-on.png` / `oversize-tisort-arka.png`
+- `sweatshirt-on.png` / `sweatshirt-arka.png`
+- `hoodie-on.png` / `hoodie-arka.png`
+- `fermuarli-hoodie-on.png` / `fermuarli-hoodie-arka.png`
+
+O - OBJECTIVE / AMAÇ
+1) Saf HTML5 + CSS + Vanilla JS Tercümesi (`docs/ref-clothing-rail.tsx` → Yerel Mimari):
+   - React, TypeScript, Tailwind CSS, shadcn veya herhangi bir npm paketi / harici CDN KESİNLİKLE KURMA.
+   - Referans bileşendeki tüm görsel ve fizik deneyimini saf HTML5, `website/css/style.css` ve yeni bir izole modül olan `website/js/rail-gallery.js` ile sıfırdan yaz (`website/index.html` içinde `<script src="js/rail-gallery.js" defer></script>` olarak çağır).
+   - Görseller `.png` formatındaysa şeffaflığını koruyarak `.webp` sürümüne optimize edebilirsin (araç yoksa doğrudan `.png` dosyalarını kullan; kırık link bırakma).
+
+2) Fizik Motoru, Askı ve Etkileşim Kuralları:
+   - Yatay metal askı rayı ve tüm ürünlerde ortak ahşap askı (`hanger="wood"`) çizimini koru; `sideImage` kullanma (askıda dinlenirken ön fotoğraf otomatik yan açıda dursun).
+   - Masaüstünde fareyle askı boyunca gezerken yay fiziğiyle (spring physics) kıyafetlerin sallanması, yan görünümden öne dönmesi ve sürüklenince yanındaki askıları fiziksel olarak itmesi çalışsın.
+   - Mobilde / dar ekranlarda otomatik olarak kaydırılabilir carousel moduna ve alt nokta (indicator) butonlarına geçsin; yatay taşma olmasın.
+   - Bir kıyafete tıklandığında erişilebilir detay penceresi (modal) açılsın:
+     * Ürün sürüklenerek veya **Ön / Arka** butonlarıyla 3D dönsün (`image` ↔ `backImage` sorunsuz geçiş yapsın).
+     * ESC tuşu, kapatma butonu (**Kapat**) ve arka plan tıklamasıyla kapansın; focus trap ve kapanınca odağın eski askıya dönmesi sağlansın.
+     * Modal etiketleri tamamen Türkçe olsun: `Ön`, `Arka`, `Kapat`, `Göster`.
+   - `@media (prefers-reduced-motion: reduce)` aktifken tüm sallanma, yay ve 3D geçiş animasyonları kapansın.
+
+3) Marka Dili, Sade İçerik ve 6 Ürünlük Veri Seti:
+   - `demo.tsx` içindeki harici `cdn.21st.dev` görsellerini ve yabancı marka adlarını KESİNLİKLE KULLANMA.
+   - GSM, ağır kumaş gibi kafa karıştırıcı teknik terimler ve "üniversiteliler için" gibi kısıtlayıcı ifadeler kullanma. Doğal pamuk, çevre dostu yaklaşım ve özgür kişiselleştirme vurgusunu öne çıkar.
+   - Bölüm başlığı:
+     * Eyebrow: `DOĞAL PAMUK · XS – 3XL`
+     * Heading (`<h2>`): `Kalıbını seç, tasarımını özgürce uygula.`
+     * Alt açıklama / varsayılan caption: `Tüm kalıplarımızda XS'den 3XL'a kadar beden seçenekleriyle DTG, DTF ve özel nakış uygulaması yapıyoruz.`
+     * CTA butonu: `Teklif Al` (`teklif.html`)
+   - Askıdaki 6 ürün (soldan sağa):
+     1. **Polo Yaka Tişört** | Etiket: `%95 Pamuk` | Açıklama: `Nefes alan dokusu ve formunu uzun süre koruyan yapısıyla günlük ve düzenli kullanıma uygun zamansız kalıp.` | Detaylar: `%95 Pamuk · %5 Polyester`, `XS – 3XL`, `DTG · DTF · Özel Nakış` | Görseller: `polo-yaka-on`, `polo-yaka-arka`
+     2. **Regular Fit Tişört** | Etiket: `%100 Pamuk` | Açıklama: `Ne dar ne bol; her vücut tipine dengeli oturan, doğal ve yumuşak dokulu temel tişört kalıbı.` | Detaylar: `%100 Pamuk`, `XS – 3XL`, `DTG · DTF · Özel Nakış` | Görseller: `regular-tisort-on`, `regular-tisort-arka`
+     3. **Oversize Tişört** | Etiket: `%100 Pamuk` | Açıklama: `Düşük omuzlu, ferah ve modern kesimiyle tasarımını özgürce öne çıkaran doğal pamuk kalıp.` | Detaylar: `%100 Pamuk`, `XS – 3XL`, `DTG · DTF · Özel Nakış` | Görseller: `oversize-tisort-on`, `oversize-tisort-arka`
+     4. **Sweatshirt** | Etiket: `%100 Pamuk` | Açıklama: `Bisiklet yakalı, dört mevsim kullanıma uygun, cilde dost ve uzun ömürlü pamuk sweatshirt.` | Detaylar: `%100 Pamuk`, `XS – 3XL`, `DTG · DTF · Özel Nakış` | Görseller: `sweatshirt-on`, `sweatshirt-arka`
+     5. **Hoodie** | Etiket: `%100 Pamuk` | Açıklama: `Kanguru cepli ve kapüşonlu, doğal pamuktan üretilmiş konforlu ve zamansız kesim.` | Detaylar: `%100 Pamuk`, `XS – 3XL`, `DTG · DTF · Özel Nakış` | Görseller: `hoodie-on`, `hoodie-arka`
+     6. **Fermuarlı Hoodie** | Etiket: `%100 Pamuk` | Açıklama: `Katmanlı giyime uygun, pratik ön fermuarlı ve tamamen doğal pamuktan üretilen kapüşonlu kalıp.` | Detaylar: `%100 Pamuk`, `XS – 3XL`, `DTG · DTF · Özel Nakış` | Görseller: `fermuarli-hoodie-on`, `fermuarli-hoodie-arka`
+   - Modal içinde detay etiketlerinin altına tek satırlık sade bir not ekle: `Temel renk seçenekleriyle (doğal beyaz, krem, taş, espresso, antrasit, siyah) üretilebilir.`
+
+S - STYLE / GÖRSEL ÜSLUP
+- Zemin ve renkler: `website/css/tokens.css` paletine sadık kal (Warm Ivory `#FEF3E2` zemin, Espresso Ink `#2A1A0E` metin, Deep Terracotta `#B24E10` / Burnt Ember `#D4621A` CTA butonu, `#E5D3BC` ince kenarlıklar).
+- Tipografi: Bölüm ve modal başlıklarında Fraunces, gövde/etiket/butonlarda Plus Jakarta Sans.
+- Saf siyah (`#000000`), saf beyaz (`#FFFFFF`) ve `backdrop-filter` / glassmorphism kullanma (modal perdesinde sıcak yarı saydam krem `rgba(254, 243, 226, 0.94)` kullan).
+
+T - TONE / TON
+Sade, yalın, müşteri kafasını karıştırmayan, doğal ve güven veren Türkçe.
+
+A - AUDIENCE / HEDEF KİTLE
+Kendi tasarımını kaliteli, doğal pamuklu kalıplara bastırmak veya nakışlatmak isteyen bireysel ve kurumsal tüm ziyaretçiler.
+
+R - RESPONSE / ÇIKTI
+1) Hero bölümünün hemen altına askı galerisi kapsayıcısı eklenmiş `website/index.html`
+2) Askı rayı, kıyafet yuvaları, etiketler, mobil carousel ve 3D detay modalı stilleri eklenmiş `website/css/style.css`
+3) Yay fiziği, sürükleme, dokunmatik kaydırma ve 3D Ön/Arka modal mantığını yöneten `website/js/rail-gallery.js`
+4) Masaüstü (1280px+) ve mobil (390px) için kabul kriteri doğrulama özeti
+
+ÖZEL KISITLAR
+- İstem 02 (sticky header), İstem 03 (mobil menü) ve İstem 04 (Hero + V01 video) kodlarına kesinlikle zarar verme.
+- `website/css/tokens.css` içindeki mevcut değişkenleri değiştirme.
+- Diğer 5 HTML sayfasına dokunma.
+
+KABUL KRİTERLERİ
+- 6 ürünün tamamı şeffaf arka planlı ön/arka görselleriyle ve ortak ahşap askıyla düzgün hizalanmış şekilde görünüyor.
+- Masaüstünde fareyle gezerken yay fiziğiyle sallanma ve öne dönme, sürükleyince komşu askıları itme akıcı çalışıyor.
+- Herhangi bir ürüne tıklandığında açılan modalda Ön / Arka 3D çevirme (butonla ve sürükleyerek) kusursuz çalışıyor; ESC ile kapanıyor.
+- Mobilde (390px) yatay taşma olmadan carousel moduna geçiyor ve alt noktalarla/kaydırarak gezilebiliyor.
+- Konsolda sıfır hata var; İstem 02–04 bölümleri sıfır regresyonla çalışıyor.
+
+**Sonuç notu:** [askı sisteminin 21st den aldık ve de claude harika iş çıkardı]
