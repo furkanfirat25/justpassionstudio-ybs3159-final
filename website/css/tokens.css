@@ -150,4 +150,35 @@
   --rail-dot: 0.5rem;                /* 8px · carousel noktası */
   --rail-dot-active: 1.5rem;         /* 24px · aktif nokta */
   --rail-modal-z: 90;                /* header (50) ve mobil menü (70) üstünde */
+
+  /* ---------------------------------------------------------------------
+     8) LOOKBOOK (İstem 06)
+     #FAF0DF istemde verilen ikincil metin kremidir. Köprü degradesinin ara
+     tonları da istemde verilmiştir; yalnızca .lookbook-bridge kullanır.
+     --------------------------------------------------------------------- */
+  --lookbook-text-soft: #FAF0DF;     /* koyu zeminde yardımcı metin (ink üzerinde ~15:1) */
+  --lookbook-bridge-gradient: linear-gradient(
+    to bottom,
+    var(--color-ivory) 0%, /* #FEF3E2 · askı bölümünün zemini */
+    #F8E8D0 15%,
+    #EBD3B5 30%,
+    #D4B38E 45%,
+    #B18A64 60%,
+    #855F3E 73%,
+    #5A3B22 85%,
+    #3B2514 94%,
+    var(--color-ink) 100%  /* #2A1A0E · lookbook'un zemini */
+  );
+  --lookbook-bridge-height: 180px;                        /* mobil */
+  --lookbook-bridge-height-wide: clamp(280px, 24vw, 340px); /* ≥768px */
+  --lookbook-space-top: clamp(var(--space-8), 7vw, var(--space-12)); /* köprü → logo 64 → 96px */
+  --lookbook-card: 84vw;             /* mobil ve tablet */
+  --lookbook-card-wide: clamp(360px, 36vw, 480px); /* masaüstü (≥960px) */
+  --lookbook-logo-width: 180px;
+  --text-slogan: clamp(1.75rem, 0.85rem + 5vw, 5rem); /* 28 → 80px */
+  --lookbook-control-bg: color-mix(in srgb, var(--color-ivory) 14%, transparent);
+  --lookbook-control-bg-hover: color-mix(in srgb, var(--color-ivory) 28%, transparent);
+  --lookbook-control-border: color-mix(in srgb, var(--color-ivory) 50%, transparent);
+  --radius-round: 50%;               /* yalnızca lookbook ok düğmeleri */
+  --lookbook-reveal: 600ms;          /* kartın belirme süresi */
 }

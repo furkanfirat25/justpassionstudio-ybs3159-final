@@ -1994,6 +1994,214 @@ a:hover {
   }
 }
 
+/* 8d. LOOKBOOK (İstem 06) ------------------------------------------------- */
+/* Krem askı bölümü → degrade köprü → koyu espresso lookbook.
+   Kırılım: 960px (altında 84vw kart, üstünde clamp(360px, 36vw, 480px)). */
+.rail-section {
+  border-block-end: none;
+  box-shadow: none;
+}
+
+.lookbook-bridge {
+  block-size: var(--lookbook-bridge-height);
+  margin-block: -2px; /* komşu bölümlerle biner; kesirli pikselde çizgi kalmaz */
+  border: none;
+  box-shadow: none;
+  background: var(--lookbook-bridge-gradient);
+}
+
+@media (min-width: 768px) {
+  .lookbook-bridge {
+    block-size: var(--lookbook-bridge-height-wide);
+  }
+}
+
+.lookbook-section {
+  --lookbook-gap: var(--space-2);
+  --lookbook-inset: var(--gutter);
+
+  border-block-start: none;
+  padding-block: var(--lookbook-space-top) var(--section-space);
+}
+
+.lookbook-header {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.lookbook-logo {
+  inline-size: 100%;
+  max-inline-size: var(--lookbook-logo-width);
+}
+
+.display-slogan {
+  font-family: var(--font-display);
+  font-size: var(--text-slogan);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  hyphens: none;
+}
+
+.lookbook-lead {
+  max-inline-size: 48ch;
+  color: var(--lookbook-text-soft);
+  font-size: var(--text-lead);
+  text-wrap: balance;
+}
+
+/* Üst satır: solda alt başlık, sağda oklar. */
+.lookbook-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: var(--touch-comfort);
+  margin-block: var(--section-space) var(--space-3);
+}
+
+.lookbook-controls {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.lookbook-controls[hidden] {
+  display: none;
+}
+
+.lookbook-arrow {
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-comfort);
+  block-size: var(--touch-comfort);
+  padding: 0;
+  border: var(--border-width) solid var(--lookbook-control-border);
+  border-radius: var(--radius-round);
+  background-color: var(--lookbook-control-bg);
+  color: var(--text-inverse);
+  cursor: pointer;
+  touch-action: manipulation; /* hızlı dokunuşta yakınlaştırma olmasın */
+  transition: background-color var(--duration-base) var(--ease-standard),
+              opacity var(--duration-base) var(--ease-standard);
+}
+
+.lookbook-arrow:focus-visible {
+  border-radius: var(--radius-round);
+}
+
+.lookbook-arrow svg {
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lookbook-arrow[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .lookbook-arrow:not([aria-disabled="true"]):hover {
+    background-color: var(--lookbook-control-bg-hover);
+  }
+}
+
+/* Şerit: yerel yatay kaydırma. Sayfanın kendisi yatayda hiç taşmaz. */
+.lookbook-track {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--lookbook-inset);
+  scrollbar-width: none; /* kaydırma ipucu: oklar ve kenardan görünen kart */
+}
+
+.lookbook-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Halka, şeridin kırpma sınırında kaybolmasın diye içeri çizilir. */
+.lookbook-track:focus-visible {
+  outline-offset: calc(var(--space-half) * -1);
+}
+
+/* [role] seçicisi, ortak ul[role="list"] sıfırlamasını (padding: 0) geçmek içindir. */
+.lookbook-list[role="list"] {
+  display: flex;
+  gap: var(--lookbook-gap);
+  inline-size: max-content;
+  padding-inline: var(--lookbook-inset);
+}
+
+.lookbook-card {
+  flex: 0 0 var(--lookbook-card);
+  inline-size: var(--lookbook-card);
+  max-inline-size: none;
+  scroll-snap-align: start;
+}
+
+.lookbook-card__inner {
+  margin: 0;
+  transition: opacity var(--lookbook-reveal) var(--ease-standard),
+              transform var(--lookbook-reveal) var(--ease-standard);
+}
+
+/* main.js ekler, kart ekrana girince kaldırır. */
+.lookbook-card.is-waiting .lookbook-card__inner {
+  opacity: 0;
+  transform: translateY(var(--space-4));
+}
+
+.lookbook-card__photo {
+  inline-size: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: var(--radius-sm);
+}
+
+.lookbook-card__title {
+  margin-block-start: var(--space-2);
+  font-family: var(--font-body);
+}
+
+.lookbook-card__detail {
+  margin-block-start: var(--space-half);
+  color: var(--lookbook-text-soft);
+}
+
+@media (min-width: 960px) {
+  .lookbook-section {
+    --lookbook-gap: var(--space-3);
+    /* İlk kart, 1200px'lik içerik sütununun sol kenarıyla hizalanır. */
+    --lookbook-inset: max(var(--gutter), calc((100% - var(--container-max)) / 2));
+  }
+
+  .lookbook-card {
+    flex-basis: var(--lookbook-card-wide);
+    inline-size: var(--lookbook-card-wide);
+  }
+}
+
+/* Çok geniş ekran: şerit 2,5 kartta sınırlanır; üçüncü kart hep yarım görünür. */
+@media (min-width: 1680px) {
+  .lookbook-track {
+    inline-size: calc(var(--lookbook-card-wide) * 2.5 + var(--lookbook-gap) * 2);
+    margin-inline-start: var(--lookbook-inset);
+    scroll-padding-inline: 0;
+  }
+
+  .lookbook-list[role="list"] {
+    padding-inline: 0;
+  }
+}
+
 /* 9. HAREKET AZALTMA ------------------------------------------------------ */
 /* Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse tüm geçişler
    neredeyse sıfıra iner; içerik hiçbir zaman gizli kalmaz. */
@@ -2056,5 +2264,16 @@ a:hover {
 
   .rail-turn {
     will-change: auto;
+  }
+
+  /* Lookbook (İstem 06): kartlar geçişsiz ve baştan görünür. */
+  .lookbook-card__inner,
+  .lookbook-arrow {
+    transition: none;
+  }
+
+  .lookbook-card.is-waiting .lookbook-card__inner {
+    opacity: 1;
+    transform: none;
   }
 }

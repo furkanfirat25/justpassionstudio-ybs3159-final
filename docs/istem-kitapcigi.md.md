@@ -527,3 +527,87 @@ KABUL KRİTERLERİ
 - Konsolda sıfır hata var; İstem 02–04 bölümleri sıfır regresyonla çalışıyor.
 
 **Sonuç notu:** [askı sisteminin 21st den aldık ve de claude harika iş çıkardı]
+## İSTEM 06 — Nike Esintili Lookbook ve "SENİN FİKRİN, SENİN STİLİN" Bölümü
+**Parça:** Web sitesi / Front-end (`website/index.html`, `website/css/style.css`, `website/js/main.js`)
+**Araç:** Claude Code
+**Tarih:** 15.12.2026
+> **Görsel Üretim İstemleri:** Bkz. `docs/gorsel-prompt-listesi.md`
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio web sitesinde Hero (İstem 04) ve İnteraktif Kıyafet Askısı (İstem 05) tamamlandı ve stabil çalışıyor.
+Şimdi askı galerisinin hemen altına, NikeSKIMS estetiğinden ilham alan; açık krem zeminden koyu espressoya yumuşak bir geçişle bağlanan, 6 kalıbımızın mankenli editoryal lookbook fotoğraflarını büyük ve vurucu boyutta sergileyeceğimiz prestijli bir bölüm ekliyoruz.
+
+Kod yazmadan önce `website/assets/images/brand/logo-white.png` ve `website/assets/images/lookbook/` klasöründeki gerçek dosya adlarını/uzantılarını kontrol et ve birebir o yolları kullan.
+
+O - OBJECTIVE / AMAÇ
+Askı galerisi (`.rail-section`) bittiği yerden itibaren:
+
+1) Yumuşak Geçiş Köprüsü (Soft Color Transition):
+   - Askı bölümünün altından koyu espresso bölüme geçerken sert bir çizgi olmasın.
+   - CSS `linear-gradient` ile yaklaşık `160–200px` yüksekliğinde, dikey ve doğal bir renk geçişi ekle (`#FEF3E2` → sıcak kum/bej → sütlü kahve → `#2A1A0E`).
+
+2) Koyu Espresso Lookbook Bölümü (`.lookbook-section`):
+   - Arka plan: Koyu Espresso (`#2A1A0E`), metinler: Sıcak Beyaz / Krem (`#FEF3E2` ve `#FAF0DF`).
+   - Üst Başlık Bloğu (Ortalanmış):
+     * Logo: `website/assets/images/brand/logo-white.png` (merkezde, şeffaf, temiz beyaz silüet, `max-width: 180px`).
+     * Slogan (`<h2 class="display-slogan">`, Fraunces): `SENİN FİKRİN, SENİN STİLİN` (büyük, vurucu, editoryal).
+     * Alt metin: `Fikrinden kapına, her parça sana özel. 6 temel kalıp, sınırsız baskı ve nakış özgürlüğüyle tarzını yansıt.`
+   - Galeri Üst Satırı (Yatay Hizalama):
+     * Sol üstte sade alt başlık: `Atölyeden Lookbook Seçkileri`
+     * Sağ üstte Nike tarzı yuvarlak, içi yarı saydam `<` ve `>` ok butonları.
+   - Büyük Editoryal Yatay Kaydırmalı Lookbook Şeridi:
+     * Masaüstünde yan yana yaklaşık 2.4–2.6 kart sığacak şekilde her kart `flex: 0 0 clamp(360px, 36vw, 480px)` genişliğinde, `gap: 24px` olsun; sağ kenardan sıradaki kartın ucu mutlaka görünsün.
+     * Tablet ve mobilde her kart `84vw` genişliğinde, `gap: 16px`, dokunmatik swipe uyumlu ve sıfır yatay taşmalı aksın.
+     * Fotoğraflar `aspect-ratio: 3 / 4`, `object-fit: cover`, `object-position: top center` ile kesintisiz ve net görünsün. Lightbox olmasın.
+     * 6 kart ve altındaki yalın başlık/detay metinleri:
+       1. `Polo Yaka Tişört` — `Doğal Beyaz · Vintage Nakış`
+       2. `Regular Fit Tişört` — `Krem · Botanik Baskı`
+       3. `Oversize Tişört` — `Mat Siyah · Retro Grafik`
+       4. `Sweatshirt` — `Espresso Kahve · Kolej Baskı`
+       5. `Hoodie` — `Taş Bej · Çizgisel Sanat`
+       6. `Fermuarlı Hoodie` — `Koyu Antrasit · Atölye Arması`
+
+3) Vanilla JS Etkileşimi (`website/js/main.js`):
+   - `<` ve `>` ok butonlarına tıklayınca bir kart genişliği + gap kadar pürüzsüz kayma (`scrollBy({ behavior: 'smooth' })`).
+   - Sayfa kaydırıldığında kartlar `IntersectionObserver` ile hafifçe yukarı kayarak belirsin (`prefers-reduced-motion: reduce` aktifken animasyon kapalı olsun).
+
+S - STYLE / GÖRSEL ÜSLUP
+- Zemin: `#2A1A0E`, Metinler: `#FEF3E2` ve `#FAF0DF`.
+- Tipografi: Fraunces (başlıklar) ve Plus Jakarta Sans (gövde/kart metinleri).
+- Saf siyah (`#000000`) ve saf beyaz (`#FFFFFF`) kullanma.
+
+T - TONE / TON
+- Özgüvenli, yalın, ilham verici ve prestijli; abartılı indirim/satış dilinden uzak, kullanıcıyı doğrudan kendi tasarımını üretmeye teşvik eden modern butik marka tonu.
+
+A - AUDIENCE / HEDEF KİTLE
+- Kendi tasarımını, topluluk/ekip kimliğini veya minimal stilini kaliteli pamuklu tişört ve sweatshirtlere baskı/nakış ile yansıtmak isteyen 18–35 yaş arası gençler, üniversite kulüpleri ve butik giyim meraklıları (hem masaüstü hem mobil ziyaretçiler).
+
+R - RESPONSE / ÇIKTI FORMATI
+- Mevcut `website/index.html`, `website/css/style.css` ve `website/js/main.js` dosyalarına doğrudan, temiz ve okunaklı kod entegrasyonu yap.
+- İşlem bittikten sonra bu İstem 06 metninin tamamını (C-O-S-T-A-R başlıklarıyla) `docs/istem-kitapcigi.md` dosyasının en altına ekle.
+- Yanıtının sonunda yalnızca güncellenen dosya yollarını ve doğrulanan görsel dosya adlarını kısa maddeler halinde özetle.
+
+ÖZEL KISITLAR
+- Hero (İstem 04) ve Askı Galerisi (İstem 05) kodlarına kesinlikle dokunma.
+- Harici kütüphane veya CDN ekleme.
+- İşlem bittikten sonra bu İstem 06 metnini `docs/istem-kitapcigi.md` dosyasının en altına da ekle.
+
+KABUL KRİTERLERİ
+- Askı galerisinden koyu espresso lookbook bölümüne geçiş yumuşak bir dikey degrade ile sağlanmıştır.
+- Beyaz logo ve "SENİN FİKRİN, SENİN STİLİN" başlığı ortalanmış ve net okunmaktadır.
+- 6 mankenli lookbook fotoğrafı masaüstünde büyük editoryal boyutta (yan yana ~2.5 kart) ve mobilde (`84vw`) sıfır taşma ile pürüzsüz kaymaktadır.
+
+ORTAK KISITLAR (her istemde geçerli)- Önce docs/design-system.md, css/tokens.css ve ilgili HTML dosyalarını oku.- Proje klasik çok sayfalı HTML sitesidir (MPA). SPA, React, Vue, Next.js 
+kullanma.- Yalnızca bu istemin konusu olan bileşeni geliştir; diğer bölümlere dokunma.- Renk, font, boşluk ve radius değerlerini yalnızca tokens.css 
+değişkenlerinden al.- Semantik HTML kullan; klavye odağı her zaman görünür kalsın.- Animasyonlarda prefers-reduced-motion tercihine uy.- Var olmayan işletme bilgisini gerçekmiş gibi yazma; açık yer tutucu kullan.- Sonda değiştirdiğin dosyaları ve doğruladığın / doğrulayamadığın kabul 
+kriterlerini ayrı listele.
+SKILL KURALLARI (Claude'a yüklü skill'ler: Design DNA, Taste Skill, Frontend 
+Design, Scrollcraft, Modern Web Guidance, UI UX Pro Max)- Bu istemde adı geçen skill'leri kullan; adı geçmeyenleri devreye sokma.- Öncelik sırası: bu istemdeki kısıtlar > docs/design-system.md ve design
+dna.json (Design DNA) > Taste Skill > Frontend Design / Scrollcraft 
+önerileri. UI UX Pro Max yalnızca danışmandır: önerdiği palet veya font marka 
+DNA'sının yerine geçmez.- Bir web API'si veya CSS özelliği kullanmadan önce Modern Web Guidance ile 
+güncel en iyi uygulamayı ve tarayıcı desteğini kontrol et (yüklüyse).- Skill React, Tailwind, GSAP, Lenis gibi bir kütüphane önerirse kullanma; 
+aynı etkiyi HTML5, CSS3 ve Vanilla JavaScript ile kur (CSS scroll-driven 
+animation, IntersectionObserver). Gerçekten gerekiyorsa önce gerekçesini yaz 
+ve onay iste.- Skill doğrudan uygulamaya geçmek istese bile önce kısa uygulama planını 
+göster.- Raporun sonunda hangi skill'in hangi kararı etkilediğini tek satırla yaz.
