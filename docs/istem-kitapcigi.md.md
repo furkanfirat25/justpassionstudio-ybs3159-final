@@ -611,3 +611,35 @@ aynı etkiyi HTML5, CSS3 ve Vanilla JavaScript ile kur (CSS scroll-driven
 animation, IntersectionObserver). Gerçekten gerekiyorsa önce gerekçesini yaz 
 ve onay iste.- Skill doğrudan uygulamaya geçmek istese bile önce kısa uygulama planını 
 göster.- Raporun sonunda hangi skill'in hangi kararı etkilediğini tek satırla yaz.
+**sonuç satırı-henüz isteidigm gibi ilerlemiyor ayrıca yapmış olduğu renk geçişini biraz daha ssoft yapmasını istiyorum**
+
+## İSTEM 04-R — Header ve Hero Görsel İyileştirme Revizyonu
+**Parça:** Web sitesi / Front-end (`website/index.html`, `website/css/style.css`, `website/js/main.js`)
+**Araç:** Claude Code
+**Tarih:** 15.12.2026
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio ana sayfasındaki ilk Hero ve Header yerleşiminde üst menüde logo/metin tekrarı, sağ yarıdaki atölye videosunun koyu perde altında kaybolması ve alt bilgi şeridinin kopuk/küçük kalması nedeniyle profesyonel butik görünümü güçlendirmek için görsel revizyon yapılmıştır.
+
+O - OBJECTIVE / AMAÇ
+Header'ı şeffaf ve tek büyük beyaz logolu hale getirmek, başlık üstündeki fazla etiketi kaldırmak, asimetrik gradient ile sağdaki arka plan videosunu görünür kılmak ve 3'lü özellik şeridini butonlara yaklaştırıp daha okunaklı/dikkat çekici boyuta taşımak.
+
+S - STYLE / GÖRSEL ÜSLUP
+Koyu espresso (#2A1A0E), sıcak krem (#FEF3E2 / #FAF0DF) ve kehribar vurgu; Fraunces ve Plus Jakarta Sans tipografisi. Saf siyah/beyaz kullanmadan editoryal atölye estetiği.
+
+T - TONE / TON
+Yalın, özgüvenli, göz yormayan ve zanaat kalitesini ilk saniyede hissettiren modern marka tonu.
+
+A - AUDIENCE / HEDEF KİTLE
+Masaüstü ve mobilden siteye ilk kez giren, baskı/nakış atölyesinin güvenilirliğini ve kalitesini ilk ekranda değerlendiren 18–35 yaş arası bireysel ve kurumsal ziyaretçiler.
+
+R - RESPONSE / ÇIKTI FORMATI
+Mevcut index.html, style.css ve main.js dosyalarına doğrudan entegrasyon; bitince yalnızca güncellenen dosya yollarını kısa maddelerle özetle.
+
+ÖZEL KISITLAR
+Askı Galerisi (İstem 05) ve Lookbook (İstem 06) kodlarına dokunma. Harici kütüphane veya CDN ekleme.
+
+KABUL KRİTERLERİ
+- Şeffaf Header kaydırma ile krem zemine yumuşakça geçmekte ve tek büyük beyaz logo net görünmektedir.
+- Üstteki küçük turuncu etiket kaldırılmış, sağdaki video asimetrik geçişle belirginleşmiştir.
+- 3'lü özellik şeridi butonlara yakın, daha büyük ve dengeli kontrastta görünmektedir.

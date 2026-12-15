@@ -1,15 +1,41 @@
 /* =========================================================================
-   JustPassionStudio — Lookbook şeridi (main.js · İstem 06)
+   JustPassionStudio — Ana sayfa betiği (main.js · İstem 04-R ve İstem 06)
    -------------------------------------------------------------------------
-   Yalnızca index.html'de yüklenir. Header, mobil menü ve hero script.js'te,
-   askı galerisi rail-gallery.js'tedir; bu dosya onlara dokunmaz.
+   Yalnızca index.html'de yüklenir. Header'ın .is-scrolled durumu, mobil menü
+   ve hero videosu script.js'te, askı galerisi rail-gallery.js'tedir.
 
+   A. Şeffaf header (İstem 04-R): mobil tarayıcı çubuğunun rengini header ile
+      eşler (hero üstünde espresso, krem zeminde krem).
+   B. Lookbook şeridi (İstem 06).
    Şerit JavaScript olmadan da parmakla, tekerlekle ve klavyeyle kayar.
    Betik iki şey ekler:
      1. ‹ ve › düğmeleri: bir kart genişliği + gap kadar pürüzsüz kaydırma
      2. Kartların ekrana girerken hafifçe yukarı kayarak belirmesi
    ========================================================================= */
 
+/* A. ŞEFFAF HEADER — tarayıcı çubuğu rengi (İstem 04-R) */
+(function () {
+  "use strict";
+
+  var header = document.querySelector(".site-header--overlay");
+  var themeColor = document.querySelector('meta[name="theme-color"]');
+  if (!header || !themeColor) return;
+
+  var tokens = window.getComputedStyle(document.documentElement);
+  var ink = tokens.getPropertyValue("--color-ink").trim();
+  var ivory = tokens.getPropertyValue("--color-ivory").trim();
+
+  // .is-scrolled kararını script.js verir; burada yalnızca sonucu okunur.
+  function update() {
+    var color = header.classList.contains("is-scrolled") ? ivory : ink;
+    if (themeColor.content !== color) themeColor.content = color;
+  }
+
+  window.addEventListener("scroll", update, { passive: true });
+  update();
+})();
+
+/* B. LOOKBOOK ŞERİDİ (İstem 06) */
 (function () {
   "use strict";
 

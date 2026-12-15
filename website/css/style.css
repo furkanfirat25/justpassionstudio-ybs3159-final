@@ -9,10 +9,11 @@
      4. Ortak yerleşim: container, grid, bölüm, yüzeyler
      5. Ortak header
      5b. Mobil menü (İstem 03)
+     5c. Şeffaf header — yalnızca ana sayfa (İstem 04-R)
      6. Ortak footer
      7. Temel buton ve bağlantı dili
      8. Sayfa iskeleti yardımcıları (sayfa başlığı, yer tutucu)
-     8b. Ana sayfa hero (İstem 04) — kendi 768px kırılımıyla
+     8b. Ana sayfa hero (İstem 04 + 04-R) — kendi 768px kırılımıyla
      8c. Kıyafet askısı galerisi (İstem 05)
      9. Hareket azaltma tercihi
    Kural: Renk, font, boşluk ve radius değerleri YALNIZCA tokens.css'ten gelir.
@@ -357,7 +358,7 @@ strong {
   padding-block-start: var(--space-1);
 }
 
-/* Marka kilidi: logo + iki satırlık tipografik ad, tek bağlantı. */
+/* Marka: tek logo, ana sayfaya bağlantı. */
 .brand {
   grid-area: brand;
   justify-self: start;
@@ -369,46 +370,19 @@ strong {
   text-decoration: none;
 }
 
-/* Logo: orijinal dosyanın kırpılmış kopyası. Yalnızca yükseklik verilir,
-   genişlik orandan hesaplanır (esneme olmaz). Filtre yok. */
+/* Logo: tek dosya (logo-white.png), krem zeminde Espresso'ya çeviren filtreyle.
+   Yalnızca yükseklik verilir, genişlik orandan hesaplanır (esneme olmaz). */
 .brand__logo {
   flex: none;
   max-inline-size: none;
   inline-size: auto;
-  block-size: var(--logo-height-scrolled);
-  border: var(--border-width) solid var(--logo-frame);
-  border-radius: var(--radius-control);
+  block-size: var(--logo-height-mobile);
+  filter: var(--logo-filter-ink);
   transition: block-size var(--duration-slow) ease-out;
 }
 
-.brand__text {
-  display: grid;
-  gap: var(--space-half);
-  white-space: nowrap;
-}
-
-.brand__name {
-  font-family: var(--font-display);
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
-  line-height: 1.1;
-  letter-spacing: var(--tracking-tight);
-}
-
-.brand__tagline {
-  font-size: var(--text-brand-tagline-compact);
-  font-weight: var(--weight-medium);
-  line-height: 1.2;
-  letter-spacing: 0.04em;
-}
-
-/* Çok dar ekranda (≤360px) JavaScript yoksa CTA da aynı satırdadır; marka
-   yazısı gizlenir. JavaScript açıkken yazı kalır, kilit küçülür (bkz. 5b). */
+/* Çok dar ekran (≤360px), JavaScript yokken. */
 @media (max-width: 360px) {
-  html:not(.js) .brand__text {
-    display: none;
-  }
-
   /* Beş bağlantı tek satıra sığmaz; tek başına kalan link yerine düzenli 3 + 2. */
   .site-header .site-nav__list {
     display: grid;
@@ -503,12 +477,8 @@ strong {
   background-color: var(--text-accent);
 }
 
-/* 361–389px (ör. 375px telefon): kilit ile CTA çakışmasın diye ikisi de biraz küçülür. */
+/* 361–389px (ör. 375px telefon): logo ile CTA çakışmasın diye CTA biraz daralır. */
 @media (min-width: 360.02px) and (max-width: 389.98px) {
-  .site-header .brand__logo {
-    block-size: var(--space-4);
-  }
-
   .site-header .site-header__cta {
     padding-inline: var(--space-cta-block);
   }
@@ -518,19 +488,6 @@ strong {
   .site-nav__list {
     justify-content: flex-start;
     column-gap: var(--space-3);
-  }
-
-  .brand {
-    gap: var(--space-2);
-  }
-
-  .brand__name {
-    font-size: var(--text-brand);
-  }
-
-  .brand__tagline {
-    font-size: var(--text-brand-tagline);
-    letter-spacing: var(--tracking-eyebrow);
   }
 
   .btn.site-header__cta {
@@ -693,16 +650,8 @@ strong {
   flex: none;
   max-inline-size: none;
   inline-size: auto;
-  block-size: var(--space-4);
-  border: var(--border-width) solid var(--logo-frame);
-  border-radius: var(--radius-control);
-}
-
-.mobile-nav__name {
-  font-family: var(--font-display);
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-tight);
+  block-size: var(--logo-height-mobile);
+  filter: var(--logo-filter-ink);
 }
 
 .mobile-nav__close {
@@ -793,12 +742,8 @@ strong {
   font-size: var(--text-small);
 }
 
-/* Dar telefon: kilit dengeli küçülür, "Menü" yazısı ekran okuyucuda kalır. */
+/* Dar telefon: "Menü" yazısı yalnızca ekran okuyucuda kalır. */
 @media (max-width: 360px) {
-  .js .site-header .brand__logo {
-    block-size: var(--space-4);
-  }
-
   .js .nav-toggle-label {
     position: absolute;
     inline-size: 1px;
@@ -807,6 +752,99 @@ strong {
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+/* 5c. ŞEFFAF HEADER — ANA SAYFA (İstem 04-R) ------------------------------ */
+/* Yalnızca index.html'deki .site-header--overlay. En üstte hero'nun üzerinde
+   şeffaf ve krem yazılıdır; 24px kaydırınca script.js .is-scrolled ekler ve
+   Warm Ivory zemine, Espresso yazıya yumuşakça geçer. Diğer sayfaların header'ı
+   değişmez. Şeffaf tonlar Warm Ivory'den (254 243 226) türetilir. */
+.site-header.site-header--overlay {
+  --overlay-text: var(--color-ivory);
+  --overlay-line: rgba(254, 243, 226, 0.14);
+  --overlay-outline: rgba(254, 243, 226, 0.7);
+  --overlay-hover: rgba(254, 243, 226, 0.12);
+  --overlay-focus: var(--focus-ring-dark);
+  --overlay-duration: 320ms;
+  position: fixed;
+  inset-inline: 0;
+  margin-block-end: 0; /* akışta yer kaplamaz; daralma payı gerekmez */
+  background-color: transparent;
+  border-block-end-color: var(--overlay-line);
+  transition: background-color var(--overlay-duration) ease-out,
+              border-color var(--overlay-duration) ease-out,
+              box-shadow var(--overlay-duration) ease-out;
+}
+
+.site-header.site-header--overlay.is-scrolled {
+  --overlay-text: var(--color-ink);
+  --overlay-outline: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  --overlay-hover: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --overlay-focus: var(--focus-ring-light);
+
+  background-color: var(--bg-page);
+  border-block-end-color: var(--border-subtle);
+}
+
+/* JavaScript yoksa renk değişimi olmaz; header hero ile birlikte yukarı kayar
+   ki krem bölümlerin üzerinde krem yazı kalmasın. */
+html:not(.js) .site-header.site-header--overlay {
+  position: absolute;
+}
+
+.site-header--overlay :focus-visible {
+  outline-color: var(--overlay-focus);
+}
+
+/* Şeffafken logo beyaz kalır. Filtre, --logo-filter-ink ile aynı fonksiyonları
+   aynı sırayla kullanır; tarayıcı bu sayede Espresso'ya akıcı geçer. */
+.site-header.site-header--overlay .brand__logo {
+  filter: brightness(1) sepia(0) saturate(1) hue-rotate(0deg);
+  transition: block-size var(--duration-slow) ease-out,
+              filter var(--overlay-duration) ease-out;
+}
+
+.site-header.site-header--overlay.is-scrolled .brand__logo {
+  filter: var(--logo-filter-ink);
+}
+
+/* Menü: şeffafken krem, krem zeminde espresso. */
+.site-header--overlay .site-nav__link,
+.site-header--overlay .site-nav__link[aria-current="page"] {
+  color: var(--overlay-text);
+  transition: color var(--overlay-duration) ease-out;
+}
+
+/* Şeffafken bulunulan sayfanın çizgisi gizlidir (hover'da açılır); krem zeminde kalıcıdır. */
+.site-header--overlay:not(.is-scrolled) .site-nav__link[aria-current="page"]:not(:hover)::after {
+  transform: scaleX(0);
+}
+
+/* İnce çerçeveli "Teklif Al": dolu turuncu vurgu yalnızca hero'daki butondadır. */
+.site-header--overlay .btn.site-header__cta {
+  border-color: var(--overlay-outline);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--overlay-text);
+  font-family: var(--font-body);
+  box-shadow: none;
+  transition: background-color var(--overlay-duration) ease-out,
+              border-color var(--overlay-duration) ease-out,
+              color var(--overlay-duration) ease-out;
+}
+
+.site-header--overlay .btn.site-header__cta:hover {
+  border-color: var(--overlay-text);
+  background-color: var(--overlay-hover);
+  color: var(--overlay-text);
+}
+
+/* .js .nav-toggle renkleri aynı özgüllükte; bu blok sonra geldiği için geçerlidir. */
+.site-header--overlay .nav-toggle {
+  border-color: var(--overlay-outline);
+  color: var(--overlay-text);
+  transition: border-color var(--overlay-duration) ease-out,
+              color var(--overlay-duration) ease-out;
 }
 
 /* 6. ORTAK FOOTER --------------------------------------------------------- */
@@ -971,30 +1009,29 @@ a:hover {
   margin: 0;
 }
 
-/* 8b. ANA SAYFA HERO (İstem 04) ------------------------------------------- */
+/* 8b. ANA SAYFA HERO (İstem 04 + 04-R) ------------------------------------ */
 /* Katmanlar (alttan üste): fotoğraf (H01/H02) → video (V01) → sıcak espresso
    perde → içerik → video duraklatma düğmesi.
    Yeni renk yoktur: perde ve şeffaf ivory tonları Espresso Ink (#2A1A0E =
    42 26 14) ve Warm Ivory (#FEF3E2 = 254 243 226) tokenlarından türetilmiş
    şeffaflıklardır. Saf siyah, backdrop-filter ve cam efekti yok.
    Kırılım: 768px (mobil sahne ⇄ masaüstü sahne).
-   Kontrast (WCAG 2.2): ivory/ink 15,3:1 · ivory %90 12,5:1 · ivory %78 9,7:1 ·
-   amber/ink 8,8:1 · ivory/terracotta 4,79:1. Perdenin en açık metin bölgesinde
-   (alfa 0,60) bile ivory ≥ 8:1, amber ≥ 5:1 kalır. */
+   04-R: şeffaf header hero'nun üzerinde durduğu için hero tam ekrandır ve üst
+   iç boşluk header yüksekliğini içerir. */
 .hero {
   --hero-ink-94: rgba(42, 26, 14, 0.94);
   --hero-ink-55: rgba(42, 26, 14, 0.55);
   --hero-ivory-90: rgba(254, 243, 226, 0.90);
-  --hero-ivory-78: rgba(254, 243, 226, 0.78);
+  --hero-cream-78: rgba(250, 240, 223, 0.78); /* #FAF0DF %78 */
   --hero-ivory-55: rgba(254, 243, 226, 0.55);
-  --hero-ivory-22: rgba(254, 243, 226, 0.22);
+  --hero-ivory-18: rgba(254, 243, 226, 0.18);
   --hero-ivory-12: rgba(254, 243, 226, 0.12);
   --hero-enter: 320ms ease-out;
 
   position: relative;
   isolation: isolate;
   display: flex;
-  min-block-size: calc(100svh - 64px);
+  min-block-size: 100svh;
   overflow: hidden;
   background-color: var(--color-ink); /* görsel gelene kadar koyu zemin */
   color: var(--text-inverse);
@@ -1033,10 +1070,17 @@ a:hover {
 
 /* Mobil perde: alttan yukarı; üstteki ürün açık, alttaki metin alanı koyu. */
 .hero-scrim {
-  background: linear-gradient(0deg,
+  /* Şeffaf header'ın krem yazısı açık renkli karelerde de okunsun: yalnızca üst 150px. */
+  --hero-scrim-top: linear-gradient(180deg,
+    rgba(42, 26, 14, 0.62) 0,
+    rgba(42, 26, 14, 0.52) 75px,
+    rgba(42, 26, 14, 0) 150px);
+
+  background: var(--hero-scrim-top), linear-gradient(0deg,
     rgba(42, 26, 14, 0.94) 0%,
-    rgba(42, 26, 14, 0.72) 44%,
-    rgba(42, 26, 14, 0.14) 72%,
+    rgba(42, 26, 14, 0.9) 48%,
+    rgba(42, 26, 14, 0.78) 62%,
+    rgba(42, 26, 14, 0.14) 82%,
     rgba(42, 26, 14, 0) 100%);
 }
 
@@ -1067,20 +1111,8 @@ a:hover {
   }
 }
 
-/* Üst etiket: Plus Jakarta Sans, küçük, harf aralıklı, Warm Amber. */
-.hero-eyebrow {
-  font-family: var(--font-body);
-  font-size: var(--text-eyebrow);
-  font-weight: var(--weight-semibold);
-  line-height: 1.4;
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--color-amber);
-}
-
 /* Sayfanın tek h1'i: Fraunces, akışkan ölçü, sıkı aralık. */
 .hero .hero-title {
-  margin-block-start: var(--space-cta-block);
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 4.4vw, 3.8rem);
   font-weight: var(--weight-bold);
@@ -1090,12 +1122,13 @@ a:hover {
   hyphens: manual;
 }
 
-/* Tek vurgu kelimesi: Fraunces'in gerçek italiği + Warm Amber. */
+/* Tek vurgu kelimesi: Fraunces'in gerçek italiği + Burnt Ember (yalnızca ≥24px
+   metinde kullanılan sıcak turuncu-kehribar; "Teklif Al" butonuyla aynı ton). */
 .hero .hero-title em {
   font-family: var(--font-display);
   font-style: italic;
   font-weight: var(--weight-semibold);
-  color: var(--color-amber);
+  color: var(--color-ember);
 }
 
 .hero-lead {
@@ -1124,8 +1157,10 @@ a:hover {
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-md); /* 8px */
   font-family: var(--font-body);
-  font-size: var(--text-body);
-  font-weight: var(--weight-semibold);
+  /* 19px kalın: Burnt Ember üzerinde ivory 3,44:1'dir, WCAG "büyük metin"
+     ölçüsü (≥18,66px kalın → 3:1 eşiği) bu yüzden her cihazda korunur. */
+  font-size: 1.1875rem;
+  font-weight: var(--weight-bold);
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
@@ -1142,10 +1177,12 @@ a:hover {
   border-radius: var(--radius-md);
 }
 
+/* İlk ekranın tek dolu vurgusu: Burnt Ember + çok hafif sıcak hale. */
 .hero-btn--primary {
-  background-color: var(--color-terracotta);
-  border-color: var(--color-terracotta);
+  background-color: var(--color-ember);
+  border-color: var(--color-ember);
   color: var(--color-ivory);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-ember) 30%, transparent);
 }
 
 .hero-btn--secondary {
@@ -1159,15 +1196,8 @@ a:hover {
   transform: translateY(1px);
 }
 
-/* Hover yalnızca gerçekten hover yapabilen cihazlarda (dokunmatikte yapışmaz).
-   Burnt Ember (#D4621A) üzerinde ivory 3,44:1'dir; bu yüzden fare kullanılan
-   cihazlarda etiket WCAG "büyük metin" ölçüsündedir (≥18,66px kalın → 3:1 eşiği). */
+/* Hover yalnızca gerçekten hover yapabilen cihazlarda (dokunmatikte yapışmaz). */
 @media (hover: hover) {
-  .hero-btn {
-    font-size: 1.1875rem; /* 19px */
-    font-weight: var(--weight-bold);
-  }
-
   .hero-btn:hover {
     transform: translateY(-1px); /* design-dna: buton 1px kalkış */
   }
@@ -1177,8 +1207,8 @@ a:hover {
   }
 
   .hero-btn--primary:hover {
-    background-color: var(--color-ember);
-    border-color: var(--color-ember);
+    background-color: var(--color-terracotta);
+    border-color: var(--color-terracotta);
   }
 
   .hero-btn--secondary:hover {
@@ -1195,42 +1225,43 @@ a:hover {
 }
 
 /* Atölye bilgi şeridi: ince üst çizgi + üç kısa, somut bilgi (sayaç yok). */
-.hero-facts {
+.hero .hero-facts { /* ul[role="list"] sıfırlamasındaki padding: 0'ı geçer */
   display: grid;
-  gap: var(--space-half);
-  margin-block-start: var(--space-3);
-  padding-block-start: var(--space-cta-block);
-  border-block-start: var(--border-width) solid var(--hero-ivory-22);
-  font-size: var(--text-small);
+  gap: var(--space-1);
+  margin-block-start: 36px;
+  padding-block-start: 24px;
+  border-block-start: var(--border-width) solid var(--hero-ivory-18);
   line-height: 1.45;
 }
 
+/* Mobil: başlık ve açıklama iki hizalı sütun. */
 .hero-fact {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  column-gap: var(--space-2);
+  align-items: baseline;
   max-inline-size: none;
 }
 
 .hero-fact__title {
   color: var(--color-ivory);
+  font-size: 1.1rem;
   font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
 }
 
 .hero-fact__text {
-  color: var(--hero-ivory-78);
+  color: var(--hero-cream-78);
+  font-size: 0.95rem;
 }
 
 /* Mobil (<768px): çok kısa ekranlarda (ör. 320×640) başlık baskının alt
    kenarına gelebilir. Perdeyle aynı Espresso tonunda yumuşak bir gölge, açık
    renkli baskı şekilleri üzerinde de harfleri okunur tutar (neon/parlama değil). */
 @media (max-width: 767px) {
-  .hero-eyebrow,
   .hero .hero-title {
     text-shadow: 0 1px 14px rgba(42, 26, 14, 0.6);
   }
-}
-
-/* Mobilde tek satır: "Esnek Adet · Tekli ve toplu üretim" */
-.hero-fact__text::before {
-  content: "· ";
 }
 
 /* Video duraklatma düğmesi (WCAG 2.2.2): yalnızca video oynarken görünür,
@@ -1285,12 +1316,14 @@ a:hover {
 /* Masaüstü sahnesi (≥768px): sol koyu alanda metin, sağda ürün. */
 @media (min-width: 768px) {
   .hero {
-    min-block-size: clamp(580px, calc(100svh - 72px), 840px);
+    min-block-size: clamp(640px, 100svh, 1080px);
   }
 
+  /* Fotoğraf, video gelmeden önceki karedir; aynı filtre geçişte parlaklık sıçramasını önler. */
   .hero-image,
   .hero-video {
     object-position: right center;
+    filter: brightness(1.18) contrast(1.06);
   }
 
   .hero-video {
@@ -1310,18 +1343,28 @@ a:hover {
     display: grid;
   }
 
+  /* Asimetrik perde (04-R): ana degrade solda koyu, sağda tamamen açıktır.
+     --hero-scrim-text yalnızca yazıların arkasını pekiştirir; videonun en parlak
+     karelerinde bile gövde metni ≥4,5:1, başlık ve vurgu ≥3:1 kalır. Bittiği yer
+     metin bloğunu izler (blok solu + 420px), her ekran genişliğinde aynı durur. */
   .hero-scrim {
-    background: linear-gradient(90deg,
-      rgba(42, 26, 14, 0.88) 0%,
-      rgba(42, 26, 14, 0.60) 38%,
-      rgba(42, 26, 14, 0.14) 66%,
+    --hero-text-edge: calc(max(var(--gutter), 50% - var(--container-max) / 2 + var(--gutter)) + 420px);
+    --hero-scrim-text: linear-gradient(90deg,
+      rgba(42, 26, 14, 0.7) 0%,
+      rgba(42, 26, 14, 0.7) var(--hero-text-edge),
+      rgba(42, 26, 14, 0) calc(var(--hero-text-edge) + 26%));
+
+    background: var(--hero-scrim-top), var(--hero-scrim-text), linear-gradient(90deg,
+      rgba(42, 26, 14, 0.92) 0%,
+      rgba(42, 26, 14, 0.65) 42%,
+      rgba(42, 26, 14, 0.14) 72%,
       rgba(42, 26, 14, 0) 100%);
   }
 
-  /* İçerik bloğu sol yarıda dikey ortalanır. */
+  /* İçerik bloğu sol yarıda, header'ın altında kalan alanda dikey ortalanır. */
   .hero-inner {
     justify-content: center;
-    padding-block: var(--space-8);
+    padding-block: calc(var(--header-height) + var(--space-4)) var(--space-4);
   }
 
   /* Dar tablette (768–930px) blok sol koyu alanda kalsın, sağdaki ürüne taşmasın. */
@@ -1329,12 +1372,8 @@ a:hover {
     max-inline-size: min(540px, 58vw);
   }
 
-  .hero .hero-title,
   .hero-lead {
     margin-block-start: var(--space-2);
-  }
-
-  .hero-lead {
     font-size: var(--text-lead);
   }
 
@@ -1346,21 +1385,42 @@ a:hover {
     flex: 0 0 auto;
   }
 
-  .hero-facts {
+  .hero .hero-facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-3);
-    margin-block-start: var(--space-4);
-    padding-block-start: var(--space-3);
+    margin-block-start: 40px;
   }
 
   .hero-fact {
-    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--space-half);
   }
+}
 
-  .hero-fact__text::before {
-    content: none;
+/* Tablet: başlık üç satıra iner; vurgu kelimesi perdenin koyu alanında kalır. */
+@media (min-width: 768px) and (max-width: 959.98px) {
+  .hero .hero-title {
+    max-inline-size: 24rem;
+  }
+}
+
+/* Kısa dizüstü ekranı (ör. 1366×640): bilgi şeridi ilk ekranda tam görünsün. */
+@media (min-width: 768px) and (max-height: 720px) {
+  .hero-inner {
+    padding-block: calc(var(--header-height) + var(--space-2)) var(--space-3);
+  }
+
+  .hero .hero-title {
+    font-size: clamp(2.25rem, 3.8vw, 3.25rem);
+  }
+
+  .hero-actions {
+    margin-block-start: var(--space-3);
+  }
+
+  .hero .hero-facts {
+    margin-block-start: 36px;
   }
 }
 

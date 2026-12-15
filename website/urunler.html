@@ -24,15 +24,12 @@
 <body>
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
 
-  <!-- ORTAK HEADER · her sayfada birebir aynıdır; yalnızca aria-current="page" bulunulan sayfanın bağlantısına taşınır. -->
+  <!-- ORTAK HEADER · alt sayfalarda birebir aynıdır (ana sayfada şeffaf sürümü vardır); yalnızca aria-current="page" bulunulan sayfanın bağlantısına taşınır. -->
   <header class="site-header">
     <div class="container site-header__inner">
       <a class="brand" href="index.html" aria-label="JustPassionStudio Ana Sayfa">
-        <img class="brand__logo" src="assets/images/justpassion-logo-header.webp" width="404" height="178" alt="JustPassionStudio">
-        <span class="brand__text">
-          <span class="brand__name">JustPassionStudio</span>
-          <span class="brand__tagline">BASKI &amp; NAKIŞ ATÖLYESİ</span>
-        </span>
+        <!-- Beyaz logo dosyası; krem zeminde style.css'teki filtreyle koyu espresso görünür. -->
+        <img class="brand__logo" src="assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
       </a>
 
       <nav class="site-nav" id="site-nav" aria-label="Ana menü">
@@ -59,8 +56,7 @@
   <div id="mobile-nav-panel" class="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="Mobil navigasyon menüsü" hidden>
     <div class="container mobile-nav__top">
       <p class="mobile-nav__brand">
-        <img class="mobile-nav__logo" src="assets/images/justpassion-logo-header.webp" width="404" height="178" alt="">
-        <span class="mobile-nav__name">JustPassionStudio</span>
+        <img class="mobile-nav__logo" src="assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
       </p>
       <button class="mobile-nav__close" type="button" aria-label="Menüyü kapat">
         <span aria-hidden="true">×</span>

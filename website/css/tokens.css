@@ -103,20 +103,19 @@
   --border-width: 1px;
 
   /* ---------------------------------------------------------------------
-     5) HEADER (İstem 02) — yalnızca header ve marka kilidi kullanır
-     Yeni renk yoktur: çerçeve ve gölge Espresso Ink'ten şeffaflıkla türetilir.
+     5) HEADER (İstem 02) — yalnızca header ve logo kullanır
+     Yeni renk yoktur: gölge Espresso Ink'ten şeffaflıkla türetilir.
      --------------------------------------------------------------------- */
   --header-height: 5.25rem;          /* 84px */
   --header-height-scrolled: 4.5rem;  /* 72px */
-  --logo-height: 2.875rem;           /* 46px */
-  --logo-height-scrolled: 2.5rem;    /* 40px */
-  --radius-control: 0.375rem;        /* 6px · header logosu ve CTA */
-  --logo-frame: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  --logo-height: 3.375rem;           /* 54px */
+  --logo-height-scrolled: 3rem;      /* 48px */
+  --logo-height-mobile: 2.375rem;    /* 38px · <960px ve mobil menü */
+  /* Tek logo dosyası beyazdır (logo-white.png); krem zeminde filtreyle ≈ Espresso Ink olur. */
+  --logo-filter-ink: brightness(0.09) sepia(1) saturate(2.8) hue-rotate(-19deg);
+  --radius-control: 0.375rem;        /* 6px · header CTA */
   --shadow-header: 0 4px 16px color-mix(in srgb, var(--color-ink) 6%, transparent);
   --text-nav: 0.9375rem;             /* 15px · menü ve header CTA */
-  --text-brand: 1.125rem;            /* 18px · marka adı */
-  --text-brand-tagline: 0.6875rem;   /* 11px · marka alt etiketi */
-  --text-brand-tagline-compact: 0.625rem; /* 10px · telefonda */
   --space-cta-block: 0.625rem;       /* 10px */
   --space-cta-inline: 1.25rem;       /* 20px */
 

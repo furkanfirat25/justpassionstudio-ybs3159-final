@@ -26,15 +26,12 @@
 <body>
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
 
-  <!-- ORTAK HEADER · her sayfada birebir aynıdır; yalnızca aria-current="page" bulunulan sayfanın bağlantısına taşınır. -->
-  <header class="site-header">
+  <!-- HEADER (İstem 04-R) · Ana sayfaya özel: .site-header--overlay ile hero'nun üstünde şeffaf durur, kaydırınca krem zemine geçer. Menü bağlantıları diğer sayfalarla aynıdır. -->
+  <header class="site-header site-header--overlay">
     <div class="container site-header__inner">
       <a class="brand" href="index.html" aria-label="JustPassionStudio Ana Sayfa">
-        <img class="brand__logo" src="assets/images/justpassion-logo-header.webp" width="404" height="178" alt="JustPassionStudio">
-        <span class="brand__text">
-          <span class="brand__name">JustPassionStudio</span>
-          <span class="brand__tagline">BASKI &amp; NAKIŞ ATÖLYESİ</span>
-        </span>
+        <!-- Tek dosya: hero üstünde beyaz, krem zeminde style.css'teki filtreyle koyu espresso görünür. -->
+        <img class="brand__logo" src="assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
       </a>
 
       <nav class="site-nav" id="site-nav" aria-label="Ana menü">
@@ -56,13 +53,12 @@
     </div>
   </header>
 
-  <!-- ORTAK MOBİL MENÜ · her sayfada aynıdır; yalnızca aria-current="page" yer değiştirir. -->
+  <!-- ORTAK MOBİL MENÜ · bağlantılar her sayfada aynıdır; yalnızca aria-current="page" yer değiştirir. -->
   <div class="mobile-nav-backdrop" hidden></div>
   <div id="mobile-nav-panel" class="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="Mobil navigasyon menüsü" hidden>
     <div class="container mobile-nav__top">
       <p class="mobile-nav__brand">
-        <img class="mobile-nav__logo" src="assets/images/justpassion-logo-header.webp" width="404" height="178" alt="">
-        <span class="mobile-nav__name">JustPassionStudio</span>
+        <img class="mobile-nav__logo" src="assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
       </p>
       <button class="mobile-nav__close" type="button" aria-label="Menüyü kapat">
         <span aria-hidden="true">×</span>
@@ -101,7 +97,6 @@
 
       <div class="container hero-inner">
         <div class="hero-content">
-          <p class="hero-eyebrow">Bandırma · DTG, DTF &amp; Özel Nakış Atölyesi</p>
           <h1 id="hero-heading" class="hero-title">Tasarımını kumaşa <em>zanaat</em> kalitesiyle işliyoruz.</h1>
           <p class="hero-lead">Ağır gramajlı pamuk tişört ve sweatshirtlerde, tek adetten toplu ekip siparişlerine kadar atölyemizde DTG, DTF ve özel nakış üretimi yapıyoruz.</p>
           <div class="hero-actions">
