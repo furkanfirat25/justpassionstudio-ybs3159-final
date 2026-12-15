@@ -739,3 +739,98 @@ KABUL KRİTERLERİ
 - "Hakkımızda →" butonu `hakkimizda.html` sayfasına doğru bağlanmıştır.
 - 4 sütunlu koyu espresso Footer (logo, sosyal ikonlar, hızlı linkler, hizmetler, Bandırma iletişim bilgileri, yasal şerit ve çalışan Yukarı Çık ↑ butonu) eksiksiz çalışmaktadır.
 - `prefers-reduced-motion` ayarına ve `design-dna.json` token'larına tam uyulmaktadır.
+
+## İSTEM 08 — "Hakkımızda" Sayfası: Editoryal Giriş, Marka Hikâyesi ve 3 Baskı Sistemi
+**Parça:** Web sitesi / Front-end (`website/hakkimizda.html`, `website/css/style.css`, `website/js/main.js`)
+**Araç:** Claude Code
+**Tarih:** 15.12.2026
+> **Görsel Üretim İstemleri:** Bkz. `docs/gorsel-prompt-listesi.md` (`website/assets/images/about/`)
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio web sitesinin ana sayfası (`website/index.html`) İstem 04–07 kapsamında tamamlanmış ve onaylanmıştır. Ana sayfadaki üst menü ve "Nasıl Çalışır?" bölümünün altındaki "Hakkımızda →" butonu doğrudan `hakkimizda.html` sayfasına bağlanmaktadır.
+Bu adımda, markanın zanaat yaklaşımını, Bandırma'daki atölye kültürünü ve üç temel üretim tekniğini (DTG, DTF, Özel Nakış) müşteriye şeffaf, bilgilendirici ve güven veren bir dille sunan, ana sayfayla kusursuz görsel bütünlüğe sahip bağımsız `hakkimizda.html` sayfasını oluşturuyoruz.
+
+O - OBJECTIVE / AMAÇ
+Mevcut ortak şeffaf/kaydırmalı Header (`Hakkımızda` linki `aria-current="page"` ile aktif işaretli) ve İstem 07'deki 4 sütunlu kurumsal Footer'ı koruyarak `website/hakkimizda.html` içine sırasıyla şu 4 bölümü kur:
+
+1) Koyu Espresso Editoryal Giriş Bölümü (`.about-hero`, `id="hakkimizda-giris"`):
+   - Zemin: Koyu Espresso (`#2A1A0E`), yükseklik `min-height: 68vh` (abartılı uzun olmasın, ilk ekranda başlık ve atölye atmosferi dengeli otursun).
+   - Görsel yerleşim: Sağ tarafta/arka planda `website/assets/images/about/` klasöründeki atölye hero görseli (`about-hero.jpg`), üzerinde ana sayfadaki gibi sadece sol tarafı karartan asimetrik yatay gradient (`rgba(42, 26, 14, 0.94)` → `rgba(42, 26, 14, 0.12)`).
+   - Sol hizalı editoryal tipografi:
+     * Küçük sade üst etiket: `HAKKIMIZDA`
+     * Ana başlık (`Fraunces`, büyük ve sıkı satır aralıklı): `Kumaşa karakter, tasarıma ` *`ömür`* ` katıyoruz.` (*"ömür"* kelimesi sıcak kehribar italik)
+     * Alt metin (en fazla 2–3 satır): `JustPassionStudio, seri üretimin tekdüzeliğine karşı Bandırma'da kurulmuş bağımsız bir baskı ve nakış atölyesidir. Her parçayı kendi markamızın etiketi gibi özenle işliyoruz.`
+   - Hero'nun hemen altında koyu espressodan (`#2A1A0E`) açık krem (`#FEF3E2`) zemine sert çizgi ve fazla boşluk bırakmayan kompakt, çok duraklı S-eğrisi dikey geçiş (`height: 120px`, mobilde `80px`, `border: none; margin: -2px 0;`).
+
+2) Marka Hikâyesi & Atölye Yaklaşımı Bölümü (`.about-story`, `id="hikayemiz"`):
+   - Zemin: Sıcak Krem (`#FEF3E2`), metinler: Koyu Espresso (`#2A1A0E`) ve sıcak ikincil kahve tonları.
+   - Asimetrik 2 sütunlu dergi/editoryal grid (Masaüstünde %52 metin / %48 görsel, mobilde tek sütun):
+     * **Sol Sütun (Hikâye Metni):**
+       - Küçük üst etiket: `HİKÂYEMİZ`
+       - Başlık (`Fraunces`): `Bir Tasarım Tutkusundan Zanaat Atölyesine`
+       - 2–3 kısa, akıcı ve samimi paragraf: Ağır gramajlı %100 pamuklu kalıp seçimiyle başlayan yolculuk; tek bir kişisel fikirden üniversite kulüplerine ve yaratıcı ekiplere kadar aynı kalite disipliniyle üretim yapma anlayışı; "özensiz ve sıradan seri baskı" yerine hızlı üretim ve teslimat disiplinini koruyarak yıkandıkça formunu kaybetmeyen, dokunulduğunda kalitesini hissettiren parçalar üretme sözü.
+       - Metnin altında ince üst çizgiyle ayrılmış sade 3'lü editoryal değer satırı (kutusuz, sakin): `%100 Pamuk Odaklı Kalıplar` · `Tek Adetten Toplu Üretime` · `Bandırma Atölye Güvencesi`.
+     * **Sağ Sütun (Atölye Görsel Kompozisyonu):**
+       - `website/assets/images/about/` içindeki atölye çalışma ve nakış detay görsellerini (`about-story.jpg` ve `about-detail.jpg`) yumuşak köşeli (`border-radius: 18px`), ince espresso çerçeveli, editoryal oranlı (`4:5` ana kare + ikincil detay karesi) dengeli bir düzende sergile.
+
+3) 3 Baskı & İşleme Sistemi — Bilgilendirici 3'lü Kart Bölümü (`.techniques-section`, `id="baski-sistemleri"`):
+   - Zemin: Sıcak Krem (`#FEF3E2`) üzerinde hafif ton ayrımıyla veya temiz ince üst ayırıcı çizgiyle ferah bir bölüm.
+   - Üst Başlık (Ortalanmış):
+     * Küçük üst etiket: `ÜRETİM TEKNİKLERİMİZ`
+     * Ana başlık (`Fraunces`): `Tasarımına En Doğru Tekniği Seçiyoruz`
+     * Alt açıklama: `Her çizim, renk yoğunluğu ve kumaş dokusu farklı bir uygulama ister. Atölyemizde kullandığımız üç ana tekniği şeffaf biçimde inceleyebilirsin.`
+   - **3'lü Premium Bilgilendirme Kartı Grid'i** (Masaüstünde 3 eşit sütun, `gap: 24px`; tablet/mobilde tek sütun):
+     * Kart Estetiği: İstem 07'deki premium kart diliyle birebir uyumlu — sıcak fildişi yüzey (`#FFF9F0`), ince çerçeve (`1px solid rgba(42, 26, 14, 0.11)`), `border-radius: 18px`, sıcak hafif gölge, hover'da zarif `translateY(-5px)` yükselme.
+     * Her kartın içi müşteriyi gerçekten bilgilendirecek net bir hiyerarşide olsun:
+       - Üst satır: Büyük `Fraunces` numara (`01`, `02`, `03`) + minimalist inline SVG teknik ikonu.
+       - Teknik Başlığı (`Fraunces`) ve kısa alt etiket.
+       - Açık, anlaşılır açıklama metni.
+       - Alt bölümde ince çizgiyle ayrılmış **3 somut teknik özellik satırı** (`Doku`, `En İdeal Kullanım`, `Dayanıklılık`).
+     * **3 Kartın İçeriği:**
+       1. `01` — **DTG Baskı** (`Direct to Garment · Kumaşa Doğrudan Mürekkep`): Su bazlı tekstil mürekkeplerinin doğrudan pamuk liflerine işlenmesiyle elde edilen, nefes alan ve katman hissi bırakmayan baskı yöntemi. *Doku:* Sıfır katman, yumuşak pamuk hissi. *En İdeal:* Çok renkli illüstrasyonlar, fotoğrafik ve yumuşak geçişli tasarımlar. *Dayanıklılık:* Kumaşla bütünleşen, çatlama yapmayan uzun ömürlü renkler.
+       2. `02` — **DTF Baskı** (`Direct to Film · Yüksek Çözünürlüklü Transfer`): Özel transfer filmi üzerine yüksek pigmentle basılıp ısı presiyle kumaşa sabitlenen, keskin hatlı ve doygun renkli modern baskı tekniği. *Doku:* İnce, esnek ve pürüzsüz mat yüzey. *En İdeal:* Net tipografi, koyu zeminlerde canlı renkler ve karmaşık detaylar. *Dayanıklılık:* Yüksek esneklik ve yıkamaya karşı güçlü tutunma.
+       3. `03` — **Özel Nakış İşleme** (`Endüstriyel İplik & Kabartmalı Zanaat`): Tasarımın yüksek yoğunluklu ipliklerle doğrudan kumaşın içine dokunduğu, üç boyutlu dokuya ve zamansız prestije sahip el işçiliği hissiyatlı uygulama. *Doku:* Kabartmalı, tok ve parlak iplik dokusu. *En İdeal:* Minimal göğüs logoları, kulüp/ekip armaları, monogram ve polo yaka detayları. *Dayanıklılık:* Solmaz, sökülmez ve yıllarca formunu koruyan en kalıcı yöntem.
+
+4) Dingin Kapanış & Ortak Kurumsal Footer:
+   - **Sayfa sonunda herhangi bir başka sayfaya yönlendiren CTA bloğu veya aksiyon butonu EKLEME.**
+   - 3'lü baskı sistemleri bölümünün altında yalnızca sade bir atölye kapanış/manifesto alıntısı (ince çizgiler arasında `Fraunces` italik tek cümle: *"Her parça bir fikrin kumaşla buluşma hâlidir — Bandırma'daki atölyemizden özenle."*) bırakıp doğrudan mevcut 4 sütunlu koyu espresso `.site-footer` ile sayfayı kapat.
+
+5) Vanilla JS Etkileşimi (`website/js/main.js`):
+   - Mevcut Header scroll geçişi (`.is-scrolled`), mobil menü aç/kapa ve `Yukarı Çık ↑` butonu `hakkimizda.html` üzerinde eksiksiz çalışsın.
+   - Hikâye bloğu ve 3 baskı sistemi kartı mevcut `IntersectionObserver` yapısıyla kademeli olarak zarifçe belirsin (`prefers-reduced-motion: reduce` destekli).
+
+S - STYLE / GÖRSEL ÜSLUP
+- Renk Paleti: Koyu Espresso (`#2A1A0E`), Sıcak Krem (`#FEF3E2`), Sıcak Fildişi Kart (`#FFF9F0`), Yumuşak Krem Metin (`#FAF0DF`), Sıcak Kehribar vurgu. Saf siyah (`#000000`) ve saf beyaz (`#FFFFFF`) kesinlikle kullanma.
+- Tipografi: Başlıklar, numaralar ve alıntılar için `Fraunces`; gövde metinleri, teknik özellik listeleri ve navigasyon için `Plus Jakarta Sans`.
+- Dergi / editoryal butik atölye estetiği: geniş nefes alanları, ince çerçeveler, abartısız sıcak gölgeler ve kusursuz görsel hiyerarşi.
+
+T - TONE / TON
+- Samimi, şeffaf, bilgilendirici ve zanaatına hâkim; abartılı pazarlama sloganlarından uzak, müşteriye tekniği sade dille öğreten güvenilir atölye tonu.
+
+A - AUDIENCE / HEDEF KİTLE
+- Baskı kalitesini ve DTG / DTF / Nakış farkını sipariş vermeden önce bilinçli biçimde öğrenmek isteyen 18–35 yaş arası bireysel kullanıcılar, üniversite kulüp yöneticileri ve butik giyim meraklıları (masaüstü ve mobil).
+
+R - RESPONSE / ÇIKTI FORMATI
+- Semantik HTML5 (`<header>`, `<main>`, `<section>`, `<article>`, `<figure>`, `<blockquote>`, `<footer>`) ile `website/hakkimizda.html` dosyasını oluştur; gerekli stilleri `website/css/style.css` dosyasına modüler biçimde ekle ve `website/js/main.js` ile uyumlu çalıştır.
+- Bu İstem 08 metninin tamamını (C-O-S-T-A-R, SKILL KULLANIMI, ÖZEL KISITLAR ve KABUL KRİTERLERİ başlıklarıyla eksiksiz) `docs/istem-kitapcigi.md` dosyasının en altına ekle.
+- Yanıtının sonunda yalnızca oluşturulan/güncellenen dosya yollarını, kullanılan görsel yollarını ve doğrulanan `#id` kimliklerini kısa maddelerle özetle.
+
+SKILL KULLANIMI (Design DNA + Taste Skill + UI UX Pro Max)
+- Design DNA: Mevcut `design-dna.json` ve `docs/design-system.md` dosyalarındaki tüm JustPassionStudio token'larını (renk, tipografi, boşluk, köşe yarıçapı ve gölge kuralları) oku ve `hakkimizda.html` genelinde birebir uygula; ana sayfa ile tek bir tasarım dilini koru.
+- Taste Skill: "Artisanal Boutique Apparel & Print Atelier" editoryal çizgisini koru; şablon görünümü veren klişelerden (mor/neon gradient, gereksiz dolgu rozetler, kalabalık ikonlar, sıkışık metin duvarları) kaçın; bilgi yoğunluğu yüksek olan 3 baskı sistemi kartını ferah, taranabilir ve premium tut.
+- UI UX Pro Max (danışman): Hakkımızda sayfasındaki editoryal okuma genişliği (`max-width: 65ch`), 3'lü teknik kartların taranabilirliği, WCAG AA renk kontrastı, koyu hero üzerindeki metin okunabilirliği ve mobil tek sütun katlanma düzenini denetle; JustPassionStudio paletini değiştirmeden en temiz erişilebilirlik ve okuma konforunu uygula.
+
+ÖZEL KISITLAR
+- Mevcut `website/index.html` dosyasına ve ana sayfa bölümlerine (Hero, Askı Galerisi, Lookbook, Nasıl Çalışır?) kesinlikle dokunma.
+- Sayfa sonuna başka sayfalara yönlendiren CTA bloğu veya teklif/ürünler butonu ekleme.
+- Logoyu yeniden çizme, rengini veya oranını değiştirme (`logo-white.png` ve koyu logo dosyalarını olduğu gibi kullan).
+- Harici kütüphane, ikon paketi veya CDN ekleme; yalnızca saf HTML, CSS, Vanilla JS ve inline SVG kullan.
+- Backend kurma; siteyi yayına alma.
+
+KABUL KRİTERLERİ
+- `website/hakkimizda.html` ortak şeffaf/kaydırmalı Header (`Hakkımızda` aktif) ve 4 sütunlu kurumsal Footer ile ana sayfayla kusursuz bütünlük içindedir.
+- Koyu espresso editoryal Hero'dan açık krem hikâye alanına sert çizgi ve fazla boşluk olmadan yumuşak geçiş sağlanmıştır.
+- Marka hikâyesi bölümü asimetrik 2 sütunlu editoryal düzende, `website/assets/images/about/` görselleriyle sıfır yatay taşmayla görüntülenmektedir.
+- DTG, DTF ve Özel Nakış sistemleri 3'lü premium bilgilendirme kartları halinde (doku, ideal kullanım, dayanıklılık detaylarıyla) masaüstünde 3, mobilde 1 sütun olarak net okunmaktadır.
+- Sayfa sonunda yönlendirici CTA bloğu bulunmamakta, sade manifesto alıntısının ardından doğrudan kurumsal Footer gelmektedir.
+- `prefers-reduced-motion` ayarına ve `design-dna.json` token'larına tam uyulmaktadır.

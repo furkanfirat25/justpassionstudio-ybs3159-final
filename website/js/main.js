@@ -1,8 +1,9 @@
 /* =========================================================================
-   JustPassionStudio — Sayfa betiği (main.js · İstem 04-R, 06 ve 07)
+   JustPassionStudio — Sayfa betiği (main.js · İstem 04-R, 06, 07 ve 08)
    -------------------------------------------------------------------------
-   Her sayfada yüklenir: A–C yalnızca ana sayfada çalışır (öğeleri yoksa
-   sessizce çıkar), D ortak footer içindir. Header'ın .is-scrolled durumu, mobil menü
+   Her sayfada yüklenir; bir modülün öğeleri sayfada yoksa sessizce çıkar.
+   A ve C ana sayfa ile Hakkımızda'da, B yalnızca ana sayfada çalışır; D ortak
+   footer içindir. Header'ın .is-scrolled durumu, mobil menü
    ve hero videosu script.js'te, askı galerisi rail-gallery.js'tedir.
 
    A. Şeffaf header (İstem 04-R): mobil tarayıcı çubuğunun rengini header ile
@@ -12,7 +13,8 @@
    Betik iki şey ekler:
      1. ‹ ve › düğmeleri: bir kart genişliği + gap kadar pürüzsüz kaydırma
      2. Kartların ekrana girerken hafifçe yukarı kayarak belirmesi
-   C. Süreç kartlarının kademeli belirmesi (İstem 07).
+   C. Süreç kartlarının, hikâye bloğunun ve baskı sistemi kartlarının
+      kademeli belirmesi (İstem 07, 08).
    D. Footer'daki sayfa içi bağlantılar ve "Yukarı Çık" (İstem 07).
    ========================================================================= */
 
@@ -139,20 +141,22 @@
   });
 })();
 
-/* C. SÜREÇ KARTLARI (İstem 07)
+/* C. KADEMELİ BELİRME (İstem 07, 08)
+   Ana sayfadaki süreç kartları ve [data-reveal] taşıyan her blok (Hakkımızda).
    Lookbook'taki kalıbın aynısı: .is-waiting sınıfını yalnızca bu betik ekler;
    betik çalışmazsa veya hareket azaltma açıksa kartlar baştan görünür kalır. */
 (function () {
   "use strict";
 
-  var section = document.querySelector("[data-process]");
-  if (!section) return;
+  var steps = Array.prototype.slice.call(
+    document.querySelectorAll("[data-process] .process-step, [data-reveal]")
+  );
+  if (!steps.length) return;
 
-  var steps = Array.prototype.slice.call(section.querySelectorAll(".process-step"));
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (reducedMotion.matches || !("IntersectionObserver" in window)) return;
 
-  var STAGGER = 130; // ms · aynı anda ekrana giren kartlar arasındaki gecikme
+  var STAGGER = 130; // ms · aynı anda ekrana giren bloklar arasındaki gecikme
 
   var observer = new IntersectionObserver(function (entries) {
     // Sıra yalnızca birlikte giren kartlarda sayılır; mobilde tek tek girenler beklemez.

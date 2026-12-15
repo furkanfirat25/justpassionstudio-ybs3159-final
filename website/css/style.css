@@ -9,7 +9,7 @@
      4. Ortak yerleşim: container, grid, bölüm, yüzeyler
      5. Ortak header
      5b. Mobil menü (İstem 03)
-     5c. Şeffaf header — yalnızca ana sayfa (İstem 04-R)
+     5c. Şeffaf header — ana sayfa ve Hakkımızda (İstem 04-R, 08)
      6. Ortak footer
      7. Temel buton ve bağlantı dili
      8. Sayfa iskeleti yardımcıları (sayfa başlığı, yer tutucu)
@@ -18,6 +18,7 @@
      8d. Lookbook (İstem 06)
      8e. Nasıl Çalışır? (İstem 07)
      8f. Kurumsal footer (İstem 07)
+     8g. Hakkımızda sayfası (İstem 08)
      9. Hareket azaltma tercihi
    Kural: Renk, font, boşluk ve radius değerleri YALNIZCA tokens.css'ten gelir.
    Kırılım noktaları (CSS değişkeni medya sorgusunda kullanılamadığı için
@@ -757,8 +758,8 @@ strong {
   }
 }
 
-/* 5c. ŞEFFAF HEADER — ANA SAYFA (İstem 04-R) ------------------------------ */
-/* Yalnızca index.html'deki .site-header--overlay. En üstte hero'nun üzerinde
+/* 5c. ŞEFFAF HEADER (İstem 04-R) ------------------------------------------ */
+/* index.html ve hakkimizda.html'deki .site-header--overlay. En üstte hero'nun üzerinde
    şeffaf ve krem yazılıdır; 24px kaydırınca script.js .is-scrolled ekler ve
    Warm Ivory zemine, Espresso yazıya yumuşakça geçer. Diğer sayfaların header'ı
    değişmez. Şeffaf tonlar Warm Ivory'den (254 243 226) türetilir. */
@@ -2605,6 +2606,361 @@ a:hover {
   }
 }
 
+/* 8g. HAKKIMIZDA (İstem 08) ----------------------------------------------- */
+/* Hero → degrade köprü → marka hikâyesi → 3 baskı sistemi → kapanış alıntısı.
+   68vh, 120/80px köprü ve 18px köşe istemde verilmiştir; perde tonları Espresso
+   Ink'in (42 26 14) şeffaflıklarıdır. Kartlar §8e'deki .process-* bileşenidir;
+   burada yalnızca teknik bilgi satırları eklenir. Şeffaf header §5c'dedir. */
+.about-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-block-size: 68vh;
+  overflow: hidden;
+}
+
+/* Mobil: fotoğraf üstte, metin altındaki koyu zeminde durur. */
+.about-hero__media {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  block-size: 62%;
+}
+
+.about-hero__photo,
+.about-hero__scrim {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.about-hero__photo {
+  object-fit: cover;
+  object-position: 82% center;
+}
+
+.about-hero__scrim {
+  /* Şeffaf header'ın krem yazısı açık duvarın üstünde de okunur (ana sayfayla aynı). */
+  --about-scrim-top: linear-gradient(180deg,
+    rgba(42, 26, 14, 0.62) 0,
+    rgba(42, 26, 14, 0.52) 75px,
+    rgba(42, 26, 14, 0) 150px);
+
+  background: var(--about-scrim-top), linear-gradient(0deg,
+    rgba(42, 26, 14, 1) 4px,
+    rgba(42, 26, 14, 0.94) 20%,
+    rgba(42, 26, 14, 0.8) 38%,
+    rgba(42, 26, 14, 0.34) 60%,
+    rgba(42, 26, 14, 0.12) 82%);
+}
+
+.about-hero__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding-block: calc(var(--header-height) + var(--space-16)) var(--space-3);
+}
+
+.about-hero .about-hero__title {
+  max-inline-size: 12em;
+  margin-block-start: var(--space-2);
+  font-size: clamp(2.375rem, 1.5rem + 3.4vw, 4.25rem); /* 38 → 68px */
+  line-height: 1.04;
+  hyphens: manual;
+}
+
+/* Vurgu kelimesi: gerçek italik + Warm Amber (koyu zeminde 8,8:1). */
+.about-hero__title em {
+  color: var(--color-amber);
+}
+
+.about-hero__lead {
+  max-inline-size: 38.75rem; /* 620px · masaüstünde 3 satır */
+  margin-block-start: var(--space-3);
+  color: var(--lookbook-text-soft); /* #FAF0DF */
+  font-size: var(--text-body);
+}
+
+@media (min-width: 768px) {
+  .about-hero__media {
+    inset: 0;
+    block-size: auto;
+  }
+
+  .about-hero__photo {
+    object-position: center 40%;
+  }
+
+  /* Asimetrik perde: solda 0.94, sağda 0.12. Koyu alanın bittiği yer metin
+     bloğunu izler (blok solu + başlık genişliği). Alttaki ince geçiş köprüye bağlanır. */
+  .about-hero__scrim {
+    --about-text-width: 640px;
+    --about-text-edge: calc(max(var(--gutter), 50% - var(--container-max) / 2) + var(--about-text-width));
+
+    background:
+      var(--about-scrim-top),
+      linear-gradient(0deg,
+        rgba(42, 26, 14, 1) 4px,
+        rgba(42, 26, 14, 0.74) 36px,
+        rgba(42, 26, 14, 0.3) 84px,
+        rgba(42, 26, 14, 0) 140px),
+      linear-gradient(90deg,
+        rgba(42, 26, 14, 0.94) 0%,
+        rgba(42, 26, 14, 0.88) calc(var(--about-text-edge) * 0.6),
+        rgba(42, 26, 14, 0.68) var(--about-text-edge),
+        rgba(42, 26, 14, 0.3) calc(var(--about-text-edge) + 16%),
+        rgba(42, 26, 14, 0.12) 100%);
+  }
+
+  .about-hero__inner {
+    justify-content: center;
+    padding-block: calc(var(--header-height) + var(--space-5)) var(--space-6);
+  }
+
+  .about-hero__lead {
+    font-size: var(--text-lead);
+  }
+}
+
+/* Geniş ekranda başlık büyür; koyu alan da onunla uzar. */
+@media (min-width: 1200px) {
+  .about-hero__scrim {
+    --about-text-width: 740px;
+  }
+}
+
+/* Aktif sayfa çizgisi bu sayfada şeffaf header'da da görünür (koyu zeminde Amber). */
+.site-header--overlay.site-header--mark-current:not(.is-scrolled) .site-nav__link[aria-current="page"]:not(:hover)::after {
+  transform: scaleX(1);
+}
+
+.site-header--mark-current:not(.is-scrolled) .site-nav__link[aria-current="page"]::after {
+  background-color: var(--color-amber);
+}
+
+/* Köprü: §8e'deki lookbook köprüsüyle aynı S-eğrisi duraklar, daha kısa. */
+.about-hero-bridge {
+  position: relative; /* hero'nun son 2px'ini örter; kesirli pikselde çizgi kalmaz */
+  block-size: 80px;
+  margin: -2px 0;
+  border: none;
+  background: linear-gradient(
+    to bottom,
+    var(--color-ink) 0%,
+    #342012 10%,
+    #442B18 20%,
+    #5B3B22 31%,
+    #785335 43%,
+    #98714F 55%,
+    #B8936E 67%,
+    #D3B48F 78%,
+    #E7D0B2 87%,
+    #F5E5CE 94%,
+    var(--color-ivory) 100%
+  );
+}
+
+@media (min-width: 768px) {
+  .about-hero-bridge {
+    block-size: 120px;
+  }
+}
+
+/* §8e kartlarının ve belirmenin beklediği değişkenler. */
+.about-story,
+.techniques-section {
+  --process-text-soft: color-mix(in srgb, var(--color-ink) 78%, var(--color-ivory));
+  --process-reveal: 600ms;
+
+  background-color: var(--bg-page);
+}
+
+/* Marka hikâyesi: %52 metin / %48 görsel. */
+.about-story {
+  padding-block-start: var(--space-5);
+}
+
+.about-story__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+
+.about-story__text h2 {
+  margin-block-start: var(--space-2);
+  hyphens: manual;
+}
+
+.about-story__body {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+  color: var(--process-text-soft);
+  font-size: 1.0625rem; /* 17px */
+}
+
+.about-values[role="list"] {
+  display: grid;
+  gap: var(--space-1) var(--space-3);
+  margin-block-start: var(--space-5);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+  font-weight: var(--weight-semibold);
+  line-height: 1.45;
+}
+
+@media (min-width: 600px) {
+  .about-values[role="list"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* İki kare: 4:5 ana kare + sağ altta üstüne binen detay. Yüzdeler bloğun
+   genişliğine göredir; düzen her ekranda aynı oranda kalır. */
+.about-story__media {
+  inline-size: 100%;
+  max-inline-size: 560px;
+}
+
+.about-frame {
+  overflow: hidden;
+  border: var(--border-width) solid color-mix(in srgb, var(--color-ink) 45%, transparent);
+  border-radius: 18px;
+}
+
+.about-frame img {
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.about-frame--main {
+  inline-size: 84%;
+}
+
+.about-frame--detail {
+  position: relative;
+  inline-size: 44%;
+  margin-block-start: -36%;
+  margin-inline-start: auto;
+  box-shadow: 0 0 0 var(--space-1) var(--bg-page); /* iki kareyi ayıran krem pay */
+}
+
+@media (min-width: 960px) {
+  .about-story {
+    padding-block-start: var(--space-8);
+  }
+
+  .about-story__grid {
+    grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+    gap: clamp(var(--space-5), 5vw, var(--space-8));
+    align-items: center;
+  }
+}
+
+/* Belirme: main.js .is-waiting ekler, blok ekrana girince kaldırır. */
+.about-story__text,
+.about-story__media {
+  transition: opacity var(--process-reveal) var(--ease-standard) var(--process-delay, 0ms),
+              transform var(--process-reveal) var(--ease-standard) var(--process-delay, 0ms);
+}
+
+.about-story__text.is-waiting,
+.about-story__media.is-waiting {
+  opacity: 0;
+  transform: translateY(var(--space-3));
+}
+
+/* Baskı sistemleri: teknik bilgi satırları. */
+.technique-card__tag {
+  margin-block-start: var(--space-half);
+  color: var(--text-accent);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  line-height: 1.5;
+}
+
+.technique-card .process-card__text {
+  margin-block-start: var(--space-2);
+}
+
+.technique-specs {
+  margin-block-start: var(--space-3);
+}
+
+.technique-specs__row {
+  padding-block: 14px;
+  border-block-start: var(--border-width) solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+
+.technique-specs__row:last-child {
+  padding-block-end: 0;
+}
+
+.technique-specs dt {
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+}
+
+.technique-specs dd {
+  color: var(--process-text-soft);
+  line-height: 1.55;
+}
+
+/* Geniş tek sütun (tablet): etiket solda, açıklama sağda. */
+@media (min-width: 600px) and (max-width: 959.98px) {
+  .technique-specs__row {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+}
+
+/* Üç sütunda başlık, açıklama ve bilgi satırları kartlar arasında aynı hizada
+   başlar. subgrid bilmeyen tarayıcıda kartlar yine eşit yüksekliktedir. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 960px) {
+    .techniques-grid[role="list"] {
+      row-gap: 0;
+    }
+
+    .techniques-grid .process-step,
+    .technique-card {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 7;
+    }
+
+    .technique-specs {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 3;
+    }
+  }
+}
+
+/* Kapanış: ince çizgiler arasında tek cümle. */
+.about-manifesto {
+  margin-block-start: clamp(var(--space-8), 7vw, var(--space-12));
+  padding-block: clamp(var(--space-5), 5vw, var(--space-8));
+  border-block: var(--border-width) solid var(--border-subtle);
+  text-align: center;
+}
+
+.about-manifesto p {
+  max-inline-size: 40ch;
+  margin-inline: auto;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.1rem + 1.3vw, 2rem); /* 22 → 32px */
+  font-style: italic;
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
 /* 9. HAREKET AZALTMA ------------------------------------------------------ */
 /* Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse tüm geçişler
    neredeyse sıfıra iner; içerik hiçbir zaman gizli kalmaz. */
@@ -2694,6 +3050,18 @@ a:hover {
 
   .process-card:hover,
   .process-cta__btn:hover .process-cta__arrow {
+    transform: none;
+  }
+
+  /* Hakkımızda (İstem 08): hikâye bloğu geçişsiz ve baştan görünür. */
+  .about-story__text,
+  .about-story__media {
+    transition: none;
+  }
+
+  .about-story__text.is-waiting,
+  .about-story__media.is-waiting {
+    opacity: 1;
     transform: none;
   }
 }

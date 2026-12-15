@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hakkımızda — JustPassionStudio tasarım ve baskı atölyesi</title>
-  <meta name="description" content="Bandırma'daki JustPassionStudio atölyesini, çalışma biçimimizi ve Epson DTG, DTF ve nakış altyapımızı tanıyın.">
+  <meta name="description" content="Bandırma'daki bağımsız baskı ve nakış atölyesi JustPassionStudio'nun hikâyesi; DTG, DTF ve özel nakış arasındaki doku, kullanım ve dayanıklılık farkları.">
   <meta name="theme-color" content="#FEF3E2">
   <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="512x512">
 
@@ -25,11 +25,11 @@
 <body>
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
 
-  <!-- ORTAK HEADER · alt sayfalarda birebir aynıdır (ana sayfada şeffaf sürümü vardır); yalnızca aria-current="page" bulunulan sayfanın bağlantısına taşınır. -->
-  <header class="site-header">
+  <!-- HEADER · Ana sayfadaki şeffaf sürümle aynıdır (.site-header--overlay): hero'nun üstünde şeffaf durur, kaydırınca krem zemine geçer. Yalnızca aria-current="page" yer değiştirir. -->
+  <header class="site-header site-header--overlay site-header--mark-current">
     <div class="container site-header__inner">
       <a class="brand" href="index.html" aria-label="JustPassionStudio Ana Sayfa">
-        <!-- Beyaz logo dosyası; krem zeminde style.css'teki filtreyle koyu espresso görünür. -->
+        <!-- Tek dosya: hero üstünde beyaz, krem zeminde style.css'teki filtreyle koyu espresso görünür. -->
         <img class="brand__logo" src="assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
       </a>
 
@@ -79,58 +79,146 @@
   </div>
 
   <main id="icerik">
-    <section class="page-intro" aria-labelledby="sayfa-basligi">
-      <div class="container">
-        <p class="eyebrow">Hakkımızda</p>
-        <h1 id="sayfa-basligi">Bandırma'da çalışan bir tasarım ve baskı atölyesi</h1>
-        <p class="lead">JustPassionStudio; markalar, topluluklar ve bağımsız tasarımcılar için tişört ve sweatshirt üretir. Tasarımdan baskıya kadar tüm süreç aynı atölyede yürür.</p>
+    <!-- HERO (İstem 08) · Katmanlar: atölye fotoğrafı → sıcak espresso perde (solda koyu, sağda açık) → metin. Sayfanın tek h1'i buradadır.
+         Fotoğrafların küçültülmüş JPEG kopyaları kullanılır; orijinalleri aynı klasördedir. -->
+    <section class="about-hero surface-dark" id="hakkimizda-giris" aria-labelledby="sayfa-basligi">
+      <div class="about-hero__media">
+        <img class="about-hero__photo" src="assets/images/about/about-hero-1280.jpg" srcset="assets/images/about/about-hero-1280.jpg 1280w, assets/images/about/about-hero-1920.jpg 1920w" sizes="(max-width: 767px) 150vw, 100vw" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async" alt="Atölye tezgâhında espresso kahve sweatshirt, katlanmış pamuk tişörtler, makas ve mezura; arkada nakış makinesi ve ısı presi">
+        <div class="about-hero__scrim" aria-hidden="true"></div>
+      </div>
+      <div class="container about-hero__inner">
+        <p class="eyebrow">HAKKIMIZDA</p>
+        <h1 class="about-hero__title" id="sayfa-basligi">Kumaşa karakter, tasarıma <em>ömür</em> katıyoruz.</h1>
+        <p class="about-hero__lead">JustPassionStudio, seri üretimin tekdüzeliğine karşı Bandırma'da kurulmuş bağımsız bir baskı ve nakış atölyesidir. Her parçayı kendi markamızın etiketi gibi özenle işliyoruz.</p>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="hikaye-baslik">
-      <div class="container">
-        <div class="section__header">
-          <p class="eyebrow">Hikâyemiz</p>
-          <h2 id="hikaye-baslik">Atölyenin hikâyesi</h2>
+    <!-- Geçiş köprüsü: koyu espresso hero'dan krem hikâye bölümüne yumuşak degrade. -->
+    <div class="about-hero-bridge" aria-hidden="true"></div>
+
+    <!-- MARKA HİKÂYESİ (İstem 08) · data-reveal: ekrana girerken belirme js/main.js'tedir; JavaScript'siz de görünür. -->
+    <section class="section about-story" id="hikayemiz" aria-labelledby="hikaye-baslik">
+      <div class="container about-story__grid">
+        <div class="about-story__text" data-reveal>
+          <p class="eyebrow">HİKÂYEMİZ</p>
+          <h2 id="hikaye-baslik">Bir Tasarım Tutkusundan Zanaat Atölyesine</h2>
+          <div class="about-story__body">
+            <p>Her şey doğru kalıbı aramakla başladı. Baskıdan önce kumaşa baktık ve ağır gramajlı, %100 pamuklu kalıpları seçtik; çünkü iyi bir tasarım, üzerinde durduğu parça kadar iyi görünür.</p>
+            <p>Bugün aynı tezgâhta tek bir kişisel fikri de işliyoruz, bir üniversite kulübünün ya da yaratıcı bir ekibin siparişini de. Adet değişir, kalite disiplinimiz değişmez.</p>
+            <p>Özensiz ve sıradan seri baskıya karşı sözümüz basit: Hızlı üretim ve teslimat disiplinini koruruz; yıkandıkça formunu kaybetmeyen, dokunduğunda kalitesini hissettiren parçalar üretiriz.</p>
+          </div>
+          <ul class="about-values" role="list" aria-label="Atölye değerlerimiz">
+            <li>%100 Pamuk Odaklı Kalıplar</li>
+            <li>Tek Adetten Toplu Üretime</li>
+            <li>Bandırma Atölye Güvencesi</li>
+          </ul>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__note">Bu bölüm sonraki aşamada hazırlanacak. [Kuruluş yılı ve kurucu bilgisi işletme tarafından eklenecek.]</p>
+
+        <div class="about-story__media" data-reveal>
+          <figure class="about-frame about-frame--main">
+            <img src="assets/images/about/about-story-1000.jpg" srcset="assets/images/about/about-story-600.jpg 600w, assets/images/about/about-story-1000.jpg 1000w" sizes="(min-width: 1264px) 460px, (min-width: 960px) 37vw, (min-width: 640px) 480px, 78vw" width="1000" height="1250" loading="lazy" decoding="async" alt="Önlüklü bir atölye çalışanı, krem sweatshirt'ü tezgâhta elleriyle düzeltiyor; arkada nakış makinesi ve açık ısı presi">
+          </figure>
+          <figure class="about-frame about-frame--detail">
+            <img src="assets/images/about/about-detail-600.jpg" width="600" height="750" loading="lazy" decoding="async" alt="Espresso kahve sweatshirt üzerinde krem ve kiremit iplikle işlenmiş yarım güneş nakışının yakın planı">
+          </figure>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="altyapi-baslik">
+    <!-- 3 BASKI SİSTEMİ (İstem 08) · Kartlar ana sayfadaki süreç kartlarıyla aynı .process-* bileşenini kullanır (style.css §8e). -->
+    <section class="section techniques-section" id="baski-sistemleri" aria-labelledby="teknikler-baslik">
       <div class="container">
-        <div class="section__header">
-          <p class="eyebrow">Atölye altyapısı</p>
-          <h2 id="altyapi-baslik">Paralel çalışan istasyonlar</h2>
+        <div class="process-header">
+          <p class="eyebrow">ÜRETİM TEKNİKLERİMİZ</p>
+          <h2 id="teknikler-baslik">Tasarımına En Doğru Tekniği Seçiyoruz</h2>
+          <p class="process-lead">Her çizim, renk yoğunluğu ve kumaş dokusu farklı bir uygulama ister. Atölyemizde kullandığımız üç ana tekniği şeffaf biçimde inceleyebilirsin.</p>
         </div>
-        <dl class="def-list">
-          <div class="def-list__item">
-            <dt>Epson DTG baskı</dt>
-            <dd>Tasarım, yazıcıdan doğrudan kumaşa basılır. Çok renkli ve detaylı tasarımlarda, az adetli üretimde iyi sonuç verir. Atölyede paralel çalışan iki Epson DTG istasyonu var.</dd>
-          </div>
-          <div class="def-list__item">
-            <dt>DTF baskı</dt>
-            <dd>Tasarım önce özel bir filme basılır, ardından ısı ve baskı ile kumaşa aktarılır. Farklı kumaş türlerinde net sonuç verir. Atölyede iki DTF istasyonu var.</dd>
-          </div>
-          <div class="def-list__item">
-            <dt>Özel nakış</dt>
-            <dd>Logo ve yazılar iplikle işlenir. Kalıcı ve dokulu bir sonuç verir; logolar ve kısa yazılar için uygundur.</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
 
-    <section class="section" aria-labelledby="ilkeler-baslik">
-      <div class="container">
-        <div class="section__header">
-          <p class="eyebrow">Çalışma biçimimiz</p>
-          <h2 id="ilkeler-baslik">Nasıl çalışıyoruz</h2>
-        </div>
-        <div class="placeholder">
-          <p class="placeholder__note">Bu bölüm sonraki aşamada hazırlanacak: tasarım onayı, numune ve teslim adımları.</p>
-        </div>
+        <ul class="process-grid techniques-grid" role="list">
+          <li class="process-step" data-reveal>
+            <article class="process-card technique-card">
+              <div class="process-card__top">
+                <span class="process-card__number" aria-hidden="true">01</span>
+                <!-- Kumaş yüzeyine düşen mürekkep damlası -->
+                <svg class="process-card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c2.5 3 3.8 5.1 3.8 6.9a3.8 3.8 0 0 1-7.6 0C8.2 8.1 9.5 6 12 3Z"/><path d="M3.5 17.2c2.8-1.5 5.7-1.5 8.5 0s5.7 1.5 8.5 0"/><path d="M3.5 20.7c2.8-1.5 5.7-1.5 8.5 0s5.7 1.5 8.5 0"/></svg>
+              </div>
+              <h3 class="process-card__title">DTG Baskı</h3>
+              <p class="technique-card__tag">Direct to Garment · Kumaşa Doğrudan Mürekkep</p>
+              <p class="process-card__text">Su bazlı tekstil mürekkeplerinin doğrudan pamuk liflerine işlenmesiyle elde edilen, nefes alan ve katman hissi bırakmayan baskı yöntemi.</p>
+              <dl class="technique-specs">
+                <div class="technique-specs__row">
+                  <dt>Doku</dt>
+                  <dd>Sıfır katman, yumuşak pamuk hissi.</dd>
+                </div>
+                <div class="technique-specs__row">
+                  <dt>En İdeal Kullanım</dt>
+                  <dd>Çok renkli illüstrasyonlar, fotoğrafik ve yumuşak geçişli tasarımlar.</dd>
+                </div>
+                <div class="technique-specs__row">
+                  <dt>Dayanıklılık</dt>
+                  <dd>Kumaşla bütünleşen, çatlama yapmayan uzun ömürlü renkler.</dd>
+                </div>
+              </dl>
+            </article>
+          </li>
+          <li class="process-step" data-reveal>
+            <article class="process-card technique-card">
+              <div class="process-card__top">
+                <span class="process-card__number" aria-hidden="true">02</span>
+                <!-- Kumaşın üzerine inen transfer filmi -->
+                <svg class="process-card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 8.5 4.3L12 11.6 3.5 7.3 12 3Z"/><path d="M12 14.2v3.2"/><path d="m10.4 16 1.6 1.6 1.6-1.6"/><path d="m3.5 15.7 8.5 4.8 8.5-4.8"/></svg>
+              </div>
+              <h3 class="process-card__title">DTF Baskı</h3>
+              <p class="technique-card__tag">Direct to Film · Yüksek Çözünürlüklü Transfer</p>
+              <p class="process-card__text">Özel transfer filmi üzerine yüksek pigmentle basılıp ısı presiyle kumaşa sabitlenen, keskin hatlı ve doygun renkli modern baskı tekniği.</p>
+              <dl class="technique-specs">
+                <div class="technique-specs__row">
+                  <dt>Doku</dt>
+                  <dd>İnce, esnek ve pürüzsüz mat yüzey.</dd>
+                </div>
+                <div class="technique-specs__row">
+                  <dt>En İdeal Kullanım</dt>
+                  <dd>Net tipografi, koyu zeminlerde canlı renkler ve karmaşık detaylar.</dd>
+                </div>
+                <div class="technique-specs__row">
+                  <dt>Dayanıklılık</dt>
+                  <dd>Yüksek esneklik ve yıkamaya karşı güçlü tutunma.</dd>
+                </div>
+              </dl>
+            </article>
+          </li>
+          <li class="process-step" data-reveal>
+            <article class="process-card technique-card">
+              <div class="process-card__top">
+                <span class="process-card__number" aria-hidden="true">03</span>
+                <!-- İğne ve iplik -->
+                <svg class="process-card__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 20.5 15.2 5.6a2.3 2.3 0 0 1 3.2 3.2L3.5 20.5Z"/><path d="m15.4 8.6 1.2-1.2"/><path d="M16.6 7.4c3.6.6 5 3.6 3.2 5.8-1.7 2.1-5 1.3-6.4 3.1-1.3 1.8.3 4.2 3.1 4.2h3"/></svg>
+              </div>
+              <h3 class="process-card__title">Özel Nakış İşleme</h3>
+              <p class="technique-card__tag">Endüstriyel İplik &amp; Kabartmalı Zanaat</p>
+              <p class="process-card__text">Tasarımın yüksek yoğunluklu ipliklerle doğrudan kumaşın içine dokunduğu, üç boyutlu dokuya ve zamansız prestije sahip el işçiliği hissiyatlı uygulama.</p>
+              <dl class="technique-specs">
+                <div class="technique-specs__row">
+                  <dt>Doku</dt>
+                  <dd>Kabartmalı, tok ve parlak iplik dokusu.</dd>
+                </div>
+                <div class="technique-specs__row">
+                  <dt>En İdeal Kullanım</dt>
+                  <dd>Minimal göğüs logoları, kulüp/ekip armaları, monogram ve polo yaka detayları.</dd>
+                </div>
+                <div class="technique-specs__row">
+                  <dt>Dayanıklılık</dt>
+                  <dd>Solmaz, sökülmez ve yıllarca formunu koruyan en kalıcı yöntem.</dd>
+                </div>
+              </dl>
+            </article>
+          </li>
+        </ul>
+
+        <!-- Kapanış alıntısı: sayfa burada biter, yönlendirme bloğu yoktur. -->
+        <blockquote class="about-manifesto">
+          <p>Her parça bir fikrin kumaşla buluşma hâlidir&nbsp;— Bandırma'daki atölyemizden özenle.</p>
+        </blockquote>
       </div>
     </section>
   </main>
