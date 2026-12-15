@@ -7,6 +7,7 @@
      2. Tipografi ölçeği
      3. Odak göstergesi (erişilebilirlik)
      4. Ortak yerleşim: container, grid, bölüm, yüzeyler
+     4b. Dalgalı arka plan ve okuma yüzeyi (İstem 08-R1) — her sayfada kullanılabilir
      5. Ortak header
      5b. Mobil menü (İstem 03)
      5c. Şeffaf header — ana sayfa ve Hakkımızda (İstem 04-R, 08)
@@ -330,6 +331,63 @@ strong {
   border-block-start: var(--border-width) solid var(--border-subtle);
 }
 
+/* 4b. DALGALI ARKA PLAN VE OKUMA YÜZEYİ (İstem 08-R1) --------------------- */
+/* <body data-waves-bg> + js/waves-bg.js ile her sayfada çalışır. Metin, doğrudan
+   dalganın üstüne değil .waves-surface içine konur. Renk, blur, köşe ve gölge
+   değerleri istemde verilmiştir.
+   Katman sırası: yedek degrade ve canvas (0) → sayfa içeriği (1) → header (50). */
+[data-waves-bg] {
+  background-color: var(--color-ink); /* esnek kaydırmada üst ve alt kenar */
+}
+
+/* WebGL yoksa ya da henüz çizilmediyse görünen sabit zemin. background-attachment
+   yerine sabit katman kullanılır; iOS'ta da yerinde durur. */
+[data-waves-bg]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, #382517 0%, #9B7657 42%, #DFBA96 74%, #F9F1E7 100%);
+  pointer-events: none;
+}
+
+.waves-bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+[data-waves-bg] > main,
+[data-waves-bg] > .site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dalga kesintisiz aksın diye bölümlerin arasında çizgi yoktur. */
+[data-waves-bg] .section + .section {
+  border-block-start: 0;
+}
+
+.waves-surface {
+  border: var(--border-width) solid rgba(42, 26, 14, 0.10);
+  border-radius: 24px;
+  background: rgba(254, 243, 226, 0.88);
+  color: var(--text-main);
+  box-shadow: 0 20px 56px rgba(42, 26, 14, 0.10);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+/* Yüzeyin arkasından espresso geçince Terracotta 3,8:1'e düşer; vurgu bir ton
+   koyulaşır ve en koyu dalgada da 4,5:1'in üstünde kalır. */
+.waves-surface,
+[data-waves-bg] .process-card {
+  --text-accent: color-mix(in srgb, var(--color-terracotta) 80%, var(--color-ink));
+}
+
 /* 5. ORTAK HEADER --------------------------------------------------------- */
 /* Üç bölge: marka kilidi · menü · "Teklif Al". Mobil öncelikli:
    960px altında marka + "Menü" düğmesi (JavaScript yoksa bağlantılar açık
@@ -339,16 +397,18 @@ strong {
   inset-block-start: 0;
   z-index: 50;
   background-color: var(--bg-page);
-  border-block-end: var(--border-width) solid var(--border-subtle);
+  /* Kırpılma düzeltmesi (İstem 08-R1): alt çizgi kenarlık değil iç gölgedir. 1px
+     kenarlık yükseklikten düşülünce logo ve "Teklif Al" yarım piksele (11,5 / 13,5)
+     oturuyor, üst kenarları silikleşip kesik görünüyordu. Satır artık tam 84/72px'tir. */
+  box-shadow: inset 0 -1px 0 var(--border-subtle), 0 4px 16px transparent;
   transition: margin-block-end var(--duration-slow) ease-out,
-              border-color var(--duration-slow) ease-out,
               box-shadow var(--duration-slow) ease-out;
 }
 
 /* Sayfa 24px'ten fazla kaydırıldı (script.js): çizgi netleşir, sıcak gölge belirir. */
 .site-header.is-scrolled {
-  border-block-end-color: color-mix(in srgb, var(--color-ink) 18%, var(--color-sand));
-  box-shadow: var(--shadow-header);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--color-ink) 18%, var(--color-sand)),
+              var(--shadow-header);
 }
 
 .site-header__inner {
@@ -508,7 +568,7 @@ strong {
     grid-template-areas: "brand nav cta";
     column-gap: var(--space-3);
     padding-block-start: 0;
-    min-block-size: calc(var(--header-height) - var(--header-line, var(--border-width)));
+    min-block-size: var(--header-height);
     transition: min-block-size var(--duration-slow) ease-out;
   }
 
@@ -525,7 +585,7 @@ strong {
   }
 
   .is-scrolled .site-header__inner {
-    min-block-size: calc(var(--header-height-scrolled) - var(--header-line, var(--border-width)));
+    min-block-size: var(--header-height-scrolled);
   }
 
   .is-scrolled .brand__logo {
@@ -562,7 +622,7 @@ strong {
   .js .site-header__inner {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "brand toggle";
-    min-block-size: calc(var(--header-height-scrolled) - var(--header-line, var(--border-width)));
+    min-block-size: var(--header-height-scrolled);
     padding-block: 0;
   }
 
@@ -774,11 +834,6 @@ strong {
   inset-inline: 0;
   margin-block-end: 0; /* akışta yer kaplamaz; daralma payı gerekmez */
   background-color: transparent;
-  /* Kırpılma düzeltmesi (İstem 08-R1): 1px kenarlık yükseklikten düşüldüğü için logo
-     ve "Teklif Al" yarım piksele (11,5 / 13,5) oturuyor, üst kenarları silikleşiyordu.
-     Alt çizgi artık iç gölgedir; satır tam 84/72px olur, öğeler tam piksele ortalanır. */
-  --header-line: 0px;
-  border-block-end-width: 0;
   box-shadow: inset 0 -1px 0 var(--overlay-line), 0 4px 16px transparent;
   transition: background-color var(--overlay-duration) ease-out,
               box-shadow var(--overlay-duration) ease-out;
@@ -792,6 +847,13 @@ strong {
 
   background-color: var(--bg-page);
   box-shadow: inset 0 -1px 0 var(--border-subtle), var(--shadow-header);
+}
+
+/* Dalgalı sayfalarda kaydırılmış header yarı saydam sıcak kremdir. */
+[data-waves-bg] .site-header.site-header--overlay.is-scrolled {
+  background-color: rgba(254, 243, 226, 0.92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 /* JavaScript yoksa renk değişimi olmaz; header hero ile birlikte yukarı kayar
@@ -2611,61 +2673,34 @@ a:hover {
 }
 
 /* 8g. HAKKIMIZDA (İstem 08, 08-R1) -------------------------------------- */
-/* Hero (dalga dokusu + 16:9 vitrin) → marka hikâyesi → 3 baskı sistemi → kapanış
-   alıntısı. Hero'nun ölçü, degrade ve gölge değerleri İstem 08-R1'de verilmiştir;
-   kahve tonları shader'ın paletidir. Kartlar §8e'deki .process-* bileşenidir;
-   burada yalnızca teknik bilgi satırları eklenir. Şeffaf header §5c'dedir.
-   Katman sırası: canvas (0) → üst gölge ve alt sönümleme (1) → içerik (2);
-   metin gölgesi içerik katmanının en altındadır. */
+/* Hero → marka hikâyesi → 3 baskı sistemi → kapanış alıntısı. Hepsi §4b'deki
+   dalgalı arka planın üstündedir; bölümlerin kendi zemini yoktur. Kartlar
+   §8e'deki .process-* bileşenidir, şeffaf header §5c'dedir. */
 .about-hero {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  /* WebGL yoksa ya da henüz çizilmediyse görünen zemin. */
-  background: linear-gradient(180deg, var(--color-ink) 0%, #624B31 35%, #DFBA96 72%, var(--color-ivory) 100%);
+  overflow-x: clip; /* tam genişlikteki metin gölgesi yatay taşma yapmasın */
+  background: transparent;
 }
 
-#aboutHeroShader {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  pointer-events: none;
-}
-
-.about-hero::before,
-.about-hero::after {
+/* Header bağlantıları ve başlık için üstte çok hafif kontrast koruması. */
+.about-hero::before {
   content: "";
   position: absolute;
-  inset-inline: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* Header bağlantıları ve başlık, dalga hareket ederken de okunur. */
-.about-hero::before {
   inset-block-start: 0;
-  block-size: 260px;
-  background: linear-gradient(to bottom, rgba(42, 26, 14, 0.62) 0%, rgba(42, 26, 14, 0) 100%);
-}
-
-/* Alt kenar, Hikâyemiz'in zeminiyle aynı renkte biter. 140px'lik geçiş
-   sınırın 2px altına taşar; hero yüksekliği kesirli olunca canvas çizgi gibi sızmaz. */
-.about-hero::after {
-  inset-block-end: -2px;
-  block-size: 142px;
-  background: linear-gradient(to bottom, rgba(254, 243, 226, 0) 0%, var(--color-ivory) calc(100% - 4px));
+  inset-inline: 0;
+  block-size: 280px;
+  background: linear-gradient(to bottom, rgba(42, 26, 14, 0.45) 0%, rgba(42, 26, 14, 0) 100%);
+  pointer-events: none;
 }
 
 .about-hero-inner {
   --about-hero-top: clamp(128px, 14vh, 168px);
 
   position: relative;
-  z-index: 2;
+  z-index: 1;
   max-inline-size: 1180px;
   margin: 0 auto;
-  padding: var(--about-hero-top) 24px 48px;
+  padding: var(--about-hero-top) 24px 0;
 }
 
 .about-hero-intro {
@@ -2674,10 +2709,10 @@ a:hover {
   gap: var(--space-3);
 }
 
-/* Metin gölgesi: 260px'lik üst gölge, açık bir dalga metnin arkasına gelince tek
-   başına yetmez (1,2:1'e düşer). Bu katman metnin boyunu izler ve en açık dalgada
-   bile 4,5:1'in üstünde tutar. Gölge z-index: -1 ile
-   fotoğrafın arkasında kalır; fotoğraf kararmaz. 0.7 ölçülmüş en düşük güvenli değerdir. */
+/* Metin gölgesi: 280px'lik hafif katman, açık bir dalga metnin arkasına gelince tek
+   başına yetmez (açıklama metni 1:1'e düşer). Bu katman metnin boyunu izler ve en
+   açık dalgada bile 4,5:1'in üstünde tutar. z-index: -1 ile fotoğrafın arkasında
+   kalır; fotoğraf kararmaz. 0.75, ölçülmüş en düşük güvenli değerdir. */
 .about-hero-intro::before {
   --about-shade-fade: 200px;
 
@@ -2688,8 +2723,8 @@ a:hover {
   z-index: -1;
   background: linear-gradient(to bottom,
     rgba(42, 26, 14, 0) 0,
-    rgba(42, 26, 14, 0.7) 120px,
-    rgba(42, 26, 14, 0.7) calc(100% - var(--about-shade-fade)),
+    rgba(42, 26, 14, 0.75) 120px,
+    rgba(42, 26, 14, 0.75) calc(100% - var(--about-shade-fade)),
     rgba(42, 26, 14, 0.46) calc(100% - var(--about-shade-fade) * 0.66),
     rgba(42, 26, 14, 0.16) calc(100% - var(--about-shade-fade) * 0.3),
     rgba(42, 26, 14, 0) 100%);
@@ -2723,15 +2758,19 @@ a:hover {
   inline-size: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  border: var(--border-width) solid rgba(42, 26, 14, 0.12);
+  border: var(--border-width) solid rgba(254, 243, 226, 0.28);
   border-radius: 20px;
-  box-shadow: 0 28px 72px rgba(42, 26, 14, 0.22);
+  box-shadow: 0 28px 72px rgba(42, 26, 14, 0.24);
 }
 
 .about-hero-showcase figcaption {
+  inline-size: fit-content;
   margin-block-start: var(--space-2);
-  color: var(--color-ink);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
   font-size: var(--text-small);
+  line-height: 1.5;
 }
 
 /* Masaüstü: başlık solda, açıklama sağda ve başlığın alt satırına hizalı. */
@@ -2763,18 +2802,19 @@ a:hover {
   --process-text-soft: color-mix(in srgb, var(--color-ink) 78%, var(--color-ivory));
   --process-reveal: 600ms;
 
-  background-color: var(--bg-page);
+  background: transparent;
 }
 
-/* Marka hikâyesi: %52 metin / %48 görsel. */
+/* Marka hikâyesi: %52 metin / %48 görsel, tek okuma yüzeyinde. */
 .about-story {
-  padding-block-start: var(--space-5);
+  padding-block: clamp(var(--space-6), 7vw, var(--space-12));
 }
 
 .about-story__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
+  gap: var(--space-6);
+  padding: clamp(32px, 5vw, 60px);
 }
 
 .about-story__text h2 {
@@ -2838,10 +2878,6 @@ a:hover {
 }
 
 @media (min-width: 960px) {
-  .about-story {
-    padding-block-start: var(--space-8);
-  }
-
   .about-story__grid {
     grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
     gap: clamp(var(--space-5), 5vw, var(--space-8));
@@ -2862,7 +2898,23 @@ a:hover {
   transform: translateY(var(--space-3));
 }
 
-/* Baskı sistemleri: teknik bilgi satırları. */
+/* Baskı sistemleri: başlık şeridi ve dalganın üstünde yüzen yarı saydam kartlar. */
+.techniques-section {
+  padding-block-start: 0;
+}
+
+.techniques-section .process-header {
+  margin-block-end: var(--space-3);
+  padding: clamp(32px, 4vw, 48px) clamp(var(--space-2), 4vw, 48px);
+}
+
+.technique-card {
+  background-color: rgba(255, 249, 240, 0.92);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+/* Teknik bilgi satırları. */
 .technique-card__tag {
   margin-block-start: var(--space-half);
   color: var(--text-accent);
@@ -2931,11 +2983,10 @@ a:hover {
   }
 }
 
-/* Kapanış: ince çizgiler arasında tek cümle. */
+/* Kapanış: okuma yüzeyinde tek cümle. */
 .about-manifesto {
-  margin-block-start: clamp(var(--space-8), 7vw, var(--space-12));
-  padding-block: clamp(var(--space-5), 5vw, var(--space-8));
-  border-block: var(--border-width) solid var(--border-subtle);
+  margin-block-start: clamp(var(--space-6), 7vw, var(--space-12));
+  padding: clamp(var(--space-5), 5vw, var(--space-8)) var(--space-3);
   text-align: center;
 }
 

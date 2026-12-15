@@ -1,18 +1,25 @@
 /* =========================================================================
-   JustPassionStudio — Hakkımızda hero arka planı (about-shader.js · İstem 08-R1)
+   JustPassionStudio — Tam sayfa "Waves" arka planı (waves-bg.js · İstem 08-R1)
    -------------------------------------------------------------------------
-   21st.dev "Waves" dokusu; kütüphanesiz WebGL1. Renkler alttan (Sıcak Krem)
-   üste (Koyu Espresso) akar.
-   - Sekme gizliyken veya hero ekranda değilken çizim durur.
+   Kullanım: <body data-waves-bg> ve <script src="js/waves-bg.js" defer></script>.
+   Öznitelik yoksa betik sessizce çıkar. Canvas'ı kendisi ekler; konumu, yedek
+   degradesi ve okuma yüzeyi (.waves-surface) style.css §4b'dedir.
+   - Kütüphanesiz WebGL1; ekranı kaplayan tek üçgen.
+   - Renkler alttan (krem) üste (espresso) akar.
+   - Sekme gizliyken çizim döngüsü durur.
    - prefers-reduced-motion açıksa yalnızca tek, durağan kare çizilir.
-   - WebGL yoksa canvas gizlenir; style.css'teki degrade zemin görünür.
+   - WebGL yoksa canvas gizlenir, arkasındaki CSS degradesi görünür.
    ========================================================================= */
 (function () {
   "use strict";
 
-  var canvas = document.getElementById("aboutHeroShader");
-  var hero = canvas && canvas.closest(".about-hero");
-  if (!hero) return;
+  if (!document.body.hasAttribute("data-waves-bg")) return;
+  if (document.querySelector(".waves-bg-canvas")) return;
+
+  var canvas = document.createElement("canvas");
+  canvas.className = "waves-bg-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.insertBefore(canvas, document.body.firstChild);
 
   var VERTEX = "attribute vec2 a_position; void main() { gl_Position = vec4(a_position, 0.0, 1.0); }";
 
@@ -238,12 +245,12 @@ void main() {
 }
 `;
 
-  // u_colors[0] en alt, [3] en üst renktir; kalan dört yuva boştur.
+  // Alttan üste: krem → kum → karamel → espresso. Son dört renk kullanılmaz.
   var COLORS = new Float32Array([
-    0.996, 0.953, 0.886, // #FEF3E2 · Hikâyemiz zemini
-    0.875, 0.729, 0.588, // #DFBA96
-    0.608, 0.463, 0.341, // #9B7657
-    0.165, 0.102, 0.055, // #2A1A0E · header ve başlık zemini
+    0.976, 0.945, 0.906,
+    0.875, 0.729, 0.588,
+    0.608, 0.463, 0.341,
+    0.220, 0.145, 0.090,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
   ]);
 
@@ -266,7 +273,6 @@ void main() {
   var frame = 0;       // bekleyen requestAnimationFrame; 0 = döngü durdu
   var lastTime = 0;
   var seconds = 0;     // yalnızca çizim sürerken ilerler, duraklamadan sonra sıçramaz
-  var inView = true;
 
   function compile(type, source) {
     var shader = gl.createShader(type);
@@ -330,7 +336,7 @@ void main() {
 
   // Döngü yalnızca görünürken ve hareket serbestken çalışır.
   function update() {
-    var run = Boolean(gl) && inView && !document.hidden && !reducedMotion.matches;
+    var run = Boolean(gl) && !document.hidden && !reducedMotion.matches;
     if (run && !frame) {
       lastTime = window.performance.now();
       frame = window.requestAnimationFrame(tick);
@@ -365,11 +371,5 @@ void main() {
   document.addEventListener("visibilitychange", update);
   if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", update);
   window.addEventListener("resize", resize, { passive: true });
-  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(hero);
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (entries) {
-      inView = entries[entries.length - 1].isIntersecting;
-      update();
-    }).observe(hero);
-  }
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
 })();

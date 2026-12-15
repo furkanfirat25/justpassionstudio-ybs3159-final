@@ -21,9 +21,10 @@
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/script.js" defer></script>
   <script src="js/main.js" defer></script>
-  <script src="js/about-shader.js" defer></script>
+  <script src="js/waves-bg.js" defer></script>
 </head>
-<body>
+<!-- data-waves-bg: tam sayfa dalgalı arka planı açar (js/waves-bg.js, style.css §4b). -->
+<body data-waves-bg>
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
 
   <!-- HEADER · Ana sayfadaki şeffaf sürümle aynıdır (.site-header--overlay): hero'nun üstünde şeffaf durur, kaydırınca krem zemine geçer. Yalnızca aria-current="page" yer değiştirir. -->
@@ -80,10 +81,9 @@
   </div>
 
   <main id="icerik">
-    <!-- HERO (İstem 08-R1) · Katmanlar: WebGL dalga dokusu (js/about-shader.js) → üst gölge ve alt sönümleme (style.css) → metin ve fotoğraf.
-         WebGL yoksa CSS degradesi görünür. Sayfanın tek h1'i buradadır. Fotoğrafın küçültülmüş kopyaları srcset'tedir. -->
+    <!-- HERO (İstem 08-R1) · Dalgalı arka planın üstünde metin ve karartmasız 16:9 fotoğraf.
+         Sayfanın tek h1'i buradadır. Fotoğrafın küçültülmüş kopyaları srcset'tedir. -->
     <section class="about-hero surface-dark" id="hakkimizda-giris" aria-labelledby="sayfa-basligi">
-      <canvas id="aboutHeroShader" aria-hidden="true"></canvas>
       <div class="about-hero-inner">
         <div class="about-hero-intro">
           <div>
@@ -94,36 +94,38 @@
         </div>
         <figure class="about-hero-showcase">
           <img src="assets/images/about/about-hero.jpg" srcset="assets/images/about/about-hero-1280.jpg 1280w, assets/images/about/about-hero-1920.jpg 1920w" sizes="(min-width: 1180px) 1132px, calc(100vw - 48px)" width="1920" height="1080" fetchpriority="high" alt="Atölye tezgâhında espresso kahve sweatshirt, katlanmış pamuk tişörtler, makas ve mezura; arkada nakış makinesi ve ısı presi">
-          <figcaption>Bandırma atölyesi — ağır gramajlı pamuk kalıplar, ısı presi ve nakış tezgâhı.</figcaption>
+          <figcaption class="waves-surface">Bandırma atölyesi — ağır gramajlı pamuk kalıplar, ısı presi ve nakış tezgâhı.</figcaption>
         </figure>
       </div>
     </section>
 
     <!-- MARKA HİKÂYESİ (İstem 08) · data-reveal: ekrana girerken belirme js/main.js'tedir; JavaScript'siz de görünür. -->
     <section class="section about-story" id="hikayemiz" aria-labelledby="hikaye-baslik">
-      <div class="container about-story__grid">
-        <div class="about-story__text" data-reveal>
-          <p class="eyebrow">HİKÂYEMİZ</p>
-          <h2 id="hikaye-baslik">Bir Tasarım Tutkusundan Zanaat Atölyesine</h2>
-          <div class="about-story__body">
-            <p>Her şey doğru kalıbı aramakla başladı. Baskıdan önce kumaşa baktık ve ağır gramajlı, %100 pamuklu kalıpları seçtik; çünkü iyi bir tasarım, üzerinde durduğu parça kadar iyi görünür.</p>
-            <p>Bugün aynı tezgâhta tek bir kişisel fikri de işliyoruz, bir üniversite kulübünün ya da yaratıcı bir ekibin siparişini de. Adet değişir, kalite disiplinimiz değişmez.</p>
-            <p>Özensiz ve sıradan seri baskıya karşı sözümüz basit: Hızlı üretim ve teslimat disiplinini koruruz; yıkandıkça formunu kaybetmeyen, dokunduğunda kalitesini hissettiren parçalar üretiriz.</p>
+      <div class="container">
+        <div class="waves-surface about-story__grid">
+          <div class="about-story__text" data-reveal>
+            <p class="eyebrow">HİKÂYEMİZ</p>
+            <h2 id="hikaye-baslik">Bir Tasarım Tutkusundan Zanaat Atölyesine</h2>
+            <div class="about-story__body">
+              <p>Her şey doğru kalıbı aramakla başladı. Baskıdan önce kumaşa baktık ve ağır gramajlı, %100 pamuklu kalıpları seçtik; çünkü iyi bir tasarım, üzerinde durduğu parça kadar iyi görünür.</p>
+              <p>Bugün aynı tezgâhta tek bir kişisel fikri de işliyoruz, bir üniversite kulübünün ya da yaratıcı bir ekibin siparişini de. Adet değişir, kalite disiplinimiz değişmez.</p>
+              <p>Özensiz ve sıradan seri baskıya karşı sözümüz basit: Hızlı üretim ve teslimat disiplinini koruruz; yıkandıkça formunu kaybetmeyen, dokunduğunda kalitesini hissettiren parçalar üretiriz.</p>
+            </div>
+            <ul class="about-values" role="list" aria-label="Atölye değerlerimiz">
+              <li>%100 Pamuk Odaklı Kalıplar</li>
+              <li>Tek Adetten Toplu Üretime</li>
+              <li>Bandırma Atölye Güvencesi</li>
+            </ul>
           </div>
-          <ul class="about-values" role="list" aria-label="Atölye değerlerimiz">
-            <li>%100 Pamuk Odaklı Kalıplar</li>
-            <li>Tek Adetten Toplu Üretime</li>
-            <li>Bandırma Atölye Güvencesi</li>
-          </ul>
-        </div>
 
-        <div class="about-story__media" data-reveal>
-          <figure class="about-frame about-frame--main">
-            <img src="assets/images/about/about-story-1000.jpg" srcset="assets/images/about/about-story-600.jpg 600w, assets/images/about/about-story-1000.jpg 1000w" sizes="(min-width: 1264px) 460px, (min-width: 960px) 37vw, (min-width: 640px) 480px, 78vw" width="1000" height="1250" loading="lazy" decoding="async" alt="Önlüklü bir atölye çalışanı, krem sweatshirt'ü tezgâhta elleriyle düzeltiyor; arkada nakış makinesi ve açık ısı presi">
-          </figure>
-          <figure class="about-frame about-frame--detail">
-            <img src="assets/images/about/about-detail-600.jpg" width="600" height="750" loading="lazy" decoding="async" alt="Espresso kahve sweatshirt üzerinde krem ve kiremit iplikle işlenmiş yarım güneş nakışının yakın planı">
-          </figure>
+          <div class="about-story__media" data-reveal>
+            <figure class="about-frame about-frame--main">
+              <img src="assets/images/about/about-story-1000.jpg" srcset="assets/images/about/about-story-600.jpg 600w, assets/images/about/about-story-1000.jpg 1000w" sizes="(min-width: 1264px) 385px, (min-width: 960px) 32vw, (min-width: 640px) 470px, 67vw" width="1000" height="1250" loading="lazy" decoding="async" alt="Önlüklü bir atölye çalışanı, krem sweatshirt'ü tezgâhta elleriyle düzeltiyor; arkada nakış makinesi ve açık ısı presi">
+            </figure>
+            <figure class="about-frame about-frame--detail">
+              <img src="assets/images/about/about-detail-600.jpg" width="600" height="750" loading="lazy" decoding="async" alt="Espresso kahve sweatshirt üzerinde krem ve kiremit iplikle işlenmiş yarım güneş nakışının yakın planı">
+            </figure>
+          </div>
         </div>
       </div>
     </section>
@@ -131,7 +133,7 @@
     <!-- 3 BASKI SİSTEMİ (İstem 08) · Kartlar ana sayfadaki süreç kartlarıyla aynı .process-* bileşenini kullanır (style.css §8e). -->
     <section class="section techniques-section" id="baski-sistemleri" aria-labelledby="teknikler-baslik">
       <div class="container">
-        <div class="process-header">
+        <div class="waves-surface process-header">
           <p class="eyebrow">ÜRETİM TEKNİKLERİMİZ</p>
           <h2 id="teknikler-baslik">Tasarımına En Doğru Tekniği Seçiyoruz</h2>
           <p class="process-lead">Her çizim, renk yoğunluğu ve kumaş dokusu farklı bir uygulama ister. Atölyemizde kullandığımız üç ana tekniği şeffaf biçimde inceleyebilirsin.</p>
@@ -219,7 +221,7 @@
         </ul>
 
         <!-- Kapanış alıntısı: sayfa burada biter, yönlendirme bloğu yoktur. -->
-        <blockquote class="about-manifesto">
+        <blockquote class="waves-surface about-manifesto">
           <p>Her parça bir fikrin kumaşla buluşma hâlidir&nbsp;— Bandırma'daki atölyemizden özenle.</p>
         </blockquote>
       </div>
