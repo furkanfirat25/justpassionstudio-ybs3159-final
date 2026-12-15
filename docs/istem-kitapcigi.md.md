@@ -834,3 +834,312 @@ KABUL KRİTERLERİ
 - DTG, DTF ve Özel Nakış sistemleri 3'lü premium bilgilendirme kartları halinde (doku, ideal kullanım, dayanıklılık detaylarıyla) masaüstünde 3, mobilde 1 sütun olarak net okunmaktadır.
 - Sayfa sonunda yönlendirici CTA bloğu bulunmamakta, sade manifesto alıntısının ardından doğrudan kurumsal Footer gelmektedir.
 - `prefers-reduced-motion` ayarına ve `design-dna.json` token'larına tam uyulmaktadır.
+
+## İSTEM 08-R1 — "Hakkımızda" Sayfası Revizyonu: WebGL1 "Waves" Shader Arka Planı, Karartmasız 16:9 Editoryal Vitrin ve Header Düzeltmesi
+**Parça:** Web sitesi / Front-end (`website/hakkimizda.html`, `website/css/style.css`, `website/js/about-shader.js`)
+**Araç:** Claude Code
+**Tarih:** 15.12.2026
+
+C - CONTEXT / BAĞLAM
+İstem 08 ile oluşturulan `website/hakkimizda.html` sayfasının "Hikâyemiz" ve "3 Baskı Sistemi" bölümleri onaylanmıştır; ancak tarayıcı incelemesinde giriş (`.about-hero`) bölümünde 3 görsel sorun tespit edilmiştir:
+1. Aydınlık `about-hero.jpg` fotoğrafının üzerine konulan koyu yatay gradient fotoğrafı çamurlaştırmış ve atölye detaylarını boğmuştur.
+2. Hero'nun altındaki geçiş bandı fotoğrafı ortadan kesmiş ve alttaki Hikâyemiz bölümüyle kopuk bir görüntü oluşturmuştur.
+3. Sayfa aşağı kaydırıldığında sabitlenen Header (`.is-scrolled`) üstten hafifçe kırpılmaktadır (logo ve "Teklif Al" butonunun üst kenarı kesilmektedir).
+Bu revizyonda `.about-hero` bölümünü kütüphanesiz bir WebGL1 "Waves" akışkan doku arka planı + karartmasız 16:9 editoryal atölye vitrini ile tamamen yeniliyor ve Header kırpılma hatasını gideriyoruz.
+
+O - OBJECTIVE / AMAÇ
+1) Eski Çamurlu Hero ve Geçiş Bandını Temizle:
+   - `website/hakkimizda.html` içindeki eski karartmalı arka plan görseli overlay'ini ve Hero altındaki ayrı geçiş bandını tamamen kaldır.
+   - "Hikâyemiz" (`.about-story`), "3 Baskı Sistemi" (`.techniques-section`), manifesto alıntısı ve kurumsal Footer'a kesinlikle dokunma.
+
+2) Kütüphanesiz WebGL1 "Waves" Shader Arka Planı (`website/js/about-shader.js`):
+   - `.about-hero` içine `position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;` şeklinde konumlandırılmış bir `<canvas id="aboutHeroShader" aria-hidden="true"></canvas>` ekle.
+   - Harici hiçbir kütüphane kullanmadan düz **WebGL1** bağlamında fullscreen triangle render et (`devicePixelRatio` en fazla `2` ile sınırla).
+   - Aşağıdaki **21st.dev "Waves" fragment shader** kodunu birebir kullan; ancak JustPassionStudio renk hiyerarşisine ve WCAG AA (4,5:1+) kontrastına tam uyum için `u_colors[0..3]` sırasını **alttan (Sıcak Krem `#FEF3E2`) üste (Koyu Espresso `#2A1A0E`)** doğru besle:
+     * `u_colors[0]` (alt — `#FEF3E2`, Hikâyemiz zeminiyle dikişsiz birleşim): `vec3(0.996, 0.953, 0.886)`
+     * `u_colors[1]` (orta-alt — `#DFBA96`): `vec3(0.875, 0.729, 0.588)`
+     * `u_colors[2]` (orta-üst — `#9B7657`): `vec3(0.608, 0.463, 0.341)`
+     * `u_colors[3]` (üst — `#2A1A0E`, Koyu Espresso Header & başlık zemini): `vec3(0.165, 0.102, 0.055)`
+     * Kalan `u_colors[4..7]` değerlerini `vec3(0.0)` olarak doldur.
+   - Paketlenmiş uniform değerleri:
+     * `u_scene = [width, height, seconds * -0.73, 4.0]`
+     * `u_shape = [2.00, 0.54, 0.47, 0.04]`
+     * `u_surface = [1.54, 1.16, 0.00, 1.00]`
+     * `u_finish = [0.00, 0.21, 0.002, 0.10]`
+     * `u_transform = [4012.0, 5.65, 0.12, 0.0]`
+     * `u_space = [0.11, -0.19, 0.0, 0.0]`
+     * `u_cursor = [0.0, 2.0, 0.65, 0.46]` (Cursor kapalı)
+   - Kullanılacak kesin Fragment Shader (sadece `cursorMask` satırındaki operatör sözdizimini `u_cursorPresence * (1.0 - smoothstep(...))` şeklinde temiz tut):
+     ```glsl
+     #ifdef GL_FRAGMENT_PRECISION_HIGH
+     precision highp float;
+     #else
+     precision mediump float;
+     #endif
+
+     uniform vec3 u_colors[8];
+     uniform vec4 u_scene;
+     uniform vec4 u_shape;
+     uniform vec4 u_surface;
+     uniform vec4 u_finish;
+     uniform vec4 u_transform;
+     uniform vec4 u_space;
+     uniform vec4 u_cursor;
+
+     #define u_resolution u_scene.xy
+     #define u_time u_scene.z
+     #define u_colorCount u_scene.w
+     #define u_scale u_shape.x
+     #define u_intensity u_shape.y
+     #define u_paramA u_shape.z
+     #define u_warp u_shape.w
+     #define u_detail u_surface.x
+     #define u_contrast u_surface.y
+     #define u_brightness u_surface.z
+     #define u_saturation u_surface.w
+     #define u_hue u_finish.x
+     #define u_vignette u_finish.y
+     #define u_blur u_finish.z
+     #define u_grain u_finish.w
+     #ifdef GL_FRAGMENT_PRECISION_HIGH
+     #define u_seed u_transform.x
+     #else
+     #define u_seed mod(u_transform.x, 31.0)
+     #endif
+     #define u_rotate u_transform.y
+     #define u_drift u_transform.z
+     #define u_oklab u_transform.w
+     #define u_offset u_space.xy
+     #define u_mouse u_space.zw
+     #define u_cursorPresence u_cursor.x
+     #define u_cursorEffect u_cursor.y
+     #define u_cursorStrength u_cursor.z
+     #define u_cursorRadius u_cursor.w
+
+     float hash21(vec2 p) {
+     #ifndef GL_FRAGMENT_PRECISION_HIGH
+       p = mod(p, 31.0);
+     #endif
+       p = fract(p * vec2(234.34, 435.345));
+       p += dot(p, p + 34.23);
+       return fract(p.x * p.y);
+     }
+
+     float grainHash(vec2 p) {
+       vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+       p3 += dot(p3, p3.yzx + 33.33);
+       return fract((p3.x + p3.y) * p3.z);
+     }
+
+     float noise(vec2 p) {
+       vec2 i = floor(p);
+       vec2 f = fract(p);
+       vec2 u = f * f * (3.0 - 2.0 * f);
+       return mix(
+         mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+         mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+         u.y);
+     }
+
+     float fbm(vec2 p) {
+       float v = 0.0;
+       float a = 0.5;
+       for (int i = 0; i < 5; i++) {
+         v += a * noise(p);
+         p = p * 2.03 + vec2(17.0, 9.2);
+         a *= 0.5;
+       }
+       return v;
+     }
+
+     vec3 srgbToLinear(vec3 c) {
+       return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+     }
+     vec3 linearToSrgb(vec3 c) {
+       return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+     }
+     vec3 linToOklab(vec3 c) {
+       float l = 0.4122214708 * c.r + 0.5363325363 * c.g + 0.0514459929 * c.b;
+       float m = 0.2119034982 * c.r + 0.6806995451 * c.g + 0.1073969566 * c.b;
+       float s = 0.0883024619 * c.r + 0.2817188376 * c.g + 0.6299787005 * c.b;
+       l = pow(max(l, 0.0), 1.0 / 3.0);
+       m = pow(max(m, 0.0), 1.0 / 3.0);
+       s = pow(max(s, 0.0), 1.0 / 3.0);
+       return vec3(
+         0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+         1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+         0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s);
+     }
+     vec3 oklabToLin(vec3 c) {
+       float l = c.x + 0.3963377774 * c.y + 0.2158037573 * c.z;
+       float m = c.x - 0.1055613458 * c.y - 0.0638541728 * c.z;
+       float s = c.x - 0.0894841775 * c.y - 1.2914855480 * c.z;
+       l = l * l * l; m = m * m * m; s = s * s * s;
+       return vec3(
+         4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+         -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+         -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s);
+     }
+     vec3 mixColour(vec3 a, vec3 b, float t) {
+       if (u_oklab > 0.5) {
+         vec3 la = linToOklab(srgbToLinear(a));
+         vec3 lb = linToOklab(srgbToLinear(b));
+         return clamp(linearToSrgb(oklabToLin(mix(la, lb, t))), 0.0, 1.0);
+       }
+       return mix(a, b, t);
+     }
+
+     vec3 palette(float x) {
+       float n = max(u_colorCount - 1.0, 1.0);
+       float f = clamp(x, 0.0, 1.0) * n;
+       vec3 col = u_colors[0];
+       for (int i = 0; i < 7; i++) {
+         if (float(i) < n)
+           col = mixColour(col, u_colors[i + 1], smoothstep(0.0, 1.0, clamp(f - float(i), 0.0, 1.0)));
+       }
+       return col;
+     }
+
+     vec3 hueRotate(vec3 col, float a) {
+       const mat3 toYIQ = mat3(0.299, 0.596, 0.211, 0.587, -0.274, -0.523, 0.114, -0.322, 0.312);
+       const mat3 toRGB = mat3(1.0, 1.0, 1.0, 0.956, -0.272, -1.106, 0.621, -0.647, 1.703);
+       vec3 yiq = toYIQ * col;
+       float ca = cos(a), sa = sin(a);
+       yiq = vec3(yiq.x, yiq.y * ca - yiq.z * sa, yiq.y * sa + yiq.z * ca);
+       return toRGB * yiq;
+     }
+
+     vec3 shade(vec2 uv, vec2 p, float t) {
+       float y = uv.y
+         + sin(uv.x * (3.0 + u_intensity * 9.0) + t * 0.8) * 0.08
+         + (fbm(p * 2.0 + t * 0.1) - 0.5) * u_intensity * 0.6;
+       return palette(y);
+     }
+
+     void main() {
+       vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+       vec2 screenUv = uv;
+       vec2 p = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.x, u_resolution.y);
+       float cursorMask = 0.0;
+
+       if (u_cursorPresence > 0.001) {
+         vec2 cursor = (0.5 * u_mouse * u_resolution.xy) / min(u_resolution.x, u_resolution.y);
+         vec2 cursorDelta = p - cursor;
+         if (u_cursorEffect < 0.5) {
+           p += cursor * u_cursorPresence * u_cursorStrength * 0.55;
+         } else {
+           float cursorDistance = length(cursorDelta);
+           vec2 cursorDirection = cursorDelta / max(cursorDistance, 0.0001);
+           cursorMask = u_cursorPresence * (1.0 - smoothstep(0.0, u_cursorRadius, cursorDistance));
+           if (u_cursorEffect < 1.5) {
+             p -= cursorDirection * cursorMask * u_cursorStrength * 0.24;
+           } else if (u_cursorEffect < 2.5) {
+             float cursorAngle = cursorMask * u_cursorStrength * 2.2;
+             float cc = cos(cursorAngle), cs = sin(cursorAngle);
+             p = cursor + mat2(cc, -cs, cs, cc) * cursorDelta;
+           } else if (u_cursorEffect < 3.5) {
+             float ripple = sin(cursorDistance / max(u_cursorRadius, 0.001) * 18.0 - u_time * 5.0);
+             p -= cursorDirection * ripple * cursorMask * u_cursorStrength * 0.07;
+           }
+         }
+       }
+
+       uv = p * min(u_resolution.x, u_resolution.y) / u_resolution.xy + 0.5;
+       p *= u_scale;
+       if (abs(u_rotate) > 0.0001) {
+         float cr = cos(u_rotate), sr = sin(u_rotate);
+         p = mat2(cr, -sr, sr, cr) * p;
+       }
+       p += u_offset;
+       if (u_drift > 0.0001)
+         p += u_drift * vec2(sin(u_time * 0.31), cos(u_time * 0.23));
+       if (u_warp > 0.0) {
+         p += u_warp * (vec2(fbm(p * u_detail + u_seed), fbm(p * u_detail + vec2(5.2, 1.3))) - 0.5);
+       }
+       vec3 col;
+       if (u_blur > 0.0) {
+         float e = u_blur;
+         float pe = e * u_scale;
+         vec2 uvE = vec2(e) * min(u_resolution.x, u_resolution.y) / u_resolution.xy;
+         col  = shade(uv, p, u_time) * 0.36;
+         col += shade(uv + vec2(uvE.x, 0.0), p + vec2(pe, 0.0), u_time) * 0.16;
+         col += shade(uv - vec2(uvE.x, 0.0), p - vec2(pe, 0.0), u_time) * 0.16;
+         col += shade(uv + vec2(0.0, uvE.y), p + vec2(0.0, pe), u_time) * 0.16;
+         col += shade(uv - vec2(0.0, uvE.y), p - vec2(0.0, pe), u_time) * 0.16;
+       } else {
+         col = shade(uv, p, u_time);
+       }
+       if (abs(u_contrast - 1.0) > 0.0001)
+         col = (col - 0.5) * u_contrast + 0.5;
+       if (abs(u_saturation - 1.0) > 0.0001) {
+         float luma = dot(col, vec3(0.299, 0.587, 0.114));
+         col = mix(vec3(luma), col, u_saturation);
+       }
+       if (abs(u_hue) > 0.0001)
+         col = hueRotate(col, u_hue);
+       if (abs(u_brightness) > 0.0001)
+         col += u_brightness;
+       if (u_vignette > 0.0001) {
+         float vd = length(screenUv - 0.5) * 1.41421356;
+         col *= 1.0 - u_vignette * smoothstep(0.35, 1.0, vd);
+       }
+       if (u_cursorPresence > 0.001 && u_cursorEffect > 3.5)
+         col += (vec3(0.18) + col * 0.12) * cursorMask * u_cursorStrength;
+       if (u_grain > 0.0001)
+         col += (grainHash(gl_FragCoord.xy + vec2(u_seed * 17.0, u_seed * 31.0)) - 0.5) * u_grain;
+       gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+     }
+     ```
+   - Performans & Güvenlik:
+     * Sekme gizliyken (`visibilitychange`) ve `.about-hero` görünüm alanı dışındayken (`IntersectionObserver`) `requestAnimationFrame` döngüsünü durdur.
+     * `prefers-reduced-motion: reduce` aktifse animasyonu döndürme, yalnızca tek bir statik kare render et.
+     * WebGL başlatılamazsa `.about-hero` üzerinde `linear-gradient(180deg, #2A1A0E 0%, #624B31 35%, #DFBA96 72%, #FEF3E2 100%)` CSS fallback görünsün.
+   - Dikişsiz Alt Birleşim: `.about-hero::after` olarak en alttaki son `140px` yüksekliğinde `linear-gradient(to bottom, rgba(254, 243, 226, 0) 0%, #FEF3E2 100%)` ince bir sönümleme katmanı koy (canvas üstünde, içeriğin altında `z-index: 1`) ki dalga hareketi ne olursa olsun Hero'nun alt sınırı `#FEF3E2` "Hikâyemiz" zeminiyle %100 görünmez biçimde birleşsin.
+   - Üst Kontrast Kalkanı: `.about-hero::before` olarak yalnızca üst `260px` alanında `linear-gradient(to bottom, rgba(42, 26, 14, 0.62) 0%, rgba(42, 26, 14, 0) 100%)` çok hafif bir üst gölge ekle (`z-index: 1`) ki Header linkleri ve H1 başlığı dalgalar hareket ederken dahi her an 4,5:1+ kontrastta net okunsun.
+
+3) Dikey Editoryal Vitrin Yerleşimi (Karartmasız 16:9 Atölye Fotoğrafı):
+   - `.about-hero-inner` (`position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: clamp(128px, 14vh, 168px) 24px 48px;`):
+     * **Üst Tipografi Bloğu** (Sol hizalı veya dengeli 2 sütunlu üst başlık bloğu: solda `HAKKIMIZDA` üst etiketi + `Fraunces` H1 `Kumaşa karakter, tasarıma ` *`ömür`* ` katıyoruz.`, sağ alt hizasında 2–3 satırlık giriş açıklaması `JustPassionStudio, seri üretimin tekdüzeliğine karşı Bandırma'da kurulmuş bağımsız bir baskı ve nakış atölyesidir. Her parçayı kendi markamızın etiketi gibi özenle işliyoruz.` — mobilde alt alta).
+     * **Alt 16:9 Editoryal Fotoğraf Çerçevesi (`.about-hero-showcase`):**
+       - Üst tipografinin altında (`margin-top: clamp(32px, 5vw, 56px)`) `website/assets/images/about/about-hero.jpg` görselini `<figure>` içinde **hiç karartma veya renk filtresi OLMADAN**, tam `aspect-ratio: 16 / 9`, `width: 100%`, `object-fit: cover`, `border-radius: 20px`, ince sıcak çerçeve (`1px solid rgba(42, 26, 14, 0.12)`) ve derin sıcak gölge (`box-shadow: 0 28px 72px rgba(42, 26, 14, 0.22)`) ile sergile.
+       - Hero görselinde `fetchpriority="high"` kullan, `loading="lazy"` KOYMA.
+       - Fotoğrafın altında çok sade tek satırlık editoryal altyazı (`<figcaption>`): `Bandırma atölyesi — ağır gramajlı pamuk kalıplar, ısı presi ve nakış tezgâhı.`
+
+4) Sabit/Kaydırılmış Header Kırpılma Hatasını Düzelt:
+   - `website/css/style.css` içindeki `.site-header.is-scrolled` (veya sabit header) kurallarını incele; sayfa aşağı kaydırıldığında logonun ve "Teklif Al" butonunun üstten kesilmesine yol açan `top`, `transform`, `padding`, `height` veya `overflow` hatasını tespit edip düzelt. Header hem `index.html` hem `hakkimizda.html` üzerinde kaydırıldığında dikeyde tam ortalı ve kırpılmasız görünsün.
+   - `hakkimizda.html` açılışında Header altındaki sert ince çizgiyi kaldır (`border-bottom: none` veya çok hafif `rgba(250, 240, 223, 0.08)`).
+
+S - STYLE / GÖRSEL ÜSLUP
+- Renk Paleti: Koyu Espresso (`#2A1A0E`), Sıcak Kahve/Kum (`#9B7657`, `#DFBA96`), Sıcak Krem (`#FEF3E2`), Yumuşak Krem Metin (`#FAF0DF`), Sıcak Kehribar italik vurgu.
+- Saf siyah (`#000000`) ve saf beyaz (`#FFFFFF`) kullanma.
+- Dergi / bağımsız butik tasarım stüdyosu estetiği: atmosferik hareketli doku üstte karakter verirken, 16:9 atölye fotoğrafı tamamen temiz, net ve gerçekçi kalır.
+
+T - TONE / TON
+- Sade, güven veren, abartısız ve zanaat odaklı atölye tonu.
+
+A - AUDIENCE / HEDEF KİTLE
+- Masaüstü ve mobil (390px / 320px) ziyaretçiler; markanın hem estetik vizyonunu hem gerçek atölye ortamını ilk ekranda pürüzsüz görmek isteyen kullanıcılar.
+
+R - RESPONSE / ÇIKTI FORMATI
+- `website/js/about-shader.js` dosyasını oluştur, `website/hakkimizda.html` ve `website/css/style.css` dosyalarını güncelle.
+- Bu İSTEM 08-R1 metnini (tüm C-O-S-T-A-R başlıkları ve Sonuç Notu ile) `docs/istem-kitapcigi.md` dosyasının en altına ekle.
+- Yanıtında yalnızca güncellenen/eklenen dosyaları, Header kırpılmasının nedenini ve nasıl düzeltildiğini 4–5 kısa maddede özetle.
+
+SKILL KULLANIMI (Design DNA + Taste Skill + UI UX Pro Max)
+- Design DNA: `design-dna.json` renk, tipografi ve gölge kurallarına tam uyum; shader renkleri marka paletine hizalı.
+- Taste Skill: Atölye fotoğrafını asla karartmadan veya üstüne metin bindirmeden net bir vitrin gibi sun; çamurlu degrade ve sert bölüm geçişlerini tamamen yok et.
+- UI UX Pro Max (danışman): Hareketli arka plan üzerinde WCAG AA (4,5:1+) metin kontrastını, `prefers-reduced-motion` desteğini, 320px/390px mobil taşmasızlığı ve Header dikey hizalamasını doğrula.
+
+ÖZEL KISITLAR
+- `website/index.html` içeriğine dokunma (yalnızca ortak `.is-scrolled` Header kırpılma düzeltmesi CSS'te güvenli biçimde uygulanacak).
+- Harici kütüphane (Three.js, regl vb.) veya CDN ekleme; yalnızca saf WebGL1 + Vanilla JS kullan.
+- Sayfa sonuna CTA bloğu ekleme.
+
+KABUL KRİTERLERİ
+- `hakkimizda.html` açıldığında arka planda akışkan, grenli WebGL1 "Waves" dokusu üstte koyu espressodan altta sıcak kreme (`#FEF3E2`) dikişsiz biçimde akmaktadır.
+- `about-hero.jpg` fotoğrafı hiç karartılmadan, tam 16:9 oranında yumuşak köşeli editoryal çerçeve içinde net görünmektedir.
+- Hero ile Hikâyemiz bölümü arasında sert çizgi, çamurlu bant veya kesik fotoğraf görüntüsü yoktur.
+- Sayfa aşağı kaydırıldığında Header içindeki logo ve "Teklif Al" butonu dikeyde tam ortalıdır ve üstten kırpılmamaktadır.
+- `prefers-reduced-motion: reduce` açıkken shader animasyonu durmakta, sekme gizliyken RAF çalışmamaktadır.
+
+Sonuç notu: İlk sürümde (İstem 08) aydınlık atölye fotoğrafı koyu karartma altında çamurlaşmış, alt geçiş bandı görseli ortadan kesmiş ve kaydırılan Header üstten kırpılmıştı. İstem 08-R1 ile kütüphanesiz WebGL1 "Waves" shader arka planına geçilerek renk akışı üstten alta (#2A1A0E → #FEF3E2) hizalandı, 16:9 fotoğraf karartmasız editoryal vitrine alındı ve Header hizalaması düzeltildi.
