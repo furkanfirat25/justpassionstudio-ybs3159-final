@@ -2,7 +2,7 @@
 
 **Proje:** JustPassionStudio Web Sitesi (YBS3159 Final Projesi)
 **Görsel Kimlik:** Warm Tactile Print Atelier (Sıcak krem `#FEF3E2`, espresso kahve `#2A1A0E`, yanık kiremit `#B24E10`, sıcak amber `#F4AE52`)
-**Güncelleme:** 14.12.2026
+**Güncelleme:** 15.12.2026
 
 Bu belge, projede kullanılan tüm yapay zekâ destekli görsel ve video varlıklarının üretim istemlerini, teknik özelliklerini ve tasarım revizyon notlarını içerir. Kod geliştirme istemleri için bkz. `docs/istem-kitapcigi.md`.
 
@@ -80,3 +80,81 @@ Bu belge, projede kullanılan tüm yapay zekâ destekli görsel ve video varlık
 
 #### İterasyon ve Revizyon Notu
 * **İlk Deneme → Revizyon:** İlk üretilen 6 manken fotoğrafında yalnızca çok küçük geometrik amblemler yer alıyordu. Ana sayfada ziyaretçinin dikkatini daha güçlü çekmek amacıyla tüm 6 model; vintage tipografi, botanik illüstrasyon ve kolej/atölye armaları içeren daha karakterli tasarımlarla yeniden üretildi.
+
+---
+
+## 4. İSTEM 08 — Hakkımızda Sayfası Görselleri
+
+**Durum:** Promptlar hazır, görseller henüz üretilmedi.
+**Sayfa:** `website/hakkimizda.html`
+
+| Kod | Dosya Yolu (önerilen) | Oran | Kullanım Alanı |
+| :--- | :--- | :--- | :--- |
+| **A01** | `website/assets/images/about-hero.jpg` | 16:9 · Yatay | Koyu espresso Hero alanının sağ yarısı; sol 1/3 gölgeli negatif alan |
+| **A02** | `website/assets/images/about-story.jpg` | 4:5 · Dikey | Hikâye bölümü; atölyede gerçek çalışma anı |
+| **A03** | `website/assets/images/about-detail.jpg` | 4:5 · Dikey | Yakın plan zanaat detayı; nakış ipliği ve ağır pamuk dokusu |
+
+### Üç Karede Sabit Kalanlar
+* **Mekân:** Açık renk sade sıvalı duvar, aşınmış açık gri seramik zemin, kenarları kullanımdan koyulaşmış huş kontrplak çalışma masası, gri ısı presi, tek kafalı endüstriyel nakış makinesi.
+* **Işık:** Bulutlu gün ışığı, her karede sağdaki aynı pencereden gelir. Hero'nun sol tarafı bu yüzden kendiliğinden gölgede kalır.
+* **Ürünler:** Koyu espresso (`#2A1A0E`), kırık krem ve antrasit ağır pamuklu ürünler. A01'de masada duran espresso sweatshirt, A03'te yakından görülen üründür.
+* **Kamera:** 35mm full-frame gövde, 50mm f/2.8 lens (yalnızca A03'te 85mm macro), hafif Kodak Portra 400 greni.
+
+### A01 — `about-hero.jpg` (16:9 yatay)
+
+```text
+Wide 16:9 horizontal photograph of a small independent garment printing and embroidery workshop, seen during an ordinary working day.
+
+Documentary editorial photography shot on 35mm full-frame camera, 50mm f/2.8 lens, natural overcast window light, subtle Kodak Portra 400 grain, unretouched authentic textures, candid framing.
+
+Setting: the ground floor of an ordinary building. Plain light plaster walls, slightly uneven, with a few scuffs and old screw holes. Worn light-grey ceramic tile floor. One long worktable with a pale birch plywood top, its edges darkened from years of use, on simple steel legs. A grey swing-away heat press on a steel stand at the far end of the table, and a single-head industrial embroidery machine behind it with a few thread cones on top.
+
+Composition: eye-level view from slightly off to one side. The table, heat press and embroidery machine sit in the right two thirds of the frame. The left third is an unlit corner of the same room, where a plain garment rail of espresso brown and charcoal sweatshirts falls into deep, soft, warm-brown shadow (close to #2A1A0E), with very little detail and no bright objects. The change from light to shadow is gradual and comes only from distance to the window.
+
+On the table: a heavyweight espresso brown cotton sweatshirt laid out with soft creases and one sleeve folded under, an uneven stack of off-white and charcoal T-shirts, fabric scissors, a roll of masking tape, a cloth measuring tape lying blank side up, a few fabric offcuts and a test swatch. Things are where someone left them a minute ago. Nobody is in the frame.
+
+Light: soft, flat daylight from one large window just outside the right edge of the frame, on an overcast day. Neutral white balance, gentle shadows, natural muted colours.
+
+Avoid: exposed brick, New York loft look, Edison bulbs, symmetrical or styled arrangement, spotless surfaces, golden hour or orange light, artificial cinematic lighting, light beams, floating dust, HDR, CGI look, oversaturated colours, any text, letters, numbers, logos, labels or watermarks.
+```
+
+### A02 — `about-story.jpg` (4:5 dikey)
+
+```text
+Vertical 4:5 photograph of a garment maker preparing a heavyweight cotton sweatshirt for printing, caught in the middle of the job in a small independent printing and embroidery workshop.
+
+Documentary editorial photography shot on 35mm full-frame camera, 50mm f/2.8 lens, natural overcast window light, subtle Kodak Portra 400 grain, unretouched authentic textures, candid framing.
+
+Setting: the ground floor of an ordinary building. Plain light plaster walls, slightly uneven, with a few scuffs and old screw holes. Worn light-grey ceramic tile floor. One long worktable with a pale birch plywood top, its edges darkened from years of use, on simple steel legs. A grey swing-away heat press on a steel stand at the end of the table, and a single-head industrial embroidery machine in the background, slightly out of focus.
+
+Action: one adult in a faded charcoal T-shirt and a worn espresso brown canvas apron stands at the open heat press and smooths a blank off-white heavyweight sweatshirt flat on the lower plate, checking that the chest area is straight before printing. One palm lies flat on the fabric, the other hand holds the hem. The person looks down at the work, unaware of the camera, with the face in three-quarter profile and partly turned away. Natural skin with pores, slightly dry working hands, short plain nails, a few loose hairs. A cloth measuring tape hangs around the neck, blank side out.
+
+Composition: taken from across the corner of the table, a little below shoulder height. The hands and the sweatshirt are the sharpest point. The blurred edge of a folded espresso brown sweatshirt (close to #2A1A0E) cuts into the lower foreground. Fabric scissors, a roll of masking tape and cotton offcuts lie loosely on the table. The framing is slightly imperfect, as if taken between two movements.
+
+Light: soft, flat daylight from one large window just outside the right edge of the frame, on an overcast day. Neutral white balance, gentle shadows on the left side of the person, natural muted colours.
+
+Avoid: exposed brick, New York loft look, Edison bulbs, posing, smiling at the camera, symmetrical or styled arrangement, spotless surfaces, golden hour or orange light, artificial cinematic lighting, light beams, floating dust, glossy or plastic skin, extra or distorted fingers, HDR, CGI look, oversaturated colours, any text, letters, numbers, logos, labels or watermarks.
+```
+
+### A03 — `about-detail.jpg` (4:5 dikey)
+
+```text
+Vertical 4:5 close-up photograph of fresh embroidery on the chest of a heavyweight espresso brown cotton sweatshirt (close to #2A1A0E), lying on a workshop table just after coming off the embroidery machine.
+
+Documentary editorial photography shot on 35mm full-frame camera, 85mm macro lens, natural overcast window light, subtle Kodak Portra 400 grain, unretouched authentic textures, candid framing.
+
+Subject: a small, simple half-sun motif, about five centimetres wide, stitched in matte off-white thread with a few short rays in muted terracotta. Dense satin stitches with visible individual threads, slightly uneven tension, tiny gaps at the edges and one loose thread end not yet trimmed. The fabric puckers a little around the stitching, and the faint round mark of the embroidery hoop is still pressed into the cotton.
+
+Fabric: thick brushed-back cotton sweatshirt jersey with a visible fine knit on the outer face, light surface fuzz, a bit of lint and soft natural creases. Matte, dense and heavy.
+
+Composition: low diagonal angle, with the motif slightly off-centre. The stitching is sharp and the focus falls away gradually across the fabric. At the soft edge of the frame are the pale birch plywood tabletop with worn, darkened edges, the tips of a pair of fabric scissors and a small charcoal cotton offcut. No people or hands.
+
+Light: soft, flat daylight from one large window on the right side, on an overcast day. It grazes the fabric gently, so each thread has a small natural shadow on its left. Neutral white balance, natural muted colours.
+
+Avoid: perfect computer-drawn stitching, smooth plastic-looking fabric, shiny metallic thread, styled product-shot arrangement, golden hour or orange light, artificial cinematic lighting, light beams, floating dust, HDR, CGI look, oversaturated colours, any text, letters, numbers, logos, labels or watermarks.
+```
+
+### Üretim Notları
+1. **Sıra:** Önce A01 üretilir. Beğenilen kare, A02 ve A03 için referans görsel olarak yüklenir; mekân ve ışık tutarlılığını en çok bu adım sağlar.
+2. **Seçim kontrolü:** Eller ve parmaklar, makine üzerinde beliren sahte yazılar, mezura rakamları ve ışığın sağdan gelip gelmediği kontrol edilir.
+3. **Yerine geçecek fotoğraflar:** `design-dna.json` → `imagery` kuralı atölyenin kendi fotoğraflarını öngörür. Bu üç görsel temsilîdir; gerçek çekimler hazır olduğunda aynı dosya adlarıyla değiştirilir.

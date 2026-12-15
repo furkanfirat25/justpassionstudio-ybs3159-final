@@ -643,3 +643,99 @@ KABUL KRİTERLERİ
 - Şeffaf Header kaydırma ile krem zemine yumuşakça geçmekte ve tek büyük beyaz logo net görünmektedir.
 - Üstteki küçük turuncu etiket kaldırılmış, sağdaki video asimetrik geçişle belirginleşmiştir.
 - 3'lü özellik şeridi butonlara yakın, daha büyük ve dengeli kontrastta görünmektedir.
+
+## İSTEM 07 — "Nasıl Çalışır?" Premium Süreç Kartları, Hakkımızda Yönlendirmesi ve Kurumsal Footer
+**Parça:** Web sitesi / Front-end (`website/index.html`, `website/css/style.css`, `website/js/main.js`)
+**Araç:** Claude Code
+**Tarih:** 15.12.2026
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio ana sayfasında Header & Hero (İstem 04 / 04-R), İnteraktif Kıyafet Askısı (İstem 05) ve koyu espresso Lookbook (İstem 06) bölümleri tamamlandı. Şimdi Lookbook'un hemen altına aşırı boşluk bırakmadan yumuşak bir geçişle bağlanan, 3 adımlık premium kart tasarımlı "Nasıl Çalışır?" bölümünü, "Hakkımızda →" yönlendirmesini ve tüm sayfalarda ortak kullanılacak 4 sütunlu kurumsal Footer'ı ekleyerek ana sayfayı tamamlıyoruz.
+
+O - OBJECTIVE / AMAÇ
+Lookbook bölümünün (`.lookbook-section`) hemen altına sırasıyla şu yapıları kur:
+
+1) Kompakt ve Pürüzsüz Renk Geçişi (`.lookbook-to-process-bridge`):
+   - Koyu espresso (`#2A1A0E`) Lookbook bölümünden açık krem (`#FEF3E2`) zemine geçerken ne sert bir çizgi/bant ne de gereksiz dikey boşluk olsun.
+   - `border: none; margin-top: -2px; margin-bottom: -2px;` ve kompakt yükseklik (`height: 150px`, mobilde `100px`) kullan.
+   - Sert eşik oluşmaması için 11 duraklı S-eğrisi dikey `linear-gradient` uygula:
+     `linear-gradient(to bottom, #2A1A0E 0%, #342012 10%, #442B18 20%, #5B3B22 31%, #785335 43%, #98714F 55%, #B8936E 67%, #D3B48F 78%, #E7D0B2 87%, #F5E5CE 94%, #FEF3E2 100%)`
+   - Altındaki `.process-section` üst boşluğunu (`padding-top`) abartmadan ferah ve dengeli tut (`48px–64px`) ki geçişle başlık arasında kopukluk olmasın.
+
+2) "Nasıl Çalışır?" Premium Kartlar & Hakkımızda CTA (`.process-section`, `id="nasil-calisir"`):
+   - Zemin: Sıcak Krem (`#FEF3E2`), metinler: Koyu Espresso (`#2A1A0E`) ve sıcak ikincil kahve tonları.
+   - Üst Başlık (Ortalanmış):
+     * Küçük üst etiket: `SÜREÇ` (ince harf aralıklı, sıcak kehribar/kahve)
+     * Ana başlık (`Fraunces`): `Fikrinden Kapına 3 Adımda`
+     * Alt açıklama: `Tek parça kişisel tasarımlardan kulüp ve ekip siparişlerine kadar her adım atölyemizde titizlikle ilerler.`
+   - 3 Adımlık Premium Kart Grid'i (Masaüstünde 3 eşit sütun, `gap: 24px`; tablet/mobilde tek sütun):
+     * Kart Estetiği: Sıcak fildişi yüzey (`#FFF9F0` veya `rgba(255, 250, 242, 0.78)`), ince zarif çerçeve (`1px solid rgba(42, 26, 14, 0.11)`), yumuşak köşeler (`border-radius: 18px`), iç boşluk (`padding: 36px 30px`), sıcak ve hafif gölge (`box-shadow: 0 12px 32px rgba(42, 26, 14, 0.05)`).
+     * Kart Üst Satırı: Solda zarif, büyük `Fraunces` adım numarası (`01`, `02`, `03` — sıcak kehribar/espresso tonda); sağda 1.5px çizgi kalınlığında sade, şık inline SVG ikon (01: tişört/kalıp, 02: tasarım/kalem, 03: atölye/paket teslimat).
+     * Kart Hover Efekti: `transform: translateY(-5px)`, ince çerçeve sıcak kehribar/espresso tonuna yumuşakça belirginleşsin, gölge derinleşsin (`transition: 0.3s ease`).
+     * 3 Kart İçeriği:
+       1. `01` — **Kalıbını ve Rengini Seç:** `6 temel kalıp (XS–3XL) ve %100 pamuklu doğal tonlar arasından stiline en uygun zemini belirle.`
+       2. `02` — **Tasarımını Paylaş:** `Logonu, çizimini veya aklındaki fikri ilet; DTG, DTF baskı ya da özel nakış detaylarını birlikte netleştirelim.`
+       3. `03` — **Atölye Üretimi & Teslimat:** `Onayının ardından parçanı Bandırma'daki atölyemizde özenle işleyip Türkiye'nin her yerine güvenle ulaştıralım.`
+   - Hakkımızda CTA Bloğu (Kartların altında ortalanmış):
+     * Kısa yönlendirme metni: `Üretim standartlarımızı, kumaş seçimimizi ve atölyemizin hikâyesini yakından tanımak ister misin?`
+     * Birincil Buton (`#2A1A0E` zemin, `#FEF3E2` yazı, hover'da sıcak kehribar/açık espresso geçişli, erişilebilir kontrastlı): `Hakkımızda →` (`href="hakkimizda.html"`).
+
+3) 4 Sütunlu Kurumsal Footer (`.site-footer`, `id="iletisim"`):
+   - Arka plan: Koyu Espresso (`#2A1A0E`), metinler: `#FEF3E2` ve `#FAF0DF` (ikincil metinler `rgba(250, 240, 223, 0.72)`).
+   - 4 Sütunlu Responsive Grid (Masaüstünde 4 sütun, tablette 2x2, mobilde tek sütun):
+     * **1. Sütun — Marka & Sosyal:**
+       - Şeffaf beyaz logo: `website/assets/images/brand/logo-white.png` (`max-width: 155px`).
+       - Kısa marka özeti: `Ağır gramajlı pamuk kalıplar, zamansız DTG/DTF baskı ve özel nakış işçiliğiyle kendi stilini üreten bağımsız atölye.`
+       - Minimalist inline SVG sosyal medya ikonları (ince yuvarlak çerçeveli, hover'da sıcak kehribar vurgulu): Instagram, Pinterest, WhatsApp.
+     * **2. Sütun — Keşfet:**
+       - `Ana Sayfa`, `Kalıplar & Askı`, `Lookbook`, `Nasıl Çalışır?`, `Hakkımızda` (`hakkimizda.html`), `İletişim`.
+     * **3. Sütun — Atölye & Hizmetler:**
+       - `DTG & DTF Baskı`, `Özel Nakış İşleme`, `6 Temel Kalıp (XS–3XL)`, `Kulüp & Ekip Toplu Sipariş`, `Kumaş & Bakım Rehberi`.
+     * **4. Sütun — İletişim & Atölye:**
+       - E-posta: `justpassıonstudio@gmail.com`
+       - WhatsApp Hattı: `+90 552 437 39 25
+       - Instagram: `@justpassionstudio`
+       - Çalışma Saatleri: `Pzt – Cmt · 09:30 – 19:00`
+       - Konum & Gönderim: `Bandırma, Balıkesir · Tüm Türkiye'ye Kargo`
+   - En Alt Yasal & Güven Şeridi (İnce `rgba(254, 243, 226, 0.14)` üst çizgiyle ayrılmış):
+     * Solda: `© 2026 JustPassionStudio. Tüm hakları saklıdır.`
+     * Ortada sade bağlantılar (`#` yer tutucu): `Gizlilik Politikası` · `KVKK Aydınlatma Metni` · `İade & Teslimat Koşulları`
+     * Sağda: Sade, ince çerçeveli `Yukarı Çık ↑` butonu (sayfanın en üstüne yumuşak kaydırma yapar).
+
+4) Vanilla JS Etkileşimi (`website/js/main.js`):
+   - 3 süreç kartı ekrana girerken mevcut `IntersectionObserver` yapısıyla kademeli (staggered) olarak zarifçe belirsin (`prefers-reduced-motion: reduce` aktifken animasyon kapalı olsun).
+   - Footer sayfa içi `#` bağlantıları ve `Yukarı Çık ↑` butonu `smooth scroll` ile çalışsın.
+
+S - STYLE / GÖRSEL ÜSLUP
+- Renk Paleti: Sıcak Krem (`#FEF3E2`), Sıcak Fildişi Kart (`#FFF9F0`), Koyu Espresso (`#2A1A0E`), Sıcak Krem Metin (`#FAF0DF`), Kehribar vurgu. Saf siyah (`#000000`) ve saf beyaz (`#FFFFFF`) kullanma.
+- Tipografi: Başlıklar ve adım numaraları için `Fraunces`; gövde, buton ve footer için `Plus Jakarta Sans`.
+- Premium butik atölye estetiği: ince çerçeveler, dengeli boşluklar, abartısız sıcak gölgeler.
+
+T - TONE / TON
+- Güven veren, şeffaf, yalın ve zanaat kalitesini hissettiren samimi profesyonel atölye tonu.
+
+A - AUDIENCE / HEDEF KİTLE
+- Kendi tasarımını kaliteli pamuklu ürünlere bastırmak isteyen 18–55 yaş arası bireysel kullanıcılar, üniversite kulüpleri ve etkinlik ekipleri (masaüstü ve mobil).
+
+R - RESPONSE / ÇIKTI FORMATI
+- Semantik HTML5 (`<section>`, `<article>`, `<footer>`, `<nav>`, `<address>`) ile temiz kod entegrasyonu yap.
+- Bu İstem 07 metninin tamamını (C-O-S-T-A-R, SKILL KULLANIMI, ÖZEL KISITLAR ve KABUL KRİTERLERİ başlıklarıyla eksiksiz) `docs/istem-kitapcigi.md` dosyasının en altına ekle.
+- Bitince yalnızca güncellenen dosya yollarını ve kullanılan HTML `#id` kimliklerini kısa maddelerle özetle.
+
+SKILL KULLANIMI (Design DNA + Taste Skill + UI UX Pro Max)
+- Design DNA: Mevcut `design-dna.json` ve `docs/design-system.md` dosyalarındaki JustPassionStudio token'larını (renk paleti, tipografi, boşluk ve köşe yarıçapı kuralları) okuyarak süreç kartları ve kurumsal footer'da birebir tutarlı uygula; tasarım sisteminin dışına çıkan rastgele renk veya font ekleme.
+- Taste Skill: "Artisanal Boutique Apparel & Print Atelier" (modern editoryal baskı atölyesi) yönünü koru; şablon görünümü veren klişelerden (mor/neon gradient, aşırı gölgeli sıradan kartlar, gereksiz kalabalık ikonlar) kaçınarak ince çerçeveli, ferah ve premium hissettiren bir kart/footer hiyerarşisi kur.
+- UI UX Pro Max (danışman): 3 adımlı süreç akışı, "Hakkımızda →" CTA butonu ve 4 sütunlu koyu espresso footer için okunabilirlik, WCAG AA kontrast, dokunma alanı (touch target) ve mobil katlanma düzenini kontrol et; JustPassionStudio paletini değiştirmeden en temiz erişilebilirlik ve boşluk dengesini uygula.
+
+ÖZEL KISITLAR
+- Header, Hero (İstem 04 / 04-R), Askı Galerisi (İstem 05) ve Lookbook (İstem 06) kodlarına kesinlikle dokunma.
+- Logoyu yeniden çizme, rengini veya oranını değiştirme (`logo-white.png` dosyasını olduğu gibi kullan).
+- Harici kütüphane, ikon paketi veya CDN ekleme; yalnızca saf HTML, CSS, Vanilla JS ve inline SVG kullan.
+- Backend kurma; siteyi yayına alma.
+
+KABUL KRİTERLERİ
+- Lookbook'tan "Nasıl Çalışır?" bölümüne aşırı boşluk ve sert çizgi olmadan yumuşak geçiş sağlanmıştır.
+- 3 süreç kartı premium görünümde (ince çerçeve, fildişi yüzey, SVG ikon, hover efekti) ve masaüstünde 3, mobilde 1 sütun olarak sıfır taşmayla görünmektedir.
+- "Hakkımızda →" butonu `hakkimizda.html` sayfasına doğru bağlanmıştır.
+- 4 sütunlu koyu espresso Footer (logo, sosyal ikonlar, hızlı linkler, hizmetler, Bandırma iletişim bilgileri, yasal şerit ve çalışan Yukarı Çık ↑ butonu) eksiksiz çalışmaktadır.
+- `prefers-reduced-motion` ayarına ve `design-dna.json` token'larına tam uyulmaktadır.

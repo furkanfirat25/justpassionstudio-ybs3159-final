@@ -1,7 +1,8 @@
 /* =========================================================================
-   JustPassionStudio — Ana sayfa betiği (main.js · İstem 04-R ve İstem 06)
+   JustPassionStudio — Sayfa betiği (main.js · İstem 04-R, 06 ve 07)
    -------------------------------------------------------------------------
-   Yalnızca index.html'de yüklenir. Header'ın .is-scrolled durumu, mobil menü
+   Her sayfada yüklenir: A–C yalnızca ana sayfada çalışır (öğeleri yoksa
+   sessizce çıkar), D ortak footer içindir. Header'ın .is-scrolled durumu, mobil menü
    ve hero videosu script.js'te, askı galerisi rail-gallery.js'tedir.
 
    A. Şeffaf header (İstem 04-R): mobil tarayıcı çubuğunun rengini header ile
@@ -11,6 +12,8 @@
    Betik iki şey ekler:
      1. ‹ ve › düğmeleri: bir kart genişliği + gap kadar pürüzsüz kaydırma
      2. Kartların ekrana girerken hafifçe yukarı kayarak belirmesi
+   C. Süreç kartlarının kademeli belirmesi (İstem 07).
+   D. Footer'daki sayfa içi bağlantılar ve "Yukarı Çık" (İstem 07).
    ========================================================================= */
 
 /* A. ŞEFFAF HEADER — tarayıcı çubuğu rengi (İstem 04-R) */
@@ -133,5 +136,90 @@
   cards.forEach(function (card) {
     card.classList.add("is-waiting");
     observer.observe(card);
+  });
+})();
+
+/* C. SÜREÇ KARTLARI (İstem 07)
+   Lookbook'taki kalıbın aynısı: .is-waiting sınıfını yalnızca bu betik ekler;
+   betik çalışmazsa veya hareket azaltma açıksa kartlar baştan görünür kalır. */
+(function () {
+  "use strict";
+
+  var section = document.querySelector("[data-process]");
+  if (!section) return;
+
+  var steps = Array.prototype.slice.call(section.querySelectorAll(".process-step"));
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reducedMotion.matches || !("IntersectionObserver" in window)) return;
+
+  var STAGGER = 130; // ms · aynı anda ekrana giren kartlar arasındaki gecikme
+
+  var observer = new IntersectionObserver(function (entries) {
+    // Sıra yalnızca birlikte giren kartlarda sayılır; mobilde tek tek girenler beklemez.
+    entries.filter(function (entry) {
+      return entry.isIntersecting;
+    }).forEach(function (entry, order) {
+      entry.target.style.setProperty("--process-delay", order * STAGGER + "ms");
+      entry.target.classList.remove("is-waiting");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.15 });
+
+  steps.forEach(function (step) {
+    step.classList.add("is-waiting");
+    observer.observe(step);
+  });
+})();
+
+/* D. FOOTER BAĞLANTILARI (İstem 07)
+   Sayfa içi "#" bağlantıları ve "Yukarı Çık" yumuşak kayar. JavaScript yoksa
+   tarayıcının kendi çapa davranışı çalışır. */
+(function () {
+  "use strict";
+
+  var footer = document.querySelector(".site-footer--full");
+  if (!footer) return;
+
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Klavye ve ekran okuyucu, kaydırılan yerden devam etsin.
+  function moveFocus(element) {
+    if (!element) return;
+    if (element.tabIndex < 0) element.setAttribute("tabindex", "-1");
+    element.focus({ preventScroll: true });
+  }
+
+  footer.addEventListener("click", function (event) {
+    var link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    // Ctrl/Cmd/Shift ile yeni sekmede açma tarayıcıya bırakılır.
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+    // Adresi henüz olmayan yer tutucu: sayfa beklenmedik biçimde başa atlamasın.
+    if (link.hasAttribute("data-placeholder")) {
+      event.preventDefault();
+      return;
+    }
+
+    var behavior = reducedMotion.matches ? "auto" : "smooth";
+    var id = link.getAttribute("href").slice(1);
+
+    if (id === "top") {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: behavior });
+      moveFocus(document.querySelector(".site-header .brand"));
+      return;
+    }
+
+    var target = document.getElementById(id);
+    if (!target) return;
+
+    event.preventDefault();
+    target.scrollIntoView({ behavior: behavior, block: "start" });
+    window.history.pushState(null, "", "#" + id);
+
+    // Bölümün tamamı yerine başlığı odaklanır.
+    var headingId = target.getAttribute("aria-labelledby");
+    moveFocus(headingId ? document.getElementById(headingId) : target);
   });
 })();

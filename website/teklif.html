@@ -20,6 +20,7 @@
   <!-- JavaScript çalışıyorsa <html>'e "js" sınıfı eklenir; mobil menü bu sınıfı kullanır. -->
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/script.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
@@ -111,39 +112,81 @@
     </section>
   </main>
 
-  <!-- ORTAK FOOTER · her sayfada birebir aynıdır. Köşeli parantezli bilgiler işletme tarafından doldurulacak yer tutuculardır. -->
-  <footer class="site-footer surface-dark">
+  <!-- ORTAK KURUMSAL FOOTER (İstem 07) · altı sayfada aynıdır. Farklar: aria-current="page" bulunulan sayfadadır;
+       ana sayfanın bölümlerine ana sayfada "#…", diğer sayfalarda "index.html#…" ile gidilir.
+       href="#" + data-placeholder: adresi henüz olmayan bağlantılar; gerçek adres gelince ikisi birlikte değiştirilir. -->
+  <footer class="site-footer site-footer--full surface-dark" id="iletisim">
     <div class="container">
-      <div class="site-footer__grid">
-        <div class="flow">
-          <p class="site-footer__heading">JustPassionStudio</p>
-          <p>Bandırma'da tişört ve sweatshirt için tasarım, baskı ve nakış atölyesi. Markalar, topluluklar ve bağımsız tasarımcılarla çalışıyoruz.</p>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img class="footer-brand__logo" src="assets/images/brand/logo-white.png" width="1574" height="647" loading="lazy" decoding="async" alt="JustPassionStudio">
+          <p class="footer-brand__text">Ağır gramajlı pamuk kalıplar, zamansız DTG/DTF baskı ve özel nakış işçiliğiyle kendi stilini üreten bağımsız atölye.</p>
+          <ul class="footer-social" role="list" aria-label="Sosyal medya">
+            <li>
+              <a class="footer-social__link" href="https://www.instagram.com/justpassionstudio/" target="_blank" rel="noopener" aria-label="Instagram (yeni sekmede açılır)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.6 7.4h.01"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="footer-social__link" href="#" data-placeholder aria-label="Pinterest (yakında)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9.6 20.5 2.5-10.2"/><path d="M8.6 13.3A4.3 4.3 0 0 1 7.5 10c0-2.8 2.1-5 4.9-5 2.6 0 4.4 1.8 4.4 4.3 0 2.9-1.6 5.2-3.8 5.2-1.1 0-2-.6-2.2-1.5"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="footer-social__link" href="https://wa.me/905524373925" target="_blank" rel="noopener" aria-label="WhatsApp (yeni sekmede açılır)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 20 1.2-4.2A8.2 8.2 0 1 1 8.3 19L4 20Z"/><path d="M9.2 8.3c-.5 3.2 3.4 7 6.5 6.5l.6-1.8-2-1-.9.9a5.3 5.3 0 0 1-2.3-2.3l.9-.9-1-2-1.8.6Z"/></svg>
+              </a>
+            </li>
+          </ul>
         </div>
 
-        <nav aria-label="Alt menü">
-          <p class="site-footer__heading">Sayfalar</p>
-          <ul class="site-footer__list" role="list">
+        <nav aria-labelledby="footer-kesfet">
+          <p class="site-footer__heading" id="footer-kesfet">Keşfet</p>
+          <ul class="footer-links" role="list">
             <li><a href="index.html">Ana Sayfa</a></li>
+            <li><a href="index.html#kaliplar">Kalıplar &amp; Askı</a></li>
+            <li><a href="index.html#lookbook">Lookbook</a></li>
+            <li><a href="index.html#nasil-calisir">Nasıl Çalışır?</a></li>
             <li><a href="hakkimizda.html">Hakkımızda</a></li>
-            <li><a href="urunler.html">Ürünler</a></li>
-            <li><a href="galeri.html">Galeri</a></li>
-            <li><a href="teklif.html">Teklif Al</a></li>
             <li><a href="iletisim.html">İletişim</a></li>
           </ul>
         </nav>
 
-        <div>
-          <p class="site-footer__heading">İletişim</p>
-          <address class="site-footer__list">
-            <span>[Adres eklenecek], Bandırma / Balıkesir</span>
-            <span>[E-posta adresi eklenecek]</span>
-            <span>[Telefon numarası eklenecek]</span>
-            <span>[Çalışma saatleri eklenecek]</span>
-          </address>
-        </div>
+        <nav aria-labelledby="footer-hizmetler">
+          <p class="site-footer__heading" id="footer-hizmetler">Atölye &amp; Hizmetler</p>
+          <ul class="footer-links" role="list">
+            <li><a href="index.html#yontemler-baslik">DTG &amp; DTF Baskı</a></li>
+            <li><a href="index.html#yontemler-baslik">Özel Nakış İşleme</a></li>
+            <li><a href="index.html#kaliplar">6 Temel Kalıp (XS–3XL)</a></li>
+            <li><a href="teklif.html">Kulüp &amp; Ekip Toplu Sipariş</a></li>
+            <li><a href="#" data-placeholder>Kumaş &amp; Bakım Rehberi</a></li>
+          </ul>
+        </nav>
+
+        <address class="footer-contact">
+          <p class="site-footer__heading">İletişim &amp; Atölye</p>
+          <ul class="footer-contact__list" role="list">
+            <li><span class="footer-contact__label">E-posta</span> <a href="mailto:justpassionstudio@gmail.com">justpassionstudio@gmail.com</a></li>
+            <li><span class="footer-contact__label">WhatsApp Hattı</span> <a href="https://wa.me/905524373925" target="_blank" rel="noopener">+90 552 437 39 25</a></li>
+            <li><span class="footer-contact__label">Instagram</span> <a href="https://www.instagram.com/justpassionstudio/" target="_blank" rel="noopener">@justpassionstudio</a></li>
+            <li><span class="footer-contact__label">Çalışma Saatleri</span> <span>Pzt – Cmt · 09:30 – 19:00</span></li>
+            <li><span class="footer-contact__label">Konum &amp; Gönderim</span> <span>Bandırma, Balıkesir · Tüm Türkiye'ye Kargo</span></li>
+          </ul>
+        </address>
       </div>
 
-      <p class="site-footer__bottom">© 2026 JustPassionStudio · Bandırma</p>
+      <div class="footer-legal">
+        <p class="footer-legal__copy">© 2026 JustPassionStudio. Tüm hakları saklıdır.</p>
+        <nav aria-label="Yasal bilgiler">
+          <ul class="footer-legal__links" role="list">
+            <li><a href="#" data-placeholder>Gizlilik Politikası</a></li>
+            <li><a href="#" data-placeholder>KVKK Aydınlatma Metni</a></li>
+            <li><a href="#" data-placeholder>İade &amp; Teslimat Koşulları</a></li>
+          </ul>
+        </nav>
+        <!-- "#top" JavaScript olmadan da sayfanın en üstüne götürür. -->
+        <a class="footer-top" href="#top">Yukarı Çık <span aria-hidden="true">↑</span></a>
+      </div>
     </div>
   </footer>
 </body>

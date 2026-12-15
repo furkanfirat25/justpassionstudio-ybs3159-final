@@ -15,6 +15,9 @@
      8. Sayfa iskeleti yardımcıları (sayfa başlığı, yer tutucu)
      8b. Ana sayfa hero (İstem 04 + 04-R) — kendi 768px kırılımıyla
      8c. Kıyafet askısı galerisi (İstem 05)
+     8d. Lookbook (İstem 06)
+     8e. Nasıl Çalışır? (İstem 07)
+     8f. Kurumsal footer (İstem 07)
      9. Hareket azaltma tercihi
    Kural: Renk, font, boşluk ve radius değerleri YALNIZCA tokens.css'ten gelir.
    Kırılım noktaları (CSS değişkeni medya sorgusunda kullanılamadığı için
@@ -848,20 +851,9 @@ html:not(.js) .site-header.site-header--overlay {
 }
 
 /* 6. ORTAK FOOTER --------------------------------------------------------- */
+/* Temel kurallar; dört sütunlu düzen ve yasal şerit §8f'dedir. */
 .site-footer {
   padding-block: var(--space-10) var(--space-5);
-}
-
-.site-footer__grid {
-  display: grid;
-  gap: var(--space-5);
-}
-
-@media (min-width: 900px) {
-  .site-footer__grid {
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: var(--grid-gap);
-  }
 }
 
 .site-footer__heading {
@@ -871,11 +863,6 @@ html:not(.js) .site-header.site-header--overlay {
   text-transform: uppercase;
   color: var(--color-amber);
   margin-block-end: var(--space-2);
-}
-
-.site-footer__list {
-  display: grid;
-  gap: var(--space-1);
 }
 
 .site-footer a {
@@ -891,13 +878,6 @@ html:not(.js) .site-header.site-header--overlay {
 
 .site-footer address {
   font-style: normal;
-}
-
-.site-footer__bottom {
-  margin-block-start: var(--space-8);
-  padding-block-start: var(--space-3);
-  border-block-start: var(--border-width) solid color-mix(in srgb, var(--color-ivory) 20%, transparent);
-  font-size: var(--text-small);
 }
 
 /* 7. TEMEL BUTON VE BAĞLANTI DİLİ ----------------------------------------- */
@@ -2262,6 +2242,369 @@ a:hover {
   }
 }
 
+/* 8e. NASIL ÇALIŞIR? (İstem 07) ------------------------------------------- */
+/* Koyu lookbook → degrade köprü → krem süreç bölümü. Degradenin ara tonları,
+   150/100px yükseklik ve 18px köşe istemde verilmiştir. Diğer renkler
+   tokens.css'teki Ink, Cream, Ember ve Amber'dan türetilir. */
+.lookbook-to-process-bridge {
+  block-size: 100px;
+  margin-block: -2px; /* komşu bölümlerle biner; kesirli pikselde çizgi kalmaz */
+  border: none;
+  background: linear-gradient(
+    to bottom,
+    var(--color-ink) 0%,    /* #2A1A0E · lookbook'un zemini */
+    #342012 10%,
+    #442B18 20%,
+    #5B3B22 31%,
+    #785335 43%,
+    #98714F 55%,
+    #B8936E 67%,
+    #D3B48F 78%,
+    #E7D0B2 87%,
+    #F5E5CE 94%,
+    var(--color-ivory) 100% /* #FEF3E2 · süreç bölümünün zemini */
+  );
+}
+
+@media (min-width: 768px) {
+  .lookbook-to-process-bridge {
+    block-size: 150px;
+  }
+}
+
+.process-section {
+  --process-text-soft: color-mix(in srgb, var(--color-ink) 78%, var(--color-ivory));
+  --process-reveal: 600ms;
+
+  padding-block-start: clamp(var(--space-6), 5vw, var(--space-8)); /* 48 → 64px */
+  background-color: var(--bg-page);
+}
+
+.process-header {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-block-end: clamp(var(--space-5), 4vw, var(--space-6));
+  text-align: center;
+}
+
+/* Ortalı başlıkta etiketin soldaki çizgisi dengeyi bozar; burada gizlenir. */
+.process-header .eyebrow::before {
+  content: none;
+}
+
+.process-lead {
+  max-inline-size: 54ch;
+  color: var(--process-text-soft);
+  font-size: var(--text-lead);
+  text-wrap: balance;
+}
+
+.process-grid[role="list"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 960px) {
+  .process-grid[role="list"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Belirme dıştaki <li>'de, hover içteki kartta: iki geçiş birbirini bozmaz. */
+.process-step {
+  max-inline-size: none;
+  transition: opacity var(--process-reveal) var(--ease-standard) var(--process-delay, 0ms),
+              transform var(--process-reveal) var(--ease-standard) var(--process-delay, 0ms);
+}
+
+/* main.js ekler, kart ekrana girince kaldırır. */
+.process-step.is-waiting {
+  opacity: 0;
+  transform: translateY(var(--space-3));
+}
+
+.process-card {
+  block-size: 100%;
+  padding: 36px 30px;
+  border: var(--border-width) solid color-mix(in srgb, var(--color-ink) 11%, transparent);
+  border-radius: 18px;
+  background-color: var(--bg-surface);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--color-ink) 5%, transparent);
+  transition: transform 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+@media (hover: hover) {
+  .process-card:hover {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--color-terracotta) 55%, transparent);
+    box-shadow: 0 18px 40px color-mix(in srgb, var(--color-ink) 10%, transparent);
+  }
+}
+
+.process-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: var(--space-4);
+}
+
+/* Büyük rakam (≥24px): Burnt Ember, Soft Cream üzerinde 3,61:1. */
+.process-card__number {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-display-accent);
+}
+
+.process-card__icon {
+  flex: none;
+  inline-size: var(--space-5);
+  block-size: var(--space-5);
+  fill: none;
+  stroke: var(--text-main);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.process-card__icon path {
+  vector-effect: non-scaling-stroke; /* ikon büyüse de çizgi 1,5px kalır */
+}
+
+.process-card__title {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem); /* 20 → 24px */
+  letter-spacing: -0.01em;
+  hyphens: none;
+}
+
+.process-card__text {
+  margin-block-start: var(--space-1);
+  color: var(--process-text-soft);
+}
+
+.process-cta {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin-block-start: clamp(var(--space-6), 5vw, var(--space-8));
+  text-align: center;
+}
+
+.process-cta__text {
+  max-inline-size: 52ch;
+  text-wrap: balance;
+}
+
+.process-cta__btn {
+  padding-inline: var(--space-4);
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+  font-family: var(--font-body);
+}
+
+/* Hover: Amber zemin + Espresso yazı (8,8:1). */
+.process-cta__btn:hover {
+  border-color: var(--color-amber);
+  background-color: var(--color-amber);
+  color: var(--color-ink);
+}
+
+.process-cta__arrow {
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.process-cta__btn:hover .process-cta__arrow {
+  transform: translateX(var(--space-half));
+}
+
+/* 8f. KURUMSAL FOOTER (İstem 07) ------------------------------------------ */
+/* Altı sayfanın ortak footer'ı; §6'daki temel kuralların üzerine kurulur.
+   1 → 2×2 (600px) → 4 sütun (960px). */
+.site-footer--full {
+  --footer-text: #FAF0DF; /* istemde verilen ikincil krem (tokens.css §8 ile aynı) */
+  --footer-text-soft: rgba(250, 240, 223, 0.72); /* ink üzerinde ~8:1 */
+  --footer-line: rgba(254, 243, 226, 0.14);
+  --footer-outline: rgba(254, 243, 226, 0.36);
+
+  padding-block: var(--space-10) var(--space-3);
+  color: var(--footer-text);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6) var(--grid-gap);
+}
+
+@media (min-width: 600px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr) minmax(0, 1.2fr) minmax(0, 1.35fr);
+  }
+}
+
+.footer-brand__logo {
+  inline-size: 100%;
+  max-inline-size: 155px;
+}
+
+.footer-brand__text {
+  max-inline-size: 38ch;
+  margin-block-start: var(--space-3);
+  color: var(--footer-text-soft);
+}
+
+.footer-social[role="list"] {
+  display: flex;
+  gap: var(--space-1);
+  margin-block-start: var(--space-3);
+}
+
+.footer-social__link {
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-min);
+  block-size: var(--touch-min);
+  border: var(--border-width) solid var(--footer-outline);
+  border-radius: var(--radius-round);
+  transition: color var(--duration-base) var(--ease-standard),
+              border-color var(--duration-base) var(--ease-standard);
+}
+
+.footer-social__link:hover {
+  border-color: var(--color-amber);
+}
+
+.footer-social__link:focus-visible {
+  border-radius: var(--radius-round);
+}
+
+.footer-social__link svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-footer--full .site-footer__heading {
+  margin-block-end: var(--space-1);
+}
+
+/* Bağlantılar 44px yüksekliğinde dokunma alanına sahiptir. */
+.footer-links a,
+.footer-legal__links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-min);
+  text-decoration: none;
+}
+
+.footer-links a:hover,
+.footer-contact a:hover,
+.footer-legal__links a:hover {
+  text-decoration: underline;
+}
+
+.footer-contact__list[role="list"] {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-1);
+}
+
+.footer-contact__list li {
+  display: grid;
+  justify-items: start;
+  text-wrap: balance; /* uzun konum satırı dengeli bölünür */
+}
+
+.footer-contact__label {
+  color: var(--footer-text-soft);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+/* Görünüm tek satır kalır; görünmeyen iç boşluk dokunma alanını 44px'e tamamlar. */
+.footer-contact a {
+  max-inline-size: 100%;
+  padding-block: 9px;
+  margin-block: -9px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* Yasal şerit: telif · bağlantılar · yukarı çık. */
+.footer-legal {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-block-start: var(--space-8);
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-width) solid var(--footer-line);
+  font-size: var(--text-small);
+}
+
+.footer-legal__copy {
+  color: var(--footer-text-soft);
+}
+
+.footer-legal__links[role="list"] {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-3);
+}
+
+.site-footer--full .footer-legal__links a {
+  color: var(--footer-text-soft);
+}
+
+.site-footer--full .footer-legal__links a:hover {
+  color: var(--color-amber);
+}
+
+.footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--touch-min);
+  padding-inline: var(--space-2);
+  border: var(--border-width) solid var(--footer-outline);
+  border-radius: var(--radius-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.footer-top:hover {
+  border-color: var(--color-amber);
+}
+
+@media (min-width: 1100px) {
+  .footer-legal {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    justify-items: stretch;
+  }
+
+  .footer-top {
+    justify-self: end;
+  }
+}
+
 /* 9. HAREKET AZALTMA ------------------------------------------------------ */
 /* Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse tüm geçişler
    neredeyse sıfıra iner; içerik hiçbir zaman gizli kalmaz. */
@@ -2334,6 +2677,23 @@ a:hover {
 
   .lookbook-card.is-waiting .lookbook-card__inner {
     opacity: 1;
+    transform: none;
+  }
+
+  /* Süreç kartları (İstem 07): geçişsiz ve baştan görünür; hover'da kart kalkmaz. */
+  .process-step,
+  .process-card,
+  .process-cta__arrow {
+    transition: none;
+  }
+
+  .process-step.is-waiting {
+    opacity: 1;
+    transform: none;
+  }
+
+  .process-card:hover,
+  .process-cta__btn:hover .process-cta__arrow {
     transform: none;
   }
 }
