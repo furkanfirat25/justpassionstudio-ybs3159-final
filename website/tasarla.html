@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Just AI ile Tasarla — Fikrini yaz, baskı tasarımını gör | JustPassionStudio</title>
+  <meta name="description" content="Aklındaki tişört veya sweatshirt baskısını birkaç cümleyle anlat. Just AI tasarımı çizsin, ürünün üzerinde gör, indir ve teklif iste.">
+  <meta name="theme-color" content="#FEF3E2">
+  <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="512x512">
+
+  <!-- Fontlar: Fraunces (başlık ve üst etiket; normal + gerçek italik) + Plus Jakarta Sans (gövde). Türkçe karakterler latin-ext alt kümesiyle gelir. display=swap: font gelene kadar metin yedek fontla görünür. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
+  <!-- Ortak stiller: her sayfa aynı iki dosyayı aynı sırayla yükler. -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- JavaScript çalışıyorsa <html>'e "js" sınıfı eklenir; mobil menü bu sınıfı kullanır. -->
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="js/script.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/waves-bg.js" defer></script>
+  <script src="js/just-ai-ornek.js" defer></script>
+  <script src="js/tasarla.js" defer></script>
+</head>
+<!-- data-waves-bg: tam sayfa dalgalı arka planı açar (js/waves-bg.js, style.css §4b). -->
+<body data-waves-bg>
+  <a class="skip-link" href="#icerik">İçeriğe geç</a>
+
+  <!-- HEADER · Ana sayfadaki şeffaf sürümle aynıdır (.site-header--overlay): hero'nun üstünde şeffaf durur, kaydırınca krem zemine geçer. yalnızca aria-current="page" yer değiştirir. -->
+  <header class="site-header site-header--overlay">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="JustPassionStudio Ana Sayfa">
+        <!-- Tek dosya: hero üstünde beyaz, krem zeminde style.css'teki filtreyle koyu espresso görünür. -->
+        <img class="brand__logo" src="assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Ana menü">
+        <ul class="site-nav__list" role="list">
+          <li><a class="site-nav__link" href="index.html">Ana Sayfa</a></li>
+          <li><a class="site-nav__link" href="hakkimizda.html">Hakkımızda</a></li>
+          <li><a class="site-nav__link" href="urunler.html">Ürünler</a></li>
+          <li><a class="site-nav__link" href="galeri.html">Galeri</a></li>
+          <li><a class="site-nav__link" href="iletisim.html">İletişim</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-header__actions">
+        <a class="btn ai-btn site-header__ai" href="tasarla.html" aria-current="page"><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span>Just AI<span class="site-header__ai-ek"> ile Tasarla</span></span></a>
+        <a class="btn site-header__cta" href="teklif.html">Teklif Al</a>
+      </div>
+      <!-- Mobil menü düğmesi: yalnızca 960px altında ve JavaScript çalışırken görünür. -->
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">
+        <span class="nav-toggle-icon" aria-hidden="true">≡</span>
+        <span class="nav-toggle-label">Menü</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ORTAK MOBİL MENÜ · her sayfada aynıdır; yalnızca aria-current="page" yer değiştirir. -->
+  <div class="mobile-nav-backdrop" hidden></div>
+  <div id="mobile-nav-panel" class="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="Mobil navigasyon menüsü" hidden>
+    <div class="container mobile-nav__top">
+      <p class="mobile-nav__brand">
+        <img class="mobile-nav__logo" src="assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
+      </p>
+      <button class="mobile-nav__close" type="button" aria-label="Menüyü kapat">
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <nav class="container" aria-label="Mobil sayfa menüsü">
+      <ul class="mobile-nav__list" role="list">
+        <li><a class="mobile-nav__link" href="index.html">Ana Sayfa</a></li>
+        <li><a class="mobile-nav__link" href="hakkimizda.html">Hakkımızda</a></li>
+        <li><a class="mobile-nav__link" href="urunler.html">Ürünler</a></li>
+        <li><a class="mobile-nav__link" href="galeri.html">Galeri</a></li>
+        <li><a class="mobile-nav__link" href="iletisim.html">İletişim</a></li>
+      </ul>
+    </nav>
+    <div class="container mobile-nav__bottom">
+      <a class="btn ai-btn mobile-nav__ai" href="tasarla.html" aria-current="page"><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span>Just AI ile Tasarla</span></a>
+      <a class="btn mobile-nav__cta" href="teklif.html">Teklif Al</a>
+      <p class="mobile-nav__note">Bandırma · DTG, DTF &amp; Özel Nakış Atölyesi</p>
+    </div>
+  </div>
+
+  <main id="icerik">
+    <section class="products-hero ai-giris surface-dark" aria-labelledby="sayfa-basligi">
+      <div class="container products-hero__inner">
+        <p class="eyebrow">Just AI tasarım stüdyosu</p>
+        <h1 class="products-hero__title" id="sayfa-basligi">Sen anlat, <em>o çizsin.</em></h1>
+        <p class="products-hero__lead">Aklındaki baskıyı birkaç cümleyle yaz. Tasarımını seçtiğin ürünün sırtında gör, düzelt, beğenince teklif iste.</p>
+      </div>
+    </section>
+
+    <!-- STÜDYO · Davranış js/tasarla.js'te, sunucu yokken çizen örnek mod js/just-ai-ornek.js'tedir. -->
+    <!-- data-anahtar: sayfa kendi bilgisayarında açıldıysa sunucu "iste" ya da "var" yapar; anahtar düğmeleri görünür. -->
+    <!-- data-just-ai: API anahtarı varsa sunucu bu değeri "canli" yapar; notlar ve düzeltme kutusu buna göre görünür. -->
+    <section class="ai-studyo" aria-label="Tasarım stüdyosu" data-just-ai="ornek" data-anahtar="yok">
+      <div class="container ai-studyo__grid">
+        <form class="waves-surface ai-form" data-tasarla novalidate>
+          <div class="ai-sonuc__ornek ai-yalniz-ornek">
+            <p><strong>Örnek mod açık.</strong> Yapay zekâ bağlı değil, tasarımlar hazır motiflerle çizilir. Çizebildiği konular: gün batımı, gece göğü, dağ, orman, deniz, kedi, kahve, çiçek, yelkenli, plak ve martı.</p>
+            <button class="ai-cip ai-anahtar-ac" type="button" data-anahtar-ac>Yapay zekâyı bağla</button>
+          </div>
+          <div class="ai-alan">
+            <div class="ai-alan__ust">
+              <label class="ai-alan__baslik" for="fikir">Fikrini anlat</label>
+              <p class="ai-sayac" data-sayac>0 / 400</p>
+            </div>
+            <p class="ai-alan__yardim" id="fikir-yardim">Ne görünsün, nasıl bir havası olsun? Baskıda yazı istiyorsan tırnak içinde yaz.</p>
+            <textarea class="ai-metin" id="fikir" name="fikir" rows="4" maxlength="400" required aria-describedby="fikir-yardim fikir-hata" placeholder="Örnek: Dağların arkasından doğan güneş…"></textarea>
+            <div class="ai-alan__alt">
+              <div class="ai-cipler" role="group" aria-label="Örnek fikirler">
+                <button class="ai-cip" type="button" data-ornek-fikir="Kapıdağ'da gün batımı, önünde deniz. Altında “Bandırma 1998” yazsın.">Gün batımı ve deniz</button>
+                <button class="ai-cip" type="button" data-ornek-fikir="Kahve fincanının yanında uyuyan bir kedi.">Kedi ve kahve</button>
+                <button class="ai-cip" type="button" data-ornek-fikir="Çam ormanı, dağlar ve dolunay. “Yoldayız” yazsın.">Orman gecesi</button>
+              </div>
+            </div>
+            <p class="ai-hata" id="fikir-hata" role="alert" data-hata hidden></p>
+          </div>
+
+          <fieldset class="ai-alan">
+            <legend class="ai-alan__baslik">Tarzını seç</legend>
+            <div class="ai-tarzlar">
+                <label class="ai-tarz"><input type="radio" name="tarz" value="retro" checked><span class="ai-tarz__ad">Retro</span><span class="ai-tarz__not">Sıcak renkler, poster havası</span></label>
+                <label class="ai-tarz"><input type="radio" name="tarz" value="minimal"><span class="ai-tarz__ad">Minimal</span><span class="ai-tarz__not">Tek renk, ince çizgi</span></label>
+                <label class="ai-tarz"><input type="radio" name="tarz" value="rozet"><span class="ai-tarz__ad">Rozet</span><span class="ai-tarz__not">Dairesel arma</span></label>
+                <label class="ai-tarz"><input type="radio" name="tarz" value="cesur"><span class="ai-tarz__ad">Cesur</span><span class="ai-tarz__not">Büyük, kalın yazı</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="ai-alan">
+            <legend class="ai-alan__baslik">Ürününü seç</legend>
+            <div class="ai-urunler">
+                <label class="ai-urun"><input type="radio" name="urun" value="regular-tisort" checked><img src="assets/images/rail/regular-tisort-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Regular Tişört</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="oversize-tisort"><img src="assets/images/rail/oversize-tisort-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Oversize Tişört</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="polo-yaka"><img src="assets/images/rail/polo-yaka-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Polo Yaka</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="crewneck-sweatshirt"><img src="assets/images/rail/sweatshirt-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Crewneck Sweatshirt</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="kapusonlu-hoodie"><img src="assets/images/rail/hoodie-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Kapüşonlu Hoodie</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="fermuarli-hoodie"><img src="assets/images/rail/fermuarli-hoodie-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Fermuarlı Hoodie</span></label>
+            </div>
+          </fieldset>
+
+          <button class="btn ai-btn ai-btn--buyuk ai-form__ciz" type="submit" data-ciz><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span data-ciz-yazi>Tasarımı çiz</span></button>
+          <p class="ai-form__not ai-yalniz-canli">Yazdığın fikir, çizim için Google Gemini'ye gönderilir ve Google tarafından hizmetlerini geliştirmek için kullanılabilir. Ad, telefon gibi kişisel bilgi yazma. <button class="ai-baglanti ai-anahtar-ac" type="button" data-anahtar-ac>API anahtarını değiştir</button></p>
+          <noscript><p class="ai-hata">Tasarım çizebilmek için tarayıcında JavaScript açık olmalı.</p></noscript>
+        </form>
+
+        <div class="ai-onizleme">
+          <div class="ai-sahne" data-sahne aria-busy="false">
+            <div class="ai-mockup">
+              <img class="ai-mockup__urun" data-urun-foto src="assets/images/rail/regular-tisort-arka.webp" width="1040" height="1560" alt="Kemik Krem Regular Tişört, arkadan görünüm">
+              <div class="ai-mockup__baski" data-baski-alani>
+                <p class="ai-mockup__bos">Tasarımın burada görünecek</p>
+                <img class="ai-mockup__tasarim" data-tasarim alt="">
+              </div>
+            </div>
+            <img class="ai-sahne__yalniz" data-yalniz alt="">
+            <button class="ai-sahne__gorunum" type="button" data-gorunum hidden>Yakından gör</button>
+            <div class="ai-sahne__uyari" data-renk-notu hidden>
+              <p>Tasarımın renkleri bu kumaşta zor okunabilir.</p>
+              <button class="ai-cip" type="button" data-uyarla>Bu ürüne uyarla</button>
+            </div>
+            <p class="ai-sahne__durum" role="status" data-durum></p>
+          </div>
+
+          <div class="waves-surface ai-sonuc" data-sonuc hidden>
+            <p class="ai-sonuc__ornek" data-ornek-notu hidden></p>
+            <h2 class="ai-sonuc__ad" data-tasarim-adi>Tasarım</h2>
+            <p class="ai-sonuc__slogan" data-slogan></p>
+            <p data-tasarim-aciklama></p>
+            <p class="ai-sonuc__yontem" data-yontem-kutusu><strong>Önerilen yöntem: <span data-yontem></span>.</strong> <span data-yontem-nedeni></span></p>
+
+            <div class="ai-surumler" data-surumler hidden>
+              <h3 class="ai-sonuc__alt-baslik">Sürümler</h3>
+              <ol class="ai-surum-listesi" role="list" data-surum-listesi></ol>
+            </div>
+
+            <form class="ai-duzelt" data-duzelt novalidate>
+              <h3 class="ai-sonuc__alt-baslik" id="duzelt-baslik">Neyi değiştirelim?</h3>
+              <div class="ai-cipler" role="group" aria-labelledby="duzelt-baslik">
+                <button class="ai-cip" type="button" data-hizli>Yazıyı büyüt</button>
+                <button class="ai-cip" type="button" data-hizli>Yazıyı küçült</button>
+                <button class="ai-cip" type="button" data-hizli>Renkleri değiştir</button>
+              </div>
+              <div class="ai-duzelt__satir ai-yalniz-canli">
+                <input class="ai-metin" id="duzeltme" name="duzeltme" type="text" maxlength="400" autocomplete="off" placeholder="Örnek: Arkaya bir yelkenli ekle" aria-labelledby="duzelt-baslik" aria-describedby="duzelt-hata">
+                <button class="btn btn--outline" type="submit" data-duzelt-dugme>Uygula</button>
+              </div>
+              <p class="ai-hata" id="duzelt-hata" role="alert" data-duzelt-hata hidden></p>
+            </form>
+
+            <div class="ai-eylemler">
+              <a class="btn" href="https://wa.me/905524373925" target="_blank" rel="noopener" data-teklif>Bu tasarımla teklif al</a>
+              <button class="btn btn--outline" type="button" data-indir-png>PNG indir</button>
+              <button class="btn btn--outline" type="button" data-indir-svg>SVG indir</button>
+            </div>
+            <p class="ai-form__not">“Teklif al” düğmesi tasarımı PNG olarak indirir ve WhatsApp'ı hazır mesajla açar. İnen dosyayı mesaja ekleyip gönder.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- İLK AÇILIŞ · API anahtarı koda ya da .exe'ye gömülmez, kullanıcıdan istenir. -->
+      <dialog class="ai-anahtar" data-anahtar-pencere aria-labelledby="anahtar-baslik">
+        <form novalidate>
+          <h2 id="anahtar-baslik">Yapay zekâyı bağla</h2>
+          <p>Çizimleri Google Gemini yapar. Bunun için ücretsiz bir API anahtarına ihtiyacın var.</p>
+          <ol>
+            <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>'da oturum aç, ödeme bilgisi ekleme.</li>
+            <li>“Create API key” ile anahtar oluştur ve kopyala.</li>
+            <li>Aşağıya yapıştır.</li>
+          </ol>
+          <label class="ai-sonuc__alt-baslik" for="anahtar">Gemini API anahtarı</label>
+          <input class="ai-metin" id="anahtar" name="anahtar" type="password" autocomplete="off" spellcheck="false" aria-describedby="anahtar-not anahtar-hata">
+          <p class="ai-hata" id="anahtar-hata" role="alert" data-anahtar-hata hidden></p>
+          <p class="ai-form__not" id="anahtar-not">Anahtar yalnızca bu bilgisayardaki ayar dosyasında saklanır. Kimseyle paylaşma.</p>
+          <div class="ai-eylemler">
+            <button class="btn" type="submit" data-anahtar-kaydet>Kaydet ve bağlan</button>
+            <button class="btn btn--outline" type="button" data-anahtar-kapat>Şimdilik geç</button>
+            <button class="btn btn--outline" type="button" data-anahtar-sil hidden>Anahtarı sil</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <section class="ai-bilgi" aria-labelledby="bilgi-baslik">
+      <div class="container">
+        <div class="waves-surface ai-bilgi__yuzey">
+          <h2 id="bilgi-baslik">Baskıdan önce</h2>
+          <dl class="ai-bilgi__liste">
+            <div><dt>Son kontrol atölyede</dt><dd>Çizim bir taslaktır. Renkleri, ölçüyü ve yazıyı üretimden önce birlikte onaylarız.</dd></div>
+            <div><dt>Özgün fikirler</dt><dd>Marka logosu, takım arması, film karakteri ve gerçek kişilerin yüzünü çizmiyoruz.</dd></div>
+            <div><dt>Nakış istersen</dt><dd>Nakış için tasarım ayrıca hazırlanır. En iyi sonucu Rozet ve Minimal tarz verir.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ORTAK KURUMSAL FOOTER (İstem 07) · yedi sayfada aynıdır. Farklar: aria-current="page" bulunulan sayfadadır;
+       ana sayfanın bölümlerine ana sayfada "#…", diğer sayfalarda "index.html#…" ile gidilir.
+       href="#" + data-placeholder: adresi henüz olmayan bağlantılar; gerçek adres gelince ikisi birlikte değiştirilir. -->
+  <footer class="site-footer site-footer--full surface-dark" id="iletisim">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img class="footer-brand__logo" src="assets/images/brand/logo-white.png" width="1574" height="647" loading="lazy" decoding="async" alt="JustPassionStudio">
+          <p class="footer-brand__text">Ağır gramajlı pamuk kalıplar, zamansız DTG/DTF baskı ve özel nakış işçiliğiyle kendi stilini üreten bağımsız atölye.</p>
+          <ul class="footer-social" role="list" aria-label="Sosyal medya">
+            <li>
+              <a class="footer-social__link" href="https://www.instagram.com/justpassionstudio/" target="_blank" rel="noopener" aria-label="Instagram (yeni sekmede açılır)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.6 7.4h.01"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="footer-social__link" href="#" data-placeholder aria-label="Pinterest (yakında)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9.6 20.5 2.5-10.2"/><path d="M8.6 13.3A4.3 4.3 0 0 1 7.5 10c0-2.8 2.1-5 4.9-5 2.6 0 4.4 1.8 4.4 4.3 0 2.9-1.6 5.2-3.8 5.2-1.1 0-2-.6-2.2-1.5"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="footer-social__link" href="https://wa.me/905524373925" target="_blank" rel="noopener" aria-label="WhatsApp (yeni sekmede açılır)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 20 1.2-4.2A8.2 8.2 0 1 1 8.3 19L4 20Z"/><path d="M9.2 8.3c-.5 3.2 3.4 7 6.5 6.5l.6-1.8-2-1-.9.9a5.3 5.3 0 0 1-2.3-2.3l.9-.9-1-2-1.8.6Z"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <nav aria-labelledby="footer-kesfet">
+          <p class="site-footer__heading" id="footer-kesfet">Keşfet</p>
+          <ul class="footer-links" role="list">
+            <li><a href="index.html">Ana Sayfa</a></li>
+            <li><a href="index.html#kaliplar">Kalıplar &amp; Askı</a></li>
+            <li><a href="index.html#lookbook">Lookbook</a></li>
+            <li><a href="index.html#nasil-calisir">Nasıl Çalışır?</a></li>
+            <li><a href="tasarla.html" aria-current="page">Just AI ile Tasarla</a></li>
+            <li><a href="hakkimizda.html">Hakkımızda</a></li>
+            <li><a href="iletisim.html">İletişim</a></li>
+          </ul>
+        </nav>
+
+        <nav aria-labelledby="footer-hizmetler">
+          <p class="site-footer__heading" id="footer-hizmetler">Atölye &amp; Hizmetler</p>
+          <ul class="footer-links" role="list">
+            <li><a href="index.html#yontemler-baslik">DTG &amp; DTF Baskı</a></li>
+            <li><a href="index.html#yontemler-baslik">Özel Nakış İşleme</a></li>
+            <li><a href="index.html#kaliplar">6 Temel Kalıp (XS–3XL)</a></li>
+            <li><a href="teklif.html">Kulüp &amp; Ekip Toplu Sipariş</a></li>
+            <li><a href="#" data-placeholder>Kumaş &amp; Bakım Rehberi</a></li>
+          </ul>
+        </nav>
+
+        <address class="footer-contact">
+          <p class="site-footer__heading">İletişim &amp; Atölye</p>
+          <ul class="footer-contact__list" role="list">
+            <li><span class="footer-contact__label">E-posta</span> <a href="mailto:justpassionstudio@gmail.com">justpassionstudio@gmail.com</a></li>
+            <li><span class="footer-contact__label">WhatsApp Hattı</span> <a href="https://wa.me/905524373925" target="_blank" rel="noopener">+90 552 437 39 25</a></li>
+            <li><span class="footer-contact__label">Instagram</span> <a href="https://www.instagram.com/justpassionstudio/" target="_blank" rel="noopener">@justpassionstudio</a></li>
+            <li><span class="footer-contact__label">Çalışma Saatleri</span> <span>Pzt – Cmt · 09:30 – 19:00</span></li>
+            <li><span class="footer-contact__label">Konum &amp; Gönderim</span> <span>Bandırma, Balıkesir · Tüm Türkiye'ye Kargo</span></li>
+          </ul>
+        </address>
+      </div>
+
+      <div class="footer-legal">
+        <p class="footer-legal__copy">© 2026 JustPassionStudio. Tüm hakları saklıdır.</p>
+        <nav aria-label="Yasal bilgiler">
+          <ul class="footer-legal__links" role="list">
+            <li><a href="#" data-placeholder>Gizlilik Politikası</a></li>
+            <li><a href="#" data-placeholder>KVKK Aydınlatma Metni</a></li>
+            <li><a href="#" data-placeholder>İade &amp; Teslimat Koşulları</a></li>
+          </ul>
+        </nav>
+        <!-- "#top" JavaScript olmadan da sayfanın en üstüne götürür. -->
+        <a class="footer-top" href="#top">Yukarı Çık <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- KALIP DETAY ÇEKMECESİ (İstem 09) · İçeriği ve açılıp kapanması js/products.js'tedir. -->
+  <div class="product-drawer-backdrop" data-drawer-backdrop hidden></div>
+  <aside class="product-drawer" id="kalip-detay" role="dialog" aria-modal="true" aria-labelledby="kalip-detay-baslik" tabindex="-1" data-drawer hidden>
+    <div class="product-drawer__bar">
+      <p class="eyebrow">KALIP DETAYI</p>
+      <button class="product-drawer__close" type="button" aria-label="Kalıp detayını kapat" data-drawer-close><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="product-drawer__body" data-drawer-body>
+      <h2 class="product-drawer__title" id="kalip-detay-baslik" data-drawer-title></h2>
+      <p class="product-drawer__summary" data-drawer-summary></p>
+      <img class="product-drawer__photo" width="1040" height="1560" alt="" data-drawer-photo>
+      <p class="product-drawer__text" data-drawer-text></p>
+      <fieldset class="drawer-options">
+        <legend>Renk: <span data-drawer-color-name></span></legend>
+        <div class="drawer-swatches" data-drawer-colors></div>
+      </fieldset>
+      <fieldset class="drawer-options">
+        <legend>Beden: <span data-drawer-size-name></span></legend>
+        <div class="drawer-sizes" data-drawer-sizes></div>
+      </fieldset>
+      <p class="drawer-print">
+        <!-- Onay işaretli tişört -->
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 3.5 3 6.5l2 4.5 2.5-1v10.5h9V10l2.5 1 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0Z"/><path d="m9.7 14.2 1.7 1.7 3-3.2"/></svg>
+        <span data-drawer-print></span>
+      </p>
+    </div>
+    <div class="product-drawer__footer">
+      <p class="product-drawer__price" data-drawer-price></p>
+      <a class="btn process-cta__btn product-drawer__cta" href="teklif.html" data-drawer-cta>Bu Kalıp İçin Teklif Al <span class="process-cta__arrow" aria-hidden="true">→</span></a>
+    </div>
+  </aside>
+</body>
+</html>

@@ -1448,3 +1448,114 @@ KABUL KRİTERLERİ
 - `prefers-reduced-motion: reduce` açıkken animasyon durmakta, sekme gizliyken RAF çalışmamaktadır.
 
 Sonuç notu: İlk sürümde (İstem 08) aydınlık atölye fotoğrafı koyu karartma altında çamurlaşmış, geçiş bandı görseli bölmüş ve kaydırılan Header üstten kırpılmıştı. İstem 08-R1 ile kütüphanesiz WebGL1 "Waves" shader arka planı modüler `waves-bg.js` olarak tüm sayfaya yayıldı, içerik blokları yarı saydam sıcak krem editoryal yüzeylere alındı, 16:9 fotoğraf karartmasız vitrine taşındı ve Header hizalaması düzeltildi.
+
+## İSTEM 09 — "Ürünler & Kalıplar" Sayfası: Cam Yüzeyli Katalog, Sağdan Kayan Kalıp Detay Çekmecesi, Sipariş Hacimleri ve Şemalı Ölçü Rehberi
+**Parça:** Web sitesi / Front-end (`website/urunler.html`, `website/css/style.css`, `website/js/products.js`)
+**Araç:** Claude Code
+**Tarih:** 18.12.2026
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio web sitesinin ana sayfası (`website/index.html`) ve modüler WebGL1 "Waves" arka planına (`website/js/waves-bg.js`) sahip Hakkımızda sayfası (`website/hakkimizda.html`) tamamlanmıştır. Üst menüdeki "Ürünler" bağlantısı doğrudan `website/urunler.html` sayfasına gitmektedir.
+Bu adımda, müşterilerin atölyedeki 6 temel giyim kalıbını kategoriye göre filtreleyebileceği, karta tıkladığında sağdan kayan modern detay çekmecesinde kalıp, renk, beden ve uyumlu baskı tekniğini inceleyip doğrudan teklif sayfasına geçebileceği, alt bölümde ise sipariş hacimlerini ve sekmeli ölçü rehberini görebileceği premium `urunler.html` sayfasını oluşturuyoruz.
+
+O - OBJECTIVE / AMAÇ
+`<body data-waves-bg>` ve `<script src="js/waves-bg.js" defer></script>` ile modüler WebGL1 "Waves" arka planını etkinleştir; mevcut ortak Header (`Ürünler` linki `aria-current="page"` ile aktif işaretli, kırpılmasız `.is-scrolled` davranışıyla) ve mevcut 4 sütunlu koyu espresso kurumsal Footer'ı koruyarak `website/urunler.html` içine sırasıyla şu 5 bölümü kur:
+
+1) Koleksiyon Girişi ve Kategori Filtre Barı (`.products-hero`, `id="koleksiyon-giris"`):
+   - Üstte yalnızca okunabilirliği garanti eden çok hafif üst kontrast koruma katmanı (`linear-gradient(to bottom, rgba(42, 26, 14, 0.48) 0%, rgba(42, 26, 14, 0) 100%)`).
+   - Sol hizalı editoryal başlık bloğu:
+     * Küçük üst etiket: `KOLEKSİYON`
+     * Tek `<h1>` (`Fraunces`, büyük ve sıkı satır aralıklı): `Kumaşıyla konuşan ` *`kalıplar.`* (*"kalıplar."* sıcak kehribar vurgu)
+     * Kısa alt açıklama: `Özenle seçilmiş %100 pamuklu kalıp koleksiyonu. Her parça baskı ve nakışta formunu koruyacak şekilde seçildi.`
+   - Hemen altında yarı saydam buzlu cam filtre hapları (erişilebilir filtre butonları, `aria-pressed` destekli):
+     * `Tümü` (varsayılan aktif — sıcak krem dolgu, koyu espresso metin, hafif parlama)
+     * `Tişörtler`
+     * `Sweatshirt & Hoodie`
+
+2) 6 Kalıplı Modern Cam Katalog Grid'i (`.products-catalog`, `id="kaliplar"`):
+   - Masaüstünde 2 sütunlu (geniş ve ferah yatay kartlar, `gap: 24px`), mobilde 1 sütunlu grid.
+   - Kart estetiği: Yarı saydam buzlu cam yüzey, ince sıcak çerçeve (`1px solid rgba(254, 243, 226, 0.28)`), `border-radius: 20px`, `backdrop-filter: blur(16px)`, metin kontrastı her alanda en az WCAG AA 4,5:1 olacak şekilde ayarlı; hover'da yumuşak yükselme ve ince kehribar kenar vurgusu.
+   - Her kartın iç yerleşimi:
+     * Sol tarafta kare/hafif dikey, karartmasız ve filtresiz net ürün görseli (`website/assets/images/` içindeki mevcut 6 ürün görselini eşleştir, `border-radius: 14px`, anlamlı `alt` metinli).
+     * Sağ tarafta: Kalıp adı (`Fraunces`), tek satır sade kumaş/kesim özeti, gerçekçi başlangıç fiyatı (`590 ₺'den başlayan`), tek satır baskı uyumluluk notu ve sağ altta zarif `İncele →` butonu.
+   - **6 Gerçekçi Kalıp Verisi (JS veri dizisiyle yönetilsin, lorem ipsum yok, GSM/gramaj ibaresi yok):**
+     1. **Regular Tişört** (`tisort`) — `%100 Penye Pamuk · Klasik Kesim` — `520 ₺'den başlayan` — Uyumluluk: `DTG · DTF · Nakış uyumlu` — Bedenler: `XS–3XL`
+     2. **Oversize Tişört** (`tisort`) — `%100 Pamuk · Rahat Geniş Kesim` — `590 ₺'den başlayan` — Uyumluluk: `DTG · DTF · Nakış uyumlu` — Bedenler: `XS–3XL`
+     3. **Polo Yaka** (`tisort`) — `Pike Pamuk · Klasik Yaka` — `690 ₺'den başlayan` — Uyumluluk: `En ideal: Özel Nakış · DTF` — Bedenler: `S–3XL`
+     4. **Crewneck Sweatshirt** (`sweatshirt`) — `3 İplik Şardonlu · Tok Doku` — `980 ₺'den başlayan` — Uyumluluk: `DTG · DTF · Nakış uyumlu` — Bedenler: `XS–3XL`
+     5. **Kapüşonlu Hoodie** (`sweatshirt`) — `Çift Kat Kapüşon · Tok Doku` — `1.190 ₺'den başlayan` — Uyumluluk: `DTG · DTF · Nakış uyumlu` — Bedenler: `XS–3XL`
+     6. **Fermuarlı Hoodie** (`sweatshirt`) — `Metal Fermuar · 3 İplik` — `1.290 ₺'den başlayan` — Uyumluluk: `En ideal: Özel Nakış · DTF` — Bedenler: `S–3XL`
+
+3) Sağdan Kayan Kalıp Detay Çekmecesi (Slide-over Drawer — `.product-drawer`, `role="dialog"`, `aria-modal="true"`):
+   - Herhangi bir ürün kartına veya `İncele →` butonuna tıklandığında arka planı hafifçe karartan bir backdrop ile sağdan yumuşakça kayarak açılır (genişlik masaüstünde `min(460px, 100vw)`, mobilde tam genişlik).
+   - Zemin: Sıcak Krem buzlu cam (`rgba(254, 243, 226, 0.96)`, `backdrop-filter: blur(20px)`), metinler Koyu Espresso (`#2A1A0E`).
+   - İçerik hiyerarşisi:
+     * Üst bar: `KALIP DETAYI` etiketi + erişilebilir kapatma (`×`) butonu.
+     * Kalıp başlığı (`Fraunces`) ve sade kumaş/kesim alt satırı.
+     * Karartmasız büyük ürün görseli (`border-radius: 16px`).
+     * Kısa, gerçekçi 2 cümlelik kalıp açıklaması (duruş, yaka ribanası, yıkama dayanıklılığı).
+     * **Renk Seçenekleri:** 3–4 etkileşimli dairesel renk örneği (Espresso Kahve `#3B2618`, Kemik Krem `#F4ECDF`, Antrasit `#2F3134`, Taş) — tıklandığında seçili renk adı güncellenir.
+     * **Beden Seçimi:** Etkileşimli yuvarlak beden hapları (`XS`, `S`, `M`, `L`, `XL`, `2XL`, `3XL`) — tıklandığında aktif seçili olur.
+     * **Baskı Uyumluluğu Rozeti:** Minimalist inline SVG ikon + tek satırlık uyumluluk notu (ör. `DTG · DTF · Nakış uyumlu`).
+     * Alt sabit aksiyon alanı: Güncel başlangıç fiyatı + tam genişlik koyu espresso (`#2A1A0E`) birincil buton: `Bu Kalıp İçin Teklif Al →` (seçilen kalıp, renk ve bedeni URL parametresiyle `teklif.html?kalip=...&renk=...&beden=...` adresine taşır).
+   - Kapatma ve erişilebilirlik: `×` butonu, backdrop tıklaması ve `Escape` tuşuyla kapanır; açıldığında odak çekmeceye geçer, kapandığında tetikleyen karta geri döner (`prefers-reduced-motion` destekli).
+
+4) Sipariş Hacimleri — 3'lü Premium Cam Kart Bölümü (`.volume-section`, `id="siparis-hacimleri"`):
+   - **Not:** Kumaş seçenekleri/karşılaştırması bölümü KESİNLİKLE EKLEME.
+   - Üst başlık: `SİPARİŞ HACİMLERİ` etiketi + `Fraunces` H2: `Tek Adetten Toplu Üretime.`
+   - Masaüstünde 3 eşit sütun, mobilde 1 sütun premium buzlu cam kartlar (`border-radius: 20px`, ince sıcak kenarlık, derinlikli cam katmanı; ortadaki `10–49 Adet` kartında çok zarif sıcak kehribar kenar vurgusu):
+     1. **`1–9 Adet`** — *Kişisel & Numune* — "Minimum adet sınırı yok. Tek bir özel parçada veya ön numunede aynı zanaat disiplini ve hassas işçilik." — Alt etiket hapı: `• Hızlı Baskı & Nakış`
+     2. **`10–49 Adet`** — *Ekip & Butik Marka* — "Yaratıcı ekipler, topluluklar ve bağımsız markalar için optimize edilmiş kademeli adet ve kalıp avantajı." — Alt etiket hapı: `• Dijital Yerleşim Onayı`
+     3. **`50+ Adet`** — *Kurumsal & Toplu Üretim* — "Üniversite kulüpleri, şirketler ve büyük projeler için özel atölye fiyatlandırması ve öncelikli üretim planlaması." — Alt etiket hapı: `• Numune Kontrolü`
+
+5) Sekmeli Ölçü Rehberi, Kapanış CTA Şeridi ve Ortak Footer:
+   - **Ölçü Rehberi (`.size-guide-section`, `id="olcu-rehberi"`):**
+     * Üst başlık: `ÖLÇÜ REHBERİ` etiketi + `Fraunces` H2: `Doğru Kalıp, Doğru Beden.`
+     * Tek bir geniş `.waves-surface` buzlu cam panel içinde:
+       - Üstte 2 etkileşimli sekme (`role="tablist"`): `Tişört Kalıpları` (varsayılan aktif, `#2A1A0E` dolgu) ve `Sweatshirt & Hoodie`.
+       - İçerik 2 sütunlu (masaüstünde sol %74 tablo / sağ %26 şema, mobilde alt alta; tablo 320px/390px ekranlarda kendi sarmalayıcısı içinde `overflow-x: auto` ile taşmadan kaydırılabilir):
+         * Sol: `XS`, `S`, `M`, `L`, `XL`, `2XL`, `3XL` sütunları ile `Göğüs / En (cm)` ve `Boy (cm)` satırları. (Sekme değiştiğinde Tişört ve Sweatshirt/Hoodie ölçüleri JS ile anında güncellenir.)
+         * Sağ: Minimalist ince çizgili **inline SVG** giysi ölçü şeması (`A (En)` ve `B (Boy)` ok işaretli, sekme değişince tişört/sweatshirt çizimi veya etiketi uyumlu görünür).
+       - Tablo altında kısa italik not: *"Öneri: En sevdiğiniz kalıbı düz bir zemine serip ölçerek karşılaştırabilirsiniz. Oversize kalıplarda kendi bedeninizi tercih edebilirsiniz."*
+   - **Sade Kapanış CTA Şeridi (`.products-cta-bar`):**
+     * `.waves-surface` buzlu cam şerit içinde solda `Fraunces` başlık: `Kalıbını seçtiysen tasarımını konuşalım.`, sağda koyu espresso buton: `Teklif Al →` (`teklif.html`).
+   - **Ortak Kurumsal Footer:** `index.html` ve `hakkimizda.html` ile birebir aynı 4 sütunlu koyu espresso `.site-footer`.
+
+S - STYLE / GÖRSEL ÜSLUP
+- Renk Paleti: Koyu Espresso (`#2A1A0E`), Sıcak Kahve/Kum (`#624B31`, `#9B7657`, `#DFBA96`), Sıcak Krem (`#FEF3E2`, `#F9F1E7`), Sıcak Fildişi (`#FFF9F0`), Sıcak Kehribar vurgu. Saf siyah (`#000000`) ve saf beyaz (`#FFFFFF`) kesinlikle kullanma.
+- Tipografi: Başlıklar, kalıp adları ve hacim rakamları için `Fraunces`; açıklamalar, filtreler, tablo ve butonlar için `Plus Jakarta Sans`.
+- Modern butik giyim e-ticaret & atölye estetiği: yaşayan WebGL1 "Waves" arka planı üzerinde katmanlı buzlu cam kartlar, karartmasız net ürün fotoğrafları ve akıcı mikro-etkileşimler.
+
+T - TONE / TON
+- Net, şeffaf, modern ve karar vermeyi kolaylaştıran premium atölye tonu; abartılı indirim/satış klişelerinden uzak.
+
+A - AUDIENCE / HEDEF KİTLE
+- Kendi tasarımını bastıracak bireysel kullanıcılar, üniversite kulüp yöneticileri ve küçük giyim markası kurucuları (masaüstü ve mobil 390px / 320px).
+
+R - RESPONSE / ÇIKTI FORMATI
+- Semantik HTML5 (`<header>`, `<main>`, `<section>`, `<article>`, `<aside>`/`role="dialog"`, `<table>`, `<footer>`) ile `website/urunler.html` dosyasını oluştur.
+- Sayfa stillerini `website/css/style.css` dosyasına modüler biçimde ekle; kategori filtresi, sağdan kayan çekmece ve sekmeli ölçü rehberi mantığını `website/js/products.js` dosyasına yaz.
+- Bu İSTEM 09 metnini (C-O-S-T-A-R, SKILL KULLANIMI, ÖZEL KISITLAR, KABUL KRİTERLERİ ve Sonuç Notu şablonuyla eksiksiz) `docs/istem-kitapcigi.md` dosyasının en altına ekle.
+- Yanıtının sonunda yalnızca oluşturulan/güncellenen dosya yollarını, eşleştirilen 6 ürün görsel yolunu ve doğrulanan `#id` kimliklerini kısa maddelerle özetle.
+
+SKILL KULLANIMI (Design DNA + Taste Skill + UI UX Pro Max)
+- Design DNA: `design-dna.json` ve `docs/design-system.md` token'ları ile `waves-bg.js` / `.waves-surface` sistemini tüm sayfada birebir uygula.
+- Taste Skill: Kumaş seçenekleri karşılaştırması ekleme; 3'lü Sipariş Hacimleri kartlarını ve 6 ürün kartını lüks butik giyim çizgisinde (ince kenarlık, dengeli boşluk, yüksek tipografik hiyerarşi) tasarla; ürün fotoğraflarına asla karartma bindirme.
+- UI UX Pro Max (danışman): Buzlu cam kartlarda WCAG AA (4,5:1+) metin kontrastını, çekmece klavye erişilebilirliğini (`Escape`, odak yönetimi, görünür `:focus-visible`), 320px/390px ekranlarda sıfır yatay taşmayı ve `prefers-reduced-motion` desteğini denetle.
+
+ÖZEL KISITLAR
+- Sayfanın hiçbir yerinde `GSM` veya teknik gramaj ibaresi kullanma; yalnızca sade ve anlaşılır kumaş/kesim tanımları kullan.
+- Mevcut `website/index.html` ve `website/hakkimizda.html` dosyalarına dokunma.
+- Kumaş seçenekleri / kumaş kademesi karşılaştırma bölümü EKLEME.
+- Harici kütüphane, ikon paketi veya CDN ekleme; yalnızca saf HTML, CSS, Vanilla JS ve inline SVG kullan.
+- Logoyu yeniden çizme veya oranını değiştirme.
+- Backend kurma; siteyi yayına alma.
+
+KABUL KRİTERLERİ
+- `website/urunler.html` üzerinde `waves-bg.js` akışkan arka planı, ortak Header (`Ürünler` aktif) ve 4 sütunlu Footer kusursuz çalışmaktadır.
+- Sayfada tek bir `<h1>` vardır; 6 gerçekçi giyim kalıbı (`Tümü`, `Tişörtler`, `Sweatshirt & Hoodie`) filtresiyle anında süzülmektedir ve hiçbir yerde GSM/gramaj ibaresi geçmemektedir.
+- Herhangi bir kalıp kartına tıklandığında sağdan kayan detay çekmecesi açılmakta; renk/beden seçilebilmekte, `Bu Kalıp İçin Teklif Al →` linki seçili parametrelerle `teklif.html` sayfasına yönlenmekte ve `Escape`/backdrop/`×` ile sorunsuz kapanmaktadır.
+- Alt bölümde 3'lü premium Sipariş Hacimleri kartları, 2 sekmeli ve inline SVG şemalı Ölçü Rehberi ve kapanış CTA şeridi yer almaktadır (kumaş seçenekleri bloğu yoktur).
+- 390px ve 320px mobil ekranlarda yatay taşma yoktur, tüm görsellerde anlamlı `alt` metni vardır ve klavye odağı görünürdür.
+
+Sonuç notu: İlk tarayıcı kontrolünde girişteki metin gölgesi ilk sıradaki ürün fotoğraflarının üstüne biniyor, 4:5 kırpım da kıyafetlerin etek ucunu kesiyordu; katalog gölgenin üstüne alındı, kırpım ortalandı. Koyu cam %74'ten %80 opaklığa çıkarılarak en açık dalgada da 4,5:1 kontrast sağlandı, filtre ve sekme hapları 390px'te tek satıra sığdırıldı.

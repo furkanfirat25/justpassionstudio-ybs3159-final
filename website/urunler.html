@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ürünler — Tişört ve sweatshirt kalıpları | JustPassionStudio</title>
-  <meta name="description" content="JustPassionStudio'da baskı ve nakış uygulanan tişört ve sweatshirt kalıplarını inceleyin.">
+  <title>Ürünler ve Kalıplar — Tişört, sweatshirt ve hoodie | JustPassionStudio</title>
+  <meta name="description" content="Baskı ve nakışa uygun 6 temel kalıp: tişört, polo yaka, sweatshirt ve hoodie. Renk, beden ve başlangıç fiyatlarını incele, ölçü rehberiyle bedenini seç.">
   <meta name="theme-color" content="#FEF3E2">
   <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="512x512">
 
@@ -21,15 +21,18 @@
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/script.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/waves-bg.js" defer></script>
+  <script src="js/products.js" defer></script>
 </head>
-<body>
+<!-- data-waves-bg: tam sayfa dalgalı arka planı açar (js/waves-bg.js, style.css §4b). -->
+<body data-waves-bg>
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
 
-  <!-- ORTAK HEADER · alt sayfalarda birebir aynıdır (ana sayfada şeffaf sürümü vardır); yalnızca aria-current="page" bulunulan sayfanın bağlantısına taşınır. -->
-  <header class="site-header">
+  <!-- HEADER · Ana sayfadaki şeffaf sürümle aynıdır (.site-header--overlay): hero'nun üstünde şeffaf durur, kaydırınca krem zemine geçer. Yalnızca aria-current="page" yer değiştirir. -->
+  <header class="site-header site-header--overlay site-header--mark-current">
     <div class="container site-header__inner">
       <a class="brand" href="index.html" aria-label="JustPassionStudio Ana Sayfa">
-        <!-- Beyaz logo dosyası; krem zeminde style.css'teki filtreyle koyu espresso görünür. -->
+        <!-- Tek dosya: hero üstünde beyaz, krem zeminde style.css'teki filtreyle koyu espresso görünür. -->
         <img class="brand__logo" src="assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
       </a>
 
@@ -43,7 +46,10 @@
         </ul>
       </nav>
 
-      <a class="btn site-header__cta" href="teklif.html">Teklif Al</a>
+      <div class="site-header__actions">
+        <a class="btn ai-btn site-header__ai" href="tasarla.html"><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span>Just AI<span class="site-header__ai-ek"> ile Tasarla</span></span></a>
+        <a class="btn site-header__cta" href="teklif.html">Teklif Al</a>
+      </div>
       <!-- Mobil menü düğmesi: yalnızca 960px altında ve JavaScript çalışırken görünür. -->
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">
         <span class="nav-toggle-icon" aria-hidden="true">≡</span>
@@ -73,69 +79,160 @@
       </ul>
     </nav>
     <div class="container mobile-nav__bottom">
+      <a class="btn ai-btn mobile-nav__ai" href="tasarla.html"><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span>Just AI ile Tasarla</span></a>
       <a class="btn mobile-nav__cta" href="teklif.html">Teklif Al</a>
       <p class="mobile-nav__note">Bandırma · DTG, DTF &amp; Özel Nakış Atölyesi</p>
     </div>
   </div>
 
   <main id="icerik">
-    <section class="page-intro" aria-labelledby="sayfa-basligi">
-      <div class="container">
-        <p class="eyebrow">Ürünler</p>
-        <h1 id="sayfa-basligi">Tişört ve sweatshirt kalıpları</h1>
-        <p class="lead">Baskı ve nakış uyguladığımız temel ürünler. Kalıp seçenekleri ve renkler bu sayfada listelenecek.</p>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="tisort-baslik">
-      <div class="container">
-        <div class="section__header">
-          <p class="eyebrow">Ürün grubu</p>
-          <h2 id="tisort-baslik">Tişört</h2>
-        </div>
-        <div class="placeholder">
-          <p class="placeholder__note">Ürün kartları sonraki aşamada tasarlanacak. [Tişört kalıp listesi işletme tarafından eklenecek.]</p>
+    <!-- KOLEKSİYON GİRİŞİ VE FİLTRE (İstem 09) · Sayfanın tek h1'i buradadır. Filtre js/products.js'tedir;
+         JavaScript yoksa düğmeler gizlidir. -->
+    <section class="products-hero surface-dark" id="koleksiyon-giris" aria-labelledby="sayfa-basligi">
+      <div class="container products-hero__inner">
+        <p class="eyebrow">KOLEKSİYON</p>
+        <h1 class="products-hero__title" id="sayfa-basligi">Kumaşıyla konuşan <em>kalıplar.</em></h1>
+        <p class="products-hero__lead">Özenle seçilmiş %100 pamuklu kalıp koleksiyonu. Her parça baskı ve nakışta formunu koruyacak şekilde seçildi.</p>
+        <div class="product-filters" role="group" aria-label="Kalıpları kategoriye göre filtrele" aria-controls="kalip-listesi" data-product-filters hidden>
+          <button class="product-filter" type="button" data-filter="tumu" aria-pressed="true">Tümü</button>
+          <button class="product-filter" type="button" data-filter="tisort" aria-pressed="false">Tişörtler</button>
+          <button class="product-filter" type="button" data-filter="sweatshirt" aria-pressed="false">Sweatshirt &amp; Hoodie</button>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="sweatshirt-baslik">
+    <!-- KATALOG (İstem 09) · Kartları js/products.js içindeki PRODUCTS dizisi üretir; ad, fiyat ve görsel orada değişir. -->
+    <section class="products-catalog" id="kaliplar" aria-labelledby="kaliplar-baslik">
       <div class="container">
-        <div class="section__header">
-          <p class="eyebrow">Ürün grubu</p>
-          <h2 id="sweatshirt-baslik">Sweatshirt</h2>
-        </div>
-        <div class="placeholder">
-          <p class="placeholder__note">Ürün kartları sonraki aşamada tasarlanacak. [Sweatshirt kalıp listesi işletme tarafından eklenecek.]</p>
+        <h2 class="sr-only" id="kaliplar-baslik">Kalıplar</h2>
+        <p class="sr-only" role="status" data-product-status></p>
+        <ul class="product-grid" id="kalip-listesi" role="list" data-product-grid></ul>
+        <noscript>
+          <div class="waves-surface products-noscript">
+            <p>Regular Tişört, Oversize Tişört, Polo Yaka, Crewneck Sweatshirt, Kapüşonlu Hoodie ve Fermuarlı Hoodie kalıplarının ayrıntıları JavaScript açıkken görünür. Dilersen doğrudan <a href="teklif.html">teklif sayfasına</a> geçebilirsin.</p>
+          </div>
+        </noscript>
+      </div>
+    </section>
+
+    <!-- SİPARİŞ HACİMLERİ (İstem 09) -->
+    <section class="volume-section" id="siparis-hacimleri" aria-labelledby="hacim-baslik">
+      <div class="container">
+        <div class="volume-panel">
+          <div class="volume-header">
+            <p class="eyebrow">SİPARİŞ HACİMLERİ</p>
+            <h2 id="hacim-baslik">Tek Adetten Toplu Üretime.</h2>
+          </div>
+          <ul class="volume-grid" role="list">
+            <li>
+              <article class="volume-card">
+                <h3 class="volume-card__amount">1–9 Adet</h3>
+                <p class="volume-card__audience">Kişisel &amp; Numune</p>
+                <p class="volume-card__text">Minimum adet sınırı yok. Tek bir özel parçada veya ön numunede aynı zanaat disiplini ve hassas işçilik.</p>
+                <p class="volume-card__tag"><span aria-hidden="true">•</span> Hızlı Baskı &amp; Nakış</p>
+              </article>
+            </li>
+            <li>
+              <article class="volume-card volume-card--featured">
+                <h3 class="volume-card__amount">10–49 Adet</h3>
+                <p class="volume-card__audience">Ekip &amp; Butik Marka</p>
+                <p class="volume-card__text">Yaratıcı ekipler, topluluklar ve bağımsız markalar için optimize edilmiş kademeli adet ve kalıp avantajı.</p>
+                <p class="volume-card__tag"><span aria-hidden="true">•</span> Dijital Yerleşim Onayı</p>
+              </article>
+            </li>
+            <li>
+              <article class="volume-card">
+                <h3 class="volume-card__amount">50+ Adet</h3>
+                <p class="volume-card__audience">Kurumsal &amp; Toplu Üretim</p>
+                <p class="volume-card__text">Üniversite kulüpleri, şirketler ve büyük projeler için özel atölye fiyatlandırması ve öncelikli üretim planlaması.</p>
+                <p class="volume-card__tag"><span aria-hidden="true">•</span> Numune Kontrolü</p>
+              </article>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="uygulama-baslik">
+    <!-- ÖLÇÜ REHBERİ (İstem 09) · İki tablo da HTML'dedir: JavaScript yoksa alt alta görünür, varsa
+         js/products.js sekmelerle birini gösterir. Ölçüler örnek değerlerdir; atölyenin kendi kalıp
+         ölçüleriyle karşılaştırılıp güncellenmelidir. -->
+    <section class="size-guide-section" id="olcu-rehberi" aria-labelledby="olcu-baslik" data-size-guide>
       <div class="container">
-        <div class="section__header">
-          <p class="eyebrow">Uygulama seçenekleri</p>
-          <h2 id="uygulama-baslik">Hangi yöntemle basılır</h2>
+        <div class="waves-surface size-guide">
+          <div class="size-guide__header">
+            <div>
+              <p class="eyebrow">ÖLÇÜ REHBERİ</p>
+              <h2 id="olcu-baslik">Doğru Kalıp, Doğru Beden.</h2>
+            </div>
+            <div class="size-tabs" role="tablist" aria-label="Ölçü tablosu" data-size-tabs hidden>
+              <button class="size-tab" type="button" role="tab" id="sekme-tisort" aria-controls="olcu-tisort" aria-selected="true">Tişört Kalıpları</button>
+              <button class="size-tab" type="button" role="tab" id="sekme-sweatshirt" aria-controls="olcu-sweatshirt" aria-selected="false" tabindex="-1">Sweatshirt &amp; Hoodie</button>
+            </div>
+          </div>
+
+          <div class="size-panel" id="olcu-tisort">
+            <div class="size-table-wrap" role="region" aria-label="Tişört kalıpları ölçü tablosu" tabindex="0">
+              <table class="size-table">
+                <caption>Tişört kalıpları</caption>
+                <thead>
+                  <tr><th scope="col">Ölçü</th><th scope="col">XS</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th><th scope="col">2XL</th><th scope="col">3XL</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Göğüs / En (cm)</th><td>47</td><td>50</td><td>53</td><td>56</td><td>59</td><td>62</td><td>65</td></tr>
+                  <tr><th scope="row">Boy (cm)</th><td>67</td><td>70</td><td>72</td><td>74</td><td>76</td><td>78</td><td>80</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <figure class="size-figure">
+              <svg viewBox="0 0 240 226" role="img" aria-label="Tişört ölçü şeması: A göğüs hizasında en, B omuzdan eteğe boy">
+                <path class="size-figure__garment" d="M88 22 60 32 20 66l22 30 20-14v122h116V82l20 14 22-30-40-34-28-10c-7 16-57 16-64 0Z"/>
+                <path class="size-figure__detail" d="M82 24c10 24 66 24 76 0M62 82l4-20M178 82l-4-20M62 197h116"/>
+                <path class="size-figure__arrow" d="M68 104h104M74 99l-6 5 6 5M166 99l6 5-6 5"/>
+                <path class="size-figure__arrow" d="M144 48v148M139 54l5-6 5 6M139 190l5 6 5-6"/>
+                <text x="102" y="95" text-anchor="middle">A (En)</text>
+                <text x="137" y="156" text-anchor="end">B (Boy)</text>
+              </svg>
+            </figure>
+          </div>
+
+          <div class="size-panel" id="olcu-sweatshirt">
+            <div class="size-table-wrap" role="region" aria-label="Sweatshirt ve hoodie ölçü tablosu" tabindex="0">
+              <table class="size-table">
+                <caption>Sweatshirt &amp; Hoodie</caption>
+                <thead>
+                  <tr><th scope="col">Ölçü</th><th scope="col">XS</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th><th scope="col">2XL</th><th scope="col">3XL</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Göğüs / En (cm)</th><td>50</td><td>53</td><td>56</td><td>59</td><td>62</td><td>65</td><td>68</td></tr>
+                  <tr><th scope="row">Boy (cm)</th><td>64</td><td>67</td><td>69</td><td>71</td><td>73</td><td>75</td><td>77</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <figure class="size-figure">
+              <svg viewBox="0 0 240 226" role="img" aria-label="Sweatshirt ölçü şeması: A göğüs hizasında en, B omuzdan eteğe boy">
+                <path class="size-figure__garment" d="M88 22 60 32c-10 5-16 14-19 26L14 178l26 8 22-82v100h116V104l22 82 26-8-27-120c-3-12-9-21-19-26l-28-10c-7 16-57 16-64 0Z"/>
+                <path class="size-figure__detail" d="M82 24c10 24 66 24 76 0M62 104l4-38M178 104l-4-38M62 190h116M17 166l26 8M223 166l-26 8"/>
+                <path class="size-figure__arrow" d="M68 104h104M74 99l-6 5 6 5M166 99l6 5-6 5"/>
+                <path class="size-figure__arrow" d="M144 48v148M139 54l5-6 5 6M139 190l5 6 5-6"/>
+                <text x="102" y="95" text-anchor="middle">A (En)</text>
+                <text x="137" y="156" text-anchor="end">B (Boy)</text>
+              </svg>
+            </figure>
+          </div>
+
+          <p class="size-guide__note"><em>Öneri: En sevdiğiniz kalıbı düz bir zemine serip ölçerek karşılaştırabilirsiniz. Oversize kalıplarda kendi bedeninizi tercih edebilirsiniz.</em></p>
         </div>
-        <dl class="def-list">
-          <div class="def-list__item">
-            <dt>Epson DTG baskı</dt>
-            <dd>Tasarım, yazıcıdan doğrudan kumaşa basılır. Çok renkli ve detaylı tasarımlarda, az adetli üretimde iyi sonuç verir. Atölyede paralel çalışan iki Epson DTG istasyonu var.</dd>
-          </div>
-          <div class="def-list__item">
-            <dt>DTF baskı</dt>
-            <dd>Tasarım önce özel bir filme basılır, ardından ısı ve baskı ile kumaşa aktarılır. Farklı kumaş türlerinde net sonuç verir. Atölyede iki DTF istasyonu var.</dd>
-          </div>
-          <div class="def-list__item">
-            <dt>Özel nakış</dt>
-            <dd>Logo ve yazılar iplikle işlenir. Kalıcı ve dokulu bir sonuç verir; logolar ve kısa yazılar için uygundur.</dd>
-          </div>
-        </dl>
+
+        <!-- KAPANIŞ ÇAĞRISI -->
+        <div class="waves-surface products-cta-bar">
+          <h2 class="products-cta-bar__title">Kalıbını seçtiysen tasarımını konuşalım.</h2>
+          <a class="btn process-cta__btn" href="teklif.html">Teklif Al <span class="process-cta__arrow" aria-hidden="true">→</span></a>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- ORTAK KURUMSAL FOOTER (İstem 07) · altı sayfada aynıdır. Farklar: aria-current="page" bulunulan sayfadadır;
+  <!-- ORTAK KURUMSAL FOOTER (İstem 07) · yedi sayfada aynıdır. Farklar: aria-current="page" bulunulan sayfadadır;
        ana sayfanın bölümlerine ana sayfada "#…", diğer sayfalarda "index.html#…" ile gidilir.
        href="#" + data-placeholder: adresi henüz olmayan bağlantılar; gerçek adres gelince ikisi birlikte değiştirilir. -->
   <footer class="site-footer site-footer--full surface-dark" id="iletisim">
@@ -170,6 +267,7 @@
             <li><a href="index.html#kaliplar">Kalıplar &amp; Askı</a></li>
             <li><a href="index.html#lookbook">Lookbook</a></li>
             <li><a href="index.html#nasil-calisir">Nasıl Çalışır?</a></li>
+            <li><a href="tasarla.html">Just AI ile Tasarla</a></li>
             <li><a href="hakkimizda.html">Hakkımızda</a></li>
             <li><a href="iletisim.html">İletişim</a></li>
           </ul>
@@ -212,5 +310,37 @@
       </div>
     </div>
   </footer>
+
+  <!-- KALIP DETAY ÇEKMECESİ (İstem 09) · İçeriği ve açılıp kapanması js/products.js'tedir. -->
+  <div class="product-drawer-backdrop" data-drawer-backdrop hidden></div>
+  <aside class="product-drawer" id="kalip-detay" role="dialog" aria-modal="true" aria-labelledby="kalip-detay-baslik" tabindex="-1" data-drawer hidden>
+    <div class="product-drawer__bar">
+      <p class="eyebrow">KALIP DETAYI</p>
+      <button class="product-drawer__close" type="button" aria-label="Kalıp detayını kapat" data-drawer-close><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="product-drawer__body" data-drawer-body>
+      <h2 class="product-drawer__title" id="kalip-detay-baslik" data-drawer-title></h2>
+      <p class="product-drawer__summary" data-drawer-summary></p>
+      <img class="product-drawer__photo" width="1040" height="1560" alt="" data-drawer-photo>
+      <p class="product-drawer__text" data-drawer-text></p>
+      <fieldset class="drawer-options">
+        <legend>Renk: <span data-drawer-color-name></span></legend>
+        <div class="drawer-swatches" data-drawer-colors></div>
+      </fieldset>
+      <fieldset class="drawer-options">
+        <legend>Beden: <span data-drawer-size-name></span></legend>
+        <div class="drawer-sizes" data-drawer-sizes></div>
+      </fieldset>
+      <p class="drawer-print">
+        <!-- Onay işaretli tişört -->
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 3.5 3 6.5l2 4.5 2.5-1v10.5h9V10l2.5 1 2-4.5-5.5-3a3.5 3.5 0 0 1-7 0Z"/><path d="m9.7 14.2 1.7 1.7 3-3.2"/></svg>
+        <span data-drawer-print></span>
+      </p>
+    </div>
+    <div class="product-drawer__footer">
+      <p class="product-drawer__price" data-drawer-price></p>
+      <a class="btn process-cta__btn product-drawer__cta" href="teklif.html" data-drawer-cta>Bu Kalıp İçin Teklif Al <span class="process-cta__arrow" aria-hidden="true">→</span></a>
+    </div>
+  </aside>
 </body>
 </html>

@@ -1,0 +1,36 @@
+# JustPassionStudio web sitesi
+
+Bandırma'daki tişört ve sweatshirt baskı/nakış atölyesinin yedi sayfalık sitesi. Saf HTML, CSS ve JavaScript; derleme adımı ve kütüphane yok. Tek backend, Just AI için paketsiz küçük Node sunucusudur; site onsuz da çalışır. Kullanıcıya görünen metinler ve kod yorumları Türkçe.
+
+## Dosyalar
+- İstem kitapçığı `docs/istem-kitapcigi.md.md`. İstemlerde `docs/istem-kitapcigi.md` yazsa da gerçek ad çift uzantılıdır; yeni dosya açma.
+- `website/css/tokens.css` renk, font ve boşluk değişkenleri; ham değer yerine bunları kullan.
+- `website/js/script.js` header ve mobil menü, `main.js` ortak bölümler, `rail-gallery.js` askı, `waves-bg.js` dalgalı arka plan (`<body data-waves-bg>`), `products.js` ürünler.
+- Just AI (`tasarla.html`): `tasarla.js` arayüz, `just-ai-ornek.js` sunucusuz örnek mod, `sunucu/just-ai.mjs` Gemini'ye SVG çizdiren sunucu. Ürün adları `products.js` ile, kumaş renkleri `tasarla.js` ve sunucuda aynı olmalı. Ücretsiz kalması kullanıcının şartıdır; ücretli model veya servis ekleme.
+- `node sunucu/just-ai.mjs` siteyi 5518 portunda açar. Anahtar yalnızca `.env` dosyasındadır (`.env.example`); anahtar yoksa sayfa anahtarı sorar, girilmezse örnek mod çalışır.
+- 8. hafta ödevi: `node tools/exe-paketle.mjs` → `dist/JustAI.exe` (depoya girmez, GitHub Releases). Site veya sunucu değişince yeniden paketle. Sistem talimatı değişince `docs/just-ai-istemler.md` içindeki kopyayı da güncelle.
+- Header ve footer yedi HTML dosyasında ayrı ayrı durur. Birini değiştirince yedisini de değiştir.
+
+## Çelişirse hangisi geçerli
+Kullanıcının mesajı > kitapçıktaki en yeni istem > sitenin bugünkü hâli > `design-system.md` ve `design-dna.json`.
+
+`design-system.md` İstem 03'te kaldı. Buzlu cam, degrade ve hap buton yasağı ile footer, logo ve sayfa durumu bölümleri artık geçerli değil; İstem 04-R, 07, 08-R1 ve 09 bunları değiştirdi. Palet, tipografi, kontrast ve üslup kuralları geçerli.
+
+## Yeni istem kaydı
+`/istem` ile gelen iş kitapçığın sonuna `## İSTEM NN — Başlık` olarak, Parça / Araç / Tarih satırlarıyla eklenir. Gövde COSTAR başlıklarını (Bağlam, Amaç, Üslup, Ton, Hedef Kitle, Çıktı) ve Kabul Kriterleri'ni taşır, bir sayfayı geçmez. İş bitince altına ne değiştiğini söyleyen bir "Sonuç notu" yaz. Eski kayıtları silme.
+
+## Kontrol
+```
+node tools/site-kontrol.mjs                      # bütün sayfalar
+node tools/site-kontrol.mjs urunler.html --foto  # tek sayfa + ekran görüntüleri
+```
+Taşma, tek h1, görseller, bağlantılar, kimlikler, yasak ifadeler, konsol hataları ve hareket azaltma modunu 320, 390, 768 ve 1440 pikselde sınar. Bunları tarayıcıda elle tekrar ölçme. Göremediği şeyler: dalgalı zemin üstünde kontrast, tıklama ve klavye davranışı, estetik.
+
+`--foto` görüntülerini `taze-goz` ajanına ver.
+
+## İçerik
+- Bilinmeyen işletme bilgisi uydurulmaz: `[Adres eklenecek]`. Örnek olarak yazılan ölçü ve fiyatları teslimde belirt.
+- "GSM" ve sayısal gramaj geçmez; ürün kalıp ve kumaş türüyle anlatılır. "Ağır gramajlı" ifadesi İstem 07 ve 08'in onaylı metinlerinde var, kendiliğinden silme.
+- "En ucuz", "süper kalite", "kaçırma", "hemen tıkla" ve ünlemli satış cümlesi yok.
+- Fiyat, beden ve ürün adı ana sayfa ile ürünler sayfasında aynı olmalı.
+- Logo yeniden çizilmez, oranı değişmez. Fotoğraflar WebP olarak kullanılır.

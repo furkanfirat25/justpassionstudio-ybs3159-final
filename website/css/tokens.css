@@ -180,4 +180,15 @@
   --lookbook-control-border: color-mix(in srgb, var(--color-ivory) 50%, transparent);
   --radius-round: 50%;               /* yalnızca lookbook ok düğmeleri */
   --lookbook-reveal: 600ms;          /* kartın belirme süresi */
+
+  /* ---------------------------------------------------------------------
+     9) JUST AI — yeni renk yoktur; Amber → Ember arası sıcak degrade.
+     Üzerindeki yazı her zaman Espresso Ink'tir (en koyu uçta 6,4:1).
+     --------------------------------------------------------------------- */
+  --ai-gradient: linear-gradient(105deg,
+    color-mix(in srgb, var(--color-amber) 80%, var(--color-cream)) 0%,
+    var(--color-amber) 45%,
+    color-mix(in srgb, var(--color-amber) 50%, var(--color-ember)) 100%);
+  --ai-glow: 0 4px 18px color-mix(in srgb, var(--color-amber) 42%, transparent);
+  --ai-glow-hover: 0 8px 28px color-mix(in srgb, var(--color-amber) 62%, transparent);
 }

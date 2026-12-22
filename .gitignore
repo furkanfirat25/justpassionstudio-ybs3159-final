@@ -1,0 +1,6 @@
+# API anahtarı burada durur; asla depoya girmez.
+.env
+ayar.json
+
+# Paketleme çıktısı (.exe GitHub Releases'a yüklenir; depo sınırı 100 MB'tır)
+dist/
