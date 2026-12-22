@@ -4231,6 +4231,44 @@ textarea.ai-metin {
   display: none;
 }
 
+/* Adım numarası: dört adım sırayla okunur. */
+.ai-adim__no {
+  margin-inline-end: var(--space-half);
+  color: var(--text-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Temel renkler: renk noktası ve adı birlikte; seçim yalnızca renge bırakılmaz. */
+.ai-renkler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.ai-renk {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--touch-min);
+  padding: var(--space-half) 14px var(--space-half) 10px;
+  border: var(--border-width) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-cream) 70%, transparent);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.ai-renk__ornek {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+  border: var(--border-width) solid color-mix(in srgb, var(--color-ink) 45%, transparent);
+  border-radius: var(--radius-round);
+  background-color: var(--kumas);
+}
+
 /* Seçim kartları: gerçek radyo düğmesi bütün kartı kaplar, görünmez durur. */
 .ai-tarzlar,
 .ai-urunler {
@@ -4239,6 +4277,11 @@ textarea.ai-metin {
 }
 
 .ai-tarzlar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ai-alan__alt .ai-cipler {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -4259,11 +4302,13 @@ textarea.ai-metin {
 }
 
 .ai-tarz:hover,
+.ai-renk:hover,
 .ai-urun:hover {
   border-color: var(--color-ink);
 }
 
 .ai-tarz input,
+.ai-renk input,
 .ai-urun input {
   position: absolute;
   inset: 0;
@@ -4275,6 +4320,7 @@ textarea.ai-metin {
 }
 
 .ai-tarz:has(:checked),
+.ai-renk:has(:checked),
 .ai-urun:has(:checked) {
   border-color: var(--color-terracotta);
   background-color: var(--bg-surface);
@@ -4282,14 +4328,19 @@ textarea.ai-metin {
 }
 
 .ai-tarz:has(:focus-visible),
+.ai-renk:has(:focus-visible),
 .ai-urun:has(:focus-visible) {
   outline: 3px solid var(--color-ink);
   outline-offset: 4px;
 }
 
+/* Baskı türü: ad solda, ne işe yaradığı sağda; dar ekranda alt alta iner. */
 .ai-tarz {
-  align-content: start;
-  padding: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  align-items: center;
+  column-gap: var(--space-2);
+  min-block-size: 52px;
+  padding: var(--space-1) var(--space-2);
 }
 
 .ai-tarz__ad {
@@ -4314,12 +4365,13 @@ textarea.ai-metin {
 .ai-urun img {
   inline-size: min(100%, 92px);
   block-size: auto;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
 }
 
 .ai-form__ciz {
   inline-size: 100%;
+  margin-block-start: var(--space-2);
 }
 
 .ai-form__not {
@@ -4328,8 +4380,8 @@ textarea.ai-metin {
   line-height: 1.5;
 }
 
-.ai-form__ciz + .ai-form__not {
-  margin-block-start: calc(var(--space-2) * -1);
+.ai-form__ciz ~ .ai-form__not {
+  margin-block-start: 12px;
 }
 
 /* Önizleme */
@@ -4339,14 +4391,145 @@ textarea.ai-metin {
   min-inline-size: 0;
 }
 
+/* Dokunmatik ekranda klavye ipucu gereksizdir. */
+@media (hover: none) {
+  .ai-klavye {
+    display: none;
+  }
+}
+
+/* Prova masası: sekmeler, sahne ve hassas kontroller tek yüzeyde durur. */
+.ai-masa {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: clamp(12px, 2vw, var(--space-3));
+}
+
+.ai-masa__ust,
+.ai-kontrol__satir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+}
+
+.ai-masa__renk {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-nav);
+  font-weight: var(--weight-semibold);
+}
+
+.ai-sekmeler {
+  display: flex;
+  gap: var(--space-half);
+}
+
+.ai-sekme {
+  min-block-size: var(--touch-min);
+  padding: var(--space-half) var(--space-2);
+  border: 0;
+  border-block-end: var(--marker-width) solid transparent;
+  background: none;
+  color: var(--text-main);
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.ai-sekme:hover {
+  border-block-end-color: color-mix(in srgb, var(--color-ink) 30%, transparent);
+}
+
+.ai-sekme[aria-selected="true"] {
+  border-block-end-color: var(--color-terracotta);
+  color: var(--text-accent);
+}
+
+.ai-kontrol {
+  display: grid;
+  gap: 12px;
+}
+
+.ai-kontrol[hidden],
+.ai-masa__ust .ai-cip[hidden],
+.ai-not[hidden],
+.ai-not .ai-cip[hidden],
+.ai-duzelt[hidden],
+html:not(.js) .ai-sekmeler,
+html:not(.js) .ai-kontrol {
+  display: none;
+}
+
+.ai-cip[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+}
+
+.ai-cip[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 479.98px) {
+  .ai-kontrol .ai-cip {
+    padding-inline: 10px;
+  }
+}
+
+.ai-olcek {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.ai-olcek__dugme {
+  inline-size: var(--touch-min);
+  padding: 0;
+  font-size: var(--text-h4);
+  line-height: 1;
+}
+
+.ai-olcek__deger {
+  min-inline-size: 3.25rem;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ai-not {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: 10px var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-amber) 32%, var(--color-cream));
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.ai-not p {
+  flex: 1 1 14rem;
+}
+
+.ai-ton {
+  position: absolute;
+}
+
 .ai-sahne {
   position: relative;
   overflow: hidden;
   aspect-ratio: 1 / 1.02;
   scroll-margin-block: calc(var(--header-height-scrolled) + var(--space-2)) var(--space-2);
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   background: radial-gradient(circle at 50% 42%, var(--color-cream) 0%, var(--color-sand) 92%);
-  box-shadow: 0 20px 56px color-mix(in srgb, var(--color-ink) 18%, transparent);
 }
 
 /* Fotoğraf 2:3'tür; üst ve alt boşluğu sahne kırpar. */
@@ -4356,25 +4539,103 @@ textarea.ai-metin {
   inset-block-start: 50%;
   aspect-ratio: 2 / 3;
   transform: translateY(-50.5%);
+  container-type: size; /* baskının yeri cqw/cqh ile fotoğrafa göre ölçülür */
 }
 
 .ai-mockup__urun {
   inline-size: 100%;
   block-size: 100%;
-  filter: drop-shadow(0 18px 22px color-mix(in srgb, var(--color-ink) 24%, transparent));
+  filter: url(#kumas-tonu) drop-shadow(0 18px 22px color-mix(in srgb, var(--color-ink) 24%, transparent));
 }
 
 .ai-mockup__baski {
   position: absolute;
-  inset-inline-start: var(--baski-sol, 31%);
-  inset-block-start: var(--baski-ust, 28%);
-  inline-size: var(--baski-en, 38%);
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--en, 28.8) * 1cqw);
   aspect-ratio: 5 / 6;
+  container-type: inline-size;
   color: var(--color-ink);
+  transform: translate(calc(var(--x, 35.6) * 1cqw), calc(var(--y, 31.6) * 1cqh));
+  will-change: transform;
+  cursor: grab;
+  touch-action: none; /* parmak tasarımı taşır, sayfayı kaydırmaz */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.is-koyu .ai-mockup__baski {
+.ai-mockup__baski:focus-visible {
+  outline-color: currentColor;
+}
+
+/* Küçük tasarımda da 44px tutma alanı kalır. */
+.ai-mockup__baski::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: max(100%, var(--touch-min));
+  block-size: max(100%, var(--touch-min));
+  transform: translate(-50%, -50%);
+}
+
+.is-tasiniyor .ai-mockup__baski {
+  cursor: grabbing;
+}
+
+.is-koyu .ai-mockup__baski,
+.is-koyu .ai-mockup__alan {
   color: var(--color-ivory);
+}
+
+/* Güvenli baskı alanı yalnızca tasarımla ilgilenirken görünür. */
+.ai-mockup__alan {
+  position: absolute;
+  border: 1px dashed currentColor;
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+
+.ai-mockup__alan[hidden] {
+  display: none;
+}
+
+.is-tasiniyor .ai-mockup__alan,
+.ai-mockup:hover .ai-mockup__alan,
+.ai-mockup:has(.ai-mockup__baski:focus-visible) .ai-mockup__alan {
+  opacity: 0.55;
+}
+
+/* Boyutlandırma tutamacı: 44px dokunma alanı, ortasında 20px görünür köşe. */
+.ai-mockup__tutamac {
+  position: absolute;
+  /* Tasarımın içine en çok 22px girer; küçüldükçe dışarı kayar ki ortası taşımaya kalsın. */
+  --ice: min(22px, 25cqw);
+  inset-block-end: calc(var(--ice) - var(--touch-min));
+  inset-inline-end: calc(var(--ice) - var(--touch-min));
+  display: grid;
+  place-items: start;
+  padding: max(0px, var(--ice) - 10px) 0 0 max(0px, var(--ice) - 10px);
+  inline-size: var(--touch-min);
+  block-size: var(--touch-min);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.ai-mockup__tutamac::before {
+  content: "";
+  inline-size: 20px;
+  block-size: 20px;
+  border: 3px solid var(--color-cream);
+  border-radius: var(--radius-round);
+  background-color: var(--color-terracotta);
+  box-shadow: 0 1px 5px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
+.is-ciziyor .ai-mockup__tutamac {
+  display: none;
 }
 
 .ai-mockup__bos {
@@ -4382,6 +4643,7 @@ textarea.ai-metin {
   place-items: center;
   block-size: 100%;
   padding: var(--space-1);
+  overflow: hidden;
   border: 2px dashed color-mix(in srgb, currentColor 55%, transparent);
   border-radius: var(--radius-md);
   font-family: var(--font-display);
@@ -4390,6 +4652,13 @@ textarea.ai-metin {
   line-height: 1.35;
   text-align: center;
   text-wrap: balance;
+}
+
+/* Göğüs boyundaki boş çerçeveye yazı sığmaz; çerçeve yeter. */
+@container (max-width: 110px) {
+  .ai-mockup__bos {
+    font-size: 0;
+  }
 }
 
 .ai-mockup__tasarim,
@@ -4402,6 +4671,17 @@ textarea.ai-metin {
   display: block;
   inline-size: 100%;
   block-size: 100%;
+}
+
+/* İnce çerçeve, tutamacın neyin köşesi olduğunu gösterir. */
+.has-tasarim .ai-mockup__baski {
+  outline: 1px dashed color-mix(in srgb, currentColor 38%, transparent);
+  outline-offset: 0;
+}
+
+.has-tasarim .ai-mockup__baski:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: var(--space-half);
 }
 
 .is-yeni .ai-mockup__tasarim {
@@ -4457,26 +4737,6 @@ textarea.ai-metin {
   to { transform: translateY(340%); }
 }
 
-.ai-sahne__gorunum {
-  position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-2);
-  min-block-size: var(--touch-min);
-  padding: var(--space-half) var(--space-2);
-  border: var(--border-width) solid color-mix(in srgb, var(--color-ink) 30%, transparent);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-surface);
-  color: var(--text-main);
-  font-family: var(--font-body);
-  font-size: var(--text-small);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.ai-sahne__gorunum[hidden] {
-  display: none;
-}
-
 .ai-sahne__durum {
   position: absolute;
   inset-inline: var(--space-2);
@@ -4488,26 +4748,6 @@ textarea.ai-metin {
   color: var(--color-ivory);
   font-size: var(--text-small);
   text-align: center;
-}
-
-.ai-sahne__uyari {
-  position: absolute;
-  inset-inline: var(--space-2);
-  inset-block-end: var(--space-2);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-surface);
-  font-size: var(--text-small);
-}
-
-.ai-sahne__uyari[hidden],
-.is-ciziyor .ai-sahne__uyari {
-  display: none;
 }
 
 /* Örnek mod ile yapay zekâ modunun ayrı metinleri. */
@@ -4715,6 +4955,19 @@ textarea.ai-metin {
 @media (min-width: 960px) {
   .ai-studyo__grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+/* Sonuç çıkana kadar masa, uzun form boyunca görünür kalır. */
+@media (min-width: 960px) and (min-height: 840px) {
+  .ai-onizleme:has(.ai-sonuc[hidden]) {
+    align-self: stretch;
+    align-content: start;
+  }
+
+  .ai-onizleme:has(.ai-sonuc[hidden]) .ai-masa {
+    position: sticky;
+    inset-block-start: calc(var(--header-height-scrolled) + var(--space-1));
   }
 }
 

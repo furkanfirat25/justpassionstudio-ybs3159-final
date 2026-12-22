@@ -19,11 +19,13 @@
   var SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
   var DEFAULT_SIZE = "M";
 
+  // Beş temel renk; tasarla.js ve sunucu/just-ai.mjs ile aynıdır.
   var COLORS = [
-    { id: "espresso-kahve", name: "Espresso Kahve", hex: "#3B2618" },
+    { id: "beyaz", name: "Beyaz", hex: "#FAF9F6" },
     { id: "kemik-krem", name: "Kemik Krem", hex: "#F4ECDF" },
+    { id: "espresso-kahve", name: "Espresso Kahve", hex: "#3B2618" },
     { id: "antrasit", name: "Antrasit", hex: "#2F3134" },
-    { id: "tas", name: "Taş", hex: "#C7BDAD" }
+    { id: "siyah", name: "Siyah", hex: "#17181A" }
   ];
 
   var PRODUCTS = [
@@ -67,9 +69,9 @@
       text: "Pike dokusu gövdede düzgün durur, düğmeli yakası gün boyu şeklini korur. Kol ribanaları esnemeden toparlanır ve düzenli yıkamaya dayanır."
     },
     {
-      id: "crewneck-sweatshirt",
+      id: "bisiklet-yaka-sweatshirt",
       category: "sweatshirt",
-      name: "Crewneck Sweatshirt",
+      name: "Bisiklet Yaka Sweatshirt",
       summary: "3 İplik Şardonlu · Tok Doku",
       price: "980 ₺'den başlayan",
       print: "DTG · DTF · Nakış uyumlu",
@@ -87,9 +89,9 @@
       price: "1.190 ₺'den başlayan",
       print: "DTG · DTF · Nakış uyumlu",
       minSize: "XS",
-      color: "tas",
+      color: "kemik-krem",
       image: "assets/images/rail/hoodie-on.webp",
-      alt: "Taş rengi kapüşonlu hoodie, önden görünüm; göğüste çizgisel baskı ve kanguru cep",
+      alt: "Açık renk kapüşonlu hoodie, önden görünüm; göğüste çizgisel baskı ve kanguru cep",
       text: "Çift kat kapüşonu dik durur, kanguru cebi gövdeye düz oturur. Manşet ve etek ribanaları formunu korur, tok dokusu düzenli yıkamaya dayanır."
     },
     {

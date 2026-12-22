@@ -4,7 +4,7 @@
 
 ## Neyi neden seçtim?
 
-**Fikir.** Baskı atölyesine gelen müşterinin çoğunun kafasında bir fikir var ama çizimi yok. Just AI, yazılan fikri tasarıma çeviriyor ve seçilen ürünün üstünde gösteriyor. Bir sohbet kutusu değil: müşteri yazıyor, tarz ve ürün seçiyor, sonucu indirip teklif isteyebiliyor.
+**Fikir.** Baskı atölyesine gelen müşterinin çoğunun kafasında bir fikir var ama çizimi yok. Just AI, yazılan fikri tasarıma çeviriyor ve seçilen ürünün üstünde gösteriyor. Bir sohbet kutusu değil: müşteri yazıyor, baskı türü, kalıp ve renk seçiyor, sonucu indirip teklif isteyebiliyor.
 
 **Metin modeliyle çizim.** İlk düşüncem Nano Banana kullanmaktı. Görsel üretim modelleri Gemini'nin ücretsiz katmanında olmadığı için vazgeçtim. Bunun yerine ücretsiz Flash metin modeli tasarımı SVG koduyla çiziyor. SVG'nin zemini şeffaf ve büyütünce bozulmuyor, bu da baskı için uygun.
 

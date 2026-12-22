@@ -1482,7 +1482,7 @@ O - OBJECTIVE / AMAÇ
      1. **Regular Tişört** (`tisort`) — `%100 Penye Pamuk · Klasik Kesim` — `520 ₺'den başlayan` — Uyumluluk: `DTG · DTF · Nakış uyumlu` — Bedenler: `XS–3XL`
      2. **Oversize Tişört** (`tisort`) — `%100 Pamuk · Rahat Geniş Kesim` — `590 ₺'den başlayan` — Uyumluluk: `DTG · DTF · Nakış uyumlu` — Bedenler: `XS–3XL`
      3. **Polo Yaka** (`tisort`) — `Pike Pamuk · Klasik Yaka` — `690 ₺'den başlayan` — Uyumluluk: `En ideal: Özel Nakış · DTF` — Bedenler: `S–3XL`
-     4. **Crewneck Sweatshirt** (`sweatshirt`) — `3 İplik Şardonlu · Tok Doku` — `980 ₺'den başlayan` — Uyumluluk: `DTG · DTF · Nakış uyumlu` — Bedenler: `XS–3XL`
+     4. **Bisiklet Yaka Sweatshirt** (`sweatshirt`) — `3 İplik Şardonlu · Tok Doku` — `980 ₺'den başlayan` — Uyumluluk: `DTG · DTF · Nakış uyumlu` — Bedenler: `XS–3XL`
      5. **Kapüşonlu Hoodie** (`sweatshirt`) — `Çift Kat Kapüşon · Tok Doku` — `1.190 ₺'den başlayan` — Uyumluluk: `DTG · DTF · Nakış uyumlu` — Bedenler: `XS–3XL`
      6. **Fermuarlı Hoodie** (`sweatshirt`) — `Metal Fermuar · 3 İplik` — `1.290 ₺'den başlayan` — Uyumluluk: `En ideal: Özel Nakış · DTF` — Bedenler: `S–3XL`
 
@@ -1559,3 +1559,45 @@ KABUL KRİTERLERİ
 - 390px ve 320px mobil ekranlarda yatay taşma yoktur, tüm görsellerde anlamlı `alt` metni vardır ve klavye odağı görünürdür.
 
 Sonuç notu: İlk tarayıcı kontrolünde girişteki metin gölgesi ilk sıradaki ürün fotoğraflarının üstüne biniyor, 4:5 kırpım da kıyafetlerin etek ucunu kesiyordu; katalog gölgenin üstüne alındı, kırpım ortalandı. Koyu cam %74'ten %80 opaklığa çıkarılarak en açık dalgada da 4,5:1 kontrast sağlandı, filtre ve sekme hapları 390px'te tek satıra sığdırıldı.
+
+
+## İSTEM 10 — Just AI Stüdyo Yenilemesi: Ön/Arka Yüz, Fareyle Konumlandırma, Baskı Türü, Temel Renkler ve Bisiklet Yaka Güncellemesi
+
+Parça: Web sitesi / Front-end + Node sunucu (`sunucu/just-ai.mjs`)
+Araç: Claude Code
+Tarih: 22.12.2026
+
+C - CONTEXT / BAĞLAM
+Yedi sayfalık klasik HTML/CSS/Vanilla JS sitesi ve paketsiz Node sunucusu (ücretsiz Gemini Flash ile vektör SVG) çalışır durumdadır. `tasarla.html`, kullanıcıyı yormayan bir "Atölye Prova Masası"na yükseltilir. Ön ve arka stüdyo fotoğrafları `website/assets/images/rail/` klasöründedir. Ücretsiz kalması kesin şarttır.
+
+O - OBJECTIVE / AMAÇ
+1. Hero üst etiketi `BANDIRMA · ATÖLYE PROVA MASASI` olur; `h1` ("Sen anlat, o çizsin.") korunur.
+2. Sol panel tam 4 adımdır: `01 Fikrini anlat` (metin, 4 hızlı fikir, `Tasarımı Çiz`), `02 Baskı türü` (Epson DTG Baskı, DTF Baskı, Özel Nakış), `03 Kalıbını seç` (6 kalıp), `04 Temel kumaş rengi` (Beyaz `#FAF9F6`, Kemik Krem `#F4ECDF`, Espresso Kahve `#3B2618`, Antrasit `#2F3134`, Siyah `#17181A`).
+3. Bisiklet yaka kalıbın İngilizce adı bütün projeden kalkar; yerine `Bisiklet Yaka Sweatshirt` (`bisiklet-yaka-sweatshirt`) gelir.
+4. "Taş" rengi "Beyaz" ile değişir, "Renkleri değiştir" çipi kalkar. Çamurlaştıran filtre yerine doğal tonlama ve net renk adı kullanılır.
+5. Sahnenin üstünde Ön Yüz / Arka Yüz sekmesi olur; her kalıbın her yüzü için ayrı güvenli baskı alanı tanımlanır. Fermuarlı Hoodie ve Polo Yaka ön yüzünde hızlı konumlar Sol Göğüs ve Sağ Göğüs'tür.
+6. Tasarım Pointer Events ile taşınır, sağ alt köşeden oran korunarak %28–%96 arasında boyutlanır. Altında hızlı konum, − / +, canlı ölçek ve Sıfırla bulunur. Klavyede ok, + ve − çalışır.
+7. Baskı türü, yüz ve kumaş rengi sunucu istemine girer. Özel Nakış ve %62 üstü ölçekte atölye uyarısı çıkar. Varsayılan model `gemini-2.5-flash` olur, Bölüm B'deki CO-STAR sistem talimatı uygulanır. WhatsApp mesajı Ürün, Temel Renk, Baskı Türü, Yüz, Ölçek ve Tasarım Adı içerir.
+
+S - STYLE / ÜSLUP
+Warm Tactile Print Atelier: yalnızca `tokens.css` değişkenleri ve onaylı sıcak palet; Fraunces + Plus Jakarta Sans. Saf siyah, mor/mavi degrade ve görsel kalabalık yok.
+
+T - TONE / TON
+Sakin, mimari, güven veren, zanaat odaklı Türkçe. Satış klişesi, gramaj ve ünlem yok.
+
+A - AUDIENCE / HEDEF KİTLE
+Markası, topluluğu veya koleksiyonu için tasarım yapan masaüstü, mobil ve ekran okuyucu kullanıcıları.
+
+R - RESPONSE / ÇIKTI
+Güncel `tasarla.html`, `urunler.html`, `products.js`, `tasarla.js`, `just-ai-ornek.js`, `style.css`, `sunucu/just-ai.mjs`; bu kayıt; kontrol çıktısı ve kabul listesi. Bölüm B'nin (sistem talimatı) tam metni `docs/just-ai-istemler.md` içindedir.
+
+ÖZEL KISITLAR
+- Ücretli model, npm paketi veya arayüz kütüphanesi eklenmez; logo dosyalarına dokunulmaz; anahtar yalnızca `.env` dosyasındadır.
+
+KABUL KRİTERLERİ
+- Eski üst etiket, "Dokun ve giydir" ve "Renkleri değiştir" yok; bisiklet yaka kalıbın eski adı projede 0 eşleşme verir; 5 temel renk vardır, "Taş" yoktur.
+- Üç baskı türü seçilir, nakış uyarısı çalışır; Ön/Arka Yüz geçer; tasarım fermuar ve düğme üstüne taşmaz.
+- Fare, dokunma ve klavyeyle taşıma ve %28–%96 boyutlandırma çalışır.
+- Canlı mod ve anahtarsız örnek mod çalışır; `node tools/site-kontrol.mjs` hatasız geçer.
+
+Sonuç notu: Stüdyo fotoğraflarının ön yüzünde hazır amblemler olduğu için müşterinin tasarımı üst üste biniyordu; asıllara dokunmadan altı amblemsiz kopya (`rail/*-on-bos.webp`) üretildi. Koyu fotoğrafta "Beyaz" hafif bir tonla gösterilemediğinden tek bir SVG renk matrisi, kumaşın ışığını koruyup yalnızca rengini taşır; altı kalıbın iki yüzü beş renkte denendi. Google, 1 Aralık 2026'dan beri `gemini-2.5-flash` isteklerini ücretsiz `gemini-3.5-flash-lite` modeline yönlendiriyor; yedek listesi de ücretsiz modellerden oluşur. "Tarzını seç" adımı kalktı, örnek modda üslubu baskı türü belirler.

@@ -89,9 +89,9 @@
   <main id="icerik">
     <section class="products-hero ai-giris surface-dark" aria-labelledby="sayfa-basligi">
       <div class="container products-hero__inner">
-        <p class="eyebrow">Just AI tasarım stüdyosu</p>
+        <p class="eyebrow">BANDIRMA · ATÖLYE PROVA MASASI</p>
         <h1 class="products-hero__title" id="sayfa-basligi">Sen anlat, <em>o çizsin.</em></h1>
-        <p class="products-hero__lead">Aklındaki baskıyı birkaç cümleyle yaz. Tasarımını seçtiğin ürünün sırtında gör, düzelt, beğenince teklif iste.</p>
+        <p class="products-hero__lead">Aklındaki baskıyı birkaç cümleyle yaz. Tasarımını seçtiğin kalıbın önünde ya da arkasında gör, yerine yerleştir, beğenince teklif iste.</p>
       </div>
     </section>
 
@@ -101,70 +101,118 @@
     <section class="ai-studyo" aria-label="Tasarım stüdyosu" data-just-ai="ornek" data-anahtar="yok">
       <div class="container ai-studyo__grid">
         <form class="waves-surface ai-form" data-tasarla novalidate>
-          <div class="ai-sonuc__ornek ai-yalniz-ornek">
-            <p><strong>Örnek mod açık.</strong> Yapay zekâ bağlı değil, tasarımlar hazır motiflerle çizilir. Çizebildiği konular: gün batımı, gece göğü, dağ, orman, deniz, kedi, kahve, çiçek, yelkenli, plak ve martı.</p>
-            <button class="ai-cip ai-anahtar-ac" type="button" data-anahtar-ac>Yapay zekâyı bağla</button>
-          </div>
+          <!-- 01 · Fikir ve çizim düğmesi -->
           <div class="ai-alan">
             <div class="ai-alan__ust">
-              <label class="ai-alan__baslik" for="fikir">Fikrini anlat</label>
+              <label class="ai-alan__baslik" for="fikir"><span class="ai-adim__no">01</span> Fikrini anlat</label>
               <p class="ai-sayac" data-sayac>0 / 400</p>
             </div>
             <p class="ai-alan__yardim" id="fikir-yardim">Ne görünsün, nasıl bir havası olsun? Baskıda yazı istiyorsan tırnak içinde yaz.</p>
             <textarea class="ai-metin" id="fikir" name="fikir" rows="4" maxlength="400" required aria-describedby="fikir-yardim fikir-hata" placeholder="Örnek: Dağların arkasından doğan güneş…"></textarea>
             <div class="ai-alan__alt">
-              <div class="ai-cipler" role="group" aria-label="Örnek fikirler">
+              <div class="ai-cipler" role="group" aria-label="Hızlı fikirler">
                 <button class="ai-cip" type="button" data-ornek-fikir="Kapıdağ'da gün batımı, önünde deniz. Altında “Bandırma 1998” yazsın.">Gün batımı ve deniz</button>
                 <button class="ai-cip" type="button" data-ornek-fikir="Kahve fincanının yanında uyuyan bir kedi.">Kedi ve kahve</button>
                 <button class="ai-cip" type="button" data-ornek-fikir="Çam ormanı, dağlar ve dolunay. “Yoldayız” yazsın.">Orman gecesi</button>
+                <button class="ai-cip" type="button" data-ornek-fikir="Denizde bir yelkenli, üstünde martılar.">Yelkenli ve martılar</button>
               </div>
             </div>
             <p class="ai-hata" id="fikir-hata" role="alert" data-hata hidden></p>
+            <button class="btn ai-btn ai-btn--buyuk ai-form__ciz" type="submit" data-ciz><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span data-ciz-yazi>Tasarımı Çiz</span></button>
+            <p class="ai-form__not">Çizim ayarı: <strong data-secim>Epson DTG Baskı, Regular Tişört, Kemik Krem, Ön Yüz</strong></p>
+            <p class="ai-form__not ai-yalniz-canli">Yazdığın fikir, çizim için Google Gemini'ye gönderilir ve Google tarafından hizmetlerini geliştirmek için kullanılabilir. Ad, telefon gibi kişisel bilgi yazma. <button class="ai-baglanti ai-anahtar-ac" type="button" data-anahtar-ac>API anahtarını değiştir</button></p>
+            <p class="ai-form__not ai-yalniz-ornek"><strong>Örnek mod açık:</strong> yapay zekâ bağlı değil, tasarımlar hazır motiflerle çizilir. Tanıdığı konular: gün batımı, gece göğü, dağ, orman, deniz, kedi, kahve, çiçek, yelkenli, plak ve martı. <button class="ai-baglanti ai-anahtar-ac" type="button" data-anahtar-ac>Yapay zekâyı bağla</button></p>
           </div>
 
+          <!-- 02 · Baskı türü çizimin üslubunu da belirler. -->
           <fieldset class="ai-alan">
-            <legend class="ai-alan__baslik">Tarzını seç</legend>
+            <legend class="ai-alan__baslik"><span class="ai-adim__no">02</span> Baskı türü</legend>
             <div class="ai-tarzlar">
-                <label class="ai-tarz"><input type="radio" name="tarz" value="retro" checked><span class="ai-tarz__ad">Retro</span><span class="ai-tarz__not">Sıcak renkler, poster havası</span></label>
-                <label class="ai-tarz"><input type="radio" name="tarz" value="minimal"><span class="ai-tarz__ad">Minimal</span><span class="ai-tarz__not">Tek renk, ince çizgi</span></label>
-                <label class="ai-tarz"><input type="radio" name="tarz" value="rozet"><span class="ai-tarz__ad">Rozet</span><span class="ai-tarz__not">Dairesel arma</span></label>
-                <label class="ai-tarz"><input type="radio" name="tarz" value="cesur"><span class="ai-tarz__ad">Cesur</span><span class="ai-tarz__not">Büyük, kalın yazı</span></label>
+                <label class="ai-tarz"><input type="radio" name="baski" value="dtg" checked><span class="ai-tarz__ad">Epson DTG Baskı</span><span class="ai-tarz__not">Çok renkli, ayrıntılı çizim</span></label>
+                <label class="ai-tarz"><input type="radio" name="baski" value="dtf"><span class="ai-tarz__ad">DTF Baskı</span><span class="ai-tarz__not">Keskin hat, canlı düz renk</span></label>
+                <label class="ai-tarz"><input type="radio" name="baski" value="nakis"><span class="ai-tarz__ad">Özel Nakış</span><span class="ai-tarz__not">Sade, kalın hatlı arma</span></label>
             </div>
           </fieldset>
 
           <fieldset class="ai-alan">
-            <legend class="ai-alan__baslik">Ürününü seç</legend>
+            <legend class="ai-alan__baslik"><span class="ai-adim__no">03</span> Kalıbını seç</legend>
             <div class="ai-urunler">
-                <label class="ai-urun"><input type="radio" name="urun" value="regular-tisort" checked><img src="assets/images/rail/regular-tisort-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Regular Tişört</span></label>
-                <label class="ai-urun"><input type="radio" name="urun" value="oversize-tisort"><img src="assets/images/rail/oversize-tisort-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Oversize Tişört</span></label>
-                <label class="ai-urun"><input type="radio" name="urun" value="polo-yaka"><img src="assets/images/rail/polo-yaka-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Polo Yaka</span></label>
-                <label class="ai-urun"><input type="radio" name="urun" value="crewneck-sweatshirt"><img src="assets/images/rail/sweatshirt-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Crewneck Sweatshirt</span></label>
-                <label class="ai-urun"><input type="radio" name="urun" value="kapusonlu-hoodie"><img src="assets/images/rail/hoodie-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Kapüşonlu Hoodie</span></label>
-                <label class="ai-urun"><input type="radio" name="urun" value="fermuarli-hoodie"><img src="assets/images/rail/fermuarli-hoodie-arka.webp" width="1040" height="1560" alt="" decoding="async"><span>Fermuarlı Hoodie</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="regular-tisort" checked><img src="assets/images/rail/regular-tisort-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Regular Tişört</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="oversize-tisort"><img src="assets/images/rail/oversize-tisort-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Oversize Tişört</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="polo-yaka"><img src="assets/images/rail/polo-yaka-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Polo Yaka</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="bisiklet-yaka-sweatshirt"><img src="assets/images/rail/sweatshirt-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Bisiklet Yaka Sweatshirt</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="kapusonlu-hoodie"><img src="assets/images/rail/hoodie-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Kapüşonlu Hoodie</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="fermuarli-hoodie"><img src="assets/images/rail/fermuarli-hoodie-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Fermuarlı Hoodie</span></label>
             </div>
           </fieldset>
 
-          <button class="btn ai-btn ai-btn--buyuk ai-form__ciz" type="submit" data-ciz><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span data-ciz-yazi>Tasarımı çiz</span></button>
-          <p class="ai-form__not ai-yalniz-canli">Yazdığın fikir, çizim için Google Gemini'ye gönderilir ve Google tarafından hizmetlerini geliştirmek için kullanılabilir. Ad, telefon gibi kişisel bilgi yazma. <button class="ai-baglanti ai-anahtar-ac" type="button" data-anahtar-ac>API anahtarını değiştir</button></p>
+          <!-- 04 · Renk kodları js/tasarla.js, js/products.js ve sunucu/just-ai.mjs ile aynıdır. -->
+          <fieldset class="ai-alan">
+            <legend class="ai-alan__baslik"><span class="ai-adim__no">04</span> Temel kumaş rengi</legend>
+            <div class="ai-renkler">
+                <label class="ai-renk"><input type="radio" name="kumas" value="beyaz"><span class="ai-renk__ornek" style="--kumas: #FAF9F6" aria-hidden="true"></span><span>Beyaz</span></label>
+                <label class="ai-renk"><input type="radio" name="kumas" value="kemik-krem" checked><span class="ai-renk__ornek" style="--kumas: #F4ECDF" aria-hidden="true"></span><span>Kemik Krem</span></label>
+                <label class="ai-renk"><input type="radio" name="kumas" value="espresso-kahve"><span class="ai-renk__ornek" style="--kumas: #3B2618" aria-hidden="true"></span><span>Espresso Kahve</span></label>
+                <label class="ai-renk"><input type="radio" name="kumas" value="antrasit"><span class="ai-renk__ornek" style="--kumas: #2F3134" aria-hidden="true"></span><span>Antrasit</span></label>
+                <label class="ai-renk"><input type="radio" name="kumas" value="siyah"><span class="ai-renk__ornek" style="--kumas: #17181A" aria-hidden="true"></span><span>Siyah</span></label>
+            </div>
+          </fieldset>
+
           <noscript><p class="ai-hata">Tasarım çizebilmek için tarayıcında JavaScript açık olmalı.</p></noscript>
         </form>
 
         <div class="ai-onizleme">
-          <div class="ai-sahne" data-sahne aria-busy="false">
-            <div class="ai-mockup">
-              <img class="ai-mockup__urun" data-urun-foto src="assets/images/rail/regular-tisort-arka.webp" width="1040" height="1560" alt="Kemik Krem Regular Tişört, arkadan görünüm">
-              <div class="ai-mockup__baski" data-baski-alani>
-                <p class="ai-mockup__bos">Tasarımın burada görünecek</p>
-                <img class="ai-mockup__tasarim" data-tasarim alt="">
+          <!-- PROVA MASASI · yüz sekmeleri, sahne ve hassas kontroller -->
+          <div class="waves-surface ai-masa">
+            <div class="ai-masa__ust">
+              <div class="ai-sekmeler" role="tablist" aria-label="Ürünün yüzü">
+                <button class="ai-sekme" type="button" role="tab" id="sekme-on" aria-controls="sahne" aria-selected="true" data-yuz="on">Ön Yüz</button>
+                <button class="ai-sekme" type="button" role="tab" id="sekme-arka" aria-controls="sahne" aria-selected="false" tabindex="-1" data-yuz="arka">Arka Yüz</button>
               </div>
+              <p class="ai-masa__renk"><span class="ai-renk__ornek" data-renk-ornek aria-hidden="true"></span><span data-renk-adi>Kemik Krem</span></p>
+              <button class="ai-cip" type="button" data-gorunum hidden>Yakından gör</button>
             </div>
-            <img class="ai-sahne__yalniz" data-yalniz alt="">
-            <button class="ai-sahne__gorunum" type="button" data-gorunum hidden>Yakından gör</button>
-            <div class="ai-sahne__uyari" data-renk-notu hidden>
-              <p>Tasarımın renkleri bu kumaşta zor okunabilir.</p>
-              <button class="ai-cip" type="button" data-uyarla>Bu ürüne uyarla</button>
+
+            <div class="ai-sahne" id="sahne" role="tabpanel" aria-labelledby="sekme-on" data-sahne aria-busy="false">
+              <!-- Kumaş tonu: fotoğrafın ışığını ve kıvrımını koruyup yalnızca rengini taşır; değerleri tasarla.js yazar. -->
+              <svg class="ai-ton" width="0" height="0" aria-hidden="true" focusable="false"><filter id="kumas-tonu" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" data-ton/></filter></svg>
+              <div class="ai-mockup" data-mockup>
+                <img class="ai-mockup__urun" data-urun-foto src="assets/images/rail/regular-tisort-on-bos.webp" width="1040" height="1560" alt="Kemik Krem Regular Tişört, önden görünüm">
+                <div class="ai-mockup__alan" data-alan aria-hidden="true"></div>
+                <div class="ai-mockup__alan" data-alan aria-hidden="true" hidden></div>
+                <div class="ai-mockup__baski" data-baski-alani role="application" tabindex="0" aria-label="Tasarımın yeri. Ok tuşlarıyla taşı, artı ve eksiyle boyutlandır.">
+                  <p class="ai-mockup__bos">Tasarımın burada görünecek</p>
+                  <img class="ai-mockup__tasarim" data-tasarim alt="" draggable="false">
+                  <span class="ai-mockup__tutamac" data-boyut aria-hidden="true"></span>
+                </div>
+              </div>
+              <img class="ai-sahne__yalniz" data-yalniz alt="">
+              <p class="ai-sahne__durum" role="status" data-durum></p>
             </div>
-            <p class="ai-sahne__durum" role="status" data-durum></p>
+
+            <div class="ai-kontrol" data-kontrol>
+              <div class="ai-kontrol__satir">
+                <div class="ai-cipler" role="group" aria-label="Hızlı konum" data-konumlar></div>
+                <div class="ai-olcek" role="group" aria-label="Tasarımın ölçeği">
+                  <button class="ai-cip ai-olcek__dugme" type="button" data-kucult aria-label="Küçült">−</button>
+                  <span class="ai-olcek__deger" data-olcek>%70</span>
+                  <button class="ai-cip ai-olcek__dugme" type="button" data-buyut aria-label="Büyüt">+</button>
+                  <button class="ai-cip" type="button" data-sifirla>Sıfırla</button>
+                </div>
+              </div>
+              <p class="ai-form__not">Tasarımı sürükle, köşesinden boyutlandır. <span class="ai-klavye">Klavyede ok, + ve − tuşları çalışır. </span><span data-yon-notu>Sol ve sağ, giyen kişiye göredir.</span></p>
+              <div class="ai-not" data-renk-notu hidden>
+                <p data-renk-notu-yazi></p>
+                <button class="ai-cip" type="button" data-uyarla>Yeni seçime uyarla</button>
+              </div>
+              <div role="status">
+                <div class="ai-not" data-atolye-notu hidden>
+                  <p data-atolye-notu-yazi></p>
+                  <button class="ai-cip" type="button" data-olcek-indir hidden>%60 yap</button>
+                </div>
+              </div>
+              <p class="sr-only" aria-live="polite" data-duyuru></p>
+            </div>
           </div>
 
           <div class="waves-surface ai-sonuc" data-sonuc hidden>
@@ -173,6 +221,7 @@
             <p class="ai-sonuc__slogan" data-slogan></p>
             <p data-tasarim-aciklama></p>
             <p class="ai-sonuc__yontem" data-yontem-kutusu><strong>Önerilen yöntem: <span data-yontem></span>.</strong> <span data-yontem-nedeni></span></p>
+            <p class="ai-sonuc__yontem" data-uyari-kutusu hidden><strong>Teknik not:</strong> <span data-uyari></span></p>
 
             <div class="ai-surumler" data-surumler hidden>
               <h3 class="ai-sonuc__alt-baslik">Sürümler</h3>
@@ -184,7 +233,6 @@
               <div class="ai-cipler" role="group" aria-labelledby="duzelt-baslik">
                 <button class="ai-cip" type="button" data-hizli>Yazıyı büyüt</button>
                 <button class="ai-cip" type="button" data-hizli>Yazıyı küçült</button>
-                <button class="ai-cip" type="button" data-hizli>Renkleri değiştir</button>
               </div>
               <div class="ai-duzelt__satir ai-yalniz-canli">
                 <input class="ai-metin" id="duzeltme" name="duzeltme" type="text" maxlength="400" autocomplete="off" placeholder="Örnek: Arkaya bir yelkenli ekle" aria-labelledby="duzelt-baslik" aria-describedby="duzelt-hata">
@@ -193,6 +241,7 @@
               <p class="ai-hata" id="duzelt-hata" role="alert" data-duzelt-hata hidden></p>
             </form>
 
+            <p class="ai-form__not">Teklife yazılacak: <strong data-teklif-ozeti></strong> Başka bir yüz için üstteki sekmeyi değiştir.</p>
             <div class="ai-eylemler">
               <a class="btn" href="https://wa.me/905524373925" target="_blank" rel="noopener" data-teklif>Bu tasarımla teklif al</a>
               <button class="btn btn--outline" type="button" data-indir-png>PNG indir</button>
@@ -233,7 +282,7 @@
           <dl class="ai-bilgi__liste">
             <div><dt>Son kontrol atölyede</dt><dd>Çizim bir taslaktır. Renkleri, ölçüyü ve yazıyı üretimden önce birlikte onaylarız.</dd></div>
             <div><dt>Özgün fikirler</dt><dd>Marka logosu, takım arması, film karakteri ve gerçek kişilerin yüzünü çizmiyoruz.</dd></div>
-            <div><dt>Nakış istersen</dt><dd>Nakış için tasarım ayrıca hazırlanır. En iyi sonucu Rozet ve Minimal tarz verir.</dd></div>
+            <div><dt>Nakış istersen</dt><dd>Nakış için tasarım ayrıca hazırlanır. En iyi sonucu sade, kalın hatlı ve az renkli çizimler verir.</dd></div>
           </dl>
         </div>
       </div>

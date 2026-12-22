@@ -5,8 +5,8 @@
    küçük çizim motoru. Yapay zekâ DEĞİLDİR: fikirdeki tanıdığı konuları hazır
    motiflerle birleştirir; arayüz de bunu "Örnek mod" diye belirtir.
 
-   window.JustAiOrnek.ciz({ fikir, tarz, koyuKumas, tur }) →
-     { ad, slogan, aciklama, yontem, yontem_nedeni, svg, yazi, eksik }  ya da çizilemiyorsa { hata }
+   window.JustAiOrnek.ciz({ fikir, urun, baski, kumas, koyuKumas, tur, yaziOlcegi }) →
+     { ad, slogan, aciklama, yontem, yontem_nedeni, uyari, svg, yazi, eksik }  ya da çizilemiyorsa { hata }
    ========================================================================= */
 (function () {
   "use strict";
@@ -251,27 +251,13 @@
   var SERIF = "Georgia, 'Times New Roman', serif";
   var KALIN = "Impact, 'Arial Black', sans-serif";
 
+  // Baskı türü → çizim düzeni: DTG katmanlı poster, DTF kalın grafik, nakış arma.
+  var TARZLAR = { dtg: "retro", dtf: "cesur", nakis: "rozet" };
+
   var DUZENLER = {
     retro: function (k, yazi, p, zemin, olcek) {
       return '<g transform="translate(500 ' + (yazi ? 440 : 560) + ')">' + sahne(k, p, zemin, "kirp") + "</g>" +
         (yazi ? yaziBlogu(yazi, 905, SERIF, 0.7, 150, 880, p.a, olcek, ' font-weight="700" font-style="italic"') : "");
-    },
-    // Tek renk: bütün vurgular ana renge iner, zemin dairesi yerine ince halka gelir.
-    minimal: function (k, yazi, p, zemin, olcek) {
-      var tek = { ana: p.ana, a: p.ana, b: p.ana, c: p.ana };
-      // Kar tepesi çizgiyle belirir, orman zemini kalkar, kalın şeritler inceye iner.
-      var ic = sahne(k, tek, zemin, "kirp")
-        .replace('fill="' + zemin + '" d="M95 -170', 'fill="' + p.ana + '" d="M95 -170')
-        .replace(/<rect x="-400"[^>]*>/, "")
-        .replace(/stroke-width="\d\d"/g, 'stroke-width="11"')
-        .replace(/<[a-z]+ [^>]*fill="#[^>]*>/g, function (etiket) {
-        if (etiket.indexOf('fill="' + p.ana + '"') < 0) return etiket;
-        var son = etiket.slice(-2) === "/>" ? "/>" : ">";
-        return etiket.slice(0, -son.length).replace(/ stroke(-width)?="[^"]*"/g, "").replace('fill="' + p.ana + '"', 'fill="' + zemin + '"') +
-          ' stroke="' + p.ana + '" stroke-width="10" stroke-linejoin="round"' + son;
-      }).split('stroke="' + zemin + '"').join('stroke="' + p.ana + '"');
-      return '<g transform="translate(500 ' + (yazi ? 450 : 560) + ') scale(.92)">' + ic + "</g>" +
-        (yazi ? yaziBlogu(yazi, 960, "'Trebuchet MS', Arial, sans-serif", 0.85, 84, 760, p.ana, olcek, ' letter-spacing="8"') : "");
     },
     rozet: function (k, yazi, p, zemin, olcek) {
       var punto = yazi ? puntoBul(92, 1050 / (yazi.length * 0.78), olcek) : 0;
@@ -319,34 +305,38 @@
 
     var takim = RENKLER[istek.koyuKumas ? "koyu" : "acik"];
     var p = takim[(istek.tur || 0) % takim.length];
+    // Üslubu baskı türü belirler; nakışta renk sayısı üçe iner.
+    var tarz = TARZLAR[istek.baski] || "retro";
+    if (istek.baski === "nakis") p = { ana: p.ana, a: p.a, b: p.b, c: p.a };
     var olcek = istek.yaziOlcegi || 1;
     var buyukYazi = yazi.toLocaleUpperCase("tr");
-    var duzen = DUZENLER[istek.tarz] || DUZENLER.retro;
-    var icerik = duzen(konular, istek.tarz === "retro" ? yazi : buyukYazi, p, istek.kumas, olcek);
+    var duzen = DUZENLER[tarz];
+    var icerik = duzen(konular, tarz === "retro" ? yazi : buyukYazi, p, istek.kumas, olcek);
 
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1200"><defs><clipPath id="kirp"><circle r="410"/></clipPath><clipPath id="kirpRozet"><circle cy="-17" r="446"/></clipPath></defs>' + icerik + "</svg>";
     var adlar = konular.map(function (k) { return k.ad; });
     var liste = adlar.length > 1 ? adlar.slice(0, -1).join(", ") + " ve " + adlar[adlar.length - 1] : adlar[0];
     var aciklama = liste ? liste.charAt(0).toLocaleUpperCase("tr") + liste.slice(1) + " motifi" + (yazi ? " ile “" + yazi + "” yazısı." : ".") : "“" + yazi + "” yazısı.";
     var ad = yazi || adlar[0].split(" ").map(function (k) { return k.charAt(0).toLocaleUpperCase("tr") + k.slice(1); }).join(" ");
-    var yontem = yontemSec(istek.tarz, istek.urun);
+    var yontem = yontemSec(istek.baski, istek.urun);
     return {
       ad: ad, slogan: konular.length ? SLOGANLAR[konular[0].id] : "Sözün kendisi yeter.", aciklama: aciklama,
-      yontem: yontem[0], yontem_nedeni: yontem[1], svg: svg, yazi: yazi, eksik: eksik
+      yontem: yontem[0], yontem_nedeni: yontem[1], uyari: "", svg: svg, yazi: yazi, eksik: eksik
     };
   }
 
   // Yapay zekâ yanıtındaki alanların hazır karşılıkları.
   var SLOGANLAR = {
-    gunes: "Günün en sakin saati sırtında.", ay: "Gece sessiz, yol açık.", dag: "Zirve bekler, acele yok.",
-    orman: "Biraz çam kokusu, biraz yol.", deniz: "Tuzlu rüzgâr hep yanında.", kedi: "Telaşsız günlerin tişörtü.",
-    kahve: "Önce kahve, sonra her şey.", cicek: "Bahar cebinde değil, sırtında.", yelken: "Rüzgâr nereye, sen oraya.",
+    gunes: "Günün en sakin saati seninle.", ay: "Gece sessiz, yol açık.", dag: "Zirve bekler, acele yok.",
+    orman: "Biraz çam kokusu, biraz yol.", deniz: "Tuzlu rüzgâr hep yanında.", kedi: "Telaşsız günlere eşlik eder.",
+    kahve: "Önce kahve, sonra her şey.", cicek: "Bahar cebinde değil, üstünde.", yelken: "Rüzgâr nereye, sen oraya.",
     plak: "İyi şarkılar eskimez.", marti: "Şehir uyanırken onlar yolda."
   };
-  function yontemSec(tarz, urun) {
-    if (tarz === "minimal" || tarz === "rozet") return ["Nakış", "Az renkli ve sade çizim, iplikle temiz işlenir."];
-    if (tarz === "cesur" || urun === "polo-yaka" || urun === "fermuarli-hoodie") return ["DTF", "Büyük ve düz renk alanları kumaşta canlı kalır."];
-    return ["DTG", "Çok renkli çizim pamuğa yumuşak bir dokuyla geçer."];
+  function yontemSec(baski, urun) {
+    if (baski === "nakis") return ["Özel Nakış", "Az renkli ve sade arma, iplikle temiz işlenir."];
+    if (baski === "dtf") return ["DTF Baskı", "Büyük ve düz renk alanları kumaşta canlı kalır."];
+    if (urun === "polo-yaka" || urun === "fermuarli-hoodie") return ["DTF Baskı", "Bu kalıbın göğsünde küçük ve keskin çizimler DTF ile daha net durur."];
+    return ["Epson DTG Baskı", "Çok renkli çizim pamuğa yumuşak bir dokuyla geçer."];
   }
 
   window.JustAiOrnek = { ciz: ciz };

@@ -1306,11 +1306,11 @@ export const RAIL_DEMO_ITEMS: RailGarment[] = [
   },
   {
     id: "sweat-lilac",
-    name: "Crewneck sweatshirt · Lilac",
+    name: "Bisiklet yaka sweatshirt · Lilac",
     kind: "knit",
     color: "#CCB2E0",
     tag: "$78",
-    description: "Muted lilac fleece crewneck with a raised DHxWHY puff print.",
+    description: "Muted lilac fleece round-neck sweatshirt with a raised DHxWHY puff print.",
     details: ["400 gsm fleece", "Ribbed trims", "Puff print"],
     image: "https://cdn.21st.dev/assets/mirror/8e/8e38660e2add9637c27846d9b8d620f2abb228a5a153ccfd7b1c808b6845e1f8.webp",
     backImage: "https://cdn.21st.dev/assets/mirror/b9/b9214a6e009ce4b3044595a51ea010c299135bab5b26775c43d7175c86e77898.webp",

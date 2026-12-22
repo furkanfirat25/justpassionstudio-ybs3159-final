@@ -2,16 +2,16 @@
 
 **JustPassionStudio, tasarım bilmeyen müşterilerin "aklımdaki baskıyı anlatamıyorum" sorununu çözen bir baskı atölyesidir; Just AI, yazılan fikri birkaç cümleden baskı tasarımına çeviren yapay zekâ özelliğidir.**
 
-![Just AI: yazılan fikir tişörtün sırtında](docs/just-ai-ekran.png)
+![Just AI: yazılan fikir sweatshirtün arka yüzünde](docs/just-ai-ekran.png)
 
 *Görüntü, internet gerektirmeyen örnek modda alınmıştır.*
 
 ## Ne yapar?
 
-1. Müşteri fikrini yazar, tarzını (Retro, Minimal, Rozet, Cesur) ve ürününü seçer.
-2. Gemini fikri JSON olarak yanıtlar: ad, slogan, açıklama, önerilen baskı yöntemi, nedeni ve vektör çizim (SVG).
-3. Çizim, seçilen ürünün sırtında baskı makinesinden çıkar gibi belirir. Ürün değişince önizleme anında değişir.
-4. Müşteri tasarımı düzelttirir, PNG ya da SVG olarak indirir, WhatsApp'tan teklif ister.
+1. Müşteri fikrini yazar; baskı türünü (Epson DTG, DTF, Özel Nakış), kalıbını ve beş temel kumaş renginden birini seçer.
+2. Gemini fikri JSON olarak yanıtlar: ad, slogan, açıklama, önerilen baskı yöntemi, nedeni, varsa teknik uyarı ve vektör çizim (SVG).
+3. Çizim, kalıbın ön ya da arka yüzünde belirir. Müşteri onu fareyle, parmağıyla veya klavyeyle güvenli baskı alanı içinde taşır ve boyutlandırır.
+4. Müşteri tasarımı düzelttirir, PNG ya da SVG olarak indirir, WhatsApp'tan yer, ölçek ve renk bilgisiyle teklif ister.
 
 Aynı kod hem web sitesindeki `tasarla.html` sayfasıdır hem de tek dosyalık Windows uygulaması `JustAI.exe`'dir.
 

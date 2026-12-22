@@ -26,7 +26,7 @@
   if (!list || !stage || !dotsBox || !caption) return;
 
   var LABELS = { front: "Ön", back: "Arka", close: "Kapat", show: "Göster" };
-  var NOTE = "Temel renk seçenekleriyle (doğal beyaz, krem, taş, espresso, antrasit, siyah) üretilebilir.";
+  var NOTE = "Temel renk seçenekleriyle (beyaz, kemik krem, espresso kahve, antrasit, siyah) üretilebilir.";
 
   /* ---- Geometri sabitleri (görseller 1040 × 1560 WebP → 2:3) ---- */
   var VB_W = 200;
