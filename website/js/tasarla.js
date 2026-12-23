@@ -385,6 +385,25 @@
     return new XMLSerializer().serializeToString(kok);
   }
 
+  // Yapay zekâ bazen alanın ortasına küçücük çizer. Çizimin gerçek sınırı ölçülür,
+  // 5:6 oranı korunarak baskı alanını dolduracak kadar yakınlaştırılır.
+  function alanaSigdir(svg) {
+    var kutu = document.createElement("div");
+    kutu.setAttribute("aria-hidden", "true");
+    kutu.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden";
+    var kok = document.importNode(new DOMParser().parseFromString(svg, "image/svg+xml").documentElement, true);
+    kutu.appendChild(kok);
+    document.body.appendChild(kutu);
+    var b = null;
+    try { b = kok.getBBox(); } catch (e) { /* ölçülemezse çizim olduğu gibi kalır */ }
+    kutu.remove();
+    if (!b || !b.width || !b.height) return svg;
+    var en = Math.max(b.width, b.height * 5 / 6) * 1.12; // kenarda pay: çizgi kalınlıkları kesilmesin
+    var boy = en * 1.2;
+    kok.setAttribute("viewBox", [b.x + b.width / 2 - en / 2, b.y + b.height / 2 - boy / 2, en, boy].map(function (n) { return Math.round(n * 10) / 10; }).join(" "));
+    return new XMLSerializer().serializeToString(kok);
+  }
+
   function veriAdresi(svg) { return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); }
 
   /* -----------------------------------------------------------------------
@@ -532,6 +551,7 @@
       if (neden) c = yedekCiz(istek, onceki);
       var svg = temizle(c.svg);
       if (!svg) throw new Sorun("Tasarım yarım kaldı. Yeniden dene.");
+      if (!c.ornek) svg = alanaSigdir(svg);
       if (duzeltme && svg === onceki.svg) throw new Sorun(c.ornek ? "Yazı bu yönde daha fazla değişemiyor." : "Tasarım değişmedi. Ne istediğini biraz daha açık yaz.");
       gecmis.push({ ad: c.ad || "Tasarım", slogan: c.slogan || "", aciklama: c.aciklama || "", yontem: c.yontem || "", yontemNedeni: c.yontem_nedeni || "", uyari: c.uyari || "", svg: svg, fikir: c.kayitli ? YEDEK_FIKIR : istek.fikir, urun: istek.urun, kumas: istek.kumas, baski: istek.baski, yuz: istek.yuz, tur: istek.tur, yaziOlcegi: istek.yaziOlcegi, ornek: !!c.ornek, neden: neden, kayitli: c.kayitli || "", duzeltildi: !!duzeltme, yazi: c.yazi || "", eksik: c.eksik || [] });
       if (duzeltme) { duzeltForm.reset(); sahneyeGit(); }

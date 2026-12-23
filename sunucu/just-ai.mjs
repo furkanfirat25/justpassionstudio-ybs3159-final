@@ -20,9 +20,10 @@ const PORT = EXE ? 0 : Number(process.env.PORT) || 5518; // .exe boş bir port s
 const HOST = EXE ? "127.0.0.1" : process.env.HOST || "127.0.0.1";
 const YEREL = HOST === "127.0.0.1" || HOST === "localhost";
 const GEMINI = process.env.GEMINI_ADRES || "https://generativelanguage.googleapis.com/v1beta";
-// Hepsi ücretsiz katmandaki metin modelleridir; biri kapanırsa sıradaki denenir.
-// Google, 1 Aralık 2026'dan beri gemini-2.5-flash isteklerini ücretsiz gemini-3.5-flash-lite'a yönlendiriyor.
-const MODELLER = [...new Set([process.env.GEMINI_MODEL || "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.6-flash"])];
+// Ücretsiz katmandaki metin modelleri; biri kapalı, yoğun, yavaş ya da kotası doluysa sıradaki denenir.
+// gemini-2.5-flash Aralık 2026'da yeni hesaplara kapandı (404 döner).
+const MODELLER = [...new Set([process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"])];
+const MODEL_SURESI = 40000; // bir modelin yanıtı için en uzun bekleme (ms)
 
 /* --- API anahtarı --------------------------------------------------------- */
 // Sıra: GEMINI_API_KEY ortam değişkeni ya da .env → kullanıcının ilk açılışta
@@ -86,10 +87,13 @@ Müşterinin fikrini verilen kumaş renginde ve seçili baskı türünde uygulan
 
 # STYLE (Üslup)
 - Çizim kuralları: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1200">. Çizim kenarlardan en az 40 birim içeride ve yatayda ortalanmış olsun. Zemin şeffaftır; ürün resmi/mockup çizme.
+- Çizimden önce konuyu zihninde kur: ana figürün tanınır silüeti, ayırt edici ayrıntıları (kedide kulak, kuyruk, bıyık, kapalı göz; fincanda ağız, kulp, tabak, buhar) ve figürlerin birbirine göre yeri. İlk bakışta ne olduğu anlaşılmalı.
+- Çizim alanı doldursun: genişliğin veya yüksekliğin en az dörtte üçünü kaplasın. Parçalar birbirinden kopuk ya da rastgele durmasın.
+- Zengin ama düzenli çalış: gövde, gölge, ışık ve kontur ayrı katmanlar olsun. DTG ve DTF'de en az 25, nakışta en az 12 öğe kullan; ana biçimleri yumuşak eğrili (C, S, Q) path ile çiz, yalnızca daire ve üçgenle geçiştirme.
 - Yalnızca vektör öğeler: path, circle, ellipse, rect, line, polygon, polyline, g, defs, clipPath, mask, use, text, tspan, textPath. image, foreignObject, script, style, filter ve dış bağlantı yasaktır.
 - En fazla 5 düz renk; verilen kumaş rengine yakın ton kullanma. En ince çizgi 5 birim olsun.
 - Özel Nakış seçildiyse daha sade, kalın hatlı ve az renkli arma/çizgi formu üret; DTG'de çok katmanlı illüstrasyon, DTF'de keskin kontrastlı grafik üret.
-- Yazı yalnızca müşteri istediyse Türkçe karakterleriyle harfi harfine girer.
+- Yazı yalnızca müşteri tırnak içinde verdiyse ya da açıkça istediyse, Türkçe karakterleriyle harfi harfine girer. İstemediyse SVG'de hiç text öğesi olmasın; tasarım adını ve sloganı çizime yazma.
 - Metin dili: sıcak, net, mimari ve zanaat odaklı Türkçe. Abartılı satış dili, ünlem işareti ve kumaş gramajı ("GSM" vb.) yok.
 
 # TONE (Ton)
@@ -148,32 +152,64 @@ function istegiHazirla(g) {
   return metin;
 }
 
+// Modelin yanıtını okur; JSON ya da SVG yarım kaldıysa null döner.
+async function cizimiOku(gelen) {
+  try {
+    const veri = await gelen.json();
+    // Düşünme parçaları (thought) atlanır, yalnızca yanıt metni birleştirilir.
+    const parcalar = veri.candidates?.[0]?.content?.parts ?? [];
+    const sonuc = JSON.parse(parcalar.filter((p) => !p.thought).map((p) => p.text ?? "").join(""));
+    if (sonuc?.durum === "red") return sonuc;
+    const svg = String(sonuc?.svg || "").match(/<svg[\s\S]*<\/svg>/i)?.[0] ?? "";
+    return svg && svg.length <= EN_COK_SVG ? { ...sonuc, svg } : null;
+  } catch { return null; }
+}
+
 async function ciz(govde) {
   const metin = istegiHazirla(govde);
   if (!anahtar()) return { durum: "ornek" }; // tarayıcı örnek moda geçer
-  let yanit, hataMetni = "";
-  for (const model of MODELLER) {
+  let yanit = null, hataMetni = "", sureDoldu = false;
+  // Yoğunluk ve yarım kalan çizim çoğu zaman geçicidir: ilk model üç kez, yedekler birer kez denenir.
+  let sonuc = null, sonSorun = 0;
+  for (const [sira, model] of [MODELLER[0], MODELLER[0], ...MODELLER].entries()) {
+    if (sira === 1 || sira === 2) {
+      if (sonSorun !== 503 && sonSorun !== "bozuk") continue;
+      if (sonSorun === 503) await new Promise((r) => setTimeout(r, sira * 2000));
+    }
+    sonSorun = 0;
+    let gelen;
     try {
-      yanit = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent`, {
+      gelen = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": anahtar() },
-        signal: AbortSignal.timeout(90000),
+        signal: AbortSignal.timeout(MODEL_SURESI),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: SISTEM }] },
           contents: [{ role: "user", parts: [{ text: metin }] }],
-          generationConfig: { responseMimeType: "application/json", responseJsonSchema: SEMA }
+          generationConfig: { responseMimeType: "application/json", responseJsonSchema: SEMA, thinkingConfig: { thinkingLevel: "high" } }
         })
       });
     } catch (e) {
-      console.error("Gemini'ye ulaşılamadı:", e.message);
-      if (e.name === "TimeoutError") throw new Hata(504, "servis", "Çizim çok uzun sürdü. Fikrini biraz kısaltıp yeniden dene.");
+      console.error("Gemini'ye ulaşılamadı:", model, e.message);
+      if (e.name === "TimeoutError") { sureDoldu = true; continue; }
       throw new Hata(504, "internet", "İnternet bağlantısı kurulamadı.");
     }
-    if (yanit.ok) break;
-    hataMetni = await yanit.text();
-    console.error("Gemini hatası", model, yanit.status, hataMetni.slice(0, 400)); // ayrıntı yalnızca burada
-    if (yanit.status !== 404) break; // 404: model kaldırılmış, sıradakini dene
+    if (gelen.ok) {
+      yanit = gelen;
+      sonuc = await cizimiOku(gelen);
+      if (sonuc) break;
+      console.error("Yarım kalan çizim:", model);
+      sonSorun = "bozuk";
+      continue;
+    }
+    sonSorun = gelen.status;
+    const metniHata = await gelen.text();
+    console.error("Gemini hatası", model, gelen.status, metniHata.slice(0, 400)); // ayrıntı yalnızca burada
+    // Kullanıcıya, kapalı modelin 404'ü yerine asıl engel (yoğunluk, kota) bildirilir.
+    if (!yanit || yanit.status === 404 || (!yanit.ok && gelen.status === 503)) { yanit = gelen; hataMetni = metniHata; }
+    if ([400, 401, 403].includes(gelen.status)) { yanit = gelen; hataMetni = metniHata; break; } // başka model de çözmez
   }
+  if (!yanit) throw new Hata(504, "servis", sureDoldu ? "Çizim çok uzun sürdü. Fikrini biraz kısaltıp yeniden dene." : "Çizim servisi hata verdi. Biraz sonra yeniden dene.");
   if (!yanit.ok) {
     const gunluk = /PerDay/i.test(hataMetni);
     if ((yanit.status === 429 && !gunluk) || yanit.status === 503) {
@@ -185,24 +221,14 @@ async function ciz(govde) {
     if ([401, 403].includes(yanit.status) || /API_KEY_INVALID/.test(hataMetni)) throw new Hata(502, "anahtar", "Google, API anahtarını kabul etmedi. Anahtarını yenile.");
     throw new Hata(502, "servis", "Çizim servisi hata verdi. Biraz sonra yeniden dene.");
   }
-  let sonuc;
-  try {
-    const veri = await yanit.json();
-    // Düşünme parçaları (thought) atlanır, yalnızca yanıt metni birleştirilir.
-    const parcalar = veri.candidates?.[0]?.content?.parts ?? [];
-    sonuc = JSON.parse(parcalar.filter((p) => !p.thought).map((p) => p.text ?? "").join(""));
-  } catch {
-    throw new Hata(502, "bozuk", "Tasarım yarım kaldı. Yeniden dene ya da fikrini kısalt.");
-  }
+  if (!sonuc) throw new Hata(502, "bozuk", "Tasarım yarım kaldı. Yeniden dene ya da fikrini kısalt.");
   // JSON'un biçimi garantidir, içeriği değil: her alan ayrıca denetlenir.
   const yazi = (alan, boy) => (typeof sonuc?.[alan] === "string" ? sonuc[alan].trim().slice(0, boy) : "");
   const aciklama = yazi("aciklama", 400);
   if (sonuc?.durum === "red") return { durum: "red", aciklama };
-  const svg = String(sonuc?.svg || "").match(/<svg[\s\S]*<\/svg>/i)?.[0] ?? "";
-  if (!svg || svg.length > EN_COK_SVG) throw new Hata(502, "bozuk", "Tasarım yarım kaldı. Yeniden dene ya da fikrini kısalt.");
   return {
     durum: "tamam", ad: yazi("ad", 80), slogan: yazi("slogan", 120), aciklama,
-    yontem: YONTEMLER.includes(sonuc.yontem) ? sonuc.yontem : "", yontem_nedeni: yazi("yontem_nedeni", 300), uyari: yazi("uyari", 240), svg
+    yontem: YONTEMLER.includes(sonuc.yontem) ? sonuc.yontem : "", yontem_nedeni: yazi("yontem_nedeni", 300), uyari: yazi("uyari", 240), svg: sonuc.svg
   };
 }
 
