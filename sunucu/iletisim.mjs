@@ -21,6 +21,13 @@ vt.exec(fs.readFileSync(path.join(KLASOR, "schema.sql"), "utf8"));
 const ekle = vt.prepare("INSERT INTO mesajlar (ad, eposta, konu, mesaj, eposta_durumu, kvkk_zamani, olusturma) VALUES (?, ?, ?, ?, ?, ?, ?)");
 const epostaDurumu = vt.prepare("UPDATE mesajlar SET eposta_durumu = ? WHERE id = ?");
 
+// KVKK metnindeki söz (iletisim.html): mesaj en fazla 1 yıl saklanır. Açılışta ve günde bir denetlenir.
+const SAKLAMA_GUNU = 365;
+const eskiyiSil = vt.prepare("DELETE FROM mesajlar WHERE olusturma < ?");
+const suresiDolaniSil = () => eskiyiSil.run(new Date(Date.now() - SAKLAMA_GUNU * 86400000).toISOString());
+suresiDolaniSil();
+setInterval(suresiDolaniSil, 86400000).unref();
+
 const gelenler = new Map(); // ip → son bir saatteki mesaj zamanları
 
 // Tarayıcıdaki denetimin aynısı (website/js/iletisim.js); tarayıcı atlansa da burada durur.

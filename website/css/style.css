@@ -5895,6 +5895,12 @@ html:not(.js) .ai-kontrol {
   min-block-size: var(--touch-min);
 }
 
+.iletisim-kanal .iletisim-kanal__harita {
+  display: flex;
+  inline-size: fit-content;
+  font-size: var(--text-body);
+}
+
 .iletisim-kanal dd {
   margin: 0;
   font-size: var(--text-lead);

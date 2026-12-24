@@ -550,6 +550,7 @@ const sunucu = http.createServer(async (q, y) => {
 sunucu.listen(PORT, HOST, () => {
   const adres = `http://localhost:${sunucu.address().port}/tasarla.html`;
   if (EXE) { pencereAc(adres.replace("localhost", "127.0.0.1")); return; }
+  import("./iletisim.mjs").catch((e) => console.error(`Veritabanı açılamadı: ${e.message}`)); // süresi dolan mesajları da siler
   console.log(`JustPassionStudio: ${adres}`);
   console.log(anahtar() ? `Just AI açık (${MODELLER[0]}${gorselAcik() ? " + FLUX.2 klein" : ", görsel üretimi bağlı değil: SVG çizer"})` : "API anahtarı yok: sayfa anahtarı sorar, girilmezse örnek mod çalışır.");
 });
