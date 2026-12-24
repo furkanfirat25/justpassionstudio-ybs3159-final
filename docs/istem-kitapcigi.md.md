@@ -1644,3 +1644,42 @@ KABUL KRİTERLERİ
 - `node tools/site-kontrol.mjs` 320, 390, 768 ve 1440 pikselde hatasız geçer.
 
 Sonuç notu: Kürek karesinin üstünde "KÜREK" yazan ilk hâli ile perde desenli tiyatro karesi premium durmadığı için atıldı; yerlerine yukarıdan görünen yarış kayığı ve tek çizgiyle çizilmiş iki yüz üretildi. Dikdörtgen liman baskısı da balıkçıl çizimiyle değişti. İlk denemede kapak başlığı krem tişörtün üstüne biniyordu; kapak kırpılmadan gösterildi, yazı kişilerin solundaki boş zemine sığdırıldı. Mobil kapak iki kişiyi de içine alacak biçimde ayrı kırpıldı ve başlık fotoğrafın altına indi. Kürek çiziminde altı kişiye dört çift kürek düşüyordu; dört kürekçi ve sekiz kürekle yeniden üretildi. Teklif formu henüz hazır olmadığı için galerinin teklif düğmeleri WhatsApp'a gider. Geri bildirimle üç kare daha değişti: bilekteki kırlangıç göğsün ortasına, koldaki zeytin dalı sırta alındı; çizgi ve noktalı "Ufuk" tişörtünün yerine tek bir gelincik çizimi geldi. İşaretlenen son dört yerde kapak, birbirine bakan iki turnayla bir çift konseptine dönüştü; satranç atının yerini astronomi için dolunay, kayığın yerini dağcılık için zirve rotası aldı; kapaktaki temsilî notu kaldırıldı. Büyük görsel penceresi yeniden tasarlandı: tıklanan kare yerinden büyüyerek tam ekran sahneye dönüşür (View Transitions), fotoğrafın kenarları kendi bulanık zemininde erir, adın altına kiremit bir dikiş atılır; kısa hikâye, kalıp, teknik ve kumaş rengi eklendi, "Temsilî görsel" yazısı kaldırıldı, düğmeler korundu.
+
+---
+
+## İSTEM 12 — Just AI: Çizgiden Gerçek Görsele
+
+Parça: Yapay zekâ uygulaması (`tasarla.html` + `sunucu/just-ai.mjs`)
+Araç: Claude Code
+Tarih: 24.12.2026
+
+C - CONTEXT / BAĞLAM
+Just AI, müşterinin fikrini ücretsiz Gemini metin modeline SVG kodu olarak çizdiriyor. Çizimler basit kalıyor ve premium markaya yakışmıyor. Gemini'nin görsel modelleri ücretsiz API katmanında yok. Uygulamanın ücretsiz kalması kesin şarttır.
+
+O - OBJECTIVE / AMAÇ
+1. Müşteri ne yazarsa ona özel, baskı kalitesinde gerçek görsel üretilir: Gemini fikri çizim tarifine çevirir, Cloudflare Workers AI üzerindeki FLUX.2 klein 4B görseli üretir.
+2. Düz zemin tarayıcıda otomatik silinir; tasarım seçilen ürünün üstüne şeffaf oturur.
+3. Türkçe yazı görsel modeline çizdirilmez, sitenin yazı tipleriyle ayrı katman olarak eklenir.
+4. Düzeltme isteği önceki görselin üstünde çalışır. Yalnızca yazı değişiyorsa görsel hakkı harcanmaz.
+5. Cloudflare bağlı değilse, hak dolduysa ya da servis yanıt vermezse nedeni yazılır ve SVG yolu devreye girer.
+
+S - STYLE / ÜSLUP
+Gravür, Japon ahşap baskı, linol, retro serigrafi gibi fikre yakışan tek bir illüstrasyon dili; 3-5 renk; dikdörtgen kutu değil açık siluet. Sayfanın mevcut düzeni korunur.
+
+T - TONE / TON
+Sakin, güven veren, zanaat odaklı Türkçe. Satış klişesi ve ünlem yok.
+
+A - AUDIENCE / HEDEF KİTLE
+Tasarım bilmeyen müşteriler, topluluklar, küçük markalar ve dersteki jüri.
+
+R - RESPONSE / ÇIKTI
+`sunucu/just-ai.mjs`, yeni `website/js/just-ai-gorsel.js`, `tasarla.js`, `tasarla.html`, `style.css`, `.env.example`; güncel `docs/just-ai-istemler.md`, README ve rapor; yeniden paketlenmiş `JustAI.exe`.
+
+KABUL KRİTERLERİ
+- Ücretli model, servis veya npm paketi yok; anahtarlar kodda ve depoda yok.
+- Zemin izi ve beyaz hâle görünmez; Türkçe harfler eksiksizdir.
+- PNG 3000 × 3600 piksel ve şeffaf iner; gerçek görselde SVG düğmesi görünmez.
+- Hak dolması ve yanlış jeton durumunda müşteri boş ekran görmez.
+- `node tools/site-kontrol.mjs tasarla.html` hatasız geçer.
+
+Sonuç notu: Kabul maddeleri yerelde sağlandı. Uygulama gerçek Cloudflare hesabıyla uçtan uca denendi: dört yeni tasarım ve bir düzeltme, istek başına yaklaşık 6-18 saniyede geldi. İlk denemede model baskı yerine hoodie çizdiği için giysi sözcükleri tariften ayıklanıyor. "Martı ekle" düzeltmesinde yazının ilk hâline dönmesi üzerine, müşteri yazıdan söz etmedikçe yazıyı koruyan kural eklendi.

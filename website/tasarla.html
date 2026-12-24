@@ -23,6 +23,7 @@
   <script src="js/main.js" defer></script>
   <script src="js/waves-bg.js" defer></script>
   <script src="js/just-ai-ornek.js" defer></script>
+  <script src="js/just-ai-gorsel.js" defer></script>
   <script src="js/tasarla.js" defer></script>
 </head>
 <!-- data-waves-bg: tam sayfa dalgalı arka planı açar (js/waves-bg.js, style.css §4b). -->
@@ -97,8 +98,9 @@
 
     <!-- STÜDYO · Davranış js/tasarla.js'te, sunucu yokken çizen örnek mod js/just-ai-ornek.js'tedir. -->
     <!-- data-anahtar: sayfa kendi bilgisayarında açıldıysa sunucu "iste" ya da "var" yapar; anahtar düğmeleri görünür. -->
+    <!-- data-gorsel: Cloudflare bağlıysa sunucu "acik" yapar; tasarım SVG yerine gerçek görsel olarak gelir. -->
     <!-- data-just-ai: API anahtarı varsa sunucu bu değeri "canli" yapar; notlar ve düzeltme kutusu buna göre görünür. -->
-    <section class="ai-studyo" aria-label="Tasarım stüdyosu" data-just-ai="ornek" data-anahtar="yok">
+    <section class="ai-studyo" aria-label="Tasarım stüdyosu" data-just-ai="ornek" data-gorsel="yok" data-anahtar="yok">
       <div class="container ai-studyo__grid">
         <form class="waves-surface ai-form" data-tasarla novalidate>
           <!-- 01 · Fikir ve çizim düğmesi -->
@@ -120,7 +122,7 @@
             <p class="ai-hata" id="fikir-hata" role="alert" data-hata hidden></p>
             <button class="btn ai-btn ai-btn--buyuk ai-form__ciz" type="submit" data-ciz><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span data-ciz-yazi>Tasarımı Çiz</span></button>
             <p class="ai-form__not">Çizim ayarı: <strong data-secim>Epson DTG Baskı, Regular Tişört, Kemik Krem, Ön Yüz</strong></p>
-            <p class="ai-form__not ai-yalniz-canli">Yazdığın fikir, çizim için Google Gemini'ye gönderilir ve Google tarafından hizmetlerini geliştirmek için kullanılabilir. Ad, telefon gibi kişisel bilgi yazma. <button class="ai-baglanti ai-anahtar-ac" type="button" data-anahtar-ac>API anahtarını değiştir</button></p>
+            <p class="ai-form__not ai-yalniz-canli">Yazdığın fikir, çizim için Google Gemini'ye gönderilir ve Google tarafından hizmetlerini geliştirmek için kullanılabilir. <span class="ai-yalniz-gorsel">Fikrinin çizim tarifi, görseli üreten Cloudflare'a da gider. </span>Ad, telefon gibi kişisel bilgi yazma. <button class="ai-baglanti ai-anahtar-ac" type="button" data-anahtar-ac>Bağlantı ayarları</button></p>
             <div class="ai-ornek-uyari ai-yalniz-ornek">
               <p class="ai-form__not"><strong>Örnek mod açık:</strong> yapay zekâ bağlı değil, tasarımlar hazır motiflerle çizilir. Tanıdığı konular: gün batımı, gece göğü, dağ, orman, deniz, kedi, kahve, çiçek, yelkenli, plak ve martı.</p>
               <button class="btn ai-btn ai-anahtar-ac" type="button" data-anahtar-ac>Gemini API Anahtarı Gir</button>
@@ -233,7 +235,7 @@
 
             <form class="ai-duzelt" data-duzelt novalidate>
               <h3 class="ai-sonuc__alt-baslik" id="duzelt-baslik">Neyi değiştirelim?</h3>
-              <div class="ai-cipler" role="group" aria-labelledby="duzelt-baslik">
+              <div class="ai-cipler" role="group" aria-labelledby="duzelt-baslik" data-hizli-yazi>
                 <button class="ai-cip" type="button" data-hizli>Yazıyı büyüt</button>
                 <button class="ai-cip" type="button" data-hizli>Yazıyı küçült</button>
               </div>
@@ -259,20 +261,27 @@
       <dialog class="ai-anahtar" data-anahtar-pencere aria-labelledby="anahtar-baslik">
         <form novalidate>
           <h2 id="anahtar-baslik">Yapay zekâyı bağla</h2>
-          <p>Çizimleri Google Gemini yapar. Bunun için ücretsiz bir API anahtarına ihtiyacın var.</p>
-          <ol>
-            <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>'da oturum aç, ödeme bilgisi ekleme.</li>
-            <li>“Create API key” ile anahtar oluştur ve kopyala.</li>
-            <li>Aşağıya yapıştır.</li>
-          </ol>
-          <label class="ai-sonuc__alt-baslik" for="anahtar">Gemini API anahtarı</label>
-          <input class="ai-metin" id="anahtar" name="anahtar" type="password" autocomplete="off" spellcheck="false" aria-describedby="anahtar-not anahtar-hata">
+          <p>İki ücretsiz hesap yeterli: Gemini fikrini yorumlar, Cloudflare gerçek görseli üretir. Yalnızca Gemini bağlıysa tasarımlar çizgiyle hazırlanır. Bağlı olanın alanını boş bırakabilirsin.</p>
+          <fieldset class="ai-anahtar__bolum">
+            <legend class="ai-sonuc__alt-baslik">1. Google Gemini <span class="ai-anahtar__durum" data-gemini-durum>Bağlı değil</span></legend>
+            <p class="ai-form__not"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>'da oturum aç, “Create API key” ile anahtar oluştur. Ödeme bilgisi ekleme.</p>
+            <label for="anahtar">Gemini API anahtarı</label>
+            <input class="ai-metin" id="anahtar" name="anahtar" type="password" autocomplete="off" spellcheck="false" aria-describedby="anahtar-not anahtar-hata">
+          </fieldset>
+          <fieldset class="ai-anahtar__bolum">
+            <legend class="ai-sonuc__alt-baslik">2. Cloudflare <span class="ai-anahtar__durum" data-cloudflare-durum>Bağlı değil</span></legend>
+            <p class="ai-form__not"><a href="https://dash.cloudflare.com/?to=/:account/ai/workers-ai" target="_blank" rel="noopener">Cloudflare Workers AI</a> sayfasında “REST API” düğmesine bas, “Create a Workers AI API Token” ile jeton oluştur. Hesap kimliği aynı sayfadaki “Account ID” satırıdır. Ücretli plana geçme.</p>
+            <label for="hesap">Hesap kimliği (Account ID)</label>
+            <input class="ai-metin" id="hesap" name="hesap" type="text" autocomplete="off" spellcheck="false" aria-describedby="anahtar-hata">
+            <label for="jeton">API jetonu (API Token)</label>
+            <input class="ai-metin" id="jeton" name="jeton" type="password" autocomplete="off" spellcheck="false" aria-describedby="anahtar-not anahtar-hata">
+          </fieldset>
           <p class="ai-hata" id="anahtar-hata" role="alert" data-anahtar-hata hidden></p>
-          <p class="ai-form__not" id="anahtar-not">Anahtar yalnızca bu bilgisayardaki ayar dosyasında saklanır. Kimseyle paylaşma.</p>
+          <p class="ai-form__not" id="anahtar-not">Bilgiler yalnızca bu bilgisayardaki ayar dosyasında saklanır. Kimseyle paylaşma.</p>
           <div class="ai-eylemler">
             <button class="btn" type="submit" data-anahtar-kaydet>Kaydet ve bağlan</button>
             <button class="btn btn--outline" type="button" data-anahtar-kapat>Şimdilik geç</button>
-            <button class="btn btn--outline" type="button" data-anahtar-sil hidden>Anahtarı sil</button>
+            <button class="btn btn--outline" type="button" data-anahtar-sil hidden>Kayıtlıları sil</button>
           </div>
         </form>
       </dialog>

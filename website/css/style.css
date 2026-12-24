@@ -4936,7 +4936,8 @@ html:not(.js) .ai-kontrol {
 
 /* Örnek mod ile yapay zekâ modunun ayrı metinleri. */
 [data-just-ai="canli"] .ai-yalniz-ornek,
-[data-just-ai="ornek"] .ai-yalniz-canli {
+[data-just-ai="ornek"] .ai-yalniz-canli,
+[data-gorsel="yok"] .ai-yalniz-gorsel {
   display: none;
 }
 
@@ -5092,14 +5093,30 @@ html:not(.js) .ai-kontrol {
   font-size: var(--text-h3);
 }
 
-.ai-anahtar ol {
+.ai-anahtar__bolum {
   display: grid;
-  gap: var(--space-half);
-  padding-inline-start: var(--space-3);
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding: var(--space-2);
+  border: var(--border-width) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+  border-radius: var(--radius-md);
 }
 
-.ai-anahtar .ai-sonuc__alt-baslik {
-  margin-block-end: calc(var(--space-1) * -1);
+.ai-anahtar__bolum legend {
+  margin: 0;
+  padding-inline: var(--space-1);
+}
+
+.ai-anahtar__bolum label {
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+
+.ai-anahtar__durum {
+  margin-inline-start: var(--space-1);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  color: var(--text-accent);
 }
 
 /* Bilgi bölümü */

@@ -5,8 +5,9 @@
      1. Ürün, renk ve baskı verisi; önizleme ve kumaş tonu
      1b. Prova masası: yüz sekmeleri, sürükleme, boyutlandırma, klavye
      2. Güvenlik: gelen SVG yalnızca izinli öğelerle kabul edilir
-     3. Çizdirme: önce sunucu (sunucu/just-ai.mjs → Gemini), sunucu ya da anahtar
-        yoksa tarayıcıdaki örnek mod (just-ai-ornek.js)
+     3. Çizdirme: önce sunucu (sunucu/just-ai.mjs). Cloudflare bağlıysa gerçek görsel
+        gelir ve just-ai-gorsel.js zeminini siler; bağlı değilse Gemini SVG çizer.
+        Sunucu ya da anahtar yoksa tarayıcıdaki örnek mod (just-ai-ornek.js) çalışır.
      4. Sürümler, düzeltme, indirme ve teklif bağlantısı
    ========================================================================= */
 (function () {
@@ -97,6 +98,7 @@
   // Anahtar varsa sunucu sayfayı data-just-ai="canli" ile gönderir.
   var studyo = document.querySelector("[data-just-ai]");
   var canli = studyo.getAttribute("data-just-ai") === "canli";
+  function gorselAcik() { return canli && studyo.getAttribute("data-gorsel") === "acik"; }
   var gecmis = [];
   var secili = -1;
   var mesgul = false;
@@ -405,6 +407,25 @@
   }
 
   function veriAdresi(svg) { return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); }
+  function gorselAdresi(s) { return s.gorsel || veriAdresi(s.svg); }
+
+  function tuvaldenBlob(c) { return new Promise(function (r) { c.toBlob(r, "image/png"); }); }
+
+  // Sunucudan gelen gerçek görseli baskıya hazırlar: zemin silinir, yazı eklenir.
+  // Yalnızca yazı değiştiyse (resim boşsa) önceki çizim kullanılır.
+  async function gorseliHazirla(c, onceki, kumas) {
+    var s = { yazi: c.yazi || "", yaziTipi: c.yazi_tipi, yaziOlcegi: c.yaziOlcegi || 1, istem: c.istem };
+    if (c.resim) {
+      var kesim = await window.JustAiGorsel.kes(c.resim, c.zemin);
+      if (!kesim) throw new Sorun("Görsel boş geldi. Yeniden dene.");
+      s.sanat = kesim.sanat;
+      s.cerceveli = !kesim.kesildi;
+    } else { s.sanat = onceki.sanat; s.cerceveli = onceki.cerceveli; }
+    var k = KUMASLAR[kumas];
+    s.yaziRengi = window.JustAiGorsel.okunurRenk(c.yazi_rengi, k.hex, k.koyu);
+    s.gorsel = URL.createObjectURL(await tuvaldenBlob(await window.JustAiGorsel.bilestir(s.sanat, s, 1000)));
+    return s;
+  }
 
   /* -----------------------------------------------------------------------
      3. ÇİZDİRME
@@ -468,10 +489,21 @@
     }
   }
 
+  function yaziBoyuIstegi(duzeltme) {
+    var d = duzeltme.toLocaleLowerCase("tr");
+    return /yazı.*büyüt(?!me)/.test(d) ? 1.2 : /yazı.*küçült(?!me)/.test(d) ? 0.8 : 0;
+  }
+
+  // Gerçek görselde yazı ayrı katmandır: boyu sunucuya gitmeden, hak harcamadan değişir.
+  function yaziyiBoyutla(boy, onceki) {
+    var yeni = Math.min(1.5, Math.max(0.5, onceki.yaziOlcegi * boy));
+    if (yeni === onceki.yaziOlcegi) throw new Sorun("Yazı bu yönde daha fazla değişemiyor.");
+    return { ad: onceki.ad, slogan: onceki.slogan, aciklama: onceki.aciklama, yontem: onceki.yontem, yontem_nedeni: onceki.yontemNedeni, uyari: onceki.uyari, istem: onceki.istem, resim: "", yazi: onceki.yazi, yazi_tipi: onceki.yaziTipi, yazi_rengi: onceki.yaziRengi, yaziOlcegi: yeni };
+  }
+
   // Örnek modun anladığı tek düzeltme yazı boyudur.
   function ornekDuzeltme(istek, onceki) {
-    var d = istek.duzeltme.toLocaleLowerCase("tr");
-    var boy = /yazı.*büyüt(?!me)/.test(d) ? 1.2 : /yazı.*küçült(?!me)/.test(d) ? 0.8 : 0;
+    var boy = yaziBoyuIstegi(istek.duzeltme);
     if (!boy) throw new Sorun("Örnek mod yalnızca yazıyı büyütebilir ve küçültebilir.");
     if (!onceki.yazi) throw new Sorun("Bu tasarımda yazı yok.");
     istek.yaziOlcegi = Math.min(1.5, Math.max(0.5, onceki.yaziOlcegi * boy));
@@ -540,20 +572,38 @@
     }
 
     mesgulYap(true);
-    durum.textContent = "Tasarımın çiziliyor. Bu bir dakikayı bulabilir.";
+    durum.textContent = gorselAcik() ? "Fikrin görsele dönüşüyor. Genelde 10-20 saniye sürer." : "Tasarımın çiziliyor. Bu bir dakikayı bulabilir.";
     if (!duzeltme) sahneyeGit();
 
     try {
-      var c = await sunucudanIste({ fikir: istek.fikir, urun: istek.urun, kumas: istek.kumas, baski: istek.baski, yuz: istek.yuz, duzeltme: istek.duzeltme, onceki: duzeltme ? onceki.svg : "" });
+      var boy = duzeltme && onceki.sanat && onceki.yazi ? yaziBoyuIstegi(duzeltme) : 0, c;
+      if (boy) c = yaziyiBoyutla(boy, onceki);
+      else {
+        var govde = { fikir: istek.fikir, urun: istek.urun, kumas: istek.kumas, baski: istek.baski, yuz: istek.yuz, duzeltme: istek.duzeltme, onceki: duzeltme && onceki.svg || "" };
+        if (duzeltme && onceki.sanat) govde.onceki_gorsel = {
+          istem: onceki.istem, yazi: onceki.yazi, yazi_tipi: onceki.yaziTipi, yazi_rengi: onceki.yaziRengi,
+          resim: window.JustAiGorsel.kucult(onceki.sanat, KUMASLAR[istek.kumas].koyu ? "#000000" : "#FFFFFF")
+        };
+        c = await sunucudanIste(govde);
+      }
       var neden = c.neden || "";
       if (neden && duzeltme && !onceki.ornek)
         throw new Sorun((neden === "ornek" ? "Yapay zekâ bağlı değil." : NEDENLER[neden]) + " Düzeltme yapılamadı; tasarımını şimdi de indirebilirsin.");
       if (neden) c = yedekCiz(istek, onceki);
-      var svg = temizle(c.svg);
-      if (!svg) throw new Sorun("Tasarım yarım kaldı. Yeniden dene.");
-      if (!c.ornek) svg = alanaSigdir(svg);
-      if (duzeltme && svg === onceki.svg) throw new Sorun(c.ornek ? "Yazı bu yönde daha fazla değişemiyor." : "Tasarım değişmedi. Ne istediğini biraz daha açık yaz.");
-      gecmis.push({ ad: c.ad || "Tasarım", slogan: c.slogan || "", aciklama: c.aciklama || "", yontem: c.yontem || "", yontemNedeni: c.yontem_nedeni || "", uyari: c.uyari || "", svg: svg, fikir: c.kayitli ? YEDEK_FIKIR : istek.fikir, urun: istek.urun, kumas: istek.kumas, baski: istek.baski, yuz: istek.yuz, tur: istek.tur, yaziOlcegi: istek.yaziOlcegi, ornek: !!c.ornek, neden: neden, kayitli: c.kayitli || "", duzeltildi: !!duzeltme, yazi: c.yazi || "", eksik: c.eksik || [] });
+      var svg = "", g = {};
+      if (c.istem) {
+        if (duzeltme && !c.resim && !boy) {
+          if (c.yazi === onceki.yazi && c.yazi_tipi === onceki.yaziTipi && c.yazi_rengi === onceki.yaziRengi) throw new Sorun("Tasarım değişmedi. Ne istediğini biraz daha açık yaz.");
+          c.yaziOlcegi = onceki.yaziOlcegi;
+        }
+        g = await gorseliHazirla(c, onceki, istek.kumas);
+      } else {
+        svg = temizle(c.svg);
+        if (!svg) throw new Sorun("Tasarım yarım kaldı. Yeniden dene.");
+        if (!c.ornek) svg = alanaSigdir(svg);
+      }
+      if (duzeltme && svg && svg === onceki.svg) throw new Sorun(c.ornek ? "Yazı bu yönde daha fazla değişemiyor." : "Tasarım değişmedi. Ne istediğini biraz daha açık yaz.");
+      gecmis.push(Object.assign({ ad: c.ad || "Tasarım", slogan: c.slogan || "", aciklama: c.aciklama || "", yontem: c.yontem || "", yontemNedeni: c.yontem_nedeni || "", uyari: c.uyari || "", svg: svg, fikir: c.kayitli ? YEDEK_FIKIR : istek.fikir, urun: istek.urun, kumas: istek.kumas, baski: istek.baski, yuz: istek.yuz, tur: istek.tur, yaziOlcegi: istek.yaziOlcegi, ornek: !!c.ornek, neden: neden, kayitli: c.kayitli || "", duzeltildi: !!duzeltme, yazi: c.yazi || "", eksik: c.eksik || [], gorselNeden: c.gorsel_neden || "" }, g));
       if (duzeltme) { duzeltForm.reset(); sahneyeGit(); }
       goster(gecmis.length - 1);
       // Kayıtlı örnek, kullanıcının fikri sanılmasın: uyarı fikrin yanında da çıkar.
@@ -575,7 +625,7 @@
   function goster(sira) {
     secili = sira;
     var s = gecmis[sira];
-    var adres = veriAdresi(s.svg);
+    var adres = gorselAdresi(s);
     tasarimImg.src = adres;
     tasarimImg.alt = s.ad + " tasarımı. " + s.aciklama;
     yalnizImg.src = adres;
@@ -596,8 +646,10 @@
     bul("uyari").textContent = s.uyari;
     bul("uyari-kutusu").hidden = !s.uyari;
     duzeltForm.hidden = s.ornek && !s.yazi; // örnek mod yalnızca yazıyı düzeltebilir
-    ornekNotu.hidden = !s.ornek;
-    ornekNotu.textContent = s.ornek ? (s.kayitli && s.neden === "ornek" ? "" : NEDENLER[s.neden] + " ") + (s.kayitli ? s.kayitli + " Ekrandaki senin fikrin değil, kayıtlı bir örnek tasarım." : "Bu tasarım yapay zekâyla değil, hazır motiflerle çizildi.") : "";
+    bul("hizli-yazi").hidden = !!s.sanat && !s.yazi;
+    bul("indir-svg").hidden = !s.svg; // gerçek görselin SVG'si olmaz
+    ornekNotu.hidden = !s.ornek && !s.gorselNeden;
+    ornekNotu.textContent = s.gorselNeden ? s.gorselNeden + " Bu tasarım görsel yerine çizgiyle hazırlandı." : s.ornek ? (s.kayitli && s.neden === "ornek" ? "" : NEDENLER[s.neden] + " ") + (s.kayitli ? s.kayitli + " Ekrandaki senin fikrin değil, kayıtlı bir örnek tasarım." : "Bu tasarım yapay zekâyla değil, hazır motiflerle çizildi.") : "";
     if (s.ornek && s.eksik.length) ornekNotu.textContent += " Çizime giremeyenler: " + s.eksik.join(", ") + ".";
     pngHazirla(s);
     gorunum.hidden = false;
@@ -614,7 +666,7 @@
       b.setAttribute("aria-pressed", String(i === sira));
       b.setAttribute("aria-label", (i + 1) + ". sürüm: " + g.ad);
       var img = document.createElement("img");
-      img.src = veriAdresi(g.svg);
+      img.src = gorselAdresi(g);
       img.alt = "";
       b.appendChild(img);
       b.addEventListener("click", function () {
@@ -656,6 +708,7 @@
   // 3000 × 3600 px, şeffaf zemin: 25 cm genişlikte yaklaşık 300 DPI. Tasarım
   // gösterilince hazırlanır; tıklayınca dosya beklemeden iner.
   function pngHazirla(s) {
+    if (s.sanat) return s.png || (s.png = window.JustAiGorsel.bilestir(s.sanat, s, 3000).then(tuvaldenBlob).catch(function () { return null; }));
     if (s.pngSvg === s.svg) return s.png;
     s.pngSvg = s.svg;
     s.png = new Promise(function (tamam) {
@@ -677,7 +730,7 @@
     var ad = dosyaAdi("png");
     pngHazirla(gecmis[secili]).then(function (b) {
       if (b) indir(b, ad);
-      else hataGoster(duzeltHata, "PNG hazırlanamadı. SVG olarak indirebilirsin.");
+      else hataGoster(duzeltHata, "PNG hazırlanamadı. Sayfayı yenilemeden bir kez daha dene.");
     });
   }
 
@@ -711,12 +764,17 @@
     var ilk = studyo.getAttribute("data-anahtar");
     if (ilk === "yok" || !pencere.showModal) return;
     var aForm = pencere.querySelector("form");
-    var alan = aForm.elements.anahtar;
+    var alan = aForm.elements.anahtar, hesap = aForm.elements.hesap, jeton = aForm.elements.jeton;
     var kutu = bul("anahtar-hata");
     var kaydet = bul("anahtar-kaydet");
     var sil = bul("anahtar-sil");
 
-    function ac() { hataGoster(kutu, ""); alan.value = ""; sil.hidden = !canli; pencere.showModal(); alan.focus(); }
+    function bosalt() { alan.value = hesap.value = jeton.value = ""; }
+    function durumlariYaz() {
+      bul("gemini-durum").textContent = canli ? "Bağlı" : "Bağlı değil";
+      bul("cloudflare-durum").textContent = gorselAcik() ? "Bağlı" : "Bağlı değil";
+    }
+    function ac() { hataGoster(kutu, ""); bosalt(); durumlariYaz(); sil.hidden = !canli; pencere.showModal(); (canli ? hesap : alan).focus(); }
 
     async function gonder(veri) {
       if (kaydet.getAttribute("aria-disabled") === "true") return;
@@ -727,9 +785,10 @@
         var y = await fetch("/api/anahtar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(veri) });
         var c = await y.json();
         if (!y.ok) { hataGoster(kutu, c.mesaj); return; }
-        canli = c.durum === "kaydedildi";
+        canli = c.canli;
         studyo.setAttribute("data-just-ai", canli ? "canli" : "ornek");
-        alan.value = "";
+        studyo.setAttribute("data-gorsel", c.gorsel ? "acik" : "yok");
+        bosalt();
         pencere.close();
       } catch (e) {
         hataGoster(kutu, "Anahtar kaydedilemedi. Uygulamayı kapatıp yeniden aç.");
@@ -741,8 +800,9 @@
 
     aForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (alan.value.trim()) gonder({ anahtar: alan.value.trim() });
-      else { hataGoster(kutu, "Önce anahtarını yapıştır."); alan.focus(); }
+      var veri = { anahtar: alan.value.trim(), hesap: hesap.value.trim(), jeton: jeton.value.trim() };
+      if (veri.anahtar || veri.hesap || veri.jeton) gonder(veri);
+      else { hataGoster(kutu, "Önce anahtarını yapıştır."); (canli ? hesap : alan).focus(); }
     });
     sil.addEventListener("click", function () { gonder({ sil: true }); });
     bul("anahtar-kapat").addEventListener("click", function () { pencere.close(); });

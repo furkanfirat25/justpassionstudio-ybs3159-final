@@ -9,9 +9,9 @@
 ## Ne yapar?
 
 1. Müşteri fikrini yazar; baskı türünü (Epson DTG, DTF, Özel Nakış), kalıbını ve beş temel kumaş renginden birini seçer.
-2. Gemini fikri JSON olarak yanıtlar: ad, slogan, açıklama, önerilen baskı yöntemi, nedeni, varsa teknik uyarı ve vektör çizim (SVG).
+2. Gemini sanat yönetmeni gibi çalışır: fikri çizim tarifine çevirir; ad, slogan, açıklama, önerilen baskı yöntemi ve nedenini JSON olarak verir. Tarifi Cloudflare'daki FLUX.2 klein modeli gerçek görsele dönüştürür. Uygulama zemini siler, yazıyı Türkçe harfleri bozulmasın diye gerçek yazı tipiyle ekler.
 3. Çizim, kalıbın ön ya da arka yüzünde belirir. Müşteri onu fareyle, parmağıyla veya klavyeyle güvenli baskı alanı içinde taşır ve boyutlandırır.
-4. Müşteri tasarımı düzelttirir, PNG ya da SVG olarak indirir, WhatsApp'tan yer, ölçek ve renk bilgisiyle teklif ister.
+4. Müşteri tasarımı düzelttirir, şeffaf PNG olarak (çizgi modunda SVG olarak da) indirir, WhatsApp'tan yer, ölçek ve renk bilgisiyle teklif ister.
 
 Aynı kod hem web sitesindeki `tasarla.html` sayfasıdır hem de tek dosyalık Windows uygulaması `JustAI.exe`'dir.
 
@@ -20,6 +20,7 @@ Aynı kod hem web sitesindeki `tasarla.html` sayfasıdır hem de tek dosyalık W
 **Windows uygulaması:** `JustAI.exe` dosyasını [Releases](https://github.com/furkanfirat25/justpassionstudio-ybs3159-final/releases) bölümünden indir ve çift tıkla. Python, Node ya da başka bir kurulum gerekmez. Pencere, Windows'ta hazır gelen Microsoft Edge ile (yoksa Chrome ile) açılır.
 
 - **İlk açılış:** Uygulama Gemini API anahtarını sorar. Ücretsiz anahtar [Google AI Studio](https://aistudio.google.com/apikey)'dan alınır. "Şimdilik geç" dersen örnek mod çalışır.
+- **Gerçek görsel için:** Aynı pencereye ücretsiz Cloudflare hesabının kimliği (Account ID) ve Workers AI jetonu da girilir. Girilmezse Gemini tasarımı çizgi (SVG) olarak çizer.
 - **"Tanınmayan uygulama" uyarısı:** Dosya imzasız olduğu için Windows uyarabilir. "Ek bilgi" ve "Yine de çalıştır" seçeneklerini yalnızca dosyayı bu deponun sahibinden aldıysan kullan.
 
 **Kaynak koddan (Node 22 veya üstü):**
@@ -44,7 +45,7 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 
 - Kodda, depoda ve `.exe` içinde **anahtar yoktur**. Paketleyici, kodda anahtar görürse durur.
 - Kullanıcının girdiği anahtar kendi bilgisayarında `%APPDATA%\JustAI\ayar.json` dosyasında saklanır, uygulamadan silinebilir. Dosya şifreli değildir.
-- İstersen `GEMINI_API_KEY` ortam değişkenini ya da `.env` dosyasını (`.env.example`) kullanabilirsin. `.env` ve `ayar.json`, `.gitignore` içindedir.
+- İstersen `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID` ve `CLOUDFLARE_API_TOKEN` ortam değişkenlerini ya da `.env` dosyasını (`.env.example`) kullanabilirsin. `.env` ve `ayar.json`, `.gitignore` içindedir.
 - Gerçek üründe anahtar atölyenin sunucusunda durur, müşteriden istenmez.
 
 ## Beklenmeyen durumlar
@@ -55,12 +56,14 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | Aynı fikir ikinci kez | Yeni istek göndermez, kayıtlı tasarımı gösterir |
 | Servis yoğun | Geri sayar, en çok iki kez kendisi yeniden dener |
 | Anahtar ya da internet yok, kota bitti, servis hata verdi | Nedenini yazar ve hazır motiflerle çizer; çizemezse kayıtlı bir örnek gösterir ve bunu söyler |
+| Ücretsiz görsel hakkı bitti ya da Cloudflare yanıt vermedi | Nedenini yazar, tasarımı Gemini'ye çizgi (SVG) olarak çizdirir |
 | Logo, takım arması, film karakteri | Nedenini söyleyip çizmez |
 
 ## Bilinen sınırlar
 
 - Gemini'nin ücretsiz katmanında günlük istek sınırı vardır ve gönderilen metin Google'ın hizmetlerini geliştirmesinde kullanılabilir. Kişisel bilgi yazma.
-- Çizimler vektördür: poster, arma ve çizgi tarzına uygundur, fotoğraf gerçekliği vermez.
+- Cloudflare'ın ücretsiz planı günde 10.000 birim verir; bu ölçüde günde yaklaşık 85 görsel eder.
+- Görsel 960 × 1152 piksel üretilir, 3000 × 3600 PNG'ye büyütülür. Büyük baskıda atölye çizimi ayrıca netleştirir.
 - Örnek mod yapay zekâ değildir; 11 konu tanır.
 - Çizim taslaktır. Renk, ölçü ve yazı üretimden önce atölyede kontrol edilir.
 - İnternet yokken site yazı tipleri yerine Windows'un hazır yazı tipleri görünür.
@@ -70,8 +73,9 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | Yol | İçerik |
 |---|---|
 | `website/tasarla.html`, `website/js/tasarla.js` | Arayüz |
+| `website/js/just-ai-gorsel.js` | Zemin silme, yazı ekleme, yerleştirme |
 | `website/js/just-ai-ornek.js` | İnternetsiz çalışan örnek mod |
-| `sunucu/just-ai.mjs` | Gemini bağlantısı, sistem talimatı, anahtar ve uygulama penceresi |
+| `sunucu/just-ai.mjs` | Gemini ve Cloudflare bağlantısı, sistem talimatları, anahtar ve uygulama penceresi |
 | `tools/exe-paketle.mjs` | `.exe` paketleyici |
 | `docs/just-ai-istemler.md` | CO-STAR istemleri |
 | `docs/just-ai-rapor.md` | Kısa rapor |
