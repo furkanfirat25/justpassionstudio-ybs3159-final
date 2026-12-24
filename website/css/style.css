@@ -832,7 +832,7 @@ strong {
 }
 
 /* 5c. ŞEFFAF HEADER (İstem 04-R) ------------------------------------------ */
-/* index.html, hakkimizda.html ve urunler.html'deki .site-header--overlay. En üstte hero'nun üzerinde
+/* index, hakkimizda, urunler ve galeri sayfalarındaki .site-header--overlay. En üstte hero'nun üzerinde
    şeffaf ve krem yazılıdır; 24px kaydırınca script.js .is-scrolled ekler ve
    Warm Ivory zemine, Espresso yazıya yumuşakça geçer. Diğer sayfaların header'ı
    değişmez. Şeffaf tonlar Warm Ivory'den (254 243 226) türetilir. */
@@ -5175,6 +5175,546 @@ html:not(.js) .ai-kontrol {
   }
 }
 
+/* 8j. GALERİ (İstem 11) --------------------------------------------------- */
+/* Koyu zeminde dergi düzeni. Fotoğrafların kendi zemini espresso olduğu için
+   kareler çerçevesiz durur; ritmi boyut farkı kurar. Kırılım: 800px. */
+.galeri {
+  background-color: var(--color-ink);
+  color: var(--text-inverse);
+}
+
+.galeri :focus-visible {
+  outline-color: var(--focus-ring-dark);
+}
+
+.galeri :is(h1, h2) {
+  color: inherit;
+}
+
+.galeri-kapak {
+  position: relative;
+  isolation: isolate;
+}
+
+.galeri-kapak__resim {
+  position: relative;
+}
+
+.galeri-kapak__foto {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.galeri-kapak__resim::after { /* şeffaf header'ın krem yazısı için üst perde, sayfaya geçiş için alt perde */
+  content: "";
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(42, 26, 14, 0.72), rgba(42, 26, 14, 0) 150px),
+    linear-gradient(0deg, var(--color-ink), rgba(42, 26, 14, 0) 28%);
+  pointer-events: none;
+}
+
+.galeri-kapak__ic {
+  position: relative;
+  z-index: 2;
+  margin-block-start: var(--space-2);
+}
+
+.galeri-kapak__baslik {
+  max-inline-size: 12ch;
+  font-size: clamp(2.75rem, 1.9rem + 4.2vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+.galeri-kapak__yazi {
+  max-inline-size: 44ch;
+  margin-block-start: var(--space-3);
+  font-size: var(--text-lead);
+}
+
+.secki {
+  padding-block-start: clamp(var(--space-10), 11vw, 10rem);
+}
+
+.secki__duzen,
+.secki__sutun {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+
+.secki__ust {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.secki__baslik {
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 4.25rem);
+  line-height: 1.02;
+}
+
+.secki__yazi {
+  max-inline-size: 38ch;
+  font-size: var(--text-lead);
+  color: color-mix(in srgb, var(--color-ivory) 82%, var(--color-ink));
+}
+
+.eser {
+  margin: 0;
+}
+
+.eser__ac {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+}
+
+.eser__ac img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  transition: transform 700ms var(--ease-standard);
+}
+
+/* Yatay kare mobilde dikey kırpılır; baskı küçülmez. */
+@media (max-width: 799px) {
+  .eser--dik img {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+}
+
+.eser__yazi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-half) var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.eser__ad {
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-semibold);
+}
+
+.eser__bilgi {
+  color: color-mix(in srgb, var(--color-ivory) 74%, var(--color-ink));
+}
+
+@media (hover: hover) {
+  .eser__ac:hover img {
+    transform: scale(1.025);
+  }
+}
+
+@media (min-width: 800px) {
+  .galeri-kapak__foto {
+    block-size: min(100svh, 56.25vw);
+    min-block-size: 480px;
+    object-fit: cover;
+    object-position: 100% 60%;
+  }
+
+  .galeri-kapak__ic {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-block-start: 0;
+    padding-block-start: var(--header-height); /* yazı şeffaf header'ın altında ortalanır */
+  }
+
+  /* Kişiler karenin %45'inden sonra başlar; yazı o çizginin solunda kalır. */
+  .galeri-kapak__baslik {
+    max-inline-size: min-content; /* üç sözcük üç satır */
+    font-size: min(5.5rem, 6vw);
+  }
+
+  .galeri-kapak__yazi {
+    max-inline-size: min(30ch, 28vw);
+    font-size: clamp(var(--text-body), 0.65rem + 0.75vw, 1.3125rem);
+  }
+
+  .secki__duzen {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(var(--space-6), 6vw, var(--space-10)) var(--grid-gap);
+  }
+
+  .secki__sutun {
+    gap: clamp(var(--space-6), 6vw, var(--space-10));
+  }
+
+  /* Minimal: solda başlık ve küçük kare, sağda büyük kare, altta geniş şerit. */
+  .secki--minimal .secki__sutun:first-child {
+    grid-column: 1 / 6;
+    align-content: space-between;
+  }
+
+  .secki--minimal .secki__sutun:nth-child(2) {
+    grid-column: 6 / 13;
+  }
+
+  .eser--genis {
+    grid-column: 1 / -1;
+  }
+
+  /* Okul Toplulukları: geniş kare üstte, altında kademeli iki eş kare. */
+  .secki--topluluk .secki__ust {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: var(--grid-gap);
+  }
+
+  .secki--topluluk .eser:not(.eser--genis) {
+    grid-column: span 6;
+  }
+
+  .eser--asagi {
+    margin-block-start: var(--space-12);
+  }
+
+  /* Sanatsal: Minimal'in aynadaki hâli; büyük kare solda. */
+  .secki--sanat .secki__sutun:first-child {
+    grid-column: 1 / 8;
+  }
+
+  .secki--sanat .secki__sutun:nth-child(2) {
+    grid-column: 8 / 13;
+  }
+}
+
+.galeri-son {
+  padding-block: clamp(var(--space-10), 12vw, 11rem) clamp(var(--space-10), 10vw, 9rem);
+}
+
+.galeri-son__ic {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.galeri-son__baslik {
+  max-inline-size: 14ch;
+  font-size: clamp(2.25rem, 1.6rem + 3vw, 4.25rem);
+  line-height: 1.02;
+}
+
+.galeri-son__yazi {
+  max-inline-size: 48ch;
+  font-size: var(--text-lead);
+}
+
+.galeri-son__dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+.btn.galeri-son__teklif {
+  min-block-size: 56px;
+  padding-inline: var(--space-4);
+  border-color: color-mix(in srgb, var(--color-ivory) 55%, transparent);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-ivory);
+  font-family: var(--font-body);
+}
+
+.btn.galeri-son__teklif:hover {
+  border-color: var(--color-ivory);
+  background-color: color-mix(in srgb, var(--color-ivory) 12%, transparent);
+}
+
+/* Büyük görsel penceresi: fotoğraf çerçevesizdir, kenarları maskeyle erir ve
+   arkasındaki bulanık kopyasına karışır. Renk zemini karenin kendisinden gelir. */
+.eser-acik {
+  overflow: hidden;
+}
+
+.eser-pencere {
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden auto;
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+}
+
+.eser-pencere::backdrop {
+  background-color: var(--color-ink);
+}
+
+.eser-pencere__zemin {
+  position: fixed;
+  inset: -80px; /* bulanıklığın saydam kenarı ekran dışında kalır */
+  background-position: 50% 30%;
+  background-size: cover;
+  filter: blur(48px) brightness(0.5);
+}
+
+.eser-pencere__zemin::after { /* yazının arkasını koyultur */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(42, 26, 14, 0.2) 25%, rgba(42, 26, 14, 0.92) 60%);
+}
+
+.eser-pencere__ic {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-block-size: 100%;
+}
+
+.eser-pencere__foto {
+  display: block;
+  inline-size: 100%;
+  block-size: 45svh;
+  object-fit: cover;
+  object-position: 50% 30%;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
+  mask-image: linear-gradient(180deg, #000 72%, transparent);
+}
+
+.is-yatay .eser-pencere__foto {
+  block-size: auto;
+  margin-block: 5.5rem var(--space-3);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 14%, #000 80%, transparent);
+}
+
+.eser-pencere__yan {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: 0 var(--gutter) var(--space-4);
+}
+
+.eser-pencere__ad {
+  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+
+/* Marka işareti: adın altına soldan sağa atılan kiremit dikiş. */
+.eser-pencere__dikis {
+  inline-size: 7.5rem;
+  block-size: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--color-ember) 0 11px, transparent 11px 17px);
+}
+
+.eser-pencere__metin {
+  max-inline-size: 34ch;
+  font-size: var(--text-lead);
+}
+
+.eser-pencere__kunye {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.eser-pencere__kunye dt {
+  font-size: var(--text-small);
+  color: color-mix(in srgb, var(--color-ivory) 74%, var(--color-ink));
+}
+
+.eser-pencere__kunye dd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.eser-pencere__renk {
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: var(--border-width) solid color-mix(in srgb, var(--color-ivory) 60%, transparent);
+  border-radius: 50%;
+}
+
+.eser-pencere__gecis {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.eser-pencere__sira {
+  margin-inline-start: var(--space-1);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--color-ivory) 80%, var(--color-ink));
+}
+
+/* Telefonda oklar "Kapat" ile aynı hizada durur; kaydırmadan gezilir. */
+@media (max-width: 799px) {
+  .eser-pencere__gecis {
+    position: fixed;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--gutter);
+  }
+
+  .eser-pencere__sira {
+    display: none;
+  }
+}
+
+.eser-pencere__ok,
+.eser-pencere__kapat {
+  min-block-size: var(--touch-comfort);
+  min-inline-size: var(--touch-comfort);
+  border: var(--border-width) solid color-mix(in srgb, var(--color-ivory) 45%, transparent);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.eser-pencere__ok {
+  display: grid;
+  place-items: center;
+}
+
+.eser-pencere__ok svg {
+  inline-size: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.eser-pencere__kapat {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--gutter);
+  padding-inline: var(--space-3);
+}
+
+:is(.eser-pencere__ok, .eser-pencere__kapat):hover {
+  border-color: var(--color-amber);
+}
+
+@media (min-width: 800px) {
+  .eser-pencere__zemin::after {
+    background: linear-gradient(90deg, rgba(42, 26, 14, 0.15) 30%, rgba(42, 26, 14, 0.9) 62%);
+  }
+
+  .eser-pencere__ic {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-content: stretch;
+    align-items: center;
+  }
+
+  .eser-pencere__foto {
+    inline-size: min(100%, 95svh);
+    block-size: 100svh;
+    justify-self: end;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 76%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 76%, transparent);
+  }
+
+  .is-yatay .eser-pencere__ic {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+
+  .is-yatay .eser-pencere__foto {
+    inline-size: 100%;
+    block-size: auto;
+    margin-block: 0;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 14%, #000 84%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 90%, transparent), linear-gradient(180deg, transparent, #000 14%, #000 84%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+
+  .eser-pencere__yan {
+    gap: var(--space-3);
+    padding: var(--space-10) var(--gutter) var(--space-4) clamp(var(--space-2), 2vw, var(--space-4));
+  }
+}
+
+/* Geçişler. Hareket azaltma açıkken galeri.js geçişi hiç başlatmaz. */
+@keyframes eser-yuksel {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+@keyframes eser-dik {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes eser-solar {
+  to { opacity: 0; transform: translateX(var(--eser-kay-cik)); }
+}
+
+@keyframes eser-belirir {
+  from { opacity: 0; transform: translateX(var(--eser-kay-gir)); }
+}
+
+.is-giris .eser-pencere__yan > * {
+  animation: eser-yuksel 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.is-giris .eser-pencere__yan > :nth-child(1) { animation-delay: 160ms; }
+.is-giris .eser-pencere__yan > :nth-child(3) { animation-delay: 240ms; }
+.is-giris .eser-pencere__yan > :nth-child(4) { animation-delay: 310ms; }
+.is-giris .eser-pencere__yan > :nth-child(n + 5) { animation-delay: 380ms; }
+
+.is-giris .eser-pencere__yan > .eser-pencere__dikis {
+  animation: eser-dik 900ms steps(7, end) 420ms both; /* yedi dikiş, tek tek */
+}
+
+::view-transition-group(eser-foto) {
+  animation-duration: 680ms;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1);
+}
+
+::view-transition-old(eser-foto),
+::view-transition-new(eser-foto) {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: cover;
+}
+
+[data-eser-gecis]::view-transition-old(root),
+[data-eser-gecis]::view-transition-new(root) {
+  animation-duration: 520ms;
+}
+
+[data-eser-gecis="ileri"] {
+  --eser-kay-cik: -5%;
+  --eser-kay-gir: 5%;
+}
+
+[data-eser-gecis="geri"] {
+  --eser-kay-cik: 5%;
+  --eser-kay-gir: -5%;
+}
+
+:is([data-eser-gecis="ileri"], [data-eser-gecis="geri"])::view-transition-old(eser-foto) {
+  animation: eser-solar 420ms ease both;
+}
+
+:is([data-eser-gecis="ileri"], [data-eser-gecis="geri"])::view-transition-new(eser-foto) {
+  animation: eser-belirir 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
 /* 9. HAREKET AZALTMA ------------------------------------------------------ */
 /* Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse tüm geçişler
    neredeyse sıfıra iner; içerik hiçbir zaman gizli kalmaz. */
@@ -5190,6 +5730,11 @@ html:not(.js) .ai-kontrol {
 
   .btn:hover {
     transform: none;
+  }
+
+  /* Galeri penceresi: yazı ve dikiş gecikmesiz, doğrudan görünür. */
+  .is-giris .eser-pencere__yan > :nth-child(n) {
+    animation: none;
   }
 
   /* Mobil menü: geçiş tamamen kapalı, panel anında açılıp kapanır. */

@@ -158,3 +158,162 @@ Avoid: perfect computer-drawn stitching, smooth plastic-looking fabric, shiny me
 1. **Sıra:** Önce A01 üretilir. Beğenilen kare, A02 ve A03 için referans görsel olarak yüklenir; mekân ve ışık tutarlılığını en çok bu adım sağlar.
 2. **Seçim kontrolü:** Eller ve parmaklar, makine üzerinde beliren sahte yazılar, mezura rakamları ve ışığın sağdan gelip gelmediği kontrol edilir.
 3. **Yerine geçecek fotoğraflar:** `design-dna.json` → `imagery` kuralı atölyenin kendi fotoğraflarını öngörür. Bu üç görsel temsilîdir; gerçek çekimler hazır olduğunda aynı dosya adlarıyla değiştirilir.
+
+---
+
+## 5. Galeri Sayfası Görselleri
+
+**Durum:** On kare de üretildi ve sayfaya yerleşti (24.12.2026, Gemini, Neon, düşünme düzeyi Orta). G01, G02, G04, G05, G06, G07, G09 ve G10'un tasarımları üretim sırasında değişti; aşağıda son promptları durur.
+**Sayfa:** `website/galeri.html` · **Klasör:** `website/assets/images/galeri/`
+
+Bir kapak ve üç seçki: Minimal, Okul Toplulukları, Sanatsal Baskılar. Toplam on kare. Zemin ve ışık ana sayfadaki lookbook ile aynı ailedendir; tasarımlar bilerek farklıdır, güneş ve defne arması tekrarlanmaz. Pelikan, balıkçıl ve zeytin dalı Bandırma çevresinden gelir. Kıyafetlerin üstünde yazı yoktur. Atölye kola ve bileğe nakış yapmaz; nakış göğse veya sırta yerleşir.
+
+| Kod | Dosya adı | Oran | Seçki | Ürün ve teknik |
+| :--- | :--- | :--- | :--- | :--- |
+| **G01** | `galeri-kapak` | 16:9 yatay | Kapak | Çift konsepti: Oversize Tişört ve Hoodie, iki sırtta birbirine bakan turnalar; başlık sol tarafa yazılır |
+| **G02** | `minimal-gelincik-tisort` | 16:9 yatay | Minimal | Oversize Tişört · Kemik krem · DTG |
+| **G03** | `minimal-kemer-hoodie` | 4:5 dikey | Minimal | Hoodie · Siyah · Ton sür ton nakış |
+| **G04** | `minimal-kirlangic-nakis` | 1:1 kare | Minimal | Sweatshirt · Kemik krem · Göğüs ortasında nakış |
+| **G05** | `topluluk-dagcilik` | 4:5 dikey | Okul Toplulukları | Sweatshirt · Espresso kahve · DTF sırt baskısı |
+| **G06** | `topluluk-tiyatro` | 16:9 yatay | Okul Toplulukları | Regular Tişört · Siyah · DTF sırt baskısı |
+| **G07** | `topluluk-astronomi` | 4:5 dikey | Okul Toplulukları | Hoodie · Siyah · DTF sırt baskısı |
+| **G08** | `sanat-pelikan-tisort` | 4:5 dikey | Sanatsal Baskılar | Oversize Tişört · Kemik krem · DTG sırt baskısı |
+| **G09** | `sanat-zeytin-fermuarli` | 4:5 dikey | Sanatsal Baskılar | Fermuarlı Hoodie · Antrasit · Sırt nakışı |
+| **G10** | `sanat-balikcil-sweatshirt` | 1:1 kare | Sanatsal Baskılar | Sweatshirt · Espresso kahve · DTG |
+
+### Nasıl Üretilir
+1. Önce G08 üretilir. Beğenilen kare, diğer promptlarla birlikte "aynı ışık ve arka plan" için referans olarak yüklenir.
+2. Her prompttan 3-4 deneme alınıp en iyisi seçilir. Oran, aracın kendi ayarından da seçilir.
+3. Seçerken bakılacaklar: parmaklar, baskının kumaş kıvrımını izlemesi, G06'da bütün baskıların aynı olması, tasarımın hazır çizim (clip art) gibi durmaması.
+4. En yüksek çözünürlükte indirilir ve tablodaki adla kaydedilir. WebP sürümleri sonradan üretilir.
+5. Kareler temsilîdir. Sayfada müşteri işi gibi değil, "tasarım fikri" olarak sunulur; gerçek fotoğraf geldikçe değiştirilir.
+
+### G01 — Kapak: Çift konsepti: iki sırtta birbirine bakan turnalar (16:9 yatay)
+
+```text
+Wide 16:9 photograph of a young couple seen from behind, sitting close on a low wooden bench with their shoulders touching, her head leaning gently towards his. Both sit in the right half of the frame, the left half is empty dark backdrop, left free for a headline.
+
+Garments, clearly designed as one matching couple set: she wears a bone-cream oversized heavyweight cotton T-shirt, he wears a charcoal-grey heavyweight cotton hoodie with the hood down.
+
+Design on the garments: one drawing of two cranes that belong together, one crane on each back. The crane on her back faces right, the crane on his back faces left, they look at each other and their raised wings mirror each other. Same size, same height, same fine-line engraving style: espresso-brown ink on her cream shirt, bone-cream ink on his charcoal hoodie. The small natural patch of feathers on top of each head is flat terracotta. Sleeves completely plain.
+
+Dark taupe hand-painted canvas backdrop, one large soft window light from the left, subtle film grain, natural skin.
+
+Avoid: any text, letters, numbers, logos, badges, king crowns, hearts, stray marks, watermarks, HDR, CGI look.
+```
+
+### G02 — Minimal: Oversize Tişört · Kemik krem · DTG (16:9 yatay)
+
+```text
+Wide 16:9 premium fashion lookbook photograph of a young man with short dark curly hair in a bone-cream oversized heavyweight cotton T-shirt, standing in the centre of the frame facing the camera, looking calmly to the side, framed from just above the head to the waist, plenty of dark backdrop on both sides.
+
+Design on the garment: one single wild poppy printed in the centre of the chest, tall and slender, about twenty-five centimetres high. The curved stem and one bud are a hair-thin espresso-brown pen line, the open flower is made of four translucent, softly layered terracotta petals with fine dark veins and a small dark centre. Sleeves completely plain.
+
+Backdrop, light and colour mood from the G03 frame, uploaded as reference. 70mm lens, subtle film grain, natural skin. It looks like a limited edition from a high-end fashion label, not clip art.
+
+Avoid: any text, letters, numbers, logos, badges, sleeve embroidery, watermarks, HDR, CGI look.
+```
+
+### G03 — Minimal: Hoodie · Siyah · Ton sür ton nakış (4:5 dikey)
+
+```text
+Vertical 4:5 photograph of a young woman in a matte black cotton hoodie, hood up, head turned down and away so the face is mostly in shadow.
+
+Design on the garment: black-on-black satin stitch embroidery on the centre of the chest, three nested arches about ten centimetres wide. It is visible only because the thread catches the side light differently from the cotton.
+
+Composition: tight crop from the top of the hood to the ribs, hands inside the front pocket. Light grazes the chest from the left so every stitch has a small shadow.
+
+Setting: a quiet photo studio with a hand-painted canvas backdrop in warm dark taupe and espresso brown (close to #2A1A0E), visible brush texture, plain worn wooden floor where the floor is in frame. One large soft window light from the left, gentle falloff into shadow on the right. Muted warm colours, true-to-life fabric tones.
+
+Editorial fashion photography for a printed lookbook, full-frame camera, 85mm f/2.8 lens, subtle film grain, natural skin texture, real fabric weight and creases, the print follows every fold of the cloth.
+
+Avoid: smiling at the camera, stiff catalogue pose, glossy or plastic skin, distorted hands or extra fingers, print floating above the fabric, neon colours, gradients on the garment, sun motifs, laurel wreaths, vintage badge layouts, brand logos, any text, letters or numbers anywhere, watermarks, HDR, CGI look.
+```
+
+### G04 — Minimal: Sweatshirt · Kemik krem · Göğüs ortasında nakış (1:1 kare)
+
+```text
+Square 1:1 premium fashion lookbook photograph, close crop of the torso of a young woman facing the camera in a bone-cream heavyweight cotton crewneck sweatshirt, framed from the chin to the waist, arms relaxed at her sides.
+
+Design on the garment: one small swallow in flight, about six centimetres wide, embroidered exactly in the centre of the chest in espresso-brown thread, with a tiny terracotta throat. Dense satin stitches, individual threads visible, a slight natural pucker in the cotton around it. Both sleeves, cuffs and collar are completely plain.
+
+Backdrop, light and colour mood from the G03 frame, uploaded as reference. 85mm lens, subtle film grain, natural skin. It looks like a limited edition from a high-end fashion label.
+
+Avoid: any text, letters, numbers, logos, badges, sleeve embroidery, watermarks, HDR, CGI look.
+```
+
+### G05 — Okul Toplulukları: Sweatshirt · Espresso kahve · DTF sırt baskısı, dağcılık (4:5 dikey)
+
+```text
+Vertical 4:5 premium fashion lookbook photograph of a young man with medium-length wavy brown hair, seen from behind in an espresso-brown heavyweight cotton crewneck sweatshirt, head turned slightly to the right, arms relaxed.
+
+Design on the garment, made for a university mountaineering society: a large back print of one majestic mountain peak seen from the side, with two lower ridges behind it, drawn only with very fine bone-cream engraved lines that follow the slopes, dense on the shadow side and almost empty on the snowy light side, like a nineteenth-century travel engraving. The base dissolves into a few thin lines of mist, open edges, no frame. One thin terracotta route line climbs the light side and ends at the summit in a small solid terracotta dot. About thirty centimetres wide, sleeves completely plain.
+
+Same backdrop and light as the G03 frame. 85mm lens, subtle film grain. It looks like a limited edition from a high-end fashion label, not clip art.
+
+Avoid: any text, letters, numbers, logos, badges, stray marks, watermarks, HDR, CGI look.
+```
+
+### G06 — Okul Toplulukları: Regular Tişört · Siyah · DTF sırt baskısı (16:9 yatay)
+
+```text
+Wide 16:9 premium fashion lookbook photograph of four students from a school theatre club standing close together with their backs to the camera, mixed heights and hair, relaxed, one turning her head to the side.
+
+Design on the garments: all four wear the same black heavyweight cotton T-shirt with the same back print, two theatre faces, one calm and one laughing, drawn in one single continuous fine line in bone cream that flows from one face into the other, with one small solid terracotta dot. Elegant contemporary line art, medium size, centred between the shoulder blades. Identical size and position on every shirt.
+
+Same dark taupe hand-painted canvas backdrop and soft window light as the other frames. Cropped from the heads to the hips, all prints complete, unobstructed and in focus. 50mm lens, subtle film grain, natural skin and hands. It looks like a limited edition from a high-end fashion label, not clip art.
+
+Avoid: any text, letters, numbers, logos, badges, watermarks, HDR, CGI look.
+```
+
+### G07 — Okul Toplulukları: Hoodie · Siyah · DTF sırt baskısı, astronomi (4:5 dikey)
+
+```text
+Vertical 4:5 premium fashion lookbook photograph of a young woman with long dark wavy hair swept over one shoulder, seen from behind in a washed-black heavyweight cotton hoodie, hood down, looking slightly to the left.
+
+Design on the garment, made for a university astronomy society: a large back print of the full moon, about thirty centimetres wide, rendered in very fine bone-cream stippling and engraved lines like a nineteenth-century astronomical plate, with real craters and dark seas. One hair-thin elliptical orbit line passes around it with a single tiny amber dot on it. Sleeves completely plain.
+
+Backdrop, light and colour mood from the G03 frame, uploaded as reference. Print complete, unobstructed by hair or hood. 85mm lens, subtle film grain. It looks like a limited edition from a high-end fashion label, not clip art.
+
+Avoid: any text, letters, numbers, logos, badges, stray marks, watermarks, HDR, CGI look.
+```
+
+### G08 — Sanatsal Baskılar: Oversize Tişört · Kemik krem · DTG sırt baskısı (4:5 dikey)
+
+```text
+Vertical 4:5 photograph of a young woman seen from behind in a bone-cream oversized cotton T-shirt, dark hair tied up, one hand resting on the back of her neck.
+
+Design on the garment: a full back print in the style of a hand-pulled linocut, a pelican in flight above reeds and low waves, in espresso brown with one flat terracotta area on the beak. Visible carving marks and slightly uneven ink.
+
+Composition: framed from the top of the head to the hips, the print is centred, complete and unobstructed.
+
+Setting: a quiet photo studio with a hand-painted canvas backdrop in warm dark taupe and espresso brown (close to #2A1A0E), visible brush texture, plain worn wooden floor where the floor is in frame. One large soft window light from the left, gentle falloff into shadow on the right. Muted warm colours, true-to-life fabric tones.
+
+Editorial fashion photography for a printed lookbook, full-frame camera, 85mm f/4 lens, subtle film grain, natural skin texture, real fabric weight and creases, the print follows every fold of the cloth.
+
+Avoid: smiling at the camera, stiff catalogue pose, glossy or plastic skin, distorted hands or extra fingers, print floating above the fabric, neon colours, gradients on the garment, sun motifs, laurel wreaths, vintage badge layouts, brand logos, any text, letters or numbers anywhere, watermarks, HDR, CGI look.
+```
+
+### G09 — Sanatsal Baskılar: Fermuarlı Hoodie · Antrasit · Sırt nakışı (4:5 dikey)
+
+```text
+Vertical 4:5 premium fashion lookbook photograph of a young man seen from behind in a charcoal-grey heavyweight cotton zip hoodie, hood down, head turned slightly to the right, arms relaxed, framed from the top of the head to the hips.
+
+Design on the garment: one olive branch embroidered in the centre of the back, below the hood, about twenty-five centimetres wide, rising in a gentle diagonal curve, slender leaves in muted sage and bone-cream thread, three olives in dark terracotta. Fine embroidery, asymmetrical, individual threads visible. Both sleeves and cuffs are completely plain.
+
+Backdrop, light and colour mood from the G03 frame, uploaded as reference. 85mm lens, subtle film grain, natural skin and hands. It looks like a limited edition from a high-end fashion label.
+
+Avoid: any text, letters, numbers, logos, badges, sleeve embroidery, watermarks, HDR, CGI look.
+```
+
+### G10 — Sanatsal Baskılar: Sweatshirt · Espresso kahve · DTG (1:1 kare)
+
+```text
+Square 1:1 premium fashion still life, photographed from directly above: an espresso-brown heavyweight cotton sweatshirt lying loosely on a dark worn wooden table, natural creases, slightly at an angle, filling most of the frame. No people.
+
+Design on the garment: one large heron standing in water, its body and long neck made only of flowing, evenly spaced fine lines in bone cream that dissolve downward into rippling water, with a single amber line for the beak. Organic open edges, no rectangle, no frame. The drawing is tall and takes up most of the chest, calm like a contemporary Japanese-inspired line print, ink sunk into the cotton.
+
+50mm lens, subtle film grain. It looks like a limited edition from a high-end fashion label, not clip art.
+
+Avoid: any text, letters, numbers, logos, badges, watermarks, HDR, CGI look.
+```

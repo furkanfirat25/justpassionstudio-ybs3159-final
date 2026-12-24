@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Galeri — Atölyeden işler | JustPassionStudio</title>
-  <meta name="description" content="JustPassionStudio atölyesinde basılan ve işlenen tişört ve sweatshirt örnekleri.">
+  <title>Galeri — Kumaşa geçmiş fikirler | JustPassionStudio</title>
+  <meta name="description" content="Minimal, okul toplulukları ve sanatsal baskı seçkileri: tişört, sweatshirt ve hoodie üzerinde baskı ve nakış tasarım fikirleri.">
   <meta name="theme-color" content="#FEF3E2">
   <link rel="icon" href="assets/images/favicon.png" type="image/png" sizes="512x512">
 
@@ -21,12 +21,13 @@
   <script>document.documentElement.classList.add("js");</script>
   <script src="js/script.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/galeri.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
 
-  <!-- ORTAK HEADER · alt sayfalarda birebir aynıdır (ana sayfada şeffaf sürümü vardır); yalnızca aria-current="page" bulunulan sayfanın bağlantısına taşınır. -->
-  <header class="site-header">
+  <!-- HEADER · Ana sayfadaki şeffaf sürümle aynıdır (.site-header--overlay): kapağın üstünde şeffaf durur, kaydırınca krem zemine geçer; yalnızca aria-current="page" bulunulan sayfanın bağlantısına taşınır. -->
+  <header class="site-header site-header--overlay site-header--mark-current">
     <div class="container site-header__inner">
       <a class="brand" href="index.html" aria-label="JustPassionStudio Ana Sayfa">
         <!-- Beyaz logo dosyası; krem zeminde style.css'teki filtreyle koyu espresso görünür. -->
@@ -82,26 +83,146 @@
     </div>
   </div>
 
-  <main id="icerik">
-    <section class="page-intro" aria-labelledby="sayfa-basligi">
-      <div class="container">
-        <p class="eyebrow">Galeri</p>
-        <h1 id="sayfa-basligi">Atölyeden işler</h1>
-        <p class="lead">Markalar, topluluklar ve bağımsız tasarımcılar için ürettiğimiz işlerden örnekler.</p>
+  <main id="icerik" class="galeri">
+    <!-- KAPAK (İstem 11) · Fotoğraf LCP öğesidir; masaüstünde yazı soldaki boş zeminde, mobilde fotoğrafın altındadır. -->
+    <section class="galeri-kapak" aria-labelledby="sayfa-basligi">
+      <div class="galeri-kapak__resim">
+      <picture>
+        <source media="(max-width: 799px)" srcset="assets/images/galeri/galeri-kapak-mobil-769.webp" width="769" height="756">
+        <img class="galeri-kapak__foto" src="assets/images/galeri/galeri-kapak-1344.webp" width="1344" height="756" fetchpriority="high" decoding="async" alt="Ahşap bankta omuz omuza oturan bir çift, arkadan; kadının krem tişörtünde ve erkeğin antrasit hoodie'sinde birbirine bakan iki turna baskısı var">
+      </picture>
+      </div>
+      <div class="container galeri-kapak__ic">
+        <h1 id="sayfa-basligi" class="galeri-kapak__baslik">Kumaşa geçmiş fikirler</h1>
+        <p class="galeri-kapak__yazi">Birbirine bakan iki turna, bir okul topluluğunun ortak baskısı ya da göğsün ortasında küçük bir nakış. Beğendiğin kareyi aç, aynı kalıpla kendi tasarımına başla.</p>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="isler-baslik">
-      <div class="container">
-        <div class="section__header">
-          <p class="eyebrow">Seçilmiş işler</p>
-          <h2 id="isler-baslik">Baskı ve nakış örnekleri</h2>
+    <section class="secki secki--minimal" aria-labelledby="secki-minimal">
+      <div class="container secki__duzen">
+        <div class="secki__sutun">
+          <header class="secki__ust">
+            <h2 id="secki-minimal" class="secki__baslik">Minimal</h2>
+            <p class="secki__yazi">Az çizgi, bol boşluk. Uzaktan sade görünür, yaklaşınca işçiliği fark edilir.</p>
+          </header>
+          <figure class="eser ">
+            <a class="eser__ac" href="assets/images/galeri/minimal-kirlangic-nakis-1024.webp" data-eser data-urun="bisiklet-yaka-sweatshirt" data-kumas="kemik-krem" data-baski="nakis" data-not="Göğsün tam ortasında tek bir küçük kuş. Kalan her yer bilerek boş bırakıldı." aria-label="Kırlangıç, büyük görseli aç">
+              <img src="assets/images/galeri/minimal-kirlangic-nakis-1024.webp" srcset="assets/images/galeri/minimal-kirlangic-nakis-700.webp 700w, assets/images/galeri/minimal-kirlangic-nakis-1024.webp 1024w" sizes="(min-width: 1264px) 480px, (min-width: 800px) 40vw, calc(100vw - 32px)" width="1024" height="1024" loading="lazy" decoding="async" alt="Göğsünün tam ortasında küçük bir kırlangıç nakışı olan kemik krem sweatshirt giymiş genç bir kadın">
+            </a>
+            <figcaption class="eser__yazi"><span class="eser__ad">Kırlangıç</span> <span class="eser__bilgi">Bisiklet Yaka Sweatshirt, Özel Nakış</span></figcaption>
+          </figure>
         </div>
-        <div class="placeholder">
-          <p class="placeholder__note">Galeri sonraki aşamada tasarlanacak. [Atölyenin kendi fotoğrafları işletme tarafından sağlanacak.]</p>
+        <div class="secki__sutun">
+          <figure class="eser ">
+            <a class="eser__ac" href="assets/images/galeri/minimal-kemer-hoodie-895.webp" data-eser data-urun="kapusonlu-hoodie" data-kumas="siyah" data-baski="nakis" data-not="Siyah üstüne siyah iplik. Işık yandan vurunca ortaya çıkar, karşıdan bakınca saklanır." aria-label="Gece Kemeri, büyük görseli aç">
+              <img src="assets/images/galeri/minimal-kemer-hoodie-895.webp" srcset="assets/images/galeri/minimal-kemer-hoodie-700.webp 700w, assets/images/galeri/minimal-kemer-hoodie-895.webp 895w" sizes="(min-width: 1264px) 680px, (min-width: 800px) 56vw, calc(100vw - 32px)" width="895" height="1120" loading="lazy" decoding="async" alt="Göğsünde siyah üstüne siyah üç kemer nakışı olan hoodie giymiş, yüzü kapüşonun gölgesinde genç bir kadın">
+            </a>
+            <figcaption class="eser__yazi"><span class="eser__ad">Gece Kemeri</span> <span class="eser__bilgi">Kapüşonlu Hoodie, Özel Nakış</span></figcaption>
+          </figure>
+        </div>
+        <figure class="eser eser--genis eser--dik">
+            <a class="eser__ac" href="assets/images/galeri/minimal-gelincik-tisort-1344.webp" data-eser data-urun="oversize-tisort" data-kumas="kemik-krem" data-baski="dtg" data-not="İnce bir sap, bir tomurcuk, kiremit yapraklar. Suluboya hissi veren sakin bir çiçek." aria-label="Gelincik, büyük görseli aç">
+              <img src="assets/images/galeri/minimal-gelincik-tisort-1344.webp" srcset="assets/images/galeri/minimal-gelincik-tisort-700.webp 700w, assets/images/galeri/minimal-gelincik-tisort-1344.webp 1344w" sizes="(min-width: 1264px) 1200px, (min-width: 800px) calc(100vw - 32px), 222vw" width="1344" height="756" loading="lazy" decoding="async" alt="Göğsünde ince saplı, kiremit yapraklı tek bir gelincik baskısı olan kemik krem oversize tişört giymiş genç bir erkek">
+            </a>
+            <figcaption class="eser__yazi"><span class="eser__ad">Gelincik</span> <span class="eser__bilgi">Oversize Tişört, DTG Baskı</span></figcaption>
+          </figure>
+      </div>
+    </section>
+
+    <section class="secki secki--topluluk" aria-labelledby="secki-topluluk">
+      <div class="container secki__duzen">
+        <header class="secki__ust">
+          <h2 id="secki-topluluk" class="secki__baslik">Okul Toplulukları</h2>
+          <p class="secki__yazi">Kulübün ne yaptığını yazmadan anlatan baskılar. Etkinlik bittikten sonra da giyilir.</p>
+        </header>
+        <figure class="eser eser--genis">
+            <a class="eser__ac" href="assets/images/galeri/topluluk-tiyatro-1344.webp" data-eser data-urun="regular-tisort" data-kumas="siyah" data-baski="dtf" data-not="Biri sakin, biri gülen iki yüz tek çizgide buluşur. Tiyatro toplulukları için bir fikir." aria-label="Tek Çizgide İki Yüz, büyük görseli aç">
+              <img src="assets/images/galeri/topluluk-tiyatro-1344.webp" srcset="assets/images/galeri/topluluk-tiyatro-700.webp 700w, assets/images/galeri/topluluk-tiyatro-1344.webp 1344w" sizes="(min-width: 1264px) 1200px, calc(100vw - 32px)" width="1344" height="756" loading="lazy" decoding="async" alt="Sırtlarında tek çizgiyle çizilmiş sakin ve gülen iki yüz bulunan siyah tişörtlü dört genç, arkadan">
+            </a>
+            <figcaption class="eser__yazi"><span class="eser__ad">Tek Çizgide İki Yüz</span> <span class="eser__bilgi">Regular Tişört, DTF Baskı</span></figcaption>
+          </figure>
+        <figure class="eser ">
+            <a class="eser__ac" href="assets/images/galeri/topluluk-dagcilik-895.webp" data-eser data-urun="bisiklet-yaka-sweatshirt" data-kumas="espresso-kahve" data-baski="dtf" data-not="Gravür çizgili bir dağ ve zirveye çıkan tek kiremit yol. Dağcılık toplulukları için bir fikir." aria-label="Zirve Rotası, büyük görseli aç">
+              <img src="assets/images/galeri/topluluk-dagcilik-895.webp" srcset="assets/images/galeri/topluluk-dagcilik-700.webp 700w, assets/images/galeri/topluluk-dagcilik-895.webp 895w" sizes="(min-width: 1264px) 584px, (min-width: 800px) 47vw, calc(100vw - 32px)" width="895" height="1120" loading="lazy" decoding="async" alt="Sırtında gravür çizgili bir dağ ve zirveye çıkan ince kiremit bir rota baskısı olan espresso kahve sweatshirt giymiş genç bir erkek">
+            </a>
+            <figcaption class="eser__yazi"><span class="eser__ad">Zirve Rotası</span> <span class="eser__bilgi">Bisiklet Yaka Sweatshirt, DTF Baskı</span></figcaption>
+          </figure>
+        <figure class="eser eser--asagi">
+            <a class="eser__ac" href="assets/images/galeri/topluluk-astronomi-895.webp" data-eser data-urun="kapusonlu-hoodie" data-kumas="siyah" data-baski="dtf" data-not="Eski gökyüzü haritaları gibi işlenmiş bir ay ve onu saran tek yörünge. Astronomi toplulukları için bir fikir." aria-label="Dolunay, büyük görseli aç">
+              <img src="assets/images/galeri/topluluk-astronomi-895.webp" srcset="assets/images/galeri/topluluk-astronomi-700.webp 700w, assets/images/galeri/topluluk-astronomi-895.webp 895w" sizes="(min-width: 1264px) 584px, (min-width: 800px) 47vw, calc(100vw - 32px)" width="895" height="1120" loading="lazy" decoding="async" alt="Sırtında ince çizgilerle işlenmiş büyük bir dolunay ve onu saran tek bir yörünge çizgisi olan siyah hoodie giymiş, uzun koyu saçlı genç bir kadın">
+            </a>
+            <figcaption class="eser__yazi"><span class="eser__ad">Dolunay</span> <span class="eser__bilgi">Kapüşonlu Hoodie, DTF Baskı</span></figcaption>
+          </figure>
+      </div>
+    </section>
+
+    <section class="secki secki--sanat" aria-labelledby="secki-sanat">
+      <div class="container secki__duzen">
+        <div class="secki__sutun">
+          <header class="secki__ust">
+            <h2 id="secki-sanat" class="secki__baslik">Sanatsal Baskılar</h2>
+            <p class="secki__yazi">Kuş Gölü'nden bir pelikan, suda bekleyen bir balıkçıl, bir zeytin dalı. Bandırma çevresinden ilham alan çizimler.</p>
+          </header>
+          <figure class="eser ">
+            <a class="eser__ac" href="assets/images/galeri/sanat-pelikan-tisort-1400.webp" data-eser data-urun="oversize-tisort" data-kumas="kemik-krem" data-baski="dtg" data-not="Sazlıkların üstünden havalanan bir pelikan. Elle oyulmuş linol kalıp gibi çizildi." aria-label="Kuş Gölü, büyük görseli aç">
+              <img src="assets/images/galeri/sanat-pelikan-tisort-1400.webp" srcset="assets/images/galeri/sanat-pelikan-tisort-700.webp 700w, assets/images/galeri/sanat-pelikan-tisort-1400.webp 1400w" sizes="(min-width: 1264px) 680px, (min-width: 800px) 56vw, calc(100vw - 32px)" width="1400" height="1750" loading="lazy" decoding="async" alt="Sırtında sazlık üstünde uçan pelikan baskısı olan kemik krem oversize tişört giymiş, saçı topuz bir kadın">
+            </a>
+            <figcaption class="eser__yazi"><span class="eser__ad">Kuş Gölü</span> <span class="eser__bilgi">Oversize Tişört, DTG Baskı</span></figcaption>
+          </figure>
+        </div>
+        <div class="secki__sutun">
+          <figure class="eser ">
+            <a class="eser__ac" href="assets/images/galeri/sanat-zeytin-fermuarli-895.webp" data-eser data-urun="fermuarli-hoodie" data-kumas="antrasit" data-baski="nakis" data-not="Sırtta çapraz uzanan bir dal ve üç kiremit zeytin. Yapraklar iki ayrı tonda iplikle işlenir." aria-label="Zeytin Dalı, büyük görseli aç">
+              <img src="assets/images/galeri/sanat-zeytin-fermuarli-895.webp" srcset="assets/images/galeri/sanat-zeytin-fermuarli-700.webp 700w, assets/images/galeri/sanat-zeytin-fermuarli-895.webp 895w" sizes="(min-width: 1264px) 480px, (min-width: 800px) 40vw, calc(100vw - 32px)" width="895" height="1120" loading="lazy" decoding="async" alt="Sırtının ortasına zeytin dalı işlenmiş antrasit fermuarlı hoodie giymiş genç bir erkek, arkadan">
+            </a>
+            <figcaption class="eser__yazi"><span class="eser__ad">Zeytin Dalı</span> <span class="eser__bilgi">Fermuarlı Hoodie, Özel Nakış</span></figcaption>
+          </figure>
+          <figure class="eser ">
+            <a class="eser__ac" href="assets/images/galeri/sanat-balikcil-sweatshirt-1024.webp" data-eser data-urun="bisiklet-yaka-sweatshirt" data-kumas="espresso-kahve" data-baski="dtg" data-not="Suda bekleyen bir balıkçıl. Gövdesi yalnızca ince çizgilerden oluşur, ayakları suya karışır." aria-label="Balıkçıl, büyük görseli aç">
+              <img src="assets/images/galeri/sanat-balikcil-sweatshirt-1024.webp" srcset="assets/images/galeri/sanat-balikcil-sweatshirt-700.webp 700w, assets/images/galeri/sanat-balikcil-sweatshirt-1024.webp 1024w" sizes="(min-width: 1264px) 480px, (min-width: 800px) 40vw, calc(100vw - 32px)" width="1024" height="1024" loading="lazy" decoding="async" alt="Ahşap masada duran, göğsünde ince çizgilerle suda duran balıkçıl baskısı olan espresso kahve sweatshirt">
+            </a>
+            <figcaption class="eser__yazi"><span class="eser__ad">Balıkçıl</span> <span class="eser__bilgi">Bisiklet Yaka Sweatshirt, DTG Baskı</span></figcaption>
+          </figure>
         </div>
       </div>
     </section>
+
+    <section class="galeri-son" aria-labelledby="galeri-son-baslik">
+      <div class="container galeri-son__ic">
+        <h2 id="galeri-son-baslik" class="galeri-son__baslik">Sıradaki fikir senin olsun</h2>
+        <p class="galeri-son__yazi">Aklındakini yaz, Just AI çizsin. Hazır bir tasarımın varsa WhatsApp'tan gönder, teklifini oradan verelim.</p>
+        <div class="galeri-son__dugmeler">
+          <a class="btn ai-btn ai-btn--buyuk" href="tasarla.html"><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span>Just AI ile Tasarla</span></a>
+          <a class="btn galeri-son__teklif" href="https://wa.me/905524373925?text=Merhaba%2C%20haz%C4%B1r%20bir%20tasar%C4%B1m%C4%B1m%20var.%20Teklif%20almak%20istiyorum." target="_blank" rel="noopener">WhatsApp'tan teklif iste</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÜYÜK GÖRSEL · js/galeri.js doldurur. JavaScript yoksa kareler görselin kendisini açar. -->
+    <dialog class="eser-pencere" data-eser-pencere aria-labelledby="eser-pencere-ad">
+      <div class="eser-pencere__zemin" data-p-zemin aria-hidden="true"></div>
+      <div class="eser-pencere__ic">
+        <img class="eser-pencere__foto" data-p-foto alt="" width="895" height="1120">
+        <div class="eser-pencere__yan">
+          <h2 class="eser-pencere__ad" id="eser-pencere-ad" data-p-ad>Tasarım</h2>
+          <div class="eser-pencere__dikis" aria-hidden="true"></div>
+          <p class="eser-pencere__metin" data-p-metin></p>
+          <dl class="eser-pencere__kunye">
+            <div><dt>Kalıp</dt><dd data-p-kalip></dd></div>
+            <div><dt>Teknik</dt><dd data-p-teknik></dd></div>
+            <div><dt>Kumaş</dt><dd><span class="eser-pencere__renk" data-p-renk aria-hidden="true"></span><span data-p-kumas></span></dd></div>
+          </dl>
+          <a class="btn ai-btn ai-btn--buyuk" href="tasarla.html" data-p-tasarla><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span>Bu kalıpla tasarla</span></a>
+          <a class="btn galeri-son__teklif" href="https://wa.me/905524373925" target="_blank" rel="noopener" data-p-teklif>WhatsApp'tan teklif iste</a>
+          <div class="eser-pencere__gecis">
+            <button type="button" class="eser-pencere__ok" data-p-git="-1" aria-label="Önceki tasarım"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="eser-pencere__ok" data-p-git="1" aria-label="Sonraki tasarım"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+            <p class="eser-pencere__sira" data-p-sira></p>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="eser-pencere__kapat" data-p-kapat>Kapat</button>
+    </dialog>
   </main>
 
   <!-- ORTAK KURUMSAL FOOTER (İstem 07) · yedi sayfada aynıdır. Farklar: aria-current="page" bulunulan sayfadadır;

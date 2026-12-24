@@ -1601,3 +1601,46 @@ KABUL KRİTERLERİ
 - Canlı mod ve anahtarsız örnek mod çalışır; `node tools/site-kontrol.mjs` hatasız geçer.
 
 Sonuç notu: Stüdyo fotoğraflarının ön yüzünde hazır amblemler olduğu için müşterinin tasarımı üst üste biniyordu; asıllara dokunmadan altı amblemsiz kopya (`rail/*-on-bos.webp`) üretildi. Koyu fotoğrafta "Beyaz" hafif bir tonla gösterilemediğinden tek bir SVG renk matrisi, kumaşın ışığını koruyup yalnızca rengini taşır; altı kalıbın iki yüzü beş renkte denendi. Google, 1 Aralık 2026'dan beri `gemini-2.5-flash` isteklerini ücretsiz `gemini-3.5-flash-lite` modeline yönlendiriyor; yedek listesi de ücretsiz modellerden oluşur. "Tarzını seç" adımı kalktı, örnek modda üslubu baskı türü belirler.
+
+
+## İSTEM 11 — Galeri Sayfası: Üç Seçkili Premium Lookbook ve Büyük Görsel Penceresi
+
+Parça: Web sitesi / Görsel üretimi + Front-end (`website/galeri.html`)
+Araç: Gemini (Neon, düşünme düzeyi Orta) + Claude Code
+Tarih: 24.12.2026
+
+C - CONTEXT / BAĞLAM
+Yedi sayfalık klasik HTML/CSS/Vanilla JS sitesinde `galeri.html` hâlâ yer tutucudur. Ana sayfa koyu espresso tonlu, editoryal bir dile geçmiştir. Atölyenin kendi ürün çekimleri henüz yoktur; bu yüzden kareler yapay zekâ ile üretilir.
+
+O - OBJECTIVE / AMAÇ
+1. Tek fon ve tek ışıkta, aynı çekimden çıkmış gibi duran on kare üretilir: bir kapak ve dokuz tasarım. Promptlar `docs/gorsel-prompt-listesi.md` §5'tedir.
+2. Sayfa bir kapakla açılır (`h1`: "Kumaşa geçmiş fikirler"), ardından üç seçki gelir: Minimal, Okul Toplulukları, Sanatsal Baskılar. Her seçkide üç tasarım vardır.
+3. Kareler eşit kart ızgarasına dizilmez; dergi düzeninde farklı boyutlarla yerleşir ve her seçkinin yerleşimi farklıdır.
+4. Her karenin altında tasarımın adı, ürün ve baskı tekniği görünür; bilgi yalnızca fareyle üzerine gelince çıkmaz.
+5. Kareye tıklanınca büyük görsel penceresi açılır: önceki / sonraki, ok tuşları, Esc, WhatsApp'tan teklif ve "Bu kalıpla tasarla" (kalıp, kumaş rengi ve baskı türü `tasarla.html`'de seçili gelir).
+6. Sayfa Just AI ve WhatsApp'tan teklif çağrısıyla biter.
+
+S - STYLE / ÜSLUP
+Koyu Espresso zemin, çerçevesiz fotoğraflar, bol boşluk. Yalnızca `tokens.css` değişkenleri; Fraunces + Plus Jakarta Sans. Kart kutusu, süs çizgisi, filtre çubuğu ve kalabalık yok.
+
+T - TONE / TON
+Sakin, kendinden emin, kısa Türkçe cümleler. Satış klişesi, gramaj ve ünlem yok.
+
+A - AUDIENCE / HEDEF KİTLE
+Toplulukları için ortak kıyafet arayan öğrenciler, kendi koleksiyonunu hazırlayan tasarımcılar ve kaliteyi görerek karar veren müşteriler.
+
+R - RESPONSE / ÇIKTI
+`website/assets/images/galeri/` içinde on kare ve WebP sürümleri, güncel `galeri.html`, `style.css` §8j, `tasarla.js`, yeni `js/galeri.js`; bu kayıt ve kontrol çıktısı.
+
+ÖZEL KISITLAR
+- Kıyafetlerin üstünde yazı, rakam ve logo olmaz; hazır çizim gibi duran kare kullanılmaz, yeniden üretilir.
+- Kola ve bileğe nakış veya baskı gösterilmez; atölye bu işi yapmaz.
+- Kareler müşteri işi gibi sunulmaz, gerçek okul veya kulüp adı yazılmaz. Ücretli servis ve kütüphane eklenmez.
+
+KABUL KRİTERLERİ
+- On kare aynı ışık ve fonda, baskılar kumaşın kıvrımını izler, yazı içermez.
+- Kapak yazısı masaüstünde fotoğraftaki kişilerin üstüne binmez; mobilde okunur.
+- Pencere fare, dokunma ve klavyeyle çalışır, kapanınca odak kareye döner; JavaScript yoksa kare büyük görseli açar.
+- `node tools/site-kontrol.mjs` 320, 390, 768 ve 1440 pikselde hatasız geçer.
+
+Sonuç notu: Kürek karesinin üstünde "KÜREK" yazan ilk hâli ile perde desenli tiyatro karesi premium durmadığı için atıldı; yerlerine yukarıdan görünen yarış kayığı ve tek çizgiyle çizilmiş iki yüz üretildi. Dikdörtgen liman baskısı da balıkçıl çizimiyle değişti. İlk denemede kapak başlığı krem tişörtün üstüne biniyordu; kapak kırpılmadan gösterildi, yazı kişilerin solundaki boş zemine sığdırıldı. Mobil kapak iki kişiyi de içine alacak biçimde ayrı kırpıldı ve başlık fotoğrafın altına indi. Kürek çiziminde altı kişiye dört çift kürek düşüyordu; dört kürekçi ve sekiz kürekle yeniden üretildi. Teklif formu henüz hazır olmadığı için galerinin teklif düğmeleri WhatsApp'a gider. Geri bildirimle üç kare daha değişti: bilekteki kırlangıç göğsün ortasına, koldaki zeytin dalı sırta alındı; çizgi ve noktalı "Ufuk" tişörtünün yerine tek bir gelincik çizimi geldi. İşaretlenen son dört yerde kapak, birbirine bakan iki turnayla bir çift konseptine dönüştü; satranç atının yerini astronomi için dolunay, kayığın yerini dağcılık için zirve rotası aldı; kapaktaki temsilî notu kaldırıldı. Büyük görsel penceresi yeniden tasarlandı: tıklanan kare yerinden büyüyerek tam ekran sahneye dönüşür (View Transitions), fotoğrafın kenarları kendi bulanık zemininde erir, adın altına kiremit bir dikiş atılır; kısa hikâye, kalıp, teknik ve kumaş rengi eklendi, "Temsilî görsel" yazısı kaldırıldı, düğmeler korundu.
