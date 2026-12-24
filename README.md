@@ -23,13 +23,19 @@ Aynı kod hem web sitesindeki `tasarla.html` sayfasıdır hem de tek dosyalık W
 - **Gerçek görsel için:** Aynı pencereye ücretsiz Cloudflare hesabının kimliği (Account ID) ve Workers AI jetonu da girilir. Girilmezse Gemini tasarımı çizgi (SVG) olarak çizer.
 - **"Tanınmayan uygulama" uyarısı:** Dosya imzasız olduğu için Windows uyarabilir. "Ek bilgi" ve "Yine de çalıştır" seçeneklerini yalnızca dosyayı bu deponun sahibinden aldıysan kullan.
 
-**Kaynak koddan (Node 22 veya üstü):**
+**Kaynak koddan (Node 22.13 veya üstü):**
 
 ```
 node sunucu/just-ai.mjs
 ```
 
 Sonra `http://localhost:5518/tasarla.html` adresini aç.
+
+## İletişim formu
+
+`iletisim.html` sayfasındaki mesaj `POST /api/iletisim` adresine gider. Sunucu bilgileri denetler, `database/justpassion.db` dosyasındaki `mesajlar` tablosuna yazar ve kayıt numarası verir. `.env` dosyasında `GMAIL_ADRES` ve `GMAIL_UYGULAMA_SIFRESI` varsa mesaj atölyenin Gmail kutusuna da düşer; "Yanıtla" denince yanıt müşteriye gider.
+
+SQLite seçildi, çünkü Node'un içinde hazır gelir: hesap, ücret ve ek paket gerektirmez, CRM aynı dosyayı okuyabilir. Veritabanı kişisel bilgi içerdiği için depoya girmez, yalnızca şeması (`database/schema.sql`) girer. Form `JustAI.exe` içinde kayıt almaz; oradan WhatsApp'a yönlendirir.
 
 ## Nasıl paketlenir?
 
@@ -76,6 +82,8 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `website/js/just-ai-gorsel.js` | Zemin silme, yazı ekleme, yerleştirme |
 | `website/js/just-ai-ornek.js` | İnternetsiz çalışan örnek mod |
 | `sunucu/just-ai.mjs` | Gemini ve Cloudflare bağlantısı, sistem talimatları, anahtar ve uygulama penceresi |
+| `website/iletisim.html`, `website/js/iletisim.js` | İletişim sayfası ve form |
+| `sunucu/iletisim.mjs`, `database/schema.sql` | Mesaj kaydı, e-posta bildirimi ve veritabanı şeması |
 | `tools/exe-paketle.mjs` | `.exe` paketleyici |
 | `docs/just-ai-istemler.md` | CO-STAR istemleri |
 | `docs/just-ai-rapor.md` | Kısa rapor |

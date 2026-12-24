@@ -1683,3 +1683,43 @@ KABUL KRİTERLERİ
 - `node tools/site-kontrol.mjs tasarla.html` hatasız geçer.
 
 Sonuç notu: Kabul maddeleri yerelde sağlandı. Uygulama gerçek Cloudflare hesabıyla uçtan uca denendi: dört yeni tasarım ve bir düzeltme, istek başına yaklaşık 6-18 saniyede geldi. İlk denemede model baskı yerine hoodie çizdiği için giysi sözcükleri tariften ayıklanıyor. "Martı ekle" düzeltmesinde yazının ilk hâline dönmesi üzerine, müşteri yazıdan söz etmedikçe yazıyı koruyan kural eklendi.
+
+---
+
+## İSTEM 13 — İletişim Sayfası ve Mesaj Formu
+
+Parça: Web sitesi, ön yüz ve arka yüz (`iletisim.html` + `sunucu/iletisim.mjs`)
+Araç: Claude Code
+Tarih: 24.12.2026
+
+C - CONTEXT / BAĞLAM
+`iletisim.html` iskelet hâlindeydi: bilgiler düz liste, konum bölümü boş kutu, form yoktu. Final ödevi her formun gerçekten bir yere gitmesini, mesajın veritabanına yazılmasını ve atölyenin e-postasına düşmesini istiyor. CRM aynı veritabanını okuyacak.
+
+O - OBJECTIVE / AMAÇ
+1. Sayfa kısa ve sade olsun: tek başlık, bir form, bir iletişim kartı.
+2. Form ad, e-posta, konu ve mesaj alır; KVKK aydınlatma metni ve onay kutusu vardır.
+3. `POST /api/iletisim` bilgileri denetler, SQLite veritabanındaki `mesajlar` tablosuna yazar ve kayıt numarası verir.
+4. Gmail uygulama şifresi girilince mesaj atölyenin kutusuna da düşer.
+5. Gizli tuzak alanı ve saatlik sınır spam'i keser.
+
+S - STYLE / ÜSLUP
+Hakkımızda, Ürünler ve Just AI sayfalarındaki dalgalı zemin ile krem yüzeyler; var olan form alanı görünümü. Yeni renk yok.
+
+T - TONE / TON
+Basit, sıcak, kısa cümleler. "Sen" dili, ünlem ve satış klişesi yok.
+
+A - AUDIENCE / HEDEF KİTLE
+Çoğu telefondan giren müşteriler, topluluklar, küçük markalar ve dersteki jüri.
+
+R - RESPONSE / ÇIKTI
+`website/iletisim.html`, `website/js/iletisim.js`, `style.css`, `sunucu/iletisim.mjs`, `sunucu/just-ai.mjs` içindeki adres, `database/schema.sql`, `.env.example`.
+
+KABUL KRİTERLERİ
+- Onay yalnızca mesaj veritabanına yazıldıysa ve kayıt numarasıyla görünür.
+- Denetim hem tarayıcıda hem sunucuda yapılır; her hata alanın altında Türkçe yazar.
+- Sunucuya ulaşılamazsa yazılanlar silinmez, WhatsApp'tan gönderme seçeneği çıkar.
+- Veritabanı dosyası ve anahtarlar depoya girmez; npm paketi ve ücretli servis yok.
+- Bilinmeyen adres ve unvan uydurulmaz.
+- `node tools/site-kontrol.mjs iletisim.html` hatasız geçer.
+
+Sonuç notu: Sayfa bir başlık, bir form ve bir iletişim kartına indi; boş konum bölümü kaldırıldı. Sunucu 13 denemeden geçti: kayıt, boş ve hatalı alanlar, KVKK onayı, tuzak alanı, saatlik sınır ve e-posta servisi çökse de kaydın kalması. E-posta önce Resend ile tasarlandı, ek hesap istememesi için Gmail uygulama şifresine çevrildi; sahte posta sunucusuyla, ardından gerçek Gmail hesabıyla sınandı: formdan gönderilen M-1001 numaralı deneme mesajı gelen kutusuna düştü. Sitedeki e-posta adresi yeni açılan justpassionstudio.ban@gmail.com oldu. İlk hâli gözden geçirilince üst cümleye WhatsApp bağlantısı eklendi, KVKK metni onay kutusunun üstüne alınıp genişletildi, çakışan konu adları ayrıldı ve yedi sayfanın footer'ındaki KVKK bağlantısı bu metne bağlandı. `JustAI.exe` müşterinin bilgisayarında çalıştığı için form orada kapalıdır. Adres, işletme unvanı ve saklama süresi işletme sahibinden bekleniyor.

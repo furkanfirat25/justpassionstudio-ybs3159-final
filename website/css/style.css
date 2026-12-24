@@ -5732,6 +5732,197 @@ html:not(.js) .ai-kontrol {
   animation: eser-belirir 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* 8k. İLETİŞİM (İstem 13) -------------------------------------------------- */
+/* Dalgalı zeminde iki kart: solda form, sağda kanallar. Alan görünümü Just AI
+   formundaki .ai-metin'den gelir. Kırılım: 960px. */
+.iletisim-giris .products-hero__inner {
+  padding-block-end: var(--space-4);
+}
+
+.iletisim {
+  position: relative;
+  z-index: 1;
+  padding-block-end: var(--section-space);
+}
+
+.iletisim__duzen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.iletisim__kart {
+  min-inline-size: 0;
+  padding: clamp(var(--space-3), 3vw, var(--space-5));
+}
+
+.iletisim__baslik {
+  font-size: var(--text-h3);
+}
+
+.iletisim-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.iletisim-form[hidden],
+.iletisim-onay[hidden],
+.iletisim-form [hidden] {
+  display: none;
+}
+
+.iletisim-kapali,
+[data-form="kapali"] .iletisim-form {
+  display: none;
+}
+
+[data-form="kapali"] .iletisim-kapali {
+  display: block;
+}
+
+.iletisim-giris a {
+  color: inherit;
+}
+
+.iletisim-form__etiket {
+  display: block;
+  margin-block-end: var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+
+/* Hata metni kırmızı yerine kiremittir; renk tek işaret değildir, kenarlık da kalınlaşır. */
+.iletisim-form__hata,
+.iletisim-form__sorun {
+  color: var(--text-accent);
+  font-size: var(--text-nav);
+  font-weight: var(--weight-semibold);
+  line-height: 1.5;
+}
+
+.iletisim-form__hata:not(:empty) {
+  margin-block-start: var(--space-1);
+}
+
+.iletisim-form__sorun:empty {
+  display: none;
+}
+
+.iletisim-form__tuzak {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.iletisim-form__onay {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: var(--touch-min);
+  cursor: pointer;
+}
+
+.iletisim-form__onay input {
+  flex: none;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  accent-color: var(--color-terracotta);
+}
+
+.iletisim-kvkk summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-min);
+  color: var(--text-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.iletisim-kvkk > div {
+  padding-block: var(--space-1) var(--space-2);
+  font-size: var(--text-nav);
+}
+
+.iletisim-form__son {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.btn.iletisim-form__gonder {
+  inline-size: 100%;
+  min-block-size: 56px;
+  border-radius: var(--radius-md);
+}
+
+.iletisim-onay {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.iletisim-onay:focus {
+  outline: none; /* odak yalnızca ekran okuyucu için taşınır */
+}
+
+.iletisim-kanal {
+  margin-block-start: var(--space-2);
+}
+
+.iletisim-kanal > div {
+  padding-block: var(--space-2);
+}
+
+.iletisim-kanal > div + div {
+  border-block-start: var(--border-width) solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+
+.iletisim-kanal > div:last-child {
+  padding-block-end: 0;
+}
+
+.iletisim-kanal dt {
+  font-size: var(--text-nav);
+}
+
+.iletisim-kanal a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-min);
+}
+
+.iletisim-kanal dd {
+  margin: 0;
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 600px) {
+  .iletisim-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .iletisim-form__genis {
+    grid-column: 1 / -1;
+  }
+
+  .btn.iletisim-form__gonder {
+    inline-size: auto;
+    padding-inline: var(--space-5);
+  }
+}
+
+@media (min-width: 960px) {
+  .iletisim__duzen {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
 /* 9. HAREKET AZALTMA ------------------------------------------------------ */
 /* Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse tüm geçişler
    neredeyse sıfıra iner; içerik hiçbir zaman gizli kalmaz. */

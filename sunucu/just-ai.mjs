@@ -2,7 +2,7 @@
 //   1. Gemini sanat yönetmenidir: Türkçe fikri çizim tarifine, ada ve slogana çevirir.
 //   2. Cloudflare'daki FLUX modeli tarifi düz zeminde gerçek görsel olarak boyar; zemini tarayıcı siler.
 //   Cloudflare bağlı değilse ya da o an çalışmazsa Gemini tasarımı SVG olarak çizer.
-// Paket gerektirmez (Node 22+). İki kullanımı vardır:
+// Paket gerektirmez (Node 22.13+). İki kullanımı vardır:
 //   node sunucu/just-ai.mjs   → siteyi http://localhost:5518 adresinde açar
 //   JustAI.exe                → aynı kod; tools/exe-paketle.mjs ile tek dosya olur, kendi penceresini açar
 // API anahtarları yalnızca bu tarafta durur; tarayıcıya ve depoya hiç gitmez.
@@ -469,6 +469,13 @@ function dosyaGonder(q, y, yol) {
     return;
   }
 
+  // Müşterinin bilgisayarına yazılan mesaj atölyeye ulaşmaz; .exe'de form baştan kapalıdır.
+  if (EXE && d.ad === "iletisim.html") {
+    y.writeHead(200, { ...basliklar, "Cache-Control": "no-store" });
+    y.end(q.method === "HEAD" ? undefined : d.veri.toString("utf8").replace('data-form="acik"', 'data-form="kapali"'));
+    return;
+  }
+
   // Video için parça isteği (Safari bunu şart koşar).
   const m = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || "");
   let bas = 0, son = d.boy - 1, durum = 200;
@@ -507,7 +514,7 @@ function pencereAc(adres) {
 const sunucu = http.createServer(async (q, y) => {
   try {
     const yol = new URL(q.url, "http://yerel").pathname;
-    if (yol === "/api/tasarim" || yol === "/api/anahtar") {
+    if (["/api/tasarim", "/api/anahtar", "/api/iletisim"].includes(yol)) {
       if (q.method !== "POST") throw new Hata(405, "gecersiz", "Bu adres yalnızca POST kabul eder.");
       // Başka sitelerin ziyaretçi üzerinden kotayı harcamasını engeller.
       if (!/^application\/json/i.test(q.headers["content-type"] || "")) throw new Hata(415, "gecersiz", "JSON bekleniyor.");
@@ -520,6 +527,14 @@ const sunucu = http.createServer(async (q, y) => {
         return;
       }
       const ip = q.socket.remoteAddress;
+      if (yol === "/api/iletisim") {
+        // .exe müşterinin bilgisayarında çalışır; oraya kaydedilen mesaj atölyeye ulaşmaz.
+        if (EXE) throw new Hata(503, "kapali", "Bu pencereden mesaj gönderilemiyor. Yazdıkların duruyor.");
+        const { mesajAl } = await import("./iletisim.mjs");
+        const { durum, veri } = mesajAl(govde, ip);
+        json(y, durum, veri);
+        return;
+      }
       if (anahtar()) hakDus(ip);
       try { json(y, 200, await ciz(govde)); } catch (e) { hakIade(ip); throw e; }
       return;

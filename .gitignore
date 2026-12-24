@@ -4,3 +4,6 @@ ayar.json
 
 # Paketleme çıktısı (.exe GitHub Releases'a yüklenir; depo sınırı 100 MB'tır)
 dist/
+
+# Veritabanı kişisel bilgi içerir; depoya yalnızca şema girer
+database/*.db*
