@@ -207,6 +207,17 @@ strong {
   background-color: currentColor;
 }
 
+/* Ana sayfa bölüm üst yazısı: moda dergisi başlığı gibi, ince-kalın italik. */
+.kicker {
+  font-family: var(--font-kicker);
+  font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem); /* 22 → 28px */
+  font-variation-settings: 'opsz' 11; /* küçük boy çizimi: ince çizgiler ve tire kaybolmaz */
+  font-style: italic;
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  color: var(--text-accent);
+}
+
 /* Büyük vurgu: Burnt Ember yalnızca büyük başlık içindeki kısa vurgu içindir. */
 .accent-display {
   color: var(--text-display-accent);
@@ -1029,35 +1040,6 @@ a:hover {
   font-size: var(--text-small);
 }
 
-/* Basit tanım listesi (ör. üretim yöntemleri) — kart değil, çizgili satır. */
-.def-list {
-  display: grid;
-}
-
-.def-list__item {
-  display: grid;
-  gap: var(--space-1);
-  padding-block: var(--space-3);
-  border-block-start: var(--border-width) solid var(--border-subtle);
-}
-
-@media (min-width: 900px) {
-  .def-list__item {
-    grid-template-columns: 4fr 8fr;
-    gap: var(--grid-gap);
-  }
-}
-
-.def-list__item dt {
-  font-family: var(--font-heading);
-  font-size: var(--text-h4);
-  font-weight: var(--weight-semibold);
-}
-
-.def-list__item dd {
-  margin: 0;
-}
-
 /* 8b. ANA SAYFA HERO (İstem 04 + 04-R) ------------------------------------ */
 /* Katmanlar (alttan üste): fotoğraf (H01/H02) → video (V01) → sıcak espresso
    perde → içerik → video duraklatma düğmesi.
@@ -1234,6 +1216,14 @@ a:hover {
   box-shadow: 0 6px 20px color-mix(in srgb, var(--color-ember) 30%, transparent);
 }
 
+/* Just AI: header'daki düğmeyle aynı sıcak degrade, üstünde Espresso yazı. */
+.hero-btn--ai {
+  gap: 10px;
+  background: var(--ai-gradient) border-box;
+  color: var(--color-ink);
+  box-shadow: var(--ai-glow);
+}
+
 .hero-btn--secondary {
   background-color: transparent;
   border-color: var(--hero-ivory-55);
@@ -1258,6 +1248,14 @@ a:hover {
   .hero-btn--primary:hover {
     background-color: var(--color-terracotta);
     border-color: var(--color-terracotta);
+  }
+
+  .hero-btn--ai:hover {
+    box-shadow: var(--ai-glow-hover);
+  }
+
+  .hero-btn--ai:hover .ai-btn__ikon {
+    transform: rotate(90deg);
   }
 
   .hero-btn--secondary:hover {
@@ -1870,7 +1868,7 @@ a:hover {
   inset: 0;
   z-index: var(--rail-modal-z);
   display: flex;
-  align-items: center;
+  align-items: safe center; /* uzun içerikte üst kısım kırpılmaz */
   justify-content: center;
   overflow-y: auto;
   padding: var(--space-3) var(--gutter);
@@ -2096,6 +2094,18 @@ a:hover {
   }
 }
 
+/* Telefonda "Bu kalıpla tasarla" düğmesi kaydırmadan görünsün. */
+@media (max-width: 767px) {
+  .rail-modal__layout {
+    gap: 0;
+    padding-block-start: var(--space-3);
+  }
+
+  .rail-modal__figure {
+    block-size: 38vh;
+  }
+}
+
 /* Kısa ekranlarda (yatay telefon) figür küçülür, metin sığar. */
 @media (max-height: 560px) {
   .rail-modal__figure {
@@ -2109,6 +2119,57 @@ a:hover {
 .rail-section {
   border-block-end: none;
   box-shadow: none;
+}
+
+/* Askının arkası: ürünler sayfasındaki dalga, bölümün içinde (js/waves-bg.js).
+   Üst perde hero'nun koyu zemininden başlar, alt perde krem köprüye bağlanır;
+   böylece iki sınırda da kesik kenar kalmaz. JavaScript yoksa bölüm sade krem kalır. */
+.js .rail-section {
+  margin-block-start: -2px; /* kesirli pikselde hero ile arasında çizgi kalmaz */
+  padding-block: clamp(var(--space-8), 7vw, var(--space-12)) var(--space-3);
+  border-block-start: 0;
+  /* Degrade iki kenardan 2px taşar ve tekrarlanmaz: kesirli yükseklikte sınırda çizgi kalmaz. */
+  background: linear-gradient(180deg, var(--color-ink) 0%, #9B7657 38%, #DFBA96 68%, var(--color-ivory) 100%) 0 -2px / 100% calc(100% + 4px) no-repeat;
+}
+
+.waves-bg-canvas--bolum {
+  position: absolute;
+  inset-block: 4px auto;
+  block-size: calc(100% - 8px); /* üst ve alt kenarda perdenin altından çizgi sızmasın */
+  z-index: -2;
+}
+
+.js .rail-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, var(--color-ink) 0%, color-mix(in srgb, var(--color-ink) 88%, transparent) 16%, color-mix(in srgb, var(--color-ink) 55%, transparent) 30%, transparent 48%),
+    linear-gradient(0deg, var(--color-ivory) 0%, color-mix(in srgb, var(--color-ivory) 86%, transparent) 14%, transparent 42%);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.js .rail-header {
+  color: var(--color-ivory);
+}
+
+.js .rail-header :is(h2, .kicker) {
+  color: inherit;
+}
+
+.js .rail-header .kicker {
+  color: var(--color-amber);
+}
+
+/* Girişin alt kenarı tam Espresso'ya iner; askı bölümü aynı renkten devam eder. */
+.hero-media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  block-size: 30%;
+  background: linear-gradient(0deg, var(--color-ink) 4px, transparent) no-repeat;
 }
 
 .lookbook-bridge {
@@ -2455,6 +2516,179 @@ a:hover {
 .process-card__text {
   margin-block-start: var(--space-1);
   color: var(--process-text-soft);
+}
+
+/* — Ana sayfa: bir parçanın yolculuğu — */
+/* Üç kart tek kumaş gibi bitişiktir; görselle yazıyı ayıran dikiş hepsinden geçer. */
+.journey[role="list"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.journey__step {
+  max-inline-size: none;
+}
+
+.journey__card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  block-size: 100%;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+  overflow: hidden;
+}
+
+.journey__sahne {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.journey__sahne img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-standard);
+}
+
+/* 1 · Stüdyo fonu: sweatshirt sıcak kum zeminde durur. */
+.journey__sahne--kalip {
+  background: radial-gradient(circle at 50% 38%, var(--color-cream), var(--color-sand) 58%, color-mix(in srgb, var(--color-sand) 78%, var(--color-ink)));
+}
+
+.journey__sahne--kalip img {
+  position: absolute;
+  inset: 7% 0 auto;
+  block-size: 76%;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 16px color-mix(in srgb, var(--color-ink) 38%, transparent));
+}
+
+/* Kumaş kartelası: beş temel renk, products.js ile aynı. Düğme sanılmasın diye bitişik şerittir. */
+.journey__renkler {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 6%;
+  display: flex;
+  justify-content: center;
+}
+
+.journey__renkler i {
+  inline-size: 34px;
+  block-size: 16px;
+}
+
+.journey__renkler i:nth-child(1) { background-color: #FAF9F6; }
+.journey__renkler i:nth-child(2) { background-color: #F4ECDF; }
+.journey__renkler i:nth-child(3) { background-color: #3B2618; }
+.journey__renkler i:nth-child(4) { background-color: #2F3134; }
+.journey__renkler i:nth-child(5) { background-color: #17181A; }
+
+/* Yazı alanı: üst kenardaki kesikli çizgi dikiştir. */
+.journey__metin {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3) var(--space-5);
+}
+
+.journey__metin::before {
+  content: "";
+  position: absolute;
+  inset: 9px 0 auto;
+  block-size: 2px;
+  background: repeating-linear-gradient(to right, var(--color-amber) 0 11px, transparent 11px 18px);
+}
+
+.journey__no {
+  grid-area: 1 / 2;
+  font-family: var(--font-kicker);
+  font-size: 3rem;
+  font-style: italic;
+  font-variation-settings: 'opsz' 11; /* "1"in tepe ve taban çizgisi görünür kalır */
+  font-weight: var(--weight-medium);
+  line-height: 0.9;
+  margin-block-end: -0.75rem; /* rakam, tek satırlık başlığın satırını uzatmasın */
+  color: var(--color-amber);
+}
+
+.journey__baslik {
+  grid-area: 1 / 1;
+  align-self: start;
+  color: var(--color-ivory);
+  font-size: var(--text-h3);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.journey__yazi {
+  grid-column: 1 / -1;
+  color: color-mix(in srgb, var(--color-ivory) 84%, var(--color-ink));
+}
+
+@media (hover: hover) {
+  .journey__card:hover .journey__sahne img {
+    transform: scale(1.04);
+  }
+}
+
+/* Tablet: görsel solda, yazı sağda; üç adım birlikte görülür. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .journey__card {
+    grid-template: auto / 2fr 3fr;
+  }
+
+  .journey__metin {
+    align-content: center;
+  }
+
+  .journey__metin::before {
+    inset: 0 auto 0 9px;
+    inline-size: 2px;
+    block-size: auto;
+    background: repeating-linear-gradient(to bottom, var(--color-amber) 0 11px, transparent 11px 18px);
+  }
+}
+
+@media (min-width: 960px) {
+  .journey[role="list"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--color-ink) 45%, transparent);
+  }
+
+  .journey__card {
+    border-radius: 0;
+  }
+
+  .journey__sahne {
+    aspect-ratio: 4 / 5;
+  }
+
+  .journey__metin {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+
+  /* Başlıklar bir ya da iki satır olsa da açıklamalar aynı hizada başlar. */
+  .journey__baslik {
+    min-block-size: 2.4em;
+  }
+
+  .journey__no {
+    font-size: 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey__sahne img {
+    transition: none;
+  }
 }
 
 .process-cta {

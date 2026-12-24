@@ -44,6 +44,7 @@
   --font-display: 'Fraunces', Georgia, serif;
   --font-heading: var(--font-display); /* eski ad; aynı fontu gösterir */
   --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-kicker: 'Bodoni Moda', 'Didot', var(--font-display); /* ana sayfa üst yazıları, yalnızca italik */
 
   --weight-regular: 400;
   --weight-medium: 500;
@@ -168,9 +169,9 @@
     #3B2514 94%,
     var(--color-ink) 100%  /* #2A1A0E · lookbook'un zemini */
   );
-  --lookbook-bridge-height: 180px;                        /* mobil */
-  --lookbook-bridge-height-wide: clamp(280px, 24vw, 340px); /* ≥768px */
-  --lookbook-space-top: clamp(var(--space-8), 7vw, var(--space-12)); /* köprü → logo 64 → 96px */
+  --lookbook-bridge-height: 110px;                        /* mobil */
+  --lookbook-bridge-height-wide: 170px;                   /* ≥768px */
+  --lookbook-space-top: clamp(var(--space-3), 3vw, var(--space-5)); /* köprü → logo 24 → 40px */
   --lookbook-card: 84vw;             /* mobil ve tablet */
   --lookbook-card-wide: clamp(360px, 36vw, 480px); /* masaüstü (≥960px) */
   --lookbook-logo-width: 180px;

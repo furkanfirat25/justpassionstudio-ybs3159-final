@@ -787,6 +787,10 @@
     yalnizYap(!sahne.classList.contains("is-yalniz"));
   });
 
+  // Ana sayfadaki askıdan gelen kalıp (?urun=...) seçili açılır; bilinmeyen değer yok sayılır.
+  var gelenUrun = new URLSearchParams(window.location.search).get("urun");
+  Array.prototype.forEach.call(form.elements.urun, function (r) { if (r.value === gelenUrun) r.checked = true; });
+
   // Tarayıcı geri gelindiğinde seçili ürünü geri yükleyebilir; önizleme ona uyar.
   onizlemeyiKur();
   sayaciYaz();

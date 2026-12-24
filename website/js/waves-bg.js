@@ -2,6 +2,8 @@
    JustPassionStudio — Tam sayfa "Waves" arka planı (waves-bg.js · İstem 08-R1)
    -------------------------------------------------------------------------
    Kullanım: <body data-waves-bg> ve <script src="js/waves-bg.js" defer></script>.
+   Tek bölümde kullanım (ana sayfa askısı): <section data-waves-bolum>; canvas
+   sabit değil bölümün içindedir ve bölüm ekrandan çıkınca çizim durur.
    Öznitelik yoksa betik sessizce çıkar. Canvas'ı kendisi ekler; konumu, yedek
    degradesi ve okuma yüzeyi (.waves-surface) style.css §4b'dedir.
    - Kütüphanesiz WebGL1; ekranı kaplayan tek üçgen.
@@ -13,13 +15,15 @@
 (function () {
   "use strict";
 
-  if (!document.body.hasAttribute("data-waves-bg")) return;
+  var bolum = document.querySelector("[data-waves-bolum]");
+  var kap = document.body.hasAttribute("data-waves-bg") ? document.body : bolum;
+  if (!kap) return;
   if (document.querySelector(".waves-bg-canvas")) return;
 
   var canvas = document.createElement("canvas");
-  canvas.className = "waves-bg-canvas";
+  canvas.className = "waves-bg-canvas" + (kap === bolum ? " waves-bg-canvas--bolum" : "");
   canvas.setAttribute("aria-hidden", "true");
-  document.body.insertBefore(canvas, document.body.firstChild);
+  kap.insertBefore(canvas, kap.firstChild);
 
   var VERTEX = "attribute vec2 a_position; void main() { gl_Position = vec4(a_position, 0.0, 1.0); }";
 
@@ -265,13 +269,14 @@ void main() {
   var SPEED = -0.73;
   var COLOR_COUNT = 4;
   var MAX_DPR = 2;
-  var MAX_PIXELS = 2400000; // yüksek çözünürlüklü büyük ekranda dahili GPU da akıcı kalsın
+  var MAX_PIXELS = kap === bolum ? 1000000 : 2400000; // askı canlandırmasıyla birlikte çalışan bölümde daha az; yüksek çözünürlüklü büyük ekranda dahili GPU da akıcı kalsın
 
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var gl = null;
   var sceneLocation = null;
   var frame = 0;       // bekleyen requestAnimationFrame; 0 = döngü durdu
   var lastTime = 0;
+  var gorunur = true;  // tek bölümde kullanılırken bölüm ekranda mı
   var seconds = 0;     // yalnızca çizim sürerken ilerler, duraklamadan sonra sıçramaz
 
   function compile(type, source) {
@@ -336,7 +341,7 @@ void main() {
 
   // Döngü yalnızca görünürken ve hareket serbestken çalışır.
   function update() {
-    var run = Boolean(gl) && !document.hidden && !reducedMotion.matches;
+    var run = Boolean(gl) && !document.hidden && gorunur && !reducedMotion.matches;
     if (run && !frame) {
       lastTime = window.performance.now();
       frame = window.requestAnimationFrame(tick);
@@ -367,6 +372,13 @@ void main() {
   canvas.addEventListener("webglcontextrestored", start);
 
   start();
+
+  if (kap === bolum && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (girisler) {
+      gorunur = girisler[girisler.length - 1].isIntersecting;
+      update();
+    }, { rootMargin: "100px" }).observe(bolum);
+  }
 
   document.addEventListener("visibilitychange", update);
   if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", update);

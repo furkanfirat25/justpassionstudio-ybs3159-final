@@ -55,6 +55,7 @@
       description: desc ? desc.textContent.trim() : "",
       details: Array.prototype.map.call(li.querySelectorAll(".rail-item__details li"), function (d) { return d.textContent.trim(); }),
       tag: li.getAttribute("data-tag") || "",
+      urun: li.getAttribute("data-urun") || "",
       image: li.getAttribute("data-front"),
       backImage: li.getAttribute("data-back") || li.getAttribute("data-front")
     };
@@ -652,6 +653,13 @@
     });
     info.appendChild(sides);
 
+    /* Kalıbı seçen ziyaretçi aynı ürünle Just AI'ye geçer (tasarla.js ?urun= okur). */
+    if (item.urun) {
+      var cta = el("a", "btn ai-btn ai-btn--buyuk rail-modal__cta", { href: "tasarla.html?urun=" + encodeURIComponent(item.urun) });
+      cta.textContent = "Bu kalıpla tasarla";
+      info.appendChild(cta);
+    }
+
     layoutBox.append(figure, info);
     dialog.append(scrim, closeBtn, layoutBox);
 
@@ -727,7 +735,7 @@
 
     /* Odak tuzağı + klavye */
     function controls() {
-      return Array.prototype.filter.call(dialog.querySelectorAll("button"), function (b) { return !b.disabled; });
+      return Array.prototype.filter.call(dialog.querySelectorAll("button, a[href]"), function (b) { return !b.disabled; });
     }
     function onKey(event) {
       if (event.key === "Escape") { event.preventDefault(); dismiss(); return; }
