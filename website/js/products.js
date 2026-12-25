@@ -1,7 +1,7 @@
 /* =========================================================================
    JustPassionStudio — Ürünler sayfası (products.js · İstem 09)
    -------------------------------------------------------------------------
-   Yalnızca urunler.html'de yüklenir; dış kütüphane kullanmaz.
+   urunler.html'de yüklenir; teklif.html yalnızca ürün verisini okur. Dış kütüphane yok.
      1. Kalıp verisi ve kartlar — ürün bilgisinin TEK kaynağı PRODUCTS dizisidir
      2. Kategori filtresi
      3. Sağdan kayan kalıp detay çekmecesi
@@ -108,6 +108,8 @@
       text: "Boydan metal fermuarıyla kolay giyilir, gövdesi üst üste giyimde rahat durur. Ribanalı manşet ve eteği düzenli yıkamada esnemeden toparlanır."
     }
   ];
+
+  window.UrunVerisi = { PRODUCTS: PRODUCTS, COLORS: COLORS, SIZES: SIZES }; // teklif.js buradan okur
 
   var grid = document.querySelector("[data-product-grid]");
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");

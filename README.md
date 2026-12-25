@@ -37,6 +37,10 @@ Sonra `http://localhost:5518/tasarla.html` adresini aç.
 
 SQLite seçildi, çünkü Node'un içinde hazır gelir: hesap, ücret ve ek paket gerektirmez, CRM aynı dosyayı okuyabilir. Veritabanı kişisel bilgi içerdiği için depoya girmez, yalnızca şeması (`database/schema.sql`) girer. Form `JustAI.exe` içinde kayıt almaz; oradan WhatsApp'a yönlendirir.
 
+## Teklif formu
+
+`teklif.html` sayfasında müşteri kalıp, renk, beden bazında adet ve baskı türü seçer. Talep `POST /api/teklif` ile `teklifler` ve `teklif_bedenleri` tablolarına yazılır, aynı Gmail kutusuna düşer. Mesajlar ve teklif talepleri en fazla 1 yıl saklanır; sunucu süresi dolanları kendisi siler.
+
 ## Nasıl paketlenir?
 
 ```
@@ -83,6 +87,7 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `website/js/just-ai-ornek.js` | İnternetsiz çalışan örnek mod |
 | `sunucu/just-ai.mjs` | Gemini ve Cloudflare bağlantısı, sistem talimatları, anahtar ve uygulama penceresi |
 | `website/iletisim.html`, `website/js/iletisim.js` | İletişim sayfası ve form |
+| `website/teklif.html`, `website/js/teklif.js`, `sunucu/teklif.mjs` | Teklif sayfası, form ve kaydı |
 | `sunucu/iletisim.mjs`, `database/schema.sql` | Mesaj kaydı, e-posta bildirimi ve veritabanı şeması |
 | `tools/exe-paketle.mjs` | `.exe` paketleyici |
 | `docs/just-ai-istemler.md` | CO-STAR istemleri |

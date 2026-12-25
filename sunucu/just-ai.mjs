@@ -470,7 +470,7 @@ function dosyaGonder(q, y, yol) {
   }
 
   // Müşterinin bilgisayarına yazılan mesaj atölyeye ulaşmaz; .exe'de form baştan kapalıdır.
-  if (EXE && d.ad === "iletisim.html") {
+  if (EXE && (d.ad === "iletisim.html" || d.ad === "teklif.html")) {
     y.writeHead(200, { ...basliklar, "Cache-Control": "no-store" });
     y.end(q.method === "HEAD" ? undefined : d.veri.toString("utf8").replace('data-form="acik"', 'data-form="kapali"'));
     return;
@@ -514,7 +514,7 @@ function pencereAc(adres) {
 const sunucu = http.createServer(async (q, y) => {
   try {
     const yol = new URL(q.url, "http://yerel").pathname;
-    if (["/api/tasarim", "/api/anahtar", "/api/iletisim"].includes(yol)) {
+    if (["/api/tasarim", "/api/anahtar", "/api/iletisim", "/api/teklif"].includes(yol)) {
       if (q.method !== "POST") throw new Hata(405, "gecersiz", "Bu adres yalnızca POST kabul eder.");
       // Başka sitelerin ziyaretçi üzerinden kotayı harcamasını engeller.
       if (!/^application\/json/i.test(q.headers["content-type"] || "")) throw new Hata(415, "gecersiz", "JSON bekleniyor.");
@@ -527,11 +527,12 @@ const sunucu = http.createServer(async (q, y) => {
         return;
       }
       const ip = q.socket.remoteAddress;
-      if (yol === "/api/iletisim") {
-        // .exe müşterinin bilgisayarında çalışır; oraya kaydedilen mesaj atölyeye ulaşmaz.
-        if (EXE) throw new Hata(503, "kapali", "Bu pencereden mesaj gönderilemiyor. Yazdıkların duruyor.");
-        const { mesajAl } = await import("./iletisim.mjs");
-        const { durum, veri } = mesajAl(govde, ip);
+      if (yol === "/api/iletisim" || yol === "/api/teklif") {
+        // .exe müşterinin bilgisayarında çalışır; oraya kaydedilen bilgi atölyeye ulaşmaz.
+        if (EXE) throw new Hata(503, "kapali", "Bu pencereden gönderim yapılamıyor. Yazdıkların duruyor.");
+        const { durum, veri } = yol === "/api/teklif"
+          ? (await import("./teklif.mjs")).teklifAl(govde, ip)
+          : (await import("./iletisim.mjs")).mesajAl(govde, ip);
         json(y, durum, veri);
         return;
       }

@@ -14,3 +14,29 @@ CREATE TABLE IF NOT EXISTS mesajlar (
 );
 
 CREATE INDEX IF NOT EXISTS mesajlar_durum ON mesajlar (durum, olusturma);
+
+CREATE TABLE IF NOT EXISTS teklifler (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  ad             TEXT NOT NULL CHECK (length(ad) BETWEEN 2 AND 80),
+  eposta         TEXT NOT NULL CHECK (length(eposta) BETWEEN 6 AND 120),
+  telefon        TEXT CHECK (length(telefon) <= 25),
+  kalip          TEXT NOT NULL, -- website/js/products.js içindeki kimlik
+  renk           TEXT NOT NULL,
+  baski          TEXT NOT NULL CHECK (baski IN ('oner', 'dtg', 'dtf', 'nakis')),
+  teslim         TEXT,          -- istenen gün, YYYY-AA-GG
+  aciklama       TEXT CHECK (length(aciklama) <= 1500),
+  durum          TEXT NOT NULL DEFAULT 'yeni' CHECK (durum IN ('yeni', 'teklif_verildi', 'onaylandi', 'iptal')),
+  eposta_durumu  TEXT NOT NULL DEFAULT 'kapali' CHECK (eposta_durumu IN ('kapali', 'bekliyor', 'gonderildi', 'gonderilemedi')),
+  kvkk_zamani    TEXT NOT NULL,
+  olusturma      TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS teklifler_durum ON teklifler (durum, olusturma);
+
+-- Bir talebin beden dağılımı: her beden bir satır.
+CREATE TABLE IF NOT EXISTS teklif_bedenleri (
+  teklif_id  INTEGER NOT NULL REFERENCES teklifler (id) ON DELETE CASCADE,
+  beden      TEXT NOT NULL CHECK (beden IN ('XS', 'S', 'M', 'L', 'XL', '2XL', '3XL')),
+  adet       INTEGER NOT NULL CHECK (adet BETWEEN 1 AND 999),
+  PRIMARY KEY (teklif_id, beden)
+);

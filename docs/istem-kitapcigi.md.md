@@ -1723,3 +1723,39 @@ KABUL KRİTERLERİ
 - `node tools/site-kontrol.mjs iletisim.html` hatasız geçer.
 
 Sonuç notu: Sayfa bir başlık, bir form ve bir iletişim kartına indi; boş konum bölümü kaldırıldı. Sunucu 13 denemeden geçti: kayıt, boş ve hatalı alanlar, KVKK onayı, tuzak alanı, saatlik sınır ve e-posta servisi çökse de kaydın kalması. E-posta önce Resend ile tasarlandı, ek hesap istememesi için Gmail uygulama şifresine çevrildi; sahte posta sunucusuyla, ardından gerçek Gmail hesabıyla sınandı: formdan gönderilen M-1001 numaralı deneme mesajı gelen kutusuna düştü. Sitedeki e-posta adresi yeni açılan justpassionstudio.ban@gmail.com oldu. İlk hâli gözden geçirilince üst cümleye WhatsApp bağlantısı eklendi, KVKK metni onay kutusunun üstüne alınıp genişletildi, çakışan konu adları ayrıldı ve yedi sayfanın footer'ındaki KVKK bağlantısı bu metne bağlandı. `JustAI.exe` müşterinin bilgisayarında çalıştığı için form orada kapalıdır. İşletme sahibinin isteğiyle adres "Bandırma / Balıkesir" olarak yazıldı, yanına Bandırma'yı açan "Haritada göster" bağlantısı kondu. KVKK metni tamamlandı: saklama süresi en fazla 1 yıldır ve sunucu süresi dolan mesajları kendisi siler.
+
+## İSTEM 14 — Teklif Formu
+
+Parça: Web sitesi, ön yüz ve arka yüz (`teklif.html` + `sunucu/teklif.mjs`)
+Araç: Claude Code
+Tarih: 25.12.2026
+
+C - CONTEXT / BAĞLAM
+`teklif.html` iskelet hâlindeydi ve "gönderim yapılamaz" yazıyordu. Oysa sitenin her sayfasındaki "Teklif Al" düğmesi ve ürün çekmecesi buraya geliyor; çekmece kalıp, renk ve bedeni adresle taşıyor.
+
+O - OBJECTIVE / AMAÇ
+1. Müşteri beş kısa adımda kalıp, renk, beden bazında adet, baskı türü ve iletişim bilgisini versin.
+2. Çekmeceden gelen seçim hazır gelsin.
+3. Yandaki özet, seçilen kalıbı seçilen renkte göstersin.
+4. `POST /api/teklif` bilgileri denetler, `teklifler` ve `teklif_bedenleri` tablolarına yazar, kayıt numarası verir, atölyenin Gmail kutusuna haber düşer.
+
+S - STYLE / ÜSLUP
+İletişim sayfasının dalgalı zemini ve formu, Just AI sayfasının seçim kartları. Yeni renk yok.
+
+T - TONE / TON
+Basit, kısa cümleler. "Sen" dili, ünlem ve satış klişesi yok.
+
+A - AUDIENCE / HEDEF KİTLE
+Çoğu telefondan giren tek ürün müşterileri, öğrenci kulüpleri, küçük markalar ve dersteki jüri.
+
+R - RESPONSE / ÇIKTI
+`website/teklif.html`, `website/js/teklif.js`, `website/js/urun-tonu.js`, `style.css`, `sunucu/teklif.mjs`, `database/schema.sql`.
+
+KABUL KRİTERLERİ
+- Ürün adı, fiyat, renk ve bedenler `products.js`'ten okunur, ikinci kopya tutulmaz.
+- Kalıbın üretilmediği beden seçilemez.
+- Onay yalnızca talep kaydedildiyse ve kayıt numarasıyla görünür; sunucuya ulaşılamazsa seçimler WhatsApp mesajına taşınır.
+- Süre, indirim ve kesin fiyat sözü verilmez.
+- `node tools/site-kontrol.mjs` yedi sayfada hatasız geçer.
+
+Sonuç notu: Sayfa beş adımlık bir form ve canlı bir özet kartı oldu. Sunucu 33 denemeden geçti: kayıt, hatalı ve eksik alanlar, üretilmeyen beden, geçersiz tarih, tuzak alanı, saatlik sınır, 1 yıllık silme ve e-posta düşse de kaydın kalması. İlk hâli gözden geçirilince ölçü rehberinden dönünce adetlerin silindiği görüldü; ürün seçimi artık sekme açık kaldıkça saklanıyor (kişisel bilgi saklanmaz). Kalıp kartları seçilen renge boyanıyor, telefonda fiyat düğmenin üstünde de yazıyor, Polo Yaka ve Fermuarlı Hoodie için DTG seçilirse nakış ya da DTF öneriliyor. Kumaş boyama kodu Just AI ile ortak dosyaya alındı. Tasarım dosyası formdan yüklenmez; kayıttan sonra WhatsApp'tan, kayıt numarasıyla gönderilir. `JustAI.exe` içinde form kapalıdır.
