@@ -1981,3 +1981,38 @@ KABUL KRİTERLERİ
 - Sekiz ekranda 320 pikselde yatay taşma yoktur.
 
 Sonuç notu: İskelet kurallara uygun olduğu için ekranların kodu değişmedi; 1440, 390 ve 320 pikselde bakıldı. Örnek ve siteden gelen kayıt rozetleri, listelere veri gelince eklenecek.
+
+---
+
+## İSTEM 19 — İlişkisel Veri Modeli
+
+Parça: CRM, Adım 04 (veri modeli)
+Araç: Claude Code
+Tarih: 27.12.2026
+
+C - CONTEXT / BAĞLAM
+Veritabanında `teklifler`, `teklif_bedenleri`, `mesajlar`, `kullanicilar` ve `oturumlar` tabloları var. CRM bunların üstüne müşteri, sipariş, destek ve kampanya kayıtlarını ekleyecek.
+
+O - OBJECTIVE / AMAÇ
+JustPassionStudio'nun müşteri ilişkileri için ilişkisel veri modelini tasarla ve veritabanına kur.
+
+S - STYLE / BİÇİM
+`musteriler`, `urunler`, `siparisler`, `siparis_kalemleri`, `temaslar`, `destek_talepleri`, `kampanyalar`, `kampanya_olaylari` ve `izinler` tablolarını ekle; `teklifler` ve `mesajlar` tablolarını müşteriye bağla. Her tablo için satırın anlamını, PK ve FK alanlarını, zorunlu alanları, durumları ve ilişki sayılarını yaz. Kalemde satış anındaki birim fiyat ve miktar dursun. Tamamlanan, iptal edilen ve iade edilen sipariş ayrılsın. Dükkândan teslim ve kargo ayrı aşama yolu izlesin; kargoda şehir, firma ve takip numarası tutulsun. İzin müşteri ve kanalla, kampanya olayı kampanya ve müşteriyle ilişkilensin. Eski kayıtlar korunsun.
+
+T - TONE / TON
+Kıdemli bir veri mimarı gibi, sade Türkçeyle.
+
+A - AUDIENCE / HEDEF KİTLE
+Kodu sürdürecek kişi, birinci sınıf YBS öğrencileri ve dersin hocası.
+
+R - RESPONSE / ÇIKTI
+`database/schema.sql`, `docs/veri-modeli.md` (Mermaid ER diyagramı, kayıt örneği, tutarlılık kuralları), `sunucu/iletisim.mjs`, `sunucu/teklif.mjs`, `tools/crm-kontrol.mjs`.
+
+KABUL KRİTERLERİ
+- CRM'den önceki veritabanı kayıt kaybetmeden açılır.
+- Siteden gelen teklif ve mesaj, e-postasıyla tek bir müşteriye bağlanır.
+- KVKK onayı kampanya izni yaratmaz.
+- Hatalı sipariş, iade ve destek kaydını veritabanı reddeder.
+- `node tools/crm-kontrol.mjs` hatasız geçer.
+
+Sonuç notu: Dokuz tablo eklendi, 24 kontrolün hepsi geçti. 1 yıl sözü müşteri kaydını da kapsıyor: hiç sipariş vermeyen kişinin kaydı son talebiyle silinir. DTG ve nakış fiyat farkı örnektir.

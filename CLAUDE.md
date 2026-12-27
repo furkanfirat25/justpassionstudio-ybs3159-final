@@ -20,7 +20,8 @@ Bandırma'daki tişört ve sweatshirt baskı/nakış atölyesinin yedi sayfalık
 - Ekran adları ve roller yalnızca `sunucu/crm/kurallar/yetki.mjs` içindedir. Ekrandaki rol adları Yönetici, Müşteri İlişkileri ve Baskı Personeli (`atolye`). Müşterinin e-postası ve telefonu `atolye` rolüne sunucudan gönderilmez.
 - Ekranlar `crm/moduller/`, ortak parçalar `crm/ortak.js`. Metin `el()` ile yazılır, `innerHTML` kullanılmaz. CRM'in güvenlik başlığı satır içi stil ve betiği engeller.
 - Kullanıcı `node tools/crm-kullanici.mjs` ile açılır. CRM kodu `JustAI.exe` içinde yüklenmez.
-- `tools/site-kontrol.mjs` yalnızca `website/` klasörünü sınar, CRM'i görmez.
+- `tools/site-kontrol.mjs` yalnızca `website/` klasörünü sınar, CRM'i görmez. CRM'in veri kuralları için `node tools/crm-kontrol.mjs` çalıştır.
+- Rakamların tanımı `docs/kpi-sozlugu.md`, tablolar ve aşamalar `docs/veri-modeli.md`, görünüş `docs/crm-tasarim-sistemi.md` içindedir; hesap ya da şema değişince belgesi de değişir.
 
 ## Çelişirse hangisi geçerli
 Kullanıcının mesajı > kitapçıktaki en yeni istem > sitenin bugünkü hâli > `design-system.md` ve `design-dna.json`.

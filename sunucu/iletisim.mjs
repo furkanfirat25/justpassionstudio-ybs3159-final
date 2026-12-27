@@ -17,8 +17,38 @@ export const KONULAR = { siparis: "Tek ya da birkaç ürün", toplu: "Toplu sipa
 
 export const vt = new DatabaseSync(process.env.VERITABANI || path.join(KLASOR, "justpassion.db"));
 vt.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 3000;");
+// CRM'den önce kurulmuş veritabanına iki sütun eklenir; yeni veritabanında şema zaten içerir.
+for (const t of ["mesajlar", "teklifler"]) {
+  const sutunlar = vt.prepare(`PRAGMA table_info(${t})`).all().map((s) => s.name);
+  if (!sutunlar.length) continue;
+  if (!sutunlar.includes("musteri_id")) vt.exec(`ALTER TABLE ${t} ADD COLUMN musteri_id INTEGER REFERENCES musteriler (id) ON DELETE SET NULL`);
+  if (!sutunlar.includes("sentetik")) vt.exec(`ALTER TABLE ${t} ADD COLUMN sentetik INTEGER NOT NULL DEFAULT 0 CHECK (sentetik IN (0, 1))`);
+}
 vt.exec(fs.readFileSync(path.join(KLASOR, "schema.sql"), "utf8"));
-const ekle = vt.prepare("INSERT INTO mesajlar (ad, eposta, konu, mesaj, eposta_durumu, kvkk_zamani, olusturma) VALUES (?, ?, ?, ?, ?, ?, ?)");
+
+// İçindeki yazmalar birlikte kaydedilir ya da hiç kaydedilmez.
+export function birlikte(is) {
+  vt.exec("BEGIN IMMEDIATE");
+  try { const sonuc = is(); vt.exec("COMMIT"); return sonuc; } catch (e) { vt.exec("ROLLBACK"); throw e; }
+}
+
+// Siteden yazan kişi e-postasıyla müşteri kaydına bağlanır. Kayıt varsa bilgileri değiştirilmez:
+// formu dolduran, başkasının e-postasını yazmış olabilir.
+const musteriBul = vt.prepare("SELECT id FROM musteriler WHERE eposta = ?");
+const musteriEkle = vt.prepare("INSERT INTO musteriler (ad, eposta, telefon, kaynak, olusturma) VALUES (?, ?, ?, 'site', ?)");
+export function musteriNo({ ad, eposta, telefon = null }, an) {
+  const e = eposta.toLowerCase();
+  return musteriBul.get(e)?.id ?? Number(musteriEkle.run(ad, e, telefon || null, an).lastInsertRowid);
+}
+// CRM'den önce gelen kayıtlar da bağlanır.
+birlikte(() => {
+  for (const [t, telefon] of [["teklifler", "telefon"], ["mesajlar", "NULL"]]) {
+    const bagla = vt.prepare(`UPDATE ${t} SET musteri_id = ? WHERE id = ?`);
+    for (const k of vt.prepare(`SELECT id, ad, eposta, ${telefon} AS telefon, olusturma FROM ${t} WHERE musteri_id IS NULL AND sentetik = 0 ORDER BY id`).all()) bagla.run(musteriNo(k, k.olusturma), k.id);
+  }
+});
+
+const ekle = vt.prepare("INSERT INTO mesajlar (ad, eposta, konu, mesaj, eposta_durumu, kvkk_zamani, olusturma, musteri_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
 const epostaDurumu = {
   mesajlar: vt.prepare("UPDATE mesajlar SET eposta_durumu = ? WHERE id = ?"),
   teklifler: vt.prepare("UPDATE teklifler SET eposta_durumu = ? WHERE id = ?")
@@ -27,7 +57,14 @@ export const epostaAcik = !!(GMAIL && SIFRE);
 
 // KVKK metnindeki söz (iletisim.html, teklif.html): mesaj ve teklif talebi en fazla 1 yıl saklanır. Açılışta ve günde bir denetlenir.
 const SAKLAMA_GUNU = 365;
-const eskiyiSil = ["mesajlar", "teklifler"].map((t) => vt.prepare(`DELETE FROM ${t} WHERE olusturma < ?`));
+// Siteden gelip hiç sipariş vermeyen kişinin müşteri kaydı da son talebiyle birlikte silinir. Örnek kayıtlara dokunulmaz.
+const eskiyiSil = [
+  ...["mesajlar", "teklifler"].map((t) => vt.prepare(`DELETE FROM ${t} WHERE olusturma < ? AND sentetik = 0`)),
+  vt.prepare(`DELETE FROM musteriler WHERE olusturma < ? AND sentetik = 0 AND kaynak = 'site'
+    AND NOT EXISTS (SELECT 1 FROM siparisler WHERE musteri_id = musteriler.id)
+    AND NOT EXISTS (SELECT 1 FROM teklifler WHERE musteri_id = musteriler.id)
+    AND NOT EXISTS (SELECT 1 FROM mesajlar WHERE musteri_id = musteriler.id)`)
+];
 const suresiDolaniSil = () => eskiyiSil.forEach((s) => s.run(new Date(Date.now() - SAKLAMA_GUNU * 86400000).toISOString()));
 suresiDolaniSil();
 setInterval(suresiDolaniSil, 86400000).unref();
@@ -79,7 +116,7 @@ export function mesajAl(govde, ip) {
   if (sinirda(ip)) return { durum: 429, veri: { kod: "sinir", mesaj: "Kısa sürede çok mesaj geldi. Bir saat sonra yeniden dene ya da WhatsApp'tan yaz." } };
 
   const an = new Date().toISOString();
-  const id = Number(ekle.run(v.ad, v.eposta, v.konu, v.mesaj, epostaAcik ? "bekliyor" : "kapali", an, an).lastInsertRowid);
+  const id = birlikte(() => Number(ekle.run(v.ad, v.eposta, v.konu, v.mesaj, epostaAcik ? "bekliyor" : "kapali", an, an, musteriNo(v, an)).lastInsertRowid));
   hakYaz(ip);
   const no = `M-${1000 + id}`;
   if (epostaAcik) haberVer("mesajlar", id, no, `${no} · ${KONULAR[v.konu]} · ${v.ad}`, `${v.mesaj}\n\n${v.ad}\n${v.eposta}\nKonu: ${KONULAR[v.konu]}\nKayıt: ${no}`, v.eposta);

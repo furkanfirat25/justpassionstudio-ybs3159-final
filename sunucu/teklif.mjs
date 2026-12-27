@@ -1,6 +1,6 @@
 // Teklif formu: talebi denetler, veritabanına yazar, atölyenin e-postasına haber verir.
 // Veritabanı, e-posta ve kişi başı sınır iletişim formuyla ortaktır (iletisim.mjs).
-import { vt, kisiDenetle, sinirda, hakYaz, epostaAcik, haberVer } from "./iletisim.mjs";
+import { vt, birlikte, musteriNo, kisiDenetle, sinirda, hakYaz, epostaAcik, haberVer } from "./iletisim.mjs";
 
 // Kimlikler website/js/products.js ile aynıdır.
 const KALIPLAR = {
@@ -12,8 +12,8 @@ const RENKLER = { "beyaz": "Beyaz", "kemik-krem": "Kemik Krem", "espresso-kahve"
 const BASKILAR = { oner: "Siz önerin", dtg: "Epson DTG Baskı", dtf: "DTF Baskı", nakis: "Özel Nakış" };
 const BEDENLER = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
 
-const teklifEkle = vt.prepare(`INSERT INTO teklifler (ad, eposta, telefon, kalip, renk, baski, teslim, aciklama, eposta_durumu, kvkk_zamani, olusturma)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+const teklifEkle = vt.prepare(`INSERT INTO teklifler (ad, eposta, telefon, kalip, renk, baski, teslim, aciklama, eposta_durumu, kvkk_zamani, olusturma, musteri_id)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
 const bedenEkle = vt.prepare("INSERT INTO teklif_bedenleri (teklif_id, beden, adet) VALUES (?, ?, ?)");
 
 const gun = (fark) => new Date(Date.now() + fark * 86400000).toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
@@ -46,13 +46,11 @@ export function teklifAl(govde, ip) {
   if (sinirda(ip)) return { durum: 429, veri: { kod: "sinir", mesaj: "Kısa sürede çok talep geldi. Bir saat sonra yeniden dene ya da WhatsApp'tan yaz." } };
 
   const an = new Date().toISOString();
-  let id;
-  vt.exec("BEGIN IMMEDIATE"); // talep ve bedenleri birlikte yazılır ya da hiç yazılmaz
-  try {
-    id = Number(teklifEkle.run(v.ad, v.eposta, v.telefon || null, v.kalip, v.renk, v.baski, v.teslim || null, v.aciklama || null, epostaAcik ? "bekliyor" : "kapali", an, an).lastInsertRowid);
-    for (const [beden, adet] of v.bedenler) bedenEkle.run(id, beden, adet);
-    vt.exec("COMMIT");
-  } catch (e) { vt.exec("ROLLBACK"); throw e; }
+  const id = birlikte(() => { // talep, bedenleri ve müşteri kaydı birlikte yazılır
+    const no = Number(teklifEkle.run(v.ad, v.eposta, v.telefon || null, v.kalip, v.renk, v.baski, v.teslim || null, v.aciklama || null, epostaAcik ? "bekliyor" : "kapali", an, an, musteriNo(v, an)).lastInsertRowid);
+    for (const [beden, adet] of v.bedenler) bedenEkle.run(no, beden, adet);
+    return no;
+  });
   hakYaz(ip);
 
   const no = `T-${1000 + id}`;

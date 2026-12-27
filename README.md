@@ -103,6 +103,8 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `sunucu/iletisim.mjs`, `database/schema.sql` | Mesaj kaydı, e-posta bildirimi ve veritabanı şeması |
 | `crm/`, `sunucu/crm/` | CRM paneli, kuralları ve sorguları |
 | `tools/crm-kullanici.mjs` | CRM kullanıcısı açar, şifre yeniler |
+| `docs/kpi-sozlugu.md`, `docs/veri-modeli.md`, `docs/crm-tasarim-sistemi.md` | Rakamların tanımı, tablolar ve ilişkileri, panelin görünüş kuralları |
+| `tools/crm-kontrol.mjs` | Veri kurallarını geçici veritabanında sınar |
 | `docs/mimari.md` | Site, sunucu, veritabanı ve CRM'in bağlantısı |
 | `tools/exe-paketle.mjs` | `.exe` paketleyici |
 | `docs/just-ai-istemler.md` | CO-STAR istemleri |
