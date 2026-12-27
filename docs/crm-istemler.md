@@ -89,7 +89,7 @@ Ekranlar ve yanıtladıkları soru:
 8. Görev ve Yetki (#/yetki): Kim neyi görebilir ve değiştirebilir?
 
 Arayüz:
-- Girişten sonra Yönetici Paneli açılır. Üstte "Bugün yapılacaklar", altında "Rakamlar" alanı için yer ayır. atolye rolünde ilk ekran Siparişler'dir.
+- Girişten sonra Yönetici Paneli açılır. Üstte "Bugün yapılacaklar", altında "Rakamlar" alanı için yer ayır. atolye rolünde ilk ekran Siparişler'dir, diğer iki rolde Yönetici Paneli'dir.
 - Adres, açık ekranı göstersin. Yenileyince aynı ekran kalsın, geri tuşu çalışsın.
 - Masaüstünde solda daraltılabilir menü olsun. 960 pikselin altında menü düğmeyle açılsın, klavyeyle gezilsin, Escape ile kapansın.
 - Üstte logo, ekran başlığı (tek h1), kullanıcının adı, rolü ve Çıkış düğmesi bulunsun.
@@ -103,6 +103,7 @@ Giriş ve yetki:
 - Şifreyi node:crypto içindeki scrypt ile, kişiye özel tuzla sakla. Oturum çerezi HttpOnly ve SameSite=Strict olsun, 12 saatte bitsin. Çıkışta oturumu sunucudan da sil.
 - Beş yanlış denemeden sonra 15 dakika beklet. Hata mesajı e-postanın kayıtlı olup olmadığını belli etmesin.
 - İlk kullanıcı node tools/crm-kullanici.mjs komutuyla kurulsun: ad, e-posta, rol ve şifreyi terminalde sorsun. Depoda hazır şifre bulunmasın.
+- Rollerin ekrandaki adları "Yönetici", "Baskı Personeli" ve "Müşteri İlişkileri" olsun. Koddaki karşılıkları yonetici, atolye ve musteri_iliskileri olarak kalsın.
 - Yetkiyi sunucuda denetle. yonetici sekiz ekranı, musteri_iliskileri Görev ve Yetki dışındaki ekranları, atolye yalnızca Siparişler ve Teklifler'i açar. Görev ve Yetki ekranı bu kuralları tablo olarak göstersin.
 
 Sunucu:
@@ -128,7 +129,7 @@ KABUL ÖLÇÜTLERİ
 - Sekiz ekran menüden açılır, adres değişir, yenileyince aynı ekran kalır.
 - Veri yokken her ekran anlamlı bir boş durum gösterir. Uydurma sayı yoktur.
 - Oturum açmadan /crm/ yalnızca giriş ekranını gösterir, /api/crm/ istekleri 401 döner.
-- atolye rolü yasak bir ekranın verisini adresi elle yazarak da alamaz.
+- atolye rolü yasak bir ekranın verisini adresi elle yazarak da alamaz. Tekliflerde müşterinin e-postası ve telefonu bu role sunucudan hiç gönderilmez.
 - Siteden gönderilen deneme teklifi ve mesajı, CRM yenilenince listede görünür.
 - 1440, 768, 390 ve 320 pikselde yatay taşma yoktur. Menü ve giriş yalnızca klavyeyle kullanılabilir, odak görünür.
 - Site, formlar ve Just AI eskisi gibi çalışır. node tools/site-kontrol.mjs hatasız geçer; ortamda Chrome yoksa NOT RUN yaz ve nedenini belirt.
