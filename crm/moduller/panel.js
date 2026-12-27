@@ -1,11 +1,56 @@
-import { el, bolum, bosDurum } from "../ortak.js";
+import { el, simge, bolum, bosDurum, gunOnce } from "../ortak.js";
 
-const git = (id, ad) => el("a", { class: "dugme dugme--cizgi", href: `#/${id}` }, ad);
+export const karsilama = true; // ekran kendi açılışını çizer, üstteki soru satırı yazılmaz
 
-export const ciz = () => [
-  bolum("Bugün yapılacaklar", bosDurum({
-    metin: "Yanıt bekleyen teklif ve mesajlar burada sıralanacak. Bu bölüm henüz yapılmadı; şimdilik listelere bakabilirsin.",
-    eylemler: [git("teklifler", "Tekliflere git"), git("destek", "Mesajlara git")]
-  })),
-  bolum("Rakamlar", bosDurum({ metin: "Günlük özet, kayıtlardan hesaplanınca burada görünecek. Hesaplar henüz yapılmadı, bu yüzden sayı gösterilmiyor." }))
-];
+// `ekran` yalnızca listesi hazır olan işlerde yazılır; kart boş bir ekrana götürmez.
+const ISLER = {
+  sikayet: { ad: "Açık şikâyet", simge: "sikayet" },
+  teklif: { ad: "Yanıt bekleyen teklif", simge: "teklifler", ekran: "teklifler" },
+  mesaj: { ad: "Yeni mesaj", simge: "destek", ekran: "destek" },
+  dukkan: { ad: "Teslime hazır sipariş", simge: "siparisler" },
+  kargo: { ad: "Kargoya hazır sipariş", simge: "kargo" }
+};
+
+const bicim = (secenek) => new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", ...secenek });
+const selam = () => {
+  const saat = Number(bicim({ hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+  return saat >= 5 && saat < 12 ? "Günaydın" : saat >= 12 && saat < 18 ? "İyi günler" : "İyi akşamlar";
+};
+const ilkAd = (ad) => { const a = ad.trim().split(/\s+/)[0]; return a.charAt(0).toLocaleUpperCase("tr") + a.slice(1); };
+
+// Selamın altındaki cümle: sıradaki en önemli iki iş. Müşterinin almasını bekleyen sipariş iş sayılmaz.
+function ozet(isler) {
+  const s = Object.fromEntries(isler.map((i) => [i.id, i]));
+  const [ilk, ikinci] = [
+    s.sikayet.acil ? `${s.sikayet.acil} acil şikâyete bak` : s.sikayet.sayi && `${s.sikayet.sayi} şikâyeti çöz`,
+    s.teklif.sayi && `${s.teklif.sayi} teklife yanıt ver`,
+    s.mesaj.sayi && `${s.mesaj.sayi} mesajı oku`,
+    s.kargo.sayi && `${s.kargo.sayi} siparişi kargoya ver`
+  ].filter(Boolean);
+  return !ilk ? "Şu an seni bekleyen iş yok." : ikinci ? `Önce ${ilk}, sonra ${ikinci}.` : `Bugün ${ilk}.`;
+}
+
+// Her iş ayrı bir karttır: simge, sayı, işin adı ve tek kısa satır. Listesi hazır olan kartın tamamı tıklanır.
+function isKarti({ id, sayi, enEski, acil }) {
+  const { ad, simge: isim, ekran } = ISLER[id];
+  const not = !sayi ? "Bekleyen yok" : acil ? `${acil} tanesi acil` : `En eskisi ${gunOnce(enEski)}`;
+  const git = Boolean(ekran && sayi);
+  return el("li", {}, el(git ? "a" : "div", { class: id === "sikayet" && sayi ? "kart kart--once" : "kart", href: git ? `#/${ekran}` : null },
+    el("span", { class: "kart__ust" }, el("span", { class: "kart__simge" }, simge(isim)), git ? simge("ileri") : null),
+    el("span", { class: "kart__sayi" }, String(sayi)),
+    el("span", { class: "kart__ad" }, ad),
+    el("span", { class: acil ? "kart__not kart__not--acil" : "kart__not" }, not)));
+}
+
+export const ciz = async ({ api, kisi }) => {
+  const { isler } = await api("bugun");
+  return [
+    el("section", { class: "karsilama", "aria-labelledby": "karsilama-baslik" },
+      el("div", { class: "karsilama__soz" },
+        el("h2", { id: "karsilama-baslik" }, `${selam()}, ${ilkAd(kisi)}`),
+        el("p", { class: "karsilama__gun" }, bicim({ day: "numeric", month: "long", weekday: "long" }).format(new Date())),
+        el("p", { class: "karsilama__ozet" }, ozet(isler))),
+      el("ul", { class: "kartlar", "aria-label": "Bugün yapılacaklar" }, isler.map(isKarti))),
+    bolum("Rakamlar", bosDurum({ metin: "Günlük özet, kayıtlardan hesaplanınca burada görünecek. Hesaplar henüz yapılmadı, bu yüzden sayı gösterilmiyor." }))
+  ];
+};

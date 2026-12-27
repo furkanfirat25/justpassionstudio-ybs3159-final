@@ -7,12 +7,14 @@ import { ROLLER, EKRANLAR, acabilir, ekranlari } from "./kurallar/yetki.mjs";
 import * as giris from "./kurallar/giris.mjs";
 import * as kisi from "./veri/kullanicilar.mjs";
 import { teklifListesi, mesajListesi } from "./veri/kayitlar.mjs";
+import { bugunYapilacaklar } from "./veri/panel.mjs";
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "crm");
 const CEREZ = "jps_oturum";
 
 // Her adres bir ekrana bağlıdır; ekranı açamayan rol verisini de alamaz.
 const VERILER = {
+  bugun: { ekran: "panel", getir: bugunYapilacaklar },
   teklifler: { ekran: "teklifler", getir: teklifListesi },
   mesajlar: { ekran: "destek", getir: mesajListesi },
   yetkiler: {

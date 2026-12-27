@@ -169,8 +169,8 @@ async function ekranGoster(odakla) {
   }
   icerik.replaceChildren(yukleniyor());
   try {
-    const parcalar = await MODULLER[id].ciz({ api: (yol) => api(yol, { signal: bu.signal }), ekranlar: oturum.ekranlar });
-    if (!bu.signal.aborted) icerik.replaceChildren(el("p", { class: "soru" }, ekran.soru), ...parcalar);
+    const parcalar = await MODULLER[id].ciz({ api: (yol) => api(yol, { signal: bu.signal }), ekranlar: oturum.ekranlar, kisi: oturum.ad });
+    if (!bu.signal.aborted) icerik.replaceChildren(...(MODULLER[id].karsilama ? [] : [el("p", { class: "soru" }, ekran.soru)]), ...parcalar);
   } catch (e) {
     if (bu.signal.aborted) return;
     if (e.durum === 401) { girisGoster("Oturumun bitti. Yeniden giriş yap."); return; }

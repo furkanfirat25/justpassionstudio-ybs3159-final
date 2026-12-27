@@ -105,4 +105,8 @@ export function pencereAc({ baslik, icerik }) {
 /* --- Biçim ------------------------------------------------------------------ */
 const TARIH = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Istanbul" });
 export const tarih = (iso) => TARIH.format(new Date(iso));
+// Türkiye takvim gününe göre "bugün", "dün" ya da "3 gün önce" yazar.
+const GUN = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" });
+const ONCE = new Intl.RelativeTimeFormat("tr-TR", { numeric: "auto" });
+export const gunOnce = (iso) => ONCE.format(Math.round((Date.parse(GUN.format(new Date(iso))) - Date.parse(GUN.format(new Date()))) / 86400000), "day");
 export const kucuk = (metin) => metin.toLocaleLowerCase("tr");

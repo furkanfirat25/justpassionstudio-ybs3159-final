@@ -18,7 +18,10 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Parça | Kural |
 |---|---|
 | Menü | 960 pikselin üstünde solda, daraltılabilir. Altında "Menü" düğmesiyle açılır, Escape ile kapanır |
-| Kart | İnce kum rengi çizgi, gölge yok. Kart içine kart konmaz |
+| Giriş ekranı | Ortada tek kart: üstü koyu zeminde logo, altı form. Fotoğraf yok |
+| Panelin açılışı | Gün, selam ve sıradaki iki işi söyleyen bir cümle; altında beş iş kartı |
+| İş kartı | Simge, büyük sayı, işin adı ve tek kısa satır; kişi ya da liste yazmaz. Çizgi yerine yumuşak gölge taşır. Bekleyen şikâyet varsa yalnızca o kart koyudur. Listesi hazır olan kartın tamamı tıklanır ve ok taşır |
+| Diğer kartlar | İnce kum rengi çizgi, gölge yok. Kart içine kart konmaz |
 | Tablo | İlk sütun satırın adıdır. Telefonda her satır etiketli bir karta döner |
 | Form | Etiket her zaman görünür. Hata, alanın altında yazıyla söylenir |
 | Durum rozeti | Durum adı her zaman yazılır, renk tek başına anlam taşımaz. Dolu rozet "ilgi bekliyor" demektir, diğer durumlar çizgilidir |
