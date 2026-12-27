@@ -1,18 +1,26 @@
 # JustPassionStudio web sitesi
 
-Bandırma'daki tişört ve sweatshirt baskı/nakış atölyesinin yedi sayfalık sitesi. Saf HTML, CSS ve JavaScript; derleme adımı ve kütüphane yok. Tek backend, Just AI ve iletişim formu için paketsiz küçük Node sunucusudur; site onsuz da açılır. Kullanıcıya görünen metinler ve kod yorumları Türkçe.
+Bandırma'daki tişört ve sweatshirt baskı/nakış atölyesinin yedi sayfalık sitesi. Saf HTML, CSS ve JavaScript; derleme adımı ve kütüphane yok. Tek backend, Just AI, formlar ve CRM için paketsiz küçük Node sunucusudur; site onsuz da açılır. Kullanıcıya görünen metinler ve kod yorumları Türkçe.
 
 ## Dosyalar
 - İstem kitapçığı `docs/istem-kitapcigi.md.md`. İstemlerde `docs/istem-kitapcigi.md` yazsa da gerçek ad çift uzantılıdır; yeni dosya açma.
 - `website/css/tokens.css` renk, font ve boşluk değişkenleri; ham değer yerine bunları kullan.
 - `website/js/script.js` header ve mobil menü, `main.js` ortak bölümler, `rail-gallery.js` askı, `waves-bg.js` dalgalı arka plan (`<body data-waves-bg>`), `products.js` ürünler.
 - Just AI (`tasarla.html`): `tasarla.js` arayüz, `just-ai-ornek.js` sunucusuz örnek mod, `just-ai-gorsel.js` zemin silme ve yazı ekleme, `sunucu/just-ai.mjs` sunucu: Gemini tarif yazar, Cloudflare'daki FLUX.2 klein görseli üretir; Cloudflare yoksa Gemini SVG çizer. Ürün adları ve beş temel renk `products.js`, `tasarla.js`, `tasarla.html` ve sunucuda; baskı türleri son üçünde aynı olmalı. `rail/*-on-bos.webp` ön fotoğrafların amblemsiz kopyasıdır, yalnızca bu sayfa kullanır; güvenli baskı alanları `tasarla.js` içindeki `alan` değerleridir. Ücretsiz kalması kullanıcının şartıdır; ücretli model veya servis ekleme.
-- İletişim formu: `iletisim.html` + `js/iletisim.js` → `POST /api/iletisim` → `sunucu/iletisim.mjs` → SQLite `database/justpassion.db` (depoya girmez; şema `database/schema.sql`). Denetim kuralları iki tarafta aynı olmalı. CRM aynı veritabanını okuyacak. Denemede `VERITABANI` ile ayrı dosya kullan. `GMAIL_ADRES` ve `GMAIL_UYGULAMA_SIFRESI` varsa mesaj Gmail'e de düşer.
+- İletişim formu: `iletisim.html` + `js/iletisim.js` → `POST /api/iletisim` → `sunucu/iletisim.mjs` → SQLite `database/justpassion.db` (depoya girmez; şema `database/schema.sql`). Denetim kuralları iki tarafta aynı olmalı. CRM aynı veritabanını okur. Denemede `VERITABANI` ile ayrı dosya kullan. `GMAIL_ADRES` ve `GMAIL_UYGULAMA_SIFRESI` varsa mesaj Gmail'e de düşer.
 - Teklif formu: `teklif.html` + `js/teklif.js` → `POST /api/teklif` → `sunucu/teklif.mjs` → `teklifler` ve `teklif_bedenleri` tabloları. Ürün verisini `products.js`'ten okur; kalıp, renk ve XS kuralı `sunucu/teklif.mjs` içinde de aynı olmalı. E-posta, saatlik sınır ve 1 yıllık silme `iletisim.mjs` ile ortaktır.
 - `js/urun-tonu.js` boş kalıp fotoğrafını seçilen kumaş rengine boyar; Just AI ve teklif sayfası ortak kullanır.
 - `node sunucu/just-ai.mjs` siteyi 5518 portunda açar. Anahtarlar `.env` dosyasında (`.env.example`) ya da sayfadaki pencereden girilince `%APPDATA%\JustAI\ayar.json` içindedir; Gemini anahtarı yoksa örnek mod çalışır.
 - 8. hafta ödevi: `node tools/exe-paketle.mjs` → `dist/JustAI.exe` (depoya girmez, GitHub Releases). Site veya sunucu değişince yeniden paketle. Sistem talimatı değişince `docs/just-ai-istemler.md` içindeki kopyayı da güncelle.
 - Header ve footer yedi HTML dosyasında ayrı ayrı durur. Birini değiştirince yedisini de değiştir.
+
+## CRM
+- `/crm/` paneli `crm/` klasöründedir, verisi `/api/crm/` adresinden gelir; anlatımı `docs/mimari.md`, istemleri `docs/crm-istemler.md`.
+- `sunucu/crm/crm.mjs` kapı (oturum 401, yetki 403, sonra veri), `sunucu/crm/kurallar/` iş kuralları, `sunucu/crm/veri/` sorgular. Yeni veri adresi `VERILER` listesine ekranıyla birlikte eklenir.
+- Ekran adları ve roller yalnızca `sunucu/crm/kurallar/yetki.mjs` içindedir. Ekrandaki rol adları Yönetici, Müşteri İlişkileri ve Baskı Personeli (`atolye`). Müşterinin e-postası ve telefonu `atolye` rolüne sunucudan gönderilmez.
+- Ekranlar `crm/moduller/`, ortak parçalar `crm/ortak.js`. Metin `el()` ile yazılır, `innerHTML` kullanılmaz. CRM'in güvenlik başlığı satır içi stil ve betiği engeller.
+- Kullanıcı `node tools/crm-kullanici.mjs` ile açılır. CRM kodu `JustAI.exe` içinde yüklenmez.
+- `tools/site-kontrol.mjs` yalnızca `website/` klasörünü sınar, CRM'i görmez.
 
 ## Çelişirse hangisi geçerli
 Kullanıcının mesajı > kitapçıktaki en yeni istem > sitenin bugünkü hâli > `design-system.md` ve `design-dna.json`.

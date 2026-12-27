@@ -514,6 +514,12 @@ function pencereAc(adres) {
 const sunucu = http.createServer(async (q, y) => {
   try {
     const yol = new URL(q.url, "http://yerel").pathname;
+    if (/^\/(?:api\/)?crm(?:\/|$)/.test(yol)) {
+      // CRM atölyenin bilgisayarında çalışır; müşteriye verilen .exe içinde yoktur.
+      if (EXE) { y.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Sayfa bulunamadı"); return; }
+      await (await import("./crm/crm.mjs")).crmIstegi(q, y, yol, { YEREL, TUR, Hata, json, govdeOku });
+      return;
+    }
     if (["/api/tasarim", "/api/anahtar", "/api/iletisim", "/api/teklif"].includes(yol)) {
       if (q.method !== "POST") throw new Hata(405, "gecersiz", "Bu adres yalnızca POST kabul eder.");
       // Başka sitelerin ziyaretçi üzerinden kotayı harcamasını engeller.
@@ -553,5 +559,6 @@ sunucu.listen(PORT, HOST, () => {
   if (EXE) { pencereAc(adres.replace("localhost", "127.0.0.1")); return; }
   import("./iletisim.mjs").catch((e) => console.error(`Veritabanı açılamadı: ${e.message}`)); // süresi dolan mesajları da siler
   console.log(`JustPassionStudio: ${adres}`);
+  import("./crm/crm.mjs").then((crm) => console.log(crm.acilisNotu(sunucu.address().port))).catch((e) => console.error(`CRM açılamadı: ${e.message}`));
   console.log(anahtar() ? `Just AI açık (${MODELLER[0]}${gorselAcik() ? " + FLUX.2 klein" : ", görsel üretimi bağlı değil: SVG çizer"})` : "API anahtarı yok: sayfa anahtarı sorar, girilmezse örnek mod çalışır.");
 });

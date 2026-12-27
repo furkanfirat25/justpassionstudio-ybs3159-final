@@ -1,0 +1,120 @@
+// CRM'in sunucu kapısı: /crm/ sayfasını ve /api/crm/ verisini verir. just-ai.mjs çağırır; .exe içinde yüklenmez.
+// Sıra değişmez: önce oturum (401), sonra yetki (403), en son veri.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { ROLLER, EKRANLAR, acabilir, ekranlari } from "./kurallar/yetki.mjs";
+import * as giris from "./kurallar/giris.mjs";
+import * as kisi from "./veri/kullanicilar.mjs";
+import { teklifListesi, mesajListesi } from "./veri/kayitlar.mjs";
+
+const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "crm");
+const CEREZ = "jps_oturum";
+
+// Her adres bir ekrana bağlıdır; ekranı açamayan rol verisini de alamaz.
+const VERILER = {
+  teklifler: { ekran: "teklifler", getir: teklifListesi },
+  mesajlar: { ekran: "destek", getir: mesajListesi },
+  yetkiler: {
+    ekran: "yetki",
+    getir: () => ({
+      roller: Object.entries(ROLLER).map(([id, r]) => ({ id, ad: r.ad })),
+      ekranlar: EKRANLAR.map(({ id, ad, roller }) => ({ id, ad, roller }))
+    })
+  }
+};
+
+const GUVENLIK = {
+  "X-Robots-Tag": "noindex, nofollow",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "same-origin",
+  "Content-Security-Policy": "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+};
+
+const cerezOku = (q) => (q.headers.cookie || "").split(/;\s*/).find((c) => c.startsWith(`${CEREZ}=`))?.slice(CEREZ.length + 1) || "";
+function cerezYaz(q, y, deger, saniye) {
+  const guvenli = q.headers["x-forwarded-proto"] === "https" ? "; Secure" : ""; // yerelde HTTPS yoktur
+  y.setHeader("Set-Cookie", `${CEREZ}=${deger}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${saniye}${guvenli}`);
+}
+
+const kimlik = (k) => ({ ad: k.ad, rol: ROLLER[k.rol].ad, ilk: ROLLER[k.rol].ilk, ekranlar: ekranlari(k.rol) });
+
+async function girisYap(q, y, { Hata, json, govdeOku }) {
+  const govde = await govdeOku(q);
+  const eposta = giris.epostaDuzelt(govde?.eposta);
+  const sifre = typeof govde?.sifre === "string" ? govde.sifre : "";
+  if (!eposta || !sifre || eposta.length > 120 || sifre.length > giris.EN_COK_SIFRE) throw new Hata(422, "eksik", "E-posta ve şifreni yaz.");
+
+  const bekle = () => {
+    const dk = giris.beklemeDakikasi(eposta);
+    if (dk) throw new Hata(429, "bekle", `Çok fazla yanlış deneme oldu. ${dk} dakika sonra yeniden dene.`);
+  };
+  bekle();
+  giris.denemeYaz(eposta);
+  const k = kisi.kullaniciBul(eposta);
+  if (!(await giris.sifreDogru(sifre, k?.sifre_ozeti))) {
+    bekle();
+    throw new Hata(401, "giris", "E-posta ya da şifre yanlış.");
+  }
+  giris.denemeSil(eposta);
+  const eski = cerezOku(q);
+  if (eski) kisi.oturumSil(giris.anahtarOzeti(eski));
+  const anahtar = giris.yeniAnahtar();
+  kisi.oturumAc(giris.anahtarOzeti(anahtar), k.id, giris.OTURUM_SANIYE);
+  cerezYaz(q, y, anahtar, giris.OTURUM_SANIYE);
+  json(y, 200, kimlik(k));
+}
+
+// Yazma isteği JSON olmalı ve panelin kendi adresinden gelmelidir; başka site ziyaretçi adına istek atamaz.
+function yazmaDenetle(q, Hata) {
+  if (!/^application\/json\s*(?:;|$)/i.test(q.headers["content-type"] || "")) throw new Hata(415, "gecersiz", "JSON bekleniyor.");
+  let kaynak = "";
+  try { kaynak = new URL(q.headers.origin).host; } catch { /* Origin yok ya da bozuk */ }
+  if (!kaynak || kaynak !== q.headers.host) throw new Hata(403, "gecersiz", "İzin yok.");
+}
+
+async function api(q, y, ad, araclar) {
+  const { Hata, json } = araclar;
+  const yazma = q.method === "POST";
+  if (ad === "giris" && yazma) { yazmaDenetle(q, Hata); await girisYap(q, y, araclar); return; }
+
+  const anahtar = cerezOku(q);
+  const k = anahtar && kisi.oturumBul(giris.anahtarOzeti(anahtar));
+  if (!k) throw new Hata(401, "oturum", "Önce giriş yap.");
+
+  if (ad === "cikis" && yazma) {
+    yazmaDenetle(q, Hata);
+    kisi.oturumSil(giris.anahtarOzeti(anahtar));
+    cerezYaz(q, y, "", 0);
+    json(y, 200, { durum: "kapandi" });
+    return;
+  }
+  const veri = Object.hasOwn(VERILER, ad) ? VERILER[ad] : null;
+  if (ad !== "oturum" && !veri) throw new Hata(["giris", "cikis"].includes(ad) ? 405 : 404, "yok", "Böyle bir adres yok.");
+  if (q.method !== "GET") throw new Hata(405, "gecersiz", "Bu adres yalnızca okunur.");
+  if (veri && !acabilir(k.rol, veri.ekran)) throw new Hata(403, "yetki", "Bu bilgiyi görme yetkin yok.");
+  json(y, 200, veri ? veri.getir() : kimlik(k));
+}
+
+function sayfa(q, y, yol, { TUR, Hata }) {
+  if (q.method !== "GET" && q.method !== "HEAD") throw new Hata(405, "gecersiz", "Bu adres yalnızca okunur.");
+  if (yol === "/crm") { y.writeHead(302, { Location: "/crm/" }).end(); return; }
+  let dosya = "";
+  try { dosya = path.join(KOK, decodeURIComponent(yol.slice(5)) || "index.html"); } catch { /* bozuk adres */ }
+  const tur = TUR[path.extname(dosya).toLowerCase()];
+  if (!tur || !dosya.startsWith(KOK + path.sep) || dosya.includes("\0") || !fs.statSync(dosya, { throwIfNoEntry: false })?.isFile()) {
+    y.writeHead(404, { ...GUVENLIK, "Content-Type": "text/plain; charset=utf-8" }).end("Sayfa bulunamadı");
+    return;
+  }
+  y.writeHead(200, { ...GUVENLIK, "Content-Type": tur, "Cache-Control": "no-cache" });
+  y.end(q.method === "HEAD" ? undefined : fs.readFileSync(dosya));
+}
+
+export async function crmIstegi(q, y, yol, araclar) {
+  // Yerelde yalnızca bu bilgisayardaki adres kabul edilir (DNS yönlendirme oyunlarına karşı).
+  if (araclar.YEREL && !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(q.headers.host || "")) throw new araclar.Hata(403, "gecersiz", "İzin yok.");
+  if (yol.startsWith("/api/")) await api(q, y, yol.replace(/^\/api\/crm\/?/, ""), araclar);
+  else sayfa(q, y, yol, araclar);
+}
+
+export const acilisNotu = (port) => `CRM: http://localhost:${port}/crm/${kisi.kullaniciSayisi() ? "" : "  (henüz kullanıcı yok: node tools/crm-kullanici.mjs)"}`;

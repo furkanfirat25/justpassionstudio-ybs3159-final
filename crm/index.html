@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>JustPassionStudio CRM</title>
+  <link rel="icon" href="/assets/images/favicon.png" type="image/png" sizes="512x512">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
+  <!-- Renk, font ve boşluklar sitenin dosyasından gelir. -->
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="crm.css">
+  <script type="module" src="crm.js"></script>
+</head>
+<body>
+  <!-- crm.js buraya giriş ekranını ya da paneli koyar. -->
+  <div id="uygulama">
+    <noscript><p class="acilis">Panelin çalışması için tarayıcıda JavaScript açık olmalı.</p></noscript>
+  </div>
+
+  <template id="sablon-giris">
+    <main class="giris">
+      <img class="giris__logo" src="/assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
+      <h1>CRM girişi</h1>
+      <div data-yer="uyari"></div>
+      <form class="giris__form" novalidate></form>
+      <p class="giris__not">Şifreni unuttuysan atölye yöneticisine söyle.</p>
+    </main>
+  </template>
+
+  <template id="sablon-panel">
+    <a class="atla" href="#icerik">İçeriğe geç</a>
+    <div class="panel">
+      <aside class="yan">
+        <img class="yan__logo" src="/assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
+        <nav class="menu" aria-label="Ekranlar"></nav>
+        <button class="yan__daralt" type="button" aria-expanded="true"></button>
+      </aside>
+      <div class="govde">
+        <header class="ust">
+          <button class="dugme dugme--cizgi ust__menu" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="cekmece">Menü</button>
+          <img class="ust__logo" src="/assets/images/brand/logo-white.png" width="1574" height="647" alt="JustPassionStudio">
+          <h1 tabindex="-1"></h1>
+          <p class="ust__kisi"><strong></strong> <span></span></p>
+          <button class="dugme dugme--cizgi ust__cikis" type="button">Çıkış</button>
+        </header>
+        <main id="icerik" tabindex="-1"></main>
+      </div>
+    </div>
+    <dialog class="cekmece" id="cekmece" aria-label="Menü" closedby="any">
+      <form method="dialog"><button class="dugme cekmece__kapat" autofocus>Kapat</button></form>
+      <nav class="menu" aria-label="Ekranlar"></nav>
+    </dialog>
+  </template>
+</body>
+</html>

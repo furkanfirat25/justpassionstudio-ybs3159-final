@@ -1832,3 +1832,86 @@ KABUL KRİTERLERİ
 - Gerçek kişi bilgisi, şifre ya da anahtar içermez.
 
 Sonuç notu: Talimat proje ayarlarına kaydedildi ve Adım 00 tamamlandı; sonraki adımlar bu metne göre yürüyor. Kapsam talimatın içinde olduğu için ayrı bir kapsam belgesi hazırlanmadı.
+
+---
+
+## İSTEM 16 — CRM Uygulama İskeleti
+
+Parça: CRM, Adım 01 (`crm/`, `sunucu/crm/`, `database/schema.sql`)
+Araç: Claude Code
+Tarih: 27.12.2026
+
+```text
+ADIM 01 · CRM UYGULAMA İSKELETİ
+
+C - BAĞLAM
+Proje talimatı yüklü. Site, sunucu/just-ai.mjs ile 5518 portunda çalışıyor. Teklif formu teklifler ve teklif_bedenleri tablolarına, iletişim formu mesajlar tablosuna yazıyor. CRM'e ait hiçbir dosya henüz yok. Başlamadan önce CLAUDE.md, database/schema.sql, sunucu/just-ai.mjs, sunucu/iletisim.mjs, sunucu/teklif.mjs ve website/css/tokens.css dosyalarını oku.
+
+O - AMAÇ
+JustPassionStudio CRM'in ilk çalışan iskeletini kur: giriş ekranı, menü, sekiz ekran ve ortak parçalar. Önce kısa planı sun ve onayımdan sonra uygula. Bu adımda sentetik veri üretme ve KPI hesaplama.
+
+S - BİÇİM
+Ekranlar ve yanıtladıkları soru:
+1. Yönetici Paneli (#/panel): Dün ne oldu, bugün kimi aramalıyım?
+2. Müşteriler (#/musteriler): Bu kişiyle geçmişimiz ne?
+3. Siparişler (#/siparisler): Ne aldı, işi hangi aşamada?
+4. Teklifler (#/teklifler): Kim ne istiyor, yanıt bekliyor mu?
+5. Mesajlar ve Destek (#/destek): Hangi sorun kimin sorumluluğunda?
+6. Kampanyalar (#/kampanyalar): Kimlere ulaştık, kaç kişi döndü?
+7. Analitik (#/analitik): Hangi müşteri grubuna ne yapmalıyız?
+8. Görev ve Yetki (#/yetki): Kim neyi görebilir ve değiştirebilir?
+
+Arayüz:
+- Girişten sonra Yönetici Paneli açılır. Üstte "Bugün yapılacaklar", altında "Rakamlar" alanı için yer ayır. atolye rolünde ilk ekran Siparişler'dir.
+- Adres, açık ekranı göstersin. Yenileyince aynı ekran kalsın, geri tuşu çalışsın.
+- Masaüstünde solda daraltılabilir menü olsun. 960 pikselin altında menü düğmeyle açılsın, klavyeyle gezilsin, Escape ile kapansın.
+- Üstte logo, ekran başlığı (tek h1), kullanıcının adı, rolü ve Çıkış düğmesi bulunsun.
+- Veri yoksa anlamlı boş durum göster: bu ekranda ne görüneceğini ve şimdi ne yapılabileceğini söyle. Yükleniyor ve hata durumlarını da hazırla.
+- Teklifler ile Mesajlar ve Destek ekranları, sitenin yazdığı kayıtları şimdiden salt okunur listelesin: kayıt numarası (T-1001, M-1001), ad, tarih ve durum; en yeni üstte.
+- Ortak parçalar: KPI kartı, veri tablosu, grafik alanı, arama, filtre, durum rozeti, pencere (modal), form alanı, boş durum, hata bildirimi, yükleniyor göstergesi.
+- Renk, font ve boşlukları yalnızca website/css/tokens.css değişkenlerinden al. Logoda sitenin header'ındaki dosyayı kullan, oranını değiştirme. Ayrıntılı tasarım Adım 03'te yapılacak.
+
+Giriş ve yetki:
+- Giriş e-posta ve şifreyledir. kullanicilar ve oturumlar tablolarını database/schema.sql dosyasına ekle, var olan tablolara dokunma.
+- Şifreyi node:crypto içindeki scrypt ile, kişiye özel tuzla sakla. Oturum çerezi HttpOnly ve SameSite=Strict olsun, 12 saatte bitsin. Çıkışta oturumu sunucudan da sil.
+- Beş yanlış denemeden sonra 15 dakika beklet. Hata mesajı e-postanın kayıtlı olup olmadığını belli etmesin.
+- İlk kullanıcı node tools/crm-kullanici.mjs komutuyla kurulsun: ad, e-posta, rol ve şifreyi terminalde sorsun. Depoda hazır şifre bulunmasın.
+- Yetkiyi sunucuda denetle. yonetici sekiz ekranı, musteri_iliskileri Görev ve Yetki dışındaki ekranları, atolye yalnızca Siparişler ve Teklifler'i açar. Görev ve Yetki ekranı bu kuralları tablo olarak göstersin.
+
+Sunucu:
+- Paneli /crm/, verisini /api/crm/ adresinden aynı sunucuyla yayınla. Site menüsüne CRM bağlantısı ekleme, panele noindex koy.
+- Yazma isteklerinde JSON ve aynı kaynaktan (Origin) gelme denetimi yap.
+- CRM kodunu dinamik import ile yalnızca .exe dışında yükle. JustAI.exe içinde bu adresler 404 dönsün.
+
+T - ÜSLUP
+Kıdemli yazılım mimarı ve kullanıcı deneyimi tasarımcısı gibi davran. İşlevsel doğruluğu görünüşün önünde tut.
+
+A - KİTLE
+Atölye sahibi ve çalışanları. Paneli atölyedeki bilgisayardan ve telefondan açarlar, teknik bilgileri yoktur.
+
+R - ÇIKTI
+1. /crm/ adresinde çalışan panel ve değişen dosyaların listesi.
+2. Ekran listesi: her ekranda ne çalışıyor, ne henüz yapılmadı.
+3. Elle gezinme testi tablosu: adım, beklenen, gerçekleşen, PASS / FAIL / NOT RUN.
+4. Windows'ta çalıştırma ve ilk kullanıcıyı kurma adımları.
+5. docs/mimari.md: site, sunucu, ortak veritabanı ve CRM'in birbirine nasıl bağlandığını gösteren kısa anlatım ve şema.
+6. CLAUDE.md ve README.md içinde kısa birer CRM bölümü, kitapçıkta İSTEM 15 ve İSTEM 16 kayıtları.
+
+KABUL ÖLÇÜTLERİ
+- Sekiz ekran menüden açılır, adres değişir, yenileyince aynı ekran kalır.
+- Veri yokken her ekran anlamlı bir boş durum gösterir. Uydurma sayı yoktur.
+- Oturum açmadan /crm/ yalnızca giriş ekranını gösterir, /api/crm/ istekleri 401 döner.
+- atolye rolü yasak bir ekranın verisini adresi elle yazarak da alamaz.
+- Siteden gönderilen deneme teklifi ve mesajı, CRM yenilenince listede görünür.
+- 1440, 768, 390 ve 320 pikselde yatay taşma yoktur. Menü ve giriş yalnızca klavyeyle kullanılabilir, odak görünür.
+- Site, formlar ve Just AI eskisi gibi çalışır. node tools/site-kontrol.mjs hatasız geçer; ortamda Chrome yoksa NOT RUN yaz ve nedenini belirt.
+```
+
+Ek istek (27.12.2026):
+- Rollerin ekrandaki adları "Yönetici", "Baskı Personeli" ve "Müşteri İlişkileri" olur. Koddaki adlar `yonetici`, `atolye` ve `musteri_iliskileri` olarak kalır.
+- Baskı Personeli girişte Siparişler ekranını, diğer iki rol Yönetici Paneli'ni görür.
+- Tekliflerde müşterinin e-postası ve telefonu `atolye` rolüne sunucudan hiç gönderilmez.
+
+Görünüş kararı: Koyu ve açık menü seçeneklerinden koyu menü seçildi.
+
+Sonuç notu: Giriş, yetki, sekiz ekran ve ortak parçalar çalışıyor; sitenin gerçek formlarından gönderilen deneme teklifi ve mesajı, panel yenilenince listede göründü. Müşteriler, Siparişler, Kampanyalar, Analitik ve panelin hesapları boş durumdadır, sonraki adımlarda yapılacak; Windows'taki `JustAI.exe` yeniden paketlenmedi.

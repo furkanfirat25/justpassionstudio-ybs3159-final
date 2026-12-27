@@ -41,6 +41,18 @@ SQLite seçildi, çünkü Node'un içinde hazır gelir: hesap, ücret ve ek pake
 
 `teklif.html` sayfasında müşteri kalıp, renk, beden bazında adet ve baskı türü seçer. Talep `POST /api/teklif` ile `teklifler` ve `teklif_bedenleri` tablolarına yazılır, aynı Gmail kutusuna düşer. Mesajlar ve teklif talepleri en fazla 1 yıl saklanır; sunucu süresi dolanları kendisi siler.
 
+## CRM paneli
+
+CRM (müşteri ilişkileri yönetimi) atölyenin iç panelidir. Siteyle aynı sunucuda ve aynı veritabanında çalışır: sitede gönderilen teklif ya da mesaj, panel yenilenince görünür. Şu an iskelet aşamasındadır. Giriş, yetki, Teklifler ve Mesajlar listeleri çalışır; diğer ekranlar ne geleceğini söyleyen boş durum gösterir.
+
+Windows'ta ilk kurulum (Node 22.13 veya üstü):
+
+1. Depo klasöründe PowerShell aç ve ilk kullanıcıyı kur: `node tools/crm-kullanici.mjs`. E-posta, ad, rol ve şifreyi sorar. Şifre en az 10 karakterdir, yazarken görünmez. İlk kullanıcı için rol olarak 1 (Yönetici) seç.
+2. Sunucuyu başlat: `node sunucu/just-ai.mjs`
+3. `http://localhost:5518/crm/` adresini aç ve giriş yap.
+
+Şifre unutulursa aynı komutu aynı e-postayla çalıştır, yenilemeyi önerir. Depoda hazır hesap ya da şifre yoktur. Panel `JustAI.exe` içinde bulunmaz. Parçaların nasıl bağlandığı [docs/mimari.md](docs/mimari.md) dosyasındadır.
+
 ## Nasıl paketlenir?
 
 ```
@@ -89,6 +101,9 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `website/iletisim.html`, `website/js/iletisim.js` | İletişim sayfası ve form |
 | `website/teklif.html`, `website/js/teklif.js`, `sunucu/teklif.mjs` | Teklif sayfası, form ve kaydı |
 | `sunucu/iletisim.mjs`, `database/schema.sql` | Mesaj kaydı, e-posta bildirimi ve veritabanı şeması |
+| `crm/`, `sunucu/crm/` | CRM paneli, kuralları ve sorguları |
+| `tools/crm-kullanici.mjs` | CRM kullanıcısı açar, şifre yeniler |
+| `docs/mimari.md` | Site, sunucu, veritabanı ve CRM'in bağlantısı |
 | `tools/exe-paketle.mjs` | `.exe` paketleyici |
 | `docs/just-ai-istemler.md` | CO-STAR istemleri |
 | `docs/just-ai-rapor.md` | Kısa rapor |
