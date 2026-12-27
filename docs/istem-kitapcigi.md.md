@@ -2016,3 +2016,37 @@ KABUL KRİTERLERİ
 - `node tools/crm-kontrol.mjs` hatasız geçer.
 
 Sonuç notu: Dokuz tablo eklendi, 24 kontrolün hepsi geçti. 1 yıl sözü müşteri kaydını da kapsıyor: hiç sipariş vermeyen kişinin kaydı son talebiyle silinir. DTG ve nakış fiyat farkı örnektir.
+
+---
+
+## İSTEM 20 — Tutarlı Sentetik Veri
+
+Parça: CRM, Adım 05 (sentetik veri)
+Araç: Claude Code
+Tarih: 27.12.2026
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio CRM'in tabloları kuruldu, ekranlar boş. Ödeme sipariş onaylanınca alınıyor, satış bu güne yazılıyor. Teslimatın yarısı dükkândan, yarısı kargoyla. Tişört ve polo %60, sweatshirt ve hoodie %40; mayıs, eylül ve aralık yoğun.
+
+O - OBJECTIVE / AMAÇ
+Veri modelini besleyen tutarlı ve yeniden üretilebilir bir sentetik veri seti oluştur.
+
+S - STYLE / BİÇİM
+1 Ocak – 27 Aralık 2026 aralığında 800 müşteri, yaklaşık 2.500 sipariş ve yaklaşık 1.200 teklif talebi üret. Tek seferlik, ara sıra gelen, düzenli, sadık ve pasifleşen müşteriler farklı davransın. İptal oranı %3–6 olsun, ortalama sepet hedefini ürün fiyatlarına göre yeniden hesapla ve gerekçesini yaz. Aylık artış ve mevsimsellik görülsün. Tarih sırası, anahtarlar, satış anındaki fiyat ve izin kuralları korunsun. Sabit seed kullan.
+
+T - TONE / TON
+Açık ve dürüst. Üretilen kayıt gerçekmiş gibi sunulmaz.
+
+A - AUDIENCE / HEDEF KİTLE
+Paneli kullanacak atölye sahibi, birinci sınıf YBS öğrencileri ve dersin hocası.
+
+R - RESPONSE / ÇIKTI
+`database/ornek-veri.mjs`, `docs/veri-profili.md` (hedef ve gerçekleşen tablosu), `tools/crm-kontrol.mjs` içinde yeni kontroller, listelerde "Örnek" ve "Siteden" ayrımı.
+
+KABUL KRİTERLERİ
+- Aynı seed iki kez aynı veriyi verir.
+- Müşteriler "Müşteri 0001" gibi adlandırılır; gerçek telefon ve e-posta yoktur.
+- Siteden gelen gerçek kayıtlar ve hesaplar değişmez.
+- `node tools/crm-kontrol.mjs` hatasız geçer.
+
+Sonuç notu: 800 müşteri, 2.542 sipariş, 1.194 teklif talebi üretildi; iptal %4,4. Bireysel ortalama sepet 1.315,62 ₺ çıktı, çünkü en ucuz ürün 520 ₺. Dönem, panel sunum günü boş kalmasın diye aralığa uzatıldı. 31 kontrolün hepsi geçti.

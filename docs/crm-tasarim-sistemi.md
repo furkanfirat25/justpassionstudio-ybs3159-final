@@ -22,7 +22,7 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Tablo | İlk sütun satırın adıdır. Telefonda her satır etiketli bir karta döner |
 | Form | Etiket her zaman görünür. Hata, alanın altında yazıyla söylenir |
 | Durum rozeti | Durum adı her zaman yazılır, renk tek başına anlam taşımaz. Dolu rozet "ilgi bekliyor" demektir, diğer durumlar çizgilidir |
-| Örnek kayıt | Adının yanında "Örnek" rozeti taşır. Siteden gelen kayıtta "Siteden" yazar |
+| Örnek kayıt | Listede "Kaynak" sütununda "Örnek" yazar. Siteden gelen gerçek kayıt "Siteden" rozetiyle ayrılır |
 | Boş durum | Burada ne görüneceğini ve şimdi ne yapılabileceğini söyler |
 | Hata | Ne olduğunu yazar, "Yeniden dene" düğmesi verir |
 | Grafik | Altında kaynağı yazar, aynı veri tabloyla da okunabilir |

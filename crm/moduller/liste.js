@@ -17,6 +17,7 @@ export function kayitListesi({ baslik, veri, durumlar, bos }) {
         sutunlar: [
           { ad: "Kayıt no", deger: (k) => k.no },
           { ad: "Ad", deger: (k) => k.ad },
+          { ad: "Kaynak", deger: (k) => (k.ornek ? "Örnek" : rozet("Siteden")) },
           { ad: "Tarih", deger: (k) => el("time", { datetime: k.olusturma }, tarih(k.olusturma)) },
           { ad: "Durum", deger: (k) => rozet(durumlar[k.durum] ?? k.durum, k.durum === "yeni") }
         ]

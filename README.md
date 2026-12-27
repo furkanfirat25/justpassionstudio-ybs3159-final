@@ -47,7 +47,7 @@ CRM (müşteri ilişkileri yönetimi) atölyenin iç panelidir. Siteyle aynı su
 
 Windows'ta ilk kurulum (Node 22.13 veya üstü):
 
-1. Depo klasöründe PowerShell aç ve ilk kullanıcıyı kur: `node tools/crm-kullanici.mjs`. E-posta, ad, rol ve şifreyi sorar. Şifre en az 10 karakterdir, yazarken görünmez. İlk kullanıcı için rol olarak 1 (Yönetici) seç.
+1. Depo klasöründe PowerShell aç ve ilk kullanıcıyı kur: `node tools/crm-kullanici.mjs`. E-posta, ad, rol ve şifreyi sorar. Şifre en az 10 karakterdir, yazarken yıldız olarak görünür. İlk kullanıcı için rol olarak 1 (Yönetici) seç.
 2. Sunucuyu başlat: `node sunucu/just-ai.mjs`
 3. `http://localhost:5518/crm/` adresini aç ve giriş yap.
 
@@ -104,6 +104,7 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `crm/`, `sunucu/crm/` | CRM paneli, kuralları ve sorguları |
 | `tools/crm-kullanici.mjs` | CRM kullanıcısı açar, şifre yeniler |
 | `docs/kpi-sozlugu.md`, `docs/veri-modeli.md`, `docs/crm-tasarim-sistemi.md` | Rakamların tanımı, tablolar ve ilişkileri, panelin görünüş kuralları |
+| `docs/veri-profili.md`, `database/ornek-veri.mjs` | Örnek verinin hedefi ve sonucu, üreticisi |
 | `tools/crm-kontrol.mjs` | Veri kurallarını geçici veritabanında sınar |
 | `docs/mimari.md` | Site, sunucu, veritabanı ve CRM'in bağlantısı |
 | `tools/exe-paketle.mjs` | `.exe` paketleyici |

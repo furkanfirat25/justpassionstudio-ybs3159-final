@@ -23,7 +23,7 @@ eski.prepare("INSERT INTO teklifler (ad, eposta, kalip, renk, baski, kvkk_zamani
 eski.prepare("INSERT INTO mesajlar (ad, eposta, konu, mesaj, kvkk_zamani, olusturma) VALUES ('Müşteri Eski', 'eski@ornek.test', 'diger', 'Süresi dolan mesaj', ?, ?)").run(once(400), once(400));
 eski.close();
 
-const { vt, mesajAl } = await import("../sunucu/iletisim.mjs");
+const { vt, birlikte, mesajAl } = await import("../sunucu/iletisim.mjs");
 const { teklifAl } = await import("../sunucu/teklif.mjs");
 const bir = (sql, ...d) => vt.prepare(sql).get(...d);
 const yap = (sql, ...d) => vt.prepare(sql).run(...d);
@@ -67,6 +67,21 @@ bak("Katalog fiyatı değişince satış fiyatı değişmez", bir("SELECT birim_
 yap("DELETE FROM teklifler WHERE id = 2");
 bak("Teklif silinince sipariş kalır", bir("SELECT teklif_id FROM siparisler WHERE id = ?", s1)?.teklif_id === null);
 bak("Bağlantılar sağlam", vt.prepare("PRAGMA foreign_key_check").all().length === 0);
+
+console.log("\nÖrnek veri");
+const ornek = await import("../database/ornek-veri.mjs");
+const gercek = () => JSON.stringify(["musteriler", "teklifler", "mesajlar", "siparisler"].map((t) => vt.prepare(`SELECT * FROM ${t} WHERE sentetik = 0`).all()));
+const onceki = gercek();
+const katalog = new Map(vt.prepare("SELECT id, liste_fiyati FROM urunler").all().map((u) => [u.id, u.liste_fiyati]));
+const imza = ornek.yukle(vt, birlikte);
+bak("Aynı tohum aynı veriyi üretir", ornek.uret({ urunler: katalog }).imza === imza);
+bak("Yeniden yüklenince kayıtlar çoğalmaz", ornek.yukle(vt, birlikte) === imza && bir("SELECT count(*) n FROM musteriler WHERE sentetik = 1").n === 800);
+bak("Gerçek kayıtlar değişmez", gercek() === onceki);
+const p = ornek.profil(vt);
+bak("Yaklaşık 2.500 sipariş", p.siparis >= 2300 && p.siparis <= 2700, p.siparis);
+bak("İptal oranı %3-6", p.iptal >= 0.03 && p.iptal <= 0.06, p.iptal);
+bak("Örnek müşteride iletişim bilgisi yoktur", bir("SELECT count(*) n FROM musteriler WHERE sentetik = 1 AND (eposta IS NOT NULL OR telefon IS NOT NULL OR ad NOT GLOB 'Müşteri [0-9][0-9][0-9][0-9]')").n === 0);
+bak("Örnek kayıtlarda bağlantılar sağlam", vt.prepare("PRAGMA foreign_key_check").all().length === 0);
 
 vt.close();
 fs.rmSync(klasor, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
