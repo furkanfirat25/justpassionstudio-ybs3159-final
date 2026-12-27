@@ -13,14 +13,14 @@ const toplam = vt.prepare(`SELECT
   (SELECT count(*) FROM (SELECT min(siparis_zamani) ilk FROM siparisler WHERE asama NOT IN ('iptal', 'iade') GROUP BY musteri_id) WHERE ilk >= :bas AND ilk < :bit) yeni,
   (SELECT count(*) FROM destek_talepleri WHERE cozum >= :bas AND cozum < :bit) cozulen,
   (SELECT coalesce(sum(julianday(cozum) - julianday(acilis)), 0) * 24 FROM destek_talepleri WHERE cozum >= :bas AND cozum < :bit) cozumSaat`);
-const acikTalep = vt.prepare("SELECT count(*) n FROM destek_talepleri WHERE durum IN ('acik', 'islemde')");
+const acikTalep = vt.prepare("SELECT count(*) n FROM destek_talepleri WHERE acilis <= :simdi AND (cozum IS NULL OR cozum > :simdi)");
 const ilkSiparis = vt.prepare("SELECT min(siparis_zamani) z FROM siparisler");
 
 const siparisler = vt.prepare(`SELECT s.siparis_zamani zaman, s.musteri_id musteri,
   (SELECT min(i.siparis_zamani) FROM siparisler i WHERE i.musteri_id = s.musteri_id AND i.asama NOT IN ('iptal', 'iade')) ilk,
   (SELECT coalesce(sum((k.adet - k.iade_adet) * k.birim_fiyat), 0) FROM siparis_kalemleri k WHERE k.siparis_id = s.id) tutar
   FROM ${DONEMIN}`);
-const talepler = vt.prepare("SELECT durum, count(*) n FROM destek_talepleri WHERE acilis >= :bas AND acilis < :bit GROUP BY durum");
+const talepler = vt.prepare("SELECT CASE WHEN cozum > :bit THEN CASE WHEN ilk_yanit <= :bit THEN 'islemde' ELSE 'acik' END ELSE durum END hal, count(*) n FROM destek_talepleri WHERE acilis >= :bas AND acilis < :bit GROUP BY hal");
 
 export function donemToplami(aralik) {
   const [bas, bit] = sinirlar(aralik);
@@ -49,7 +49,7 @@ export function grafikVerisi(donem, { aktif, yeni }) {
     delete d.yeniler;
   }
   const talep = { acik: 0, islemde: 0, cozuldu: 0, kapandi: 0 };
-  for (const { durum, n } of talepler.all({ bas, bit })) talep[durum] = n;
+  for (const { hal, n } of talepler.all({ bas, bit })) talep[hal] = n;
   return { birim, sutunlar, tutar, alici: { yeni, donen: aktif - yeni }, talep };
 }
 
@@ -61,7 +61,7 @@ export function panelRakamlari({ rol, donem: id, simdi }) {
   const kiyas = Boolean(ilk) && gunu(ilk) <= donem.onceki.bas; // önceki dönemin tamamı kayıtlı değilse kıyas yanıltır
   const toplamlar = donemToplami(donem), eski = kiyas ? donemToplami(donem.onceki) : null;
   const deger = hesapla(toplamlar), onceki = eski && hesapla(eski);
-  const grafik = { ...grafikVerisi(donem, toplamlar), ...kirilim(donem) }, atolye = suAn();
+  const grafik = { ...grafikVerisi(donem, toplamlar), ...kirilim(donem) }, atolye = suAn(donem.bit);
   // Bu yılın ayları önceki dönemin aylarıyla aynı uzunlukta olmadığı için yan yana çizilmez; kıyas yalnızca toplamda yapılır.
   const oncekiSutunlar = eski && donem.id !== "yil" && grafikVerisi({ ...donem, ...donem.onceki }, eski).sutunlar || null;
   if (rol !== "yonetici") {
@@ -70,5 +70,5 @@ export function panelRakamlari({ rol, donem: id, simdi }) {
     for (const u of grafik.urunler) for (const o of [u, ...Object.values(u.baski)]) delete o.ciro;
     for (const s of atolye.sonSiparisler) delete s.tutar;
   }
-  return { donem, deger, onceki, toplamlar, acikTalep: acikTalep.get().n, ilkKayit: ilk ? gunu(ilk) : null, grafik, oncekiSutunlar, atolye };
+  return { donem, deger, onceki, toplamlar, acikTalep: acikTalep.get({ simdi: donem.bit }).n, ilkKayit: ilk ? gunu(ilk) : null, grafik, oncekiSutunlar, atolye };
 }

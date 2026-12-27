@@ -63,6 +63,7 @@ Panelde yer kazanmak için iki ad kısadır: "Sipariş" geçerli sipariştir, "T
 - Önceki dönemin ilk günü ilk siparişten eskiyse o dönem tam kayıtlı değildir; panel karşılaştırma yapmaz ve nedenini yazar.
 - Bugün henüz bitmediği için dönemin son günü eksiktir. Kıyas adil olsun diye önceki dönem de son gününün aynı saatinde kesilir: saat 14.00'te bakılıyorsa önceki dönemin son günü de 14.00'e kadar sayılır.
 - Değişim tutar ve sayılarda yüzde, tekrar satın almada puan, çözüm süresinde saat olarak yazılır.
+- Rakamlar şu ana kadar olan kayıtları sayar; saati gelmemiş örnek kayıt girmez, çözüm saati gelmemiş talep açık sayılır.
 - Açık talep anlıktır: dönem sonundaki değil, şu anki sayıdır. Tarih seçimi onu değiştirmez.
 
 ## Paneldeki grafikler
@@ -90,11 +91,11 @@ Panelde yer kazanmak için iki ad kısadır: "Sipariş" geçerli sipariştir, "T
 
 ## Elde yeniden hesap: ortalama sepet
 
-Dönem 28 Kasım – 27 Aralık 2026, örnek verinin 27 Aralık 2026 hâli:
+Dönem 30 Kasım – 29 Aralık 2026, örnek verinin tamamı (29 Aralık saat 10.00 itibarıyla):
 
-1. Net satış: 1.289.360,00 ₺
-2. Geçerli sipariş: 314
-3. 1.289.360,00 ÷ 314 = 4.106,242… → **4.106,24 ₺**
+1. Net satış: 1.501.180,00 ₺
+2. Geçerli sipariş: 310
+3. 1.501.180,00 ÷ 310 = 4.842,516… → **4.842,52 ₺**
 
 Panelde "Nasıl hesaplandı?" düğmesi aynı iki sayıyı ve bölmeyi seçilen her dönem için gösterir.
 

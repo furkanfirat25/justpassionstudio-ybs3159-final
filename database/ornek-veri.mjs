@@ -1,14 +1,14 @@
 // Örnek (sentetik) veri üreticisi. Gerçek kişi, telefon ya da e-posta içermez.
-// Kullanım: node database/ornek-veri.mjs [--bitis YYYY-AA-GG]   (bitiş günü dahildir)
+// Kullanım: node database/ornek-veri.mjs [--bitis YYYY-AA-GG]   (bitiş günü saat 10.00'a kadar)
 // Aynı tohum ve bitiş günü her zaman aynı veriyi üretir. Yeniden çalışınca yalnızca eski örnek
 // kayıtlar silinir; siteden ya da CRM'den girilen kayıtlara dokunulmaz.
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const TOHUM = 3159;
+export const TOHUM = 3159, DESTEK_TOHUMU = 3169;
 export const BASLANGIC = "2026-01-01";
-export const BITIS = "2026-12-27";
+export const BITIS = "2026-12-29", BITIS_SAATI = 10; // son gün saat 10.00'a kadar yazılır; sunum anındaki işler yarım kalmış görünür
 export const MUSTERI_SAYISI = 800;
 const SIPARISSIZ = 60; // yalnızca teklif istemiş, hiç almamış kişi
 
@@ -69,6 +69,7 @@ const KONULAR = {
   "Baskı rengi ekrandakinden farklı": ["normal", 24, "sonra"], "Beden değişikliği istiyor": ["normal", 24, "sonra"], "Teslim tarihini soruyor": ["dusuk", 20, "once"],
   "Yanlış ürün geldi": ["acil", 8, "sonra"], "Yazıda harf hatası var": ["acil", 6, "sonra"], "Fatura bilgisi istiyor": ["dusuk", 8, "sonra"]
 };
+const DONMEYEN_PAY = 0.3; // siparişi olan müşterinin siparişe dönmeyen bir teklif daha isteme payı
 const DESTEK_PAY = 0.065, YOGUN_PAY = 0.18; // yılbaşı yoğunluğunda (son 14 gün) daha çok soru gelir
 // [tür, özet, görüşme anı, ağırlık, yalnızca toplu alıcı mı]
 const NOTLAR = [
@@ -79,9 +80,9 @@ const NOTLAR = [
 ];
 
 /* --- Üretim ----------------------------------------------------------------- */
-export function uret({ bitis = BITIS, urunler }) {
+export function uret({ bitis = BITIS, saat = BITIS_SAATI, destekTohumu = DESTEK_TOHUMU, donmeyen = DONMEYEN_PAY, urunler }) {
   const { r, arasi, tam, sec, tohumla } = rastgeleKur(TOHUM);
-  const BAS = trAn(BASLANGIC), YIL_SONU = trAn("2027-01-01"), SON = trAn(bitis, 24);
+  const BAS = trAn(BASLANGIC), YIL_SONU = trAn("2027-01-01"), SON = trAn(bitis, saat);
   const ay = (ms) => trTarih(ms).getUTCMonth();
   // Atölye pazartesi-cumartesi 09.30-19.00 açıktır; işlem saatleri buraya yuvarlanır.
   const mesai = (ms) => {
@@ -185,7 +186,7 @@ export function uret({ bitis = BITIS, urunler }) {
       m.siparisler.push(siparis(m, t, talep));
     }
     // Siparişe dönmeyen talepler: eskiler sonuçlanmıştır, son dört gündekiler yanıt bekler.
-    for (let k = davranis === "yok" ? 1 : r() < 0.32 ? 1 : 0; k > 0; k--) {
+    for (let k = davranis === "yok" ? 1 : r() < donmeyen ? 1 : 0; k > 0; k--) {
       const an = davranis === "yok" ? m.olusturma : mesai(arasi(m.olusturma + GUN, SON - GUN));
       if (an <= m.olusturma && davranis !== "yok" || an >= SON) continue;
       m.teklifler.push({ ...secim(an, m.tur), olusturma: an, durum: an > SON - 4 * GUN ? "yeni" : an > SON - 12 * GUN ? "teklif_verildi" : sec({ iptal: 70, teklif_verildi: 30 }), siparisNo: null });
@@ -211,7 +212,7 @@ export function uret({ bitis = BITIS, urunler }) {
     musteriler.push(m);
   }
   // Destek ayrı bir rastgele diziyle üretilir; kuralları değişince siparişler değişmez.
-  tohumla(TOHUM + 1);
+  tohumla(destekTohumu);
   for (const m of musteriler) {
     m.siparisler.forEach((s, no) => {
       if (s.asama === "iptal") return;

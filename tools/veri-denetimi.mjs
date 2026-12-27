@@ -13,8 +13,8 @@ import { DatabaseSync } from "node:sqlite";
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DOSYA = path.resolve(process.env.VERITABANI || path.join(KOK, "database", "justpassion.db"));
 
-// Dönem 1 Ocak – 27 Aralık 2026, Türkiye saatiyle (UTC+3). Bitiş hariçtir.
-const BAS = "2025-12-31T21:00:00.000Z", BIT = "2026-12-27T21:00:00.000Z";
+// Dönem 1 Ocak – 29 Aralık 2026, Türkiye saatiyle (UTC+3). Bitiş hariçtir.
+const BAS = "2025-12-31T21:00:00.000Z", BIT = "2026-12-29T21:00:00.000Z";
 const FIYAT_ARTISI = "2026-06-30T21:00:00.000Z"; // 1 Temmuz: buradan önce fiyat yaklaşık %8 düşük
 const GECERLI = "asama NOT IN ('iptal', 'iade')";
 const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
@@ -182,15 +182,13 @@ function denetle(vt) {
     return `${bir("SELECT count(DISTINCT asama) FROM sip")} aşama, ${bir("SELECT count(DISTINCT durum) FROM tek")} teklif durumu, ${bir("SELECT count(DISTINCT durum) FROM des")} destek durumu`;
   });
 
-  kontrol("Tarih aralığı", "1 Ocak – 27 Aralık 2026 (Türkiye saati), gelecekte kayıt yok", (sorun, ara) => {
-    const simdi = new Date().toISOString();
+  kontrol("Tarih aralığı", "1 Ocak – 29 Aralık 2026 (Türkiye saati); dönem dışında kayıt yok", (sorun, ara) => {
     let ilk = "9", son = "";
     for (const [t, alanlar] of Object.entries(ZAMANLAR)) for (const a of alanlar) {
       const u = vt.prepare(`SELECT min(${a}) AS ilk, max(${a}) AS son FROM ${t}`).get();
       if (u.ilk && u.ilk < ilk) ilk = u.ilk;
       if (u.son && u.son > son) son = u.son;
       ara(`${t}.${a} dönem dışı`, `SELECT id AS no FROM ${t} WHERE ${a} < '${BAS}' OR ${a} >= '${BIT}'`);
-      ara(`${t}.${a} gelecekte`, `SELECT id AS no FROM ${t} WHERE ${a} > '${simdi}'`);
     }
     return `${ilk.slice(0, 16)}Z – ${son.slice(0, 16)}Z`;
   });
@@ -354,7 +352,7 @@ const BOZMALAR = [
   [7, "bir fiyat ondalıklı yazıldı", `UPDATE siparis_kalemleri SET birim_fiyat = 580.5 WHERE siparis_id = ${ilk("siparisler")}`],
   [8, "teslim edilen siparişin teslim zamanı silindi", `UPDATE siparisler SET teslim_zamani = NULL WHERE id = ${ilk("siparisler", "asama = 'teslim_edildi'")}`],
   [9, "bir görüşme 2025 yılına yazıldı", `UPDATE temaslar SET zaman = '2025-06-01T09:00:00.000Z' WHERE id = ${ilk("temaslar")}`],
-  [10, "bir müşterinin kaydı siparişinden sonraya alındı", "UPDATE musteriler SET olusturma = '2026-12-26T12:00:00.000Z' WHERE id = (SELECT min(musteri_id) FROM siparisler WHERE sentetik = 1)"],
+  [10, "bir müşterinin kaydı siparişinden sonraya alındı", "UPDATE musteriler SET olusturma = '2026-12-28T12:00:00.000Z' WHERE id = (SELECT min(musteri_id) FROM siparisler WHERE sentetik = 1)"],
   [11, "bir polo XS satıldı", "UPDATE siparis_kalemleri SET beden = 'XS' WHERE id = (SELECT min(id) FROM siparis_kalemleri WHERE urun_id LIKE 'polo-yaka%')"],
   [12, "bir kalemin adedi 1 arttı", `UPDATE siparis_kalemleri SET adet = adet + 1 WHERE id = (SELECT min(id) FROM siparis_kalemleri WHERE siparis_id = ${ilk("siparisler", GECERLI)})`],
   [13, "bütün fiyatlar %20 arttı", "UPDATE siparis_kalemleri SET birim_fiyat = birim_fiyat * 12 / 10"],

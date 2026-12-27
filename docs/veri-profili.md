@@ -3,13 +3,13 @@
 Bu kayıtların tamamı üretilmiştir, gerçek kişi ya da satış değildir. Müşteriler "Müşteri 0001" gibi adlandırılır, telefon ve e-posta taşımaz. Teklif kaydında e-posta zorunlu olduğu için oraya hiçbir yere ulaşmayan `@ornek.invalid` adresi yazılır.
 
 - **Üretici:** `database/ornek-veri.mjs`
-- **Tohum (seed):** 3159. Aynı tohum ve bitiş günü her zaman aynı veriyi verir.
-- **Dönem:** 1 Ocak – 27 Aralık 2026
-- **İmza:** `b64e6960b71760a4`. Üreticinin çıktısından hesaplanır: üretici değişirse imza da değişir. Veritabanında elle yapılan değişikliği göstermez, onu `node tools/veri-denetimi.mjs` arar.
+- **Tohum (seed):** 3159, destek talepleri için ayrı dizi 3169. Destek dizisi, son günlerde açık talep kalacak biçimde seçildi. Aynı tohum ve bitiş günü her zaman aynı veriyi verir.
+- **Dönem:** 1 Ocak – 29 Aralık 2026 saat 10.00. Son günlerin kayıtları ileri saatli olabilir; panel bir kaydı saati gelince sayar
+- **İmza:** `f9d2bdd3ecf3ea4b`. Üreticinin çıktısından hesaplanır: üretici değişirse imza da değişir. Veritabanında elle yapılan değişikliği göstermez, onu `node tools/veri-denetimi.mjs` arar.
 
 ```
 node database/ornek-veri.mjs                      # yükler ya da yeniler
-node database/ornek-veri.mjs --bitis 2026-12-28   # bitiş gününü değiştirir
+node database/ornek-veri.mjs --bitis 2026-12-31   # bitiş gününü değiştirir
 ```
 
 Yeniden çalıştırınca yalnızca `sentetik = 1` olan kayıtlar yenilenir. Siteden ve CRM'den girilen kayıtlara dokunulmaz.
@@ -19,33 +19,33 @@ Yeniden çalıştırınca yalnızca `sentetik = 1` olan kayıtlar yenilenir. Sit
 | Ölçü | Hedef | Gerçekleşen | Açıklama |
 |---|---|---|---|
 | Müşteri | 800 | 800 | |
-| Sipariş | yaklaşık 2.500 | 2.527 | Geçerli olan: 2.383 |
-| Teklif talebi | yaklaşık 1.200 | 1.172 | Dersteki rezervasyonun karşılığı |
-| İptal | %3–6 | %4,2 | |
-| Dükkândan teslim | yaklaşık %50 | %54,8 | Kalanı kargo |
-| Tişört ve polo payı | yaklaşık %60 | %58,2 | Satılan adede göre |
-| Ortalama sepet, bireysel | yaklaşık 1.300 ₺ | 1.279,64 ₺ | Aşağıdaki gerekçe |
+| Sipariş | yaklaşık 2.500 | 2.471 | Geçerli olan: 2.322 |
+| Teklif talebi | yaklaşık 1.200 | 1.192 | Dersteki rezervasyonun karşılığı |
+| İptal | %3–6 | %4,3 | |
+| Dükkândan teslim | yaklaşık %50 | %53,1 | Kalanı kargo |
+| Tişört ve polo payı | yaklaşık %60 | %54,8 | Satılan adede göre |
+| Ortalama sepet, bireysel | yaklaşık 1.300 ₺ | 1.272,55 ₺ | Aşağıdaki gerekçe |
 
-**Ortalama sepet neden 350–450 ₺ değil?** O hedef restoran içindir. Atölyenin en ucuz ürünü 520 ₺ olduğu için tek tişört bile bu aralığı aşar. Bireysel siparişte ürün başına ortalama 860 ₺ ve sipariş başına 1,5 ürün varsayıldı, bu da yaklaşık 1.300 ₺ eder. Topluluk, marka ve kurum siparişleri (sipariş payı %20,4) katılınca genel ortalama 4.050,93 ₺ olur.
+**Ortalama sepet neden 350–450 ₺ değil?** O hedef restoran içindir. Atölyenin en ucuz ürünü 520 ₺ olduğu için tek tişört bile bu aralığı aşar. Bireysel siparişte ürün başına ortalama 860 ₺ ve sipariş başına 1,5 ürün varsayıldı, bu da yaklaşık 1.300 ₺ eder. Topluluk, marka ve kurum siparişleri (sipariş payı %21,0) katılınca genel ortalama 4.210,64 ₺ olur.
 
-**Dönem neden 31 Ekim'de bitmiyor?** Ders örneği ekimde biter. Panel son günleri gösterdiği için dönem 27 Aralık'a uzatıldı.
+**Dönem neden 31 Ekim'de bitmiyor?** Ders örneği ekimde biter. Panel son günleri gösterdiği için dönem sunumun yapılacağı 29 Aralık'a uzatıldı.
 
 ## Aylar
 
 | Ay | Geçerli sipariş | Net satış (₺) | Alıcı |
 |---|---|---|---|
-| Ocak | 71 | 270.900 | 68 |
-| Şubat | 52 | 161.910 | 50 |
-| Mart | 95 | 402.660 | 89 |
-| Nisan | 121 | 451.410 | 110 |
-| Mayıs | 239 | 947.870 | 194 |
-| Haziran | 210 | 687.640 | 197 |
-| Temmuz | 178 | 620.700 | 163 |
-| Ağustos | 206 | 767.460 | 189 |
-| Eylül | 282 | 1.086.550 | 232 |
-| Ekim | 346 | 1.673.670 | 279 |
-| Kasım | 291 | 1.428.370 | 250 |
-| Aralık (27 gün) | 292 | 1.154.230 | 234 |
+| Ocak | 65 | 206.080 | 63 |
+| Şubat | 62 | 274.900 | 60 |
+| Mart | 98 | 374.020 | 94 |
+| Nisan | 126 | 414.310 | 121 |
+| Mayıs | 230 | 789.200 | 189 |
+| Haziran | 190 | 647.430 | 176 |
+| Temmuz | 174 | 738.540 | 162 |
+| Ağustos | 193 | 683.600 | 177 |
+| Eylül | 269 | 1.154.120 | 222 |
+| Ekim | 327 | 1.542.950 | 274 |
+| Kasım | 292 | 1.504.940 | 256 |
+| Aralık (29 gün) | 296 | 1.447.010 | 236 |
 
 Yıl boyunca artış vardır. Mayıs mezuniyet, eylül okul açılışı ile yükselir, yaz sakindir. Aralık eksik aydır. Sweatshirt ve hoodie payı kışın artar.
 
@@ -60,11 +60,11 @@ Yıl boyunca artış vardır. Mayıs mezuniyet, eylül okul açılışı ile yü
 | Pasifleşen | 4–7 sipariş sık alır, sonra kesilir |
 | Hiç almamış | 60 kişi yalnızca teklif istemiştir |
 
-Aralıklar yoğun aylarda kısalır, sakin aylarda uzar. Sonuçta geçerli siparişi olan 715 kişi vardır. Bir kez alan 277, 2–3 kez alan 191, 4–7 kez alan 189, 8 ve daha çok kez alan 58 kişidir.
+Aralıklar yoğun aylarda kısalır, sakin aylarda uzar. Sonuçta geçerli siparişi olan 713 kişi vardır. Bir kez alan 309, 2–3 kez alan 167, 4–7 kez alan 173, 8 ve daha çok kez alan 64 kişidir.
 
 ## Destek ve görüşmeler
 
-- 206 destek talebi vardır. Yanıt bekleyen 3, işlemde olan 1 taleptir. Son 14 günde yılbaşı yoğunluğu nedeniyle talep payı yükseltilmiştir.
+- 180 destek talebi vardır. Dönem sonunda 1 talep yanıt bekler, 2 talep işlemdedir; panel o andan önce bakıldığında, çözüm saati henüz gelmemiş talepleri de açık sayar. Son 14 günde yılbaşı yoğunluğu nedeniyle talep payı yükseltilmiştir.
 - Teslim tarihi sorusu ve kargo gecikmesi teslimden önce, ürün şikâyeti teslimden sonra açılır.
 - Yanıt ve çözüm yalnızca çalışma saatindedir. Bir şikâyet en geç bir iş günü içinde çözülür. Bu süre ve pazar gününün kapalı olması atölyeden alınan bilgidir.
 

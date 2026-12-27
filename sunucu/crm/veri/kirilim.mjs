@@ -36,16 +36,16 @@ export function kirilim(donem) {
   };
 }
 
-const asamalar = vt.prepare("SELECT asama id, count(*) n FROM siparisler WHERE asama NOT IN ('teslim_edildi', 'iptal', 'iade') GROUP BY asama");
+const asamalar = vt.prepare("SELECT asama id, count(*) n FROM siparisler WHERE asama NOT IN ('teslim_edildi', 'iptal', 'iade') AND siparis_zamani <= :simdi GROUP BY asama");
 const sonlar = vt.prepare(`SELECT s.id, m.ad musteri, m.sentetik ornek, s.asama, s.teslimat, s.siparis_zamani zaman,
   (SELECT sum(k.adet - k.iade_adet) FROM siparis_kalemleri k WHERE k.siparis_id = s.id) adet,
   (SELECT sum((k.adet - k.iade_adet) * k.birim_fiyat) FROM siparis_kalemleri k WHERE k.siparis_id = s.id) tutar,
   (SELECT count(DISTINCT u.kalip) FROM siparis_kalemleri k JOIN urunler u ON u.id = k.urun_id WHERE k.siparis_id = s.id) model,
   (SELECT u.ad FROM siparis_kalemleri k JOIN urunler u ON u.id = k.urun_id WHERE k.siparis_id = s.id ORDER BY k.adet DESC, k.id LIMIT 1) urun
-  FROM siparisler s JOIN musteriler m ON m.id = s.musteri_id WHERE s.asama NOT IN ('iptal', 'iade') ORDER BY s.siparis_zamani DESC, s.id DESC LIMIT 6`);
+  FROM siparisler s JOIN musteriler m ON m.id = s.musteri_id WHERE s.asama NOT IN ('iptal', 'iade') AND s.siparis_zamani <= :simdi ORDER BY s.siparis_zamani DESC, s.id DESC LIMIT 6`);
 
-// Dönem seçiminden bağımsız: atölyede şu an süren işler ve son onaylanan siparişler.
-export const suAn = () => ({
-  asamalar: Object.fromEntries(asamalar.all().map((a) => [a.id, a.n])),
-  sonSiparisler: sonlar.all().map((s) => ({ ...s, urun: (s.urun ?? "").split(" · ")[0] }))
+// Dönem seçiminden bağımsız, saati gelmemiş kayıt sayılmaz: atölyede şu an süren işler ve son onaylanan siparişler.
+export const suAn = (simdi = new Date().toISOString()) => ({
+  asamalar: Object.fromEntries(asamalar.all({ simdi }).map((a) => [a.id, a.n])),
+  sonSiparisler: sonlar.all({ simdi }).map((s) => ({ ...s, urun: (s.urun ?? "").split(" · ")[0] }))
 });

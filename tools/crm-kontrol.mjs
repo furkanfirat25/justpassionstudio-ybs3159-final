@@ -86,7 +86,7 @@ ayni("Ekim: 500 ₺, 2 sipariş, sepet 250 ₺, 1 aktif, 1 yeni, %100, 4,0 saat"
 ayni("Gece yarısı siparişi yeni aya yazılır, iade düşülür", ay("2020-11-01", "2020-11-01"), { satis: 15000, siparis: 1, sepet: 15000, aktif: 1, yeni: 1, tekrar: 0, cozum: null });
 ayni("Boş dönemde satış 0, oranlar hesap yok", ay("2020-09-01", "2020-09-30"), { satis: 0, siparis: 0, sepet: null, aktif: 0, yeni: 0, tekrar: null, cozum: null });
 const simdi = new Date("2020-11-15T21:30:00.000Z"); // Türkiye'de 16 Kasım 00.30
-ayni("Son 30 gün ve öncesi eş uzunlukta, bitişik; önceki dönem de aynı saatte kesilir", donemBul("30", simdi), { id: "30", bas: "2020-10-18", son: "2020-11-16", gun: 30, onceki: { bas: "2020-09-18", son: "2020-10-17", bit: new Date(Date.parse(simdi) - 30 * 86400000).toISOString() } });
+ayni("Son 30 gün ve öncesi eş uzunlukta, bitişik; önceki dönem de aynı saatte kesilir", donemBul("30", simdi), { id: "30", bas: "2020-10-18", son: "2020-11-16", gun: 30, bit: new Date(simdi).toISOString(), onceki: { bas: "2020-09-18", son: "2020-10-17", bit: new Date(Date.parse(simdi) - 30 * 86400000).toISOString() } });
 const mart = panelRakamlari({ rol: "yonetici", donem: "yil", simdi: new Date("2021-03-01T09:00:00Z") });
 bak("Bu yıl önceki dönemle toplamda kıyaslanır, ayları yan yana çizilmez; siparişsiz ayın sepeti boştur", mart.oncekiSutunlar === null && mart.grafik.sutunlar.length === 3 && mart.grafik.sutunlar.every((d) => d.siparis || d.sepet === null));
 bak("Bu yıl 1 Ocak'ta başlar, bilinmeyen dönem reddedilir", donemBul("yil", simdi).bas === "2020-01-01" && donemBul("gecen", simdi) === null);

@@ -13,11 +13,11 @@ const DONEMLER = {
   yil: (bugun) => `${bugun.slice(0, 4)}-01-01`
 };
 
-// Bugün dahil biten dönem ve hemen öncesindeki eş uzunluktaki dönem. Bugün bitmediği için önceki dönem de son gününün aynı saatinde kesilir. Bilinmeyen ad null döner.
+// Bugün dahil biten dönem ve hemen öncesindeki eş uzunluktaki dönem. Dönem şu anda biter; bugün bitmediği için önceki dönem de son gününün aynı saatinde kesilir. Bilinmeyen ad null döner.
 export function donemBul(id, simdi = new Date()) {
   if (!Object.hasOwn(DONEMLER, id)) return null;
   const son = gunu(simdi), bas = DONEMLER[id](son), gun = kacGun(bas, son);
-  return { id, bas, son, gun, onceki: { bas: ekle(bas, -gun), son: ekle(bas, -1), bit: new Date(+new Date(simdi) - gun * GUN_MS).toISOString() } };
+  return { id, bas, son, gun, bit: new Date(simdi).toISOString(), onceki: { bas: ekle(bas, -gun), son: ekle(bas, -1), bit: new Date(+new Date(simdi) - gun * GUN_MS).toISOString() } };
 }
 
 // Veritabanı UTC tutar: başlangıç gününün başı dahil, bitişin ertesi gününün başı (ya da verilen an) hariç.
