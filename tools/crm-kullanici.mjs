@@ -1,5 +1,5 @@
 // CRM kullanıcısı açar. Kullanım: node tools/crm-kullanici.mjs
-// Ad, e-posta, rol ve şifreyi sorar; şifre ekrana yazılmaz ve yalnızca özeti saklanır.
+// Ad, e-posta, rol ve şifreyi sorar; şifre ekranda yıldızla görünür ve yalnızca özeti saklanır.
 // E-posta zaten kayıtlıysa şifresini yenilemeyi önerir.
 import path from "node:path";
 import readline from "node:readline";
@@ -13,17 +13,19 @@ const { ROLLER } = await import("../sunucu/crm/kurallar/yetki.mjs");
 const { EN_AZ_SIFRE, EN_COK_SIFRE, epostaDuzelt, epostaGecerli, sifreOzeti } = await import("../sunucu/crm/kurallar/giris.mjs");
 const { kullaniciNo, kullaniciEkle, sifreDegistir } = await import("../sunucu/crm/veri/kullanicilar.mjs");
 
-let gizli = false;
-const cikti = new Writable({ write(parca, _, bitti) { if (!gizli) process.stdout.write(parca); bitti(); } });
+let gizli = ""; // şifre sorulurken sorunun metni; harflerin yerine yıldız yazılır
+const cikti = new Writable({ write(parca, _, bitti) {
+  process.stdout.write(gizli ? `\r${gizli}${"*".repeat(rl.line.length)}\x1b[K` : parca);
+  bitti();
+} });
 const rl = readline.createInterface({ input: process.stdin, output: cikti, terminal: true, historySize: 0 });
 rl.on("SIGINT", () => { process.stdout.write("\nVazgeçildi, kayıt açılmadı.\n"); process.exit(1); });
 
 const sor = (soru) => new Promise((r) => rl.question(soru, (y) => r(y.trim())));
 async function sifreSor(soru) {
-  process.stdout.write(soru);
-  gizli = true;
+  gizli = soru;
   const yanit = await new Promise((r) => rl.question("", r));
-  gizli = false;
+  gizli = "";
   process.stdout.write("\n");
   return yanit;
 }
@@ -38,7 +40,7 @@ async function gecerliSor(soru, denetle, soran = sor) {
 }
 async function yeniSifre() {
   for (;;) {
-    const sifre = await gecerliSor(`Şifre (en az ${EN_AZ_SIFRE} karakter, yazarken görünmez): `,
+    const sifre = await gecerliSor(`Şifre (en az ${EN_AZ_SIFRE} karakter): `,
       (s) => (s.length < EN_AZ_SIFRE ? `Şifre en az ${EN_AZ_SIFRE} karakter olmalı.` : s.length > EN_COK_SIFRE ? `Şifre en fazla ${EN_COK_SIFRE} karakter olabilir.` : ""), sifreSor);
     if (sifre === await sifreSor("Şifre (yeniden): ")) return sifreOzeti(sifre);
     console.log("  İki şifre aynı değil. Yeniden yaz.");
