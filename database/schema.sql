@@ -1,4 +1,4 @@
--- JustPassionStudio ortak veritabanı (SQLite). Site formları buraya yazar, CRM aynı dosyayı okuyacak.
+-- JustPassionStudio ortak veritabanı (SQLite). Site formları buraya yazar, CRM aynı dosyayı okur.
 -- Sunucu açılırken çalışır; tablolar varsa dokunmaz.
 
 CREATE TABLE IF NOT EXISTS mesajlar (
@@ -40,3 +40,24 @@ CREATE TABLE IF NOT EXISTS teklif_bedenleri (
   adet       INTEGER NOT NULL CHECK (adet BETWEEN 1 AND 999),
   PRIMARY KEY (teklif_id, beden)
 );
+
+-- CRM'i kullanan atölye çalışanları. İlk kayıt node tools/crm-kullanici.mjs ile açılır.
+CREATE TABLE IF NOT EXISTS kullanicilar (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  ad            TEXT NOT NULL CHECK (length(ad) BETWEEN 2 AND 80),
+  eposta        TEXT NOT NULL UNIQUE CHECK (length(eposta) BETWEEN 6 AND 120), -- küçük harfle saklanır
+  rol           TEXT NOT NULL CHECK (rol IN ('yonetici', 'musteri_iliskileri', 'atolye')),
+  sifre_ozeti   TEXT NOT NULL, -- şifrenin kendisi değil, scrypt özeti ve kişiye özel tuzu
+  aktif         INTEGER NOT NULL DEFAULT 1 CHECK (aktif IN (0, 1)),
+  olusturma     TEXT NOT NULL
+);
+
+-- Açık oturumlar. Çerezdeki anahtarın kendisi değil özeti durur; dosyayı gören biri oturuma giremez.
+CREATE TABLE IF NOT EXISTS oturumlar (
+  anahtar_ozeti  TEXT PRIMARY KEY,
+  kullanici_id   INTEGER NOT NULL REFERENCES kullanicilar (id) ON DELETE CASCADE,
+  olusturma      TEXT NOT NULL,
+  bitis          TEXT NOT NULL -- girişten 12 saat sonrası (UTC)
+);
+
+CREATE INDEX IF NOT EXISTS oturumlar_kullanici ON oturumlar (kullanici_id);
