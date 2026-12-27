@@ -33,7 +33,8 @@ function rastgeleKur(tohum) {
     let x = r() * g.reduce((t, [, w]) => t + w, 0);
     return (g.find(([, w]) => (x -= w) < 0) ?? g.at(-1))[0];
   };
-  return { r, arasi, tam, sec };
+  const tohumla = (t) => { a = t >>> 0; };
+  return { r, arasi, tam, sec, tohumla };
 }
 
 /* --- Varsayımlar ------------------------------------------------------------ */
@@ -47,7 +48,7 @@ const BASKI = { dtf: 42, dtg: 36, nakis: 22 };
 const RENK = { siyah: 34, beyaz: 26, "kemik-krem": 16, antrasit: 14, "espresso-kahve": 10 };
 const BEDEN = { XS: 5, S: 18, M: 28, L: 25, XL: 15, "2XL": 6, "3XL": 3 };
 const XS_YOK = new Set(["polo-yaka", "fermuarli-hoodie"]);
-const DAVRANIS = { tek: 36, arada: 27, duzenli: 18, sadik: 9, pasif: 10 };
+const DAVRANIS = { tek: 38, arada: 27, duzenli: 16, sadik: 9, pasif: 10 };
 const TUR = {
   tek: { birey: 90, topluluk: 8, marka: 1, kurum: 1 },
   arada: { birey: 78, topluluk: 14, marka: 5, kurum: 3 },
@@ -55,27 +56,31 @@ const TUR = {
   sadik: { birey: 80, topluluk: 2, marka: 14, kurum: 4 },
   pasif: { birey: 82, topluluk: 8, marka: 7, kurum: 3 }
 };
-const SEHIR = { "Bandırma": 36, "Balıkesir": 10, "Erdek": 5, "Gönen": 4, "İstanbul": 17, "Bursa": 11, "İzmir": 9, "Çanakkale": 4, "Ankara": 4 };
+const SEHIR = { "Bandırma": 42, "Balıkesir": 10, "Erdek": 5, "Gönen": 4, "İstanbul": 17, "Bursa": 11, "İzmir": 9, "Çanakkale": 4, "Ankara": 4 };
 const YAKIN = new Set(["Bandırma", "Erdek", "Gönen"]);
 const KAYNAK = { instagram: 36, site: 28, tavsiye: 22, dukkan: 14 };
 // Haziran sonuna kadar liste fiyatı yaklaşık %8 düşüktü; satış anındaki fiyatın neden kalemde durduğunu gösterir.
 const ZAM = trAn("2026-07-01");
 const eskiFiyat = (f) => Math.round((f * 0.92) / 1000) * 1000;
 
+// [öncelik, ağırlık, ne zaman açılır]. Teslim sorusu üründen önce, ürün şikâyeti teslimden sonra gelir.
+// "Kargo gecikti" ayrıdır: yalnızca yolda gerçekten uzayan kargoda açılır.
 const KONULAR = {
-  "Baskı rengi ekrandakinden farklı": ["normal", 24], "Beden değişikliği istiyor": ["normal", 24], "Teslim tarihini soruyor": ["dusuk", 14],
-  "Kargo gecikti": ["acil", 16], "Yanlış ürün geldi": ["acil", 8], "Yazıda harf hatası var": ["acil", 6], "Fatura bilgisi istiyor": ["dusuk", 8]
+  "Baskı rengi ekrandakinden farklı": ["normal", 24, "sonra"], "Beden değişikliği istiyor": ["normal", 24, "sonra"], "Teslim tarihini soruyor": ["dusuk", 20, "once"],
+  "Yanlış ürün geldi": ["acil", 8, "sonra"], "Yazıda harf hatası var": ["acil", 6, "sonra"], "Fatura bilgisi istiyor": ["dusuk", 8, "sonra"]
 };
-const NOTLAR = {
-  telefon: ["Teslim günü konuşuldu", "Beden dağılımı netleşti", "Yeni sipariş için aranacak"],
-  whatsapp: ["Tasarım görseli gönderildi", "Baskı yeri onaylandı", "Renk seçimi soruldu"],
-  dukkan: ["Dükkâna gelip kumaş örneğine baktı", "Teslim sırasında yeni model soruldu"],
-  not: ["Yazıyı göğüs ortasına istiyor", "Toplu siparişte beden listesi gönderiyor"]
-};
+const DESTEK_PAY = 0.065, YOGUN_PAY = 0.18; // yılbaşı yoğunluğunda (son 14 gün) daha çok soru gelir
+// [tür, özet, görüşme anı, ağırlık, yalnızca toplu alıcı mı]
+const NOTLAR = [
+  ["whatsapp", "Renk seçimi soruldu", "siparis", 14], ["whatsapp", "Tasarım görseli gönderildi", "uretim", 20], ["whatsapp", "Baskı yeri onaylandı", "uretim", 18],
+  ["telefon", "Teslim günü konuşuldu", "uretim", 12], ["telefon", "Beden dağılımı netleşti", "siparis", 22, true], ["telefon", "Yeni sipariş için arandı", "sonra", 9],
+  ["dukkan", "Kumaş örneğine baktı", "siparis", 10], ["dukkan", "Teslim sırasında yeni model sordu", "teslim", 10],
+  ["not", "Yazıyı göğüs ortasına istiyor", "siparis", 7], ["not", "Beden listesini kendisi gönderiyor", "siparis", 12, true]
+];
 
 /* --- Üretim ----------------------------------------------------------------- */
 export function uret({ bitis = BITIS, urunler }) {
-  const { r, arasi, tam, sec } = rastgeleKur(TOHUM);
+  const { r, arasi, tam, sec, tohumla } = rastgeleKur(TOHUM);
   const BAS = trAn(BASLANGIC), YIL_SONU = trAn("2027-01-01"), SON = trAn(bitis, 24);
   const ay = (ms) => trTarih(ms).getUTCMonth();
   // Atölye pazartesi-cumartesi 09.30-19.00 açıktır; işlem saatleri buraya yuvarlanır.
@@ -85,8 +90,30 @@ export function uret({ bitis = BITIS, urunler }) {
     return trAn(g.toISOString().slice(0, 10)) + Math.floor(arasi(9.5, 18.9) * 60) * 60000;
   };
   const sonra = (ms, gun) => { let y = mesai(ms + gun * GUN); while (y <= ms) y = mesai(y + GUN); return y; };
+  // Açık saatte aynen kalır; akşam, sabah erken ya da pazar gününe denk gelirse atölyenin ilk açılışına kayar.
+  const acikSaat = (ms) => {
+    const g = trTarih(ms), saat = g.getUTCHours() + g.getUTCMinutes() / 60, gun = trAn(g.toISOString().slice(0, 10));
+    if (g.getUTCDay() && saat >= 9.5 && saat < 19) return Math.floor(ms / 60000) * 60000;
+    let acilis = gun + (g.getUTCDay() && saat < 9.5 ? 0 : GUN);
+    if (trTarih(acilis).getUTCDay() === 0) acilis += GUN;
+    return acilis + Math.floor(9.5 * 60 + arasi(0, 90)) * 60000;
+  };
+  // Yalnızca açık saatleri sayarak ilerler; bir iş günü 9,5 saattir.
+  const isSaati = (ms, saat) => {
+    for (let t = ms, kalan = saat * SAAT; ;) {
+      const kapanis = trAn(trTarih(t).toISOString().slice(0, 10), 19);
+      if (t + kalan <= kapanis) return Math.floor((t + kalan) / 60000) * 60000;
+      kalan -= kapanis - t;
+      t = kapanis + 14.5 * SAAT; // ertesi gün 09.30
+      if (trTarih(t).getUTCDay() === 0) t += GUN;
+    }
+  };
+  // Müşteri mesajı pazar günü de gelir ama gece gelmez.
+  const gunduz = (ms) => { const g = trTarih(ms), saat = g.getUTCHours(); return saat >= 9 && saat < 22 ? Math.floor(ms / 60000) * 60000 : trAn(g.toISOString().slice(0, 10)) + Math.floor(arasi(9, 22) * 60) * 60000; };
+  // Pazara denk gelen alışveriş yakındaki bir iş gününe dağılır, pazartesiye yığılmaz.
+  const pazarsiz = (ms) => (trTarih(ms).getUTCDay() ? ms : ms + (r() < 0.5 ? -1 : 1) * tam(1, 3) * GUN);
   // İlk geliş günü ay ağırlığına göre seçilir. Yılın başında tanışma payı biraz yüksektir; sonraki artış tekrar alımdan gelir.
-  const gelis = () => { for (;;) { const t = arasi(BAS, YIL_SONU); if (r() < (AY[ay(t)] * (1.7 - ay(t) * 0.08)) / 1.8) return mesai(t); } };
+  const gelis = () => { for (;;) { const t = arasi(BAS, YIL_SONU); if (trTarih(t).getUTCDay() && r() < (AY[ay(t)] * (1.7 - ay(t) * 0.08)) / 1.8) return mesai(t); } };
 
   const adet = (tur) => tur === "birey" ? Number(sec({ 1: 70, 2: 22, 3: 8 })) : tur === "topluluk" ? tam(8, 30) : tur === "marka" ? tam(6, 20) : tam(8, 25);
   const bedenler = (kalip, n) => {
@@ -118,8 +145,9 @@ export function uret({ bitis = BITIS, urunler }) {
     const adimlar = [["tasarim_hazir", sonra(ms, arasi(0.6, 1.6))]];
     const ekle = (ad, en, enCok) => adimlar.push([ad, sonra(adimlar.at(-1)[1], arasi(en, enCok))]);
     ekle("baskida", 0.6, 1.6); ekle("teslime_hazir", 0.8, 2.4);
-    if (s.teslimat === "kargo") ekle("kargoda", 0.4, 1);
-    ekle("teslim_edildi", 0.6, s.teslimat === "kargo" ? 2.8 : 2);
+    if (s.teslimat === "kargo") { ekle("kargoda", 0.4, 1); s.kargo = adimlar.at(-1)[1]; s.gecikti = r() < 0.022; }
+    if (s.gecikti) ekle("teslim_edildi", 5, 8); else ekle("teslim_edildi", 0.6, s.teslimat === "kargo" ? 2.8 : 2);
+    s.varis = adimlar.at(-1)[1]; // henüz gelmediyse beklenen teslim
     const gecen = adimlar.filter(([, t]) => t < SON);
     s.asama = gecen.at(-1)?.[0] ?? "onaylandi";
     s.takip = s.teslimat === "kargo" && ["kargoda", "teslim_edildi"].includes(s.asama);
@@ -144,7 +172,7 @@ export function uret({ bitis = BITIS, urunler }) {
     const adetler = { tek: 1, arada: tam(2, 4), duzenli: 99, sadik: 99, pasif: tam(4, 7) };
     const ara = { arada: [35, 95], duzenli: [28, 52], sadik: [13, 27], pasif: [14, 30] }[davranis];
     for (let k = 0; davranis !== "yok" && k < adetler[davranis]; k++) {
-      if (k) t = sonra(t, arasi(...ara) / AY[ay(t)]);
+      if (k) t = mesai(pazarsiz(t + (arasi(...ara) / AY[ay(t)]) * GUN));
       if (t >= SON) break;
       let talep = null;
       if (r() < (m.kaynak === "site" ? 0.6 : 0.28)) {
@@ -171,21 +199,39 @@ export function uret({ bitis = BITIS, urunler }) {
     }
     m.temaslar = []; m.destek = [];
     m.siparisler.forEach((s, no) => {
-      if (r() < 0.32) {
-        const tur = sec(s.teslimat === "dukkan" ? { telefon: 25, whatsapp: 40, dukkan: 25, not: 10 } : { telefon: 28, whatsapp: 60, not: 12 });
-        m.temaslar.push({ tur, ozet: NOTLAR[tur][tam(0, NOTLAR[tur].length - 1)], zaman: s.siparis_zamani + tam(5, 40) * 60000 });
+      const iptal = s.asama === "iptal";
+      if (r() < 0.36) {
+        const uygun = NOTLAR.filter(([tur, , an, , toplu]) => (!toplu || m.tur !== "birey") && (tur !== "dukkan" || s.teslimat === "dukkan") && (!iptal || an === "siparis"));
+        const [tur, ozet, an] = uygun[Number(sec(Object.fromEntries(uygun.map((n, i) => [i, n[3]]))))];
+        const zaman = an === "siparis" ? s.siparis_zamani + tam(3, 30) * 60000 : an === "teslim" ? s.varis
+          : acikSaat(an === "uretim" ? s.siparis_zamani + arasi(0.1, 0.7) * (s.varis - s.siparis_zamani) : s.varis + arasi(9, 35) * GUN);
+        if (zaman < SON && (an !== "uretim" || zaman < s.varis) && !(iptal && zaman >= s.iptal_zamani)) m.temaslar.push({ tur, ozet, zaman });
       }
-      if (s.asama === "iptal" || r() >= 0.065) return;
-      const konu = sec(Object.fromEntries(Object.entries(KONULAR).filter(([k]) => k !== "Kargo gecikti" || s.teslimat === "kargo").map(([k, [, w]]) => [k, w])));
-      const oncelik = KONULAR[konu][0];
-      const acilis = sonra(s.teslim_zamani ?? s.siparis_zamani, arasi(0.3, 2));
-      if (acilis >= SON) return;
-      const ilkYanit = acilis + Math.round(oncelik === "acil" ? arasi(10, 170) : arasi(30, 1500)) * 60000;
-      const cozum = ilkYanit + Math.round(oncelik === "acil" ? arasi(120, 2600) : arasi(300, 5200)) * 60000;
+    });
+    musteriler.push(m);
+  }
+  // Destek ayrı bir rastgele diziyle üretilir; kuralları değişince siparişler değişmez.
+  tohumla(TOHUM + 1);
+  for (const m of musteriler) {
+    m.siparisler.forEach((s, no) => {
+      if (s.asama === "iptal") return;
+      let konu, acilis;
+      if (s.gecikti && r() < 0.85) { konu = "Kargo gecikti"; acilis = gunduz(s.kargo + arasi(3, 4.2) * GUN); }
+      else {
+        if (r() >= (s.siparis_zamani > SON - 14 * GUN ? YOGUN_PAY : DESTEK_PAY)) return;
+        konu = sec(Object.fromEntries(Object.entries(KONULAR).map(([k, [, w]]) => [k, w])));
+        const once = KONULAR[konu][2] === "once";
+        acilis = gunduz(once ? s.siparis_zamani + arasi(0.3, 0.85) * (s.varis - s.siparis_zamani) : s.varis + arasi(0.2, 2.5) * GUN);
+        if (once ? acilis <= s.siparis_zamani || acilis >= s.varis : acilis <= s.varis) return;
+      }
+      if (acilis >= SON - 10 * SAAT) return;
+      const oncelik = KONULAR[konu]?.[0] ?? "acil";
+      // Yanıt ve çözüm birlikte en çok bir iş günü sürer.
+      const acil = oncelik === "acil", ilkYanit = acikSaat(acilis + Math.round(acil ? arasi(10, 130) : arasi(20, 150)) * 60000);
+      const cozum = isSaati(ilkYanit, acil ? arasi(0.5, 5) : arasi(1, 7));
       const bitti = cozum < SON;
       m.destek.push({ no, konu, oncelik, acilis, ilk_yanit: ilkYanit < SON ? ilkYanit : null, cozum: bitti ? cozum : null, durum: bitti ? (cozum < SON - 7 * GUN ? "kapandi" : "cozuldu") : ilkYanit < SON ? "islemde" : "acik", sorumlu: r() < 0.75 ? 0 : 1 });
     });
-    musteriler.push(m);
   }
   musteriler.sort((a, b) => a.olusturma - b.olusturma);
   return { musteriler, imza: createHash("sha256").update(JSON.stringify(musteriler)).digest("hex").slice(0, 16) };

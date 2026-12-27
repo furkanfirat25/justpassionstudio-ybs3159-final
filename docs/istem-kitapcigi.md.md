@@ -2049,4 +2049,37 @@ KABUL KRİTERLERİ
 - Siteden gelen gerçek kayıtlar ve hesaplar değişmez.
 - `node tools/crm-kontrol.mjs` hatasız geçer.
 
-Sonuç notu: 800 müşteri, 2.542 sipariş, 1.194 teklif talebi üretildi; iptal %4,4. Bireysel ortalama sepet 1.315,62 ₺ çıktı, çünkü en ucuz ürün 520 ₺. Dönem, panel sunum günü boş kalmasın diye aralığa uzatıldı. 31 kontrolün hepsi geçti.
+Sonuç notu: 800 müşteri, 2.542 sipariş, 1.194 teklif talebi üretildi; iptal %4,4. Bireysel ortalama sepet 1.315,62 ₺ çıktı, çünkü en ucuz ürün 520 ₺. Dönem, panel sunum günü boş kalmasın diye aralığa uzatıldı. 31 kontrolün hepsi geçti. Bu sayılar ilk sürümündür; İSTEM 21'deki denetimden sonra veri düzeltildi, güncel sayılar `docs/veri-profili.md` içindedir.
+
+---
+
+## İSTEM 21 — Veri Kalitesi Denetimi
+
+Parça: CRM, Adım 06 (veri denetimi)
+Araç: Claude Code, bağımsız alt ajan
+Tarih: 27.12.2026
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio CRM'e 800 müşterilik örnek veri yüklendi. Paneldeki rakamlar bu veriden hesaplanacak.
+
+O - OBJECTIVE / AMAÇ
+Veriyi üretmemiş ayrı bir ajan, yazılı veri modeli ve KPI sözlüğüne göre veri kalitesini denetlesin. İlk turda veriyi değiştirmesin.
+
+S - STYLE / BİÇİM
+16 otomatik kontrol ekle: müşteri, sipariş ve teklif sayısı, PK benzersizliği, zorunlu alanlar, FK bütünlüğü, alan türleri, geçerli durumlar, tarih aralığı, olayların sırası, miktar ve fiyat aralığı, sipariş toplamı, ortalama sepet, iptal oranı, davranış ve aylık hacim, sentetik kimlik. Yaklaşık sayılarda kabul aralığını yaz. Kontrollerin hatayı yakaladığını geçici kopyayı bozarak göster.
+
+T - TONE / TON
+Tarafsız ve açık. Geçmeyen kontrol yumuşatılmaz.
+
+A - AUDIENCE / HEDEF KİTLE
+Veriyi düzeltecek kişi, atölye sahibi ve dersin hocası.
+
+R - RESPONSE / ÇIKTI
+`tools/veri-denetimi.mjs`; her kontrol için PASS, FAIL ya da NOT RUN, görülen değer, beklenen kural ve sorunlu örnek; düzeltme listesi ve yeniden test planı.
+
+KABUL KRİTERLERİ
+- Denetim veritabanını yalnızca okur, gerçek kayıtların içeriğini yazmaz.
+- 16 kontrolün hepsinin sonucu görünür.
+- Bozulan kopyada hatalar yakalanır.
+
+Sonuç notu: İlk turda 15 PASS, 1 FAIL çıktı: 39 destek talebinin konusu teslim tarihiyle çelişiyordu, örneğin "Kargo gecikti" talebi teslimden sonra açılmıştı. Üretici düzeltildi, çözümler çalışma saatine alınıp atölyenin gerçek süresine göre en çok bir iş günüyle sınırlandı, pazartesi yığılması giderildi. Kabul aralıkları değiştirilmeden ikinci turda 16 PASS alındı, kasten konan 16 hatanın hepsi yakalandı.

@@ -105,6 +105,7 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `tools/crm-kullanici.mjs` | CRM kullanıcısı açar, şifre yeniler |
 | `docs/kpi-sozlugu.md`, `docs/veri-modeli.md`, `docs/crm-tasarim-sistemi.md` | Rakamların tanımı, tablolar ve ilişkileri, panelin görünüş kuralları |
 | `docs/veri-profili.md`, `database/ornek-veri.mjs` | Örnek verinin hedefi ve sonucu, üreticisi |
+| `tools/veri-denetimi.mjs` | Örnek veriyi 16 kontrolle denetler, yalnızca okur |
 | `tools/crm-kontrol.mjs` | Veri kurallarını geçici veritabanında sınar |
 | `docs/mimari.md` | Site, sunucu, veritabanı ve CRM'in bağlantısı |
 | `tools/exe-paketle.mjs` | `.exe` paketleyici |
