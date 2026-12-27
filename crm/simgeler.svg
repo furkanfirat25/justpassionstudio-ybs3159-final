@@ -12,4 +12,11 @@
   <symbol id="sikayet" viewBox="0 0 24 24"><path d="M12 4 3 19.5h18zM12 10v4.5M12 17v.2"/></symbol>
   <symbol id="kargo" viewBox="0 0 24 24"><path d="M3 6h11v10H9.5M4.5 16H3V6M14 9.5h4l3 3.5v3h-1.5M14.5 16H14"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
   <symbol id="ileri" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="satis" viewBox="0 0 24 24"><path d="M9 20V4M5.5 11.5l8-4M5.5 15.5l8-4M9 20c5.5 0 9-3 9-8"/></symbol>
+  <symbol id="sepet" viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="yeni" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.4-3.8 3-6 6.5-6 1.7 0 3.2.5 4.3 1.4M18 14v6M15 17h6"/></symbol>
+  <symbol id="tekrar" viewBox="0 0 24 24"><path d="M5 11a7 7 0 0 1 12.5-3.5L20 10M20 5v5h-5M19 13a7 7 0 0 1-12.5 3.5L4 14M4 19v-5h5"/></symbol>
+  <symbol id="sure" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="artti" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="azaldi" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
 </svg>

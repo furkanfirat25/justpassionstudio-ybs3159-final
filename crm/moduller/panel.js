@@ -1,4 +1,5 @@
-import { el, simge, bolum, bosDurum, gunOnce } from "../ortak.js";
+import { el, simge, gunOnce } from "../ortak.js";
+import { rakamlarBolumu } from "./rakamlar.js";
 
 export const karsilama = true; // ekran kendi açılışını çizer, üstteki soru satırı yazılmaz
 
@@ -43,14 +44,14 @@ function isKarti({ id, sayi, enEski, acil }) {
 }
 
 export const ciz = async ({ api, kisi }) => {
-  const { isler } = await api("bugun");
+  const [{ isler }, rakamlar] = await Promise.all([api("bugun"), rakamlarBolumu(api)]);
   return [
     el("section", { class: "karsilama", "aria-labelledby": "karsilama-baslik" },
       el("div", { class: "karsilama__soz" },
         el("h2", { id: "karsilama-baslik" }, `${selam()}, ${ilkAd(kisi)}`),
         el("p", { class: "karsilama__gun" }, bicim({ day: "numeric", month: "long", weekday: "long" }).format(new Date())),
         el("p", { class: "karsilama__ozet" }, ozet(isler))),
-      el("ul", { class: "kartlar", "aria-label": "Bugün yapılacaklar" }, isler.map(isKarti))),
-    bolum("Rakamlar", bosDurum({ metin: "Günlük özet, kayıtlardan hesaplanınca burada görünecek. Hesaplar henüz yapılmadı, bu yüzden sayı gösterilmiyor." }))
+      el("ul", { class: "kartlar kartlar--is", "aria-label": "Bugün yapılacaklar" }, isler.map(isKarti))),
+    rakamlar
   ];
 };

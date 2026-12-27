@@ -42,12 +42,6 @@ export const rozet = (metin, vurgulu = false) => el("span", { class: vurgulu ? "
 /* --- Yüzeyler --------------------------------------------------------------- */
 export const bolum = (baslik, ...icerik) => el("section", { class: "bolum" }, el("h2", {}, baslik), icerik);
 
-// Değer kayıtlardan hesaplanır; hesap yoksa sayı yerine "Hesap yok" yazar.
-export const kpiKarti = ({ ad, deger, aciklama }) => el("div", { class: "kpi" },
-  el("p", { class: "kpi__ad" }, ad),
-  el("p", { class: "kpi__deger" }, deger ?? "Hesap yok"),
-  aciklama && el("p", { class: "kpi__aciklama" }, aciklama));
-
 // Grafiğin çerçevesi: başlık, çizim ya da boş durum ve altında kaynağı anlatan not.
 export const grafikAlani = ({ baslik, icerik, not }) => el("figure", { class: "bolum grafik" },
   el("figcaption", {}, el("h2", {}, baslik)), icerik, not && el("p", { class: "grafik__not" }, not));
@@ -92,11 +86,13 @@ export function filtre({ etiket, secenekler, degisince }) {
 
 /* --- Pencere (modal) -------------------------------------------------------- */
 // Escape, odağı içeride tutma ve odağı geri verme <dialog> öğesinin kendi davranışıdır.
-export function pencereAc({ baslik, icerik }) {
+export function pencereAc({ baslik, icerik, genis = false }) {
   const id = kimlik("pencere");
-  const p = el("dialog", { class: "pencere", "aria-labelledby": id, onclose: () => p.remove() },
-    el("h2", { id }, baslik), icerik,
-    el("form", { method: "dialog" }, el("button", { class: "dugme dugme--cizgi", autofocus: true }, "Kapat")));
+  const p = el("dialog", { class: genis ? "pencere pencere--genis" : "pencere", "aria-labelledby": id, onclose: () => p.remove() },
+    el("div", { class: "pencere__ust" }, // uzun pencerede başlık ve Kapat üstte sabit kalır
+      el("h2", { id, tabindex: "-1", autofocus: true }, baslik),
+      el("form", { method: "dialog" }, el("button", { class: "dugme dugme--cizgi" }, "Kapat"))),
+    icerik);
   document.body.append(p);
   p.showModal();
   return p;

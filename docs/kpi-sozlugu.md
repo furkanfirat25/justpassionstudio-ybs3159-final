@@ -17,7 +17,7 @@ KPI (temel performans göstergesi), işin nasıl gittiğini tek sayıyla anlatan
 | Tekilleştirme | Kişi `musteri_id` ile bir kez sayılır |
 | Para | Tamsayı kuruş toplanır, yalnızca ekranda ₺'ye çevrilir. Kargo ücreti satış değildir, kaydedilmez |
 | Yuvarlama | Hesabın sonunda bir kez: tutar kuruşa, oran bir ondalığa, süre bir ondalık saate |
-| Sıfır payda | Sonuç 0 değil "Hesap yok" olur |
+| Sıfır payda | Sonuç 0 değildir, hesaplanamaz. Panel sayı yerine "—" ve nedenini yazar |
 | Örnek kayıt | Sentetik ve gerçek kayıtlar birlikte hesaplanır, panel ikisinin sayısını ayrıca yazar |
 
 ## Doğrulama kümesi
@@ -40,13 +40,39 @@ C1'in Ekim'den önce siparişi yoktur. Destek kaydı: D1 1 Ekim 10.00'da açıld
 | **Geçerli sipariş** | Kaç sipariş aldık? | Geçerli siparişlerin sayısı | `siparisler`, `siparis_zamani` | İptal ve tam iade hariç | S1, S2 = **2** |
 | **Aktif müşteri** | Kaç kişi bizden aldı? | Geçerli siparişi olan benzersiz müşteri | `siparisler.musteri_id`, `siparis_zamani` | Yalnızca teklif isteyen sayılmaz | C1 = **1** |
 | **Yeni müşteri** | Kaç kişi ilk kez aldı? | Tüm geçmişteki ilk geçerli siparişi döneme düşen müşteri | `siparisler`, en küçük `siparis_zamani` | Kayıt tarihi değil, ilk satış tarihi | C1 = **1** |
-| **Ortalama sepet (AOV)** | Bir sipariş ortalama kaç lira? | Net satış ÷ geçerli sipariş | Yukarıdaki iki KPI | Sipariş yoksa "Hesap yok" | 500 ÷ 2 = **250 ₺** |
-| **Tekrar satın alma** | Alanların kaçı yeniden aldı? | Dönemde en az iki geçerli siparişi olan müşteri ÷ dönemin aktif müşterisi | `siparisler`, `siparis_zamani` | Alıcı yoksa "Hesap yok" | 1 ÷ 1 = **%100** |
+| **Ortalama sepet (AOV)** | Bir sipariş ortalama kaç lira? | Net satış ÷ geçerli sipariş | Yukarıdaki iki KPI | Sipariş yoksa hesaplanamaz | 500 ÷ 2 = **250 ₺** |
+| **Tekrar satın alma** | Alanların kaçı yeniden aldı? | Dönemde en az iki geçerli siparişi olan müşteri ÷ dönemin aktif müşterisi | `siparisler`, `siparis_zamani` | Alıcı yoksa hesaplanamaz | 1 ÷ 1 = **%100** |
 | **Açık talep** | Şu an kaç sorun bekliyor? | Durumu `acik` ya da `islemde` olan talep | `destek_talepleri.durum` | Dönemden bağımsız, anlık sayıdır | D2, D3 = **2** |
-| **Ortalama çözüm süresi** | Sorunu kaç saatte çözüyoruz? | Ortalama (`cozum` − `acilis`) | `destek_talepleri`, dönemi `cozum` belirler | Çözülmemiş talep girmez. Çözülen yoksa "Hesap yok" | D1 = **4,0 saat** |
+| **Ortalama çözüm süresi** | Sorunu kaç saatte çözüyoruz? | Ortalama (`cozum` − `acilis`) | `destek_talepleri`, dönemi `cozum` belirler | Çözülmemiş talep girmez. Çözülen yoksa hesaplanamaz | D1 = **4,0 saat** |
 
 Karşı örnek: S3 iptal edilmeseydi net satış 600 ₺, sipariş 3, ortalama sepet 200 ₺, aktif müşteri 2, tekrar satın alma %50 olurdu.
 
 ## Kim görür?
 
-Net satış ve ortalama sepet yalnızca Yönetici rolüne gönderilir. Müşteri İlişkileri rolü bekleyen iş sayılarını görür. Baskı Personeli paneli açmaz, sipariş tutarı da ona gönderilmez.
+Net satış ve ortalama sepet yalnızca Yönetici rolüne gönderilir. Müşteri İlişkileri rolü bekleyen iş sayılarını ve tutar içermeyen altı rakamı görür. Baskı Personeli paneli açmaz, sipariş tutarı da ona gönderilmez.
+
+## Paneldeki dönem seçimi
+
+Panelde yer kazanmak için iki ad kısadır: "Sipariş" geçerli sipariştir, "Tekrar alım" tekrar satın almadır. Açık talep, "Açık destek talebi" adıyla görünür; şikâyetin yanında beden değişikliği ve teslim sorusu gibi talepler de bu sayıya girer.
+
+| Seçim | Dönem | Karşılaştırma |
+|---|---|---|
+| 7, 30, 90 gün | Bugün dahil son 7, 30 ya da 90 gün. Panel 30 günle açılır | Hemen öncesindeki aynı sayıda gün |
+| Bu yıl | 1 Ocak'tan bugüne | Öncesindeki aynı sayıda gün |
+
+- Önceki dönemin ilk günü ilk siparişten eskiyse o dönem tam kayıtlı değildir; panel karşılaştırma yapmaz ve nedenini yazar.
+- Bugün henüz bitmediği için dönemin son günü eksik olabilir; panel "bugün dahil" yazar.
+- Değişim tutar ve sayılarda yüzde, tekrar satın almada puan, çözüm süresinde saat olarak yazılır.
+- Açık talep anlıktır: dönem sonundaki değil, şu anki sayıdır. Tarih seçimi onu değiştirmez.
+
+## Elde yeniden hesap: ortalama sepet
+
+Dönem 28 Kasım – 27 Aralık 2026, örnek verinin 27 Aralık 2026 hâli:
+
+1. Net satış: 1.289.360,00 ₺
+2. Geçerli sipariş: 314
+3. 1.289.360,00 ÷ 314 = 4.106,242… → **4.106,24 ₺**
+
+Panelde "Nasıl hesaplandı?" düğmesi aynı iki sayıyı ve bölmeyi seçilen her dönem için gösterir.
+
+Hesabın kodu `sunucu/crm/kurallar/kpi.mjs` (dönem ve formül) ile `sunucu/crm/veri/rakamlar.mjs` (sorgu) dosyalarındadır. Doğrulama kümesi `node tools/crm-kontrol.mjs` ile sınanır.

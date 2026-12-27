@@ -68,6 +68,31 @@ yap("DELETE FROM teklifler WHERE id = 2");
 bak("Teklif silinince sipariş kalır", bir("SELECT teklif_id FROM siparisler WHERE id = ?", s1)?.teklif_id === null);
 bak("Bağlantılar sağlam", vt.prepare("PRAGMA foreign_key_check").all().length === 0);
 
+console.log("\nPanel rakamları (docs/kpi-sozlugu.md içindeki doğrulama kümesi, 2020 yılına taşındı)");
+const { donemBul, hesapla } = await import("../sunucu/crm/kurallar/kpi.mjs");
+const { panelRakamlari, donemToplami } = await import("../sunucu/crm/veri/rakamlar.mjs");
+const ayni = (ad, gelen, beklenen) => bak(ad, JSON.stringify(gelen) === JSON.stringify(beklenen), JSON.stringify(gelen));
+const kisi = (ad) => Number(yap("INSERT INTO musteriler (ad, kaynak, olusturma) VALUES (?, 'dukkan', ?)", ad, an).lastInsertRowid);
+const c1 = kisi("Kontrol C1"), c2 = kisi("Kontrol C2"), c3 = kisi("Kontrol C3");
+kalem(siparis({ musteri: c1, asama: "teslim_edildi", siparis: "2020-10-05T09:00:00.000Z", teslim: "2020-10-08T09:00:00.000Z" }), { fiyat: 30000 });
+kalem(siparis({ musteri: c1, asama: "baskida", siparis: "2020-10-20T09:00:00.000Z" }), { fiyat: 20000 });
+kalem(siparis({ musteri: c2, asama: "iptal", siparis: "2020-10-25T09:00:00.000Z", iptal: "2020-10-26T09:00:00.000Z" }), { fiyat: 10000 });
+yap("INSERT INTO destek_talepleri (musteri_id, konu, durum, acilis, cozum) VALUES (?, 'Çözülen talep', 'cozuldu', '2020-10-01T07:00:00.000Z', '2020-10-01T11:00:00.000Z')", c1);
+for (const durum of ["acik", "islemde"]) yap("INSERT INTO destek_talepleri (musteri_id, konu, durum, acilis) VALUES (?, 'Bekleyen talep', ?, '2020-10-02T07:00:00.000Z')", c2, durum);
+// Türkiye saatiyle 1 Kasım 00.00: ekim dışında, kasım içinde. İki üründen biri iade edildi.
+kalem(siparis({ musteri: c3, asama: "teslim_edildi", siparis: "2020-10-31T21:00:00.000Z", teslim: "2020-11-03T09:00:00.000Z" }), { adet: 2, fiyat: 15000, iade: 1 });
+const ay = (bas, son) => hesapla(donemToplami({ bas, son }));
+ayni("Ekim: 500 ₺, 2 sipariş, sepet 250 ₺, 1 aktif, 1 yeni, %100, 4,0 saat", ay("2020-10-01", "2020-10-31"), { satis: 50000, siparis: 2, sepet: 25000, aktif: 1, yeni: 1, tekrar: 100, cozum: 4 });
+ayni("Gece yarısı siparişi yeni aya yazılır, iade düşülür", ay("2020-11-01", "2020-11-01"), { satis: 15000, siparis: 1, sepet: 15000, aktif: 1, yeni: 1, tekrar: 0, cozum: null });
+ayni("Boş dönemde satış 0, oranlar hesap yok", ay("2020-09-01", "2020-09-30"), { satis: 0, siparis: 0, sepet: null, aktif: 0, yeni: 0, tekrar: null, cozum: null });
+const simdi = new Date("2020-11-15T21:30:00.000Z"); // Türkiye'de 16 Kasım 00.30
+ayni("Son 30 gün ve öncesi eş uzunlukta, bitişik", donemBul("30", simdi), { id: "30", bas: "2020-10-18", son: "2020-11-16", gun: 30, onceki: { bas: "2020-09-18", son: "2020-10-17" } });
+bak("Bu yıl 1 Ocak'ta başlar, bilinmeyen dönem reddedilir", donemBul("yil", simdi).bas === "2020-01-01" && donemBul("gecen", simdi) === null);
+const yonetici = panelRakamlari({ rol: "yonetici", donem: "7", simdi }), ofis = JSON.stringify(panelRakamlari({ rol: "musteri_iliskileri", donem: "7", simdi }));
+bak("Açık talep anlıktır, dönemden bağımsız", yonetici.acikTalep === 2, yonetici.acikTalep);
+bak("Kayıt başlamadan önceki dönemle kıyas yapılmaz", yonetici.onceki !== null && panelRakamlari({ rol: "yonetici", donem: "30", simdi }).onceki === null);
+bak("Satış ve sepet Müşteri İlişkileri rolüne gitmez", "satis" in yonetici.deger && !/"(net|satis|sepet)"/.test(ofis));
+
 console.log("\nÖrnek veri");
 const ornek = await import("../database/ornek-veri.mjs");
 const gercek = () => JSON.stringify(["musteriler", "teklifler", "mesajlar", "siparisler"].map((t) => vt.prepare(`SELECT * FROM ${t} WHERE sentetik = 0`).all()));

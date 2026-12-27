@@ -10,6 +10,7 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Menü ve koyu alan | `--bg-inverse` | Açık menü sekmesi amber yazı ve sol çizgiyle ayrılır |
 | Metin | `--text-main` | Krem zeminde 15,27:1 |
 | Ana düğme, dikkat rozeti | `--action-bg` | Terrakota, üzerinde krem yazı. Ekranda en çok bir dolu düğme bulunur |
+| Karttaki büyük sayı | Plus Jakarta Sans, kalın | Başlıklar Fraunces kalır; sayı düz ve net okunur |
 | Başlık | Fraunces | Ekran adı `h1`, bölüm `h2` |
 | Gövde, tablo, form | Plus Jakarta Sans | Rakamlar tabloda sağa yaslanır, eş genişlikli rakam kullanılır |
 
@@ -21,6 +22,8 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Giriş ekranı | Ortada tek kart: üstü koyu zeminde logo, altı form. Fotoğraf yok |
 | Panelin açılışı | Gün, selam ve sıradaki iki işi söyleyen bir cümle; altında beş iş kartı |
 | İş kartı | Simge, büyük sayı, işin adı ve tek kısa satır; kişi ya da liste yazmaz. Çizgi yerine yumuşak gölge taşır. Bekleyen şikâyet varsa yalnızca o kart koyudur. Listesi hazır olan kartın tamamı tıklanır ve ok taşır |
+| Rakam kartı | İş kartıyla aynı görünür: simge, sayı, ad ve önceki döneme göre tek satır değişim. Formül kartta değil, "Nasıl hesaplandı?" penceresindedir |
+| Dönem seçimi | Yan yana dört seçenek; seçili olan koyudur. Altında tarihler açıkça yazar |
 | Diğer kartlar | İnce kum rengi çizgi, gölge yok. Kart içine kart konmaz |
 | Tablo | İlk sütun satırın adıdır. Telefonda her satır etiketli bir karta döner |
 | Form | Etiket her zaman görünür. Hata, alanın altında yazıyla söylenir |
