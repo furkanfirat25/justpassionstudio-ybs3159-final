@@ -1915,3 +1915,36 @@ Ek istek (27.12.2026):
 Görünüş kararı: Koyu ve açık menü seçeneklerinden koyu menü seçildi.
 
 Sonuç notu: Giriş, yetki, sekiz ekran ve ortak parçalar çalışıyor; sitenin gerçek formlarından gönderilen deneme teklifi ve mesajı, panel yenilenince listede göründü. Müşteriler, Siparişler, Kampanyalar, Analitik ve panelin hesapları boş durumdadır, sonraki adımlarda yapılacak; Windows'taki `JustAI.exe` yeniden paketlenmedi.
+
+---
+
+## İSTEM 17 — KPI Sözlüğü
+
+Parça: CRM, Adım 02 (gereksinimler ve KPI sözlüğü)
+Araç: Claude Code
+Tarih: 27.12.2026
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio CRM'in giriş ve ekran iskeleti çalışıyor, panelde henüz rakam yok. Sipariş dükkândan ya da kargoyla teslim ediliyor. Toplam ciroyu yalnızca Yönetici görecek.
+
+O - OBJECTIVE / AMAÇ
+JustPassionStudio'nun iş gereksinimlerini ve hesaplanabilir ölçüm sözlüğünü hazırla.
+
+S - STYLE / BİÇİM
+Net satış, geçerli sipariş, aktif müşteri, yeni müşteri, ortalama sepet (AOV), tekrar satın alma, açık destek talebi ve ortalama çözüm süresi için iş sorusu, formül, kaynak tablo ve alan, tarih alanı ve dönem, istisna, yuvarlama kuralı ve örnek ver. Aktif müşteri, dönemde geçerli siparişi olan benzersiz kişidir. Yeni müşteri, tüm geçmişteki ilk geçerli siparişi döneme düşen kişidir. Tekrar oranı, dönemde en az iki geçerli sipariş veren kişinin dönemdeki benzersiz alıcıya oranıdır. Açık talep, Açık ya da İşlemde olandır. Çözüm süresi yalnızca çözüm zamanı olan kayıtta hesaplanır. İptal, tam ve kısmi iade, sıfır payda ve iadenin hangi döneme yazılacağı kesinleşsin.
+
+T - TONE / TON
+Kısa ve kesin. Teknik terim ilk geçtiği yerde açıklanır.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölye sahibi, birinci sınıf YBS öğrencileri ve dersin hocası.
+
+R - RESPONSE / ÇIKTI
+`docs/kpi-sozlugu.md`, her KPI için bir doğrulama örneği ve hesap kararları.
+
+KABUL KRİTERLERİ
+- Sekiz KPI'ın hepsinde formül, kaynak, tarih, istisna ve örnek vardır.
+- Örnekler tek bir küçük kümeden elle hesaplanabilir.
+- İadenin dönemi ve sıfır paydanın sonucu yazılıdır.
+
+Sonuç notu: Satış ilk taslakta teslim gününe yazılıyordu. Ödeme onayda alındığı için siparişin onaylandığı güne çevrildi; iade ve iptal de aynı dönemden düşülüyor. Sözlük hazır, hesapların kodu panel adımında yazılacak.
