@@ -1948,3 +1948,36 @@ KABUL KRİTERLERİ
 - İadenin dönemi ve sıfır paydanın sonucu yazılıdır.
 
 Sonuç notu: Satış ilk taslakta teslim gününe yazılıyordu. Ödeme onayda alındığı için siparişin onaylandığı güne çevrildi; iade ve iptal de aynı dönemden düşülüyor. Sözlük hazır, hesapların kodu panel adımında yazılacak.
+
+---
+
+## İSTEM 18 — CRM Tasarım Sistemi
+
+Parça: CRM, Adım 03 (arayüz tasarım sistemi)
+Araç: Claude Code
+Tarih: 27.12.2026
+
+C - CONTEXT / BAĞLAM
+CRM iskeleti sitenin renk ve yazı tiplerini `website/css/tokens.css` dosyasından alıyor. Koyu menü İstem 16'da seçildi. Sonraki adımlarda tablo, kart, form ve grafik eklenecek.
+
+O - OBJECTIVE / AMAÇ
+CRM ekranlarının JustPassionStudio kimliğiyle tutarlı kalması için tasarım kurallarını belirle ve iskeleti bu kurallara göre denetle.
+
+S - STYLE / BİÇİM
+Renk, tipografi, boşluk, menü, tablo, kart, form, durum göstergesi, hata ve boş durum kurallarını yaz. Klavye odağı, metin kontrastı, mobil menü ve form etiketlerini kontrol et. Var olan menü ve ekranlar çalışmaya devam etsin.
+
+T - TONE / TON
+Sakin ve işlevsel. Süs için öğe eklenmez.
+
+A - AUDIENCE / HEDEF KİTLE
+CRM'i her gün kullanacak atölye çalışanları ve ekranları geliştirecek kişi.
+
+R - RESPONSE / ÇIKTI
+`docs/crm-tasarim-sistemi.md`, iki ekran boyutunda kontrol adımları ve tasarım kararları.
+
+KABUL KRİTERLERİ
+- Ham renk ya da ölçü yazılmaz, değerler `tokens.css` dosyasından gelir.
+- Durum yalnızca renkle anlatılmaz.
+- Sekiz ekranda 320 pikselde yatay taşma yoktur.
+
+Sonuç notu: İskelet kurallara uygun olduğu için ekranların kodu değişmedi; 1440, 390 ve 320 pikselde bakıldı. Örnek ve siteden gelen kayıt rozetleri, listelere veri gelince eklenecek.
