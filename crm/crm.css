@@ -146,7 +146,7 @@ h1:focus:not(:focus-visible), main:focus:not(:focus-visible) { outline: none; }
 }
 .ust__menu { grid-area: menu; }
 .ust__logo { grid-area: logo; inline-size: auto; block-size: var(--logo-height-mobile); filter: var(--logo-filter-ink); }
-.ust h1 { grid-area: baslik; margin-block-start: var(--space-1); }
+.ust h1 { grid-area: baslik; justify-self: start; margin-block-start: var(--space-1); }
 .ust__kisi { grid-area: kisi; font-size: var(--text-small); overflow-wrap: anywhere; }
 .ust__kisi span::before { content: "· "; }
 .ust__cikis { grid-area: cikis; }
