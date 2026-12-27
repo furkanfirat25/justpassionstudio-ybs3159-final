@@ -2083,3 +2083,38 @@ KABUL KRİTERLERİ
 - Bozulan kopyada hatalar yakalanır.
 
 Sonuç notu: İlk turda 15 PASS, 1 FAIL çıktı: 39 destek talebinin konusu teslim tarihiyle çelişiyordu, örneğin "Kargo gecikti" talebi teslimden sonra açılmıştı. Üretici düzeltildi, çözümler çalışma saatine alınıp atölyenin gerçek süresine göre en çok bir iş günüyle sınırlandı, pazartesi yığılması giderildi. Kabul aralıkları değiştirilmeden ikinci turda 16 PASS alındı, kasten konan 16 hatanın hepsi yakalandı.
+
+---
+
+## İSTEM 22 — Yönetici Paneli
+
+Parça: CRM, Adım 07 (yönetici paneli)
+Araç: Claude Code
+Tarih: 28.12.2026
+
+C - CONTEXT / BAĞLAM
+JustPassionStudio CRM'in örnek verisi denetlendi, rakamların tanımı `docs/kpi-sozlugu.md` içinde yazılı. Panelin açılış ekranı boş.
+
+O - OBJECTIVE / AMAÇ
+Atölye sahibi paneli sabah açınca önce bekleyen işi, sonra işin gidişini görsün. Tarih seçimiyle net satış, geçerli sipariş, ortalama sepet, aktif müşteri, yeni müşteri, tekrar satın alma oranı, açık destek talebi ve ortalama çözüm süresi hesaplansın; veri varsa eş uzunluktaki önceki dönemle kıyaslansın.
+
+S - STYLE / BİÇİM
+Her iş ve rakam ayrı, az yazılı bir kart olsun; fotoğraf kullanılmasın. Büyük sayılar kalın Plus Jakarta Sans olsun. Dönemler 7 gün, 30 gün, 90 gün ve bu yıl; panel 30 günle açılsın. Bekleyen işler koyu üst alanda en başta dursun, altında ölçüsü seçilebilen büyük grafik ve ayrıntı sekmeleri gelsin. En az şu beş dağılım okunsun: satış, sipariş, yeni ve geri dönen müşteri, destek durumu, sipariş tutarı.
+
+T - TONE / TON
+Kısa ve dürüst. Hesaplanamayan sayı uydurulmaz, nedeni yazılır.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölye sahibi ve müşteri ilişkileri çalışanı. Satış tutarını yalnızca Yönetici görür.
+
+R - RESPONSE / ÇIKTI
+Güncellenen giriş ekranı ve panel, her rakamın kaynağı ve formülü, dönem seçimi testi, seçilen dönem için elde yeniden yapılabilen ortalama sepet hesabı.
+
+KABUL KRİTERLERİ
+- İptal ve tam iade satışa girmez; grafiklerin toplamı karttaki rakama eşittir.
+- Sıfır paydada "—" ve nedeni yazar; siparişsiz dönemde grafik yerine açıklama görünür.
+- Açık talebin tarihe bağlı olmayan anlık sayı olduğu ekranda yazar.
+- Tutarlar Müşteri İlişkileri rolüne sunucudan gönderilmez.
+- 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz, grafikler klavyeyle de okunur.
+
+Sonuç notu: Açılış ve giriş ekranı üç taslak denemesinden sonra sade kart düzenine geçti, rakamlar ve beş grafik eklendi. İlk grafikler yüzeysel bulundu; iki taslaktan koyu olan seçildi, bekleyen işler en üste alındı, büyük grafik önceki dönemle kıyaslandı ve üretim hattı, ürün, renk, beden, şehir ve destek konusu çizimleri dört sekmede toplandı. Rakamlar ve grafikler ayrı yazılan bir hesapla dört dönemde karşılaştırıldı, fark çıkmadı; `tools/crm-kontrol.mjs` panel rakamları için 16 sınama yapıyor.

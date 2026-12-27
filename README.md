@@ -43,7 +43,7 @@ SQLite seçildi, çünkü Node'un içinde hazır gelir: hesap, ücret ve ek pake
 
 ## CRM paneli
 
-CRM (müşteri ilişkileri yönetimi) atölyenin iç panelidir. Siteyle aynı sunucuda ve aynı veritabanında çalışır: sitede gönderilen teklif ya da mesaj, panel yenilenince görünür. Şu an iskelet aşamasındadır. Giriş, yetki, Teklifler ve Mesajlar listeleri çalışır; diğer ekranlar ne geleceğini söyleyen boş durum gösterir.
+CRM (müşteri ilişkileri yönetimi) atölyenin iç panelidir. Siteyle aynı sunucuda ve aynı veritabanında çalışır: sitede gönderilen teklif ya da mesaj, panel yenilenince görünür. Giriş, yetki, Yönetici Paneli (bekleyen işler, rakamlar ve grafikler), Teklifler ve Mesajlar listeleri çalışır; diğer ekranlar ne geleceğini söyleyen boş durum gösterir.
 
 Windows'ta ilk kurulum (Node 22.13 veya üstü):
 

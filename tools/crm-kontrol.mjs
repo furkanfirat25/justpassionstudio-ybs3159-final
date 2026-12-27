@@ -69,8 +69,8 @@ bak("Teklif silinince sipariş kalır", bir("SELECT teklif_id FROM siparisler WH
 bak("Bağlantılar sağlam", vt.prepare("PRAGMA foreign_key_check").all().length === 0);
 
 console.log("\nPanel rakamları (docs/kpi-sozlugu.md içindeki doğrulama kümesi, 2020 yılına taşındı)");
-const { donemBul, hesapla } = await import("../sunucu/crm/kurallar/kpi.mjs");
-const { panelRakamlari, donemToplami } = await import("../sunucu/crm/veri/rakamlar.mjs");
+const { donemBul, hesapla, dilimler } = await import("../sunucu/crm/kurallar/kpi.mjs");
+const { panelRakamlari, donemToplami, grafikVerisi } = await import("../sunucu/crm/veri/rakamlar.mjs");
 const ayni = (ad, gelen, beklenen) => bak(ad, JSON.stringify(gelen) === JSON.stringify(beklenen), JSON.stringify(gelen));
 const kisi = (ad) => Number(yap("INSERT INTO musteriler (ad, kaynak, olusturma) VALUES (?, 'dukkan', ?)", ad, an).lastInsertRowid);
 const c1 = kisi("Kontrol C1"), c2 = kisi("Kontrol C2"), c3 = kisi("Kontrol C3");
@@ -86,12 +86,26 @@ ayni("Ekim: 500 ₺, 2 sipariş, sepet 250 ₺, 1 aktif, 1 yeni, %100, 4,0 saat"
 ayni("Gece yarısı siparişi yeni aya yazılır, iade düşülür", ay("2020-11-01", "2020-11-01"), { satis: 15000, siparis: 1, sepet: 15000, aktif: 1, yeni: 1, tekrar: 0, cozum: null });
 ayni("Boş dönemde satış 0, oranlar hesap yok", ay("2020-09-01", "2020-09-30"), { satis: 0, siparis: 0, sepet: null, aktif: 0, yeni: 0, tekrar: null, cozum: null });
 const simdi = new Date("2020-11-15T21:30:00.000Z"); // Türkiye'de 16 Kasım 00.30
-ayni("Son 30 gün ve öncesi eş uzunlukta, bitişik", donemBul("30", simdi), { id: "30", bas: "2020-10-18", son: "2020-11-16", gun: 30, onceki: { bas: "2020-09-18", son: "2020-10-17" } });
+ayni("Son 30 gün ve öncesi eş uzunlukta, bitişik; önceki dönem de aynı saatte kesilir", donemBul("30", simdi), { id: "30", bas: "2020-10-18", son: "2020-11-16", gun: 30, onceki: { bas: "2020-09-18", son: "2020-10-17", bit: new Date(Date.parse(simdi) - 30 * 86400000).toISOString() } });
+const mart = panelRakamlari({ rol: "yonetici", donem: "yil", simdi: new Date("2021-03-01T09:00:00Z") });
+bak("Bu yıl önceki dönemle toplamda kıyaslanır, ayları yan yana çizilmez; siparişsiz ayın sepeti boştur", mart.oncekiSutunlar === null && mart.grafik.sutunlar.length === 3 && mart.grafik.sutunlar.every((d) => d.siparis || d.sepet === null));
 bak("Bu yıl 1 Ocak'ta başlar, bilinmeyen dönem reddedilir", donemBul("yil", simdi).bas === "2020-01-01" && donemBul("gecen", simdi) === null);
 const yonetici = panelRakamlari({ rol: "yonetici", donem: "7", simdi }), ofis = JSON.stringify(panelRakamlari({ rol: "musteri_iliskileri", donem: "7", simdi }));
 bak("Açık talep anlıktır, dönemden bağımsız", yonetici.acikTalep === 2, yonetici.acikTalep);
 bak("Kayıt başlamadan önceki dönemle kıyas yapılmaz", yonetici.onceki !== null && panelRakamlari({ rol: "yonetici", donem: "30", simdi }).onceki === null);
-bak("Satış ve sepet Müşteri İlişkileri rolüne gitmez", "satis" in yonetici.deger && !/"(net|satis|sepet)"/.test(ofis));
+bak("Tutar içeren hiçbir alan Müşteri İlişkileri rolüne gitmez", "satis" in yonetici.deger && !/"(net|satis|sepet|tutar|ciro)"/.test(ofis));
+
+const kisa = donemBul("30", simdi), yil = donemBul("yil", simdi), cizim = grafikVerisi(yil, donemToplami(yil)), topla = (liste, alan) => liste.reduce((t, x) => t + x[alan], 0);
+ayni("Grafik sütunları: 30 gün, 13 hafta (ilki 6 gün), 11 ay (sonuncusu bugün biter)",
+  [dilimler(kisa).liste.length, dilimler(donemBul("90", simdi)).liste.length, dilimler(donemBul("90", simdi)).liste[0], dilimler(yil).liste.length, dilimler(yil).liste.at(-1)],
+  [30, 13, { bas: "2020-08-19", son: "2020-08-24" }, 11, { bas: "2020-11-01", son: "2020-11-16" }]);
+ayni("Grafikte Ekim 500 ₺, Kasım 150 ₺; gece yarısı siparişi Kasım'da", cizim.sutunlar.slice(-2).map((d) => [d.siparis, d.satis]), [[2, 50000], [1, 15000]]);
+ayni("Grafiklerin toplamı kartlara eşittir", [topla(cizim.sutunlar, "satis"), topla(cizim.sutunlar, "siparis"), topla(cizim.tutar, "siparis"), cizim.alici.yeni + cizim.alici.donen], [65000, 3, 3, 2]);
+ayni("Her ayın alışveriş yapanı ve yeni müşterisi", cizim.sutunlar.slice(-2).map((d) => [d.aktif, d.yeni, d.sepet]), [[1, 1, 25000], [1, 1, 15000]]);
+const { kirilim, suAn } = await import("../sunucu/crm/veri/kirilim.mjs"), bol = kirilim(yil);
+ayni("Ürün, renk ve beden adetleri iade düşülmüş satışa eşittir", [topla(bol.urunler, "ciro"), topla(bol.urunler, "adet"), topla(bol.renkler, "adet"), topla(bol.bedenler, "adet"), bol.teslimat], [65000, 3, 3, 3, { dukkan: 3, kargo: 0 }]);
+bak("Atölye sayımı teslim, iptal ve iadeyi içermez", Object.values(suAn().asamalar).reduce((a, b) => a + b, 0) === bir("SELECT count(*) n FROM siparisler WHERE asama IN ('onaylandi', 'tasarim_hazir', 'baskida', 'teslime_hazir', 'kargoda')").n);
+ayni("Destek grafiği dönemde açılan talepleri sayar", cizim.talep, { acik: 1, islemde: 1, cozuldu: 1, kapandi: 0 });
 
 console.log("\nÖrnek veri");
 const ornek = await import("../database/ornek-veri.mjs");

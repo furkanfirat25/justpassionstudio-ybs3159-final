@@ -53,7 +53,7 @@ Net satış ve ortalama sepet yalnızca Yönetici rolüne gönderilir. Müşteri
 
 ## Paneldeki dönem seçimi
 
-Panelde yer kazanmak için iki ad kısadır: "Sipariş" geçerli sipariştir, "Tekrar alım" tekrar satın almadır. Açık talep, "Açık destek talebi" adıyla görünür; şikâyetin yanında beden değişikliği ve teslim sorusu gibi talepler de bu sayıya girer.
+Panelde yer kazanmak için iki ad kısadır: "Sipariş" geçerli sipariştir, "Tekrar alım" tekrar satın almadır. Açık talep hem en üstteki iş kartında hem Destek sekmesinde aynı sayıdır; şikâyetin yanında beden değişikliği ve teslim sorusu gibi talepler de bu sayıya girer.
 
 | Seçim | Dönem | Karşılaştırma |
 |---|---|---|
@@ -61,9 +61,32 @@ Panelde yer kazanmak için iki ad kısadır: "Sipariş" geçerli sipariştir, "T
 | Bu yıl | 1 Ocak'tan bugüne | Öncesindeki aynı sayıda gün |
 
 - Önceki dönemin ilk günü ilk siparişten eskiyse o dönem tam kayıtlı değildir; panel karşılaştırma yapmaz ve nedenini yazar.
-- Bugün henüz bitmediği için dönemin son günü eksik olabilir; panel "bugün dahil" yazar.
+- Bugün henüz bitmediği için dönemin son günü eksiktir. Kıyas adil olsun diye önceki dönem de son gününün aynı saatinde kesilir: saat 14.00'te bakılıyorsa önceki dönemin son günü de 14.00'e kadar sayılır.
 - Değişim tutar ve sayılarda yüzde, tekrar satın almada puan, çözüm süresinde saat olarak yazılır.
 - Açık talep anlıktır: dönem sonundaki değil, şu anki sayıdır. Tarih seçimi onu değiştirmez.
+
+## Paneldeki grafikler
+
+"Şu anki" yazanlar dışında bütün çizimler seçilen döneme uyar ve rakamlarla aynı siparişlerden bölünür. Net satış ve sipariş sütunlarının toplamı üstteki rakama eşittir; aktif müşteride eşit değildir, çünkü aynı kişi iki ayrı günde sayılabilir.
+
+| Grafik | Ne gösterir? | Kaynak ve tarih | Kim görür? |
+|---|---|---|---|
+| Büyük grafik | Seçilen ölçü (net satış, sipariş, ortalama sepet, aktif müşteri, yeni müşteri) için gün, hafta ya da ay; arkasında önceki dönem | `siparisler` ve `siparis_kalemleri`, `siparis_zamani` | Net satış ve ortalama sepet yalnızca Yönetici |
+| Atölyede şu an | Süren siparişlerin **şu anki** aşaması | `siparisler`, `asama` | Paneli açan roller |
+| Son siparişler | En son onaylanan altı sipariş | `siparisler`, `siparis_zamani` | Paneli açan roller; tutar yalnızca Yönetici |
+| En çok kazandıran ürünler | Modele ve baskı türüne göre net satış; Müşteri İlişkileri aynı yerde adedi görür | `siparis_kalemleri`, `siparis_zamani` | Tutar yalnızca Yönetici |
+| Kumaş rengi ve beden | İadesi düşülmüş adet | `siparis_kalemleri`, `siparis_zamani` | Paneli açan roller |
+| Teslimat ve şehir | Dükkândan ve kargoyla giden sipariş; kargoda ilk altı şehir | `siparisler`, `siparis_zamani` | Paneli açan roller |
+| Tutara göre sipariş sayısı | Kaç siparişin hangi tutar aralığında olduğu, iadesi düşülmüş tutarla | `siparis_kalemleri`, `siparis_zamani` | Yalnızca Yönetici |
+| Yeni ve geri dönen müşteri | Yeni müşteri kartındaki kişiler ile dönemden önce de siparişi olan aktif müşteriler | `siparisler`, müşterinin ilk `siparis_zamani` | Paneli açan roller |
+| Taleplerin durumu | **Dönemde açılan** taleplerin **şu anki** durumu | `destek_talepleri`, `acilis` | Paneli açan roller |
+| En çok ne soruluyor? | Dönemde açılan taleplerin konusu, en çok yedi konu | `destek_talepleri`, `acilis` | Paneli açan roller |
+
+- Sütunlar 7 ve 30 günde gün, 90 günde bugünden geriye yedişer gün, bu yılda aydır. 90 gün yediye bölünmediği için ilk sütun 6 gündür. Bitmemiş gün ve ay soluk çizilir. "Bu yıl" görünümünde önceki dönem sütun olarak çizilmez, çünkü aylar aynı uzunlukta değildir.
+- Tutar aralıklarında alt sınır dahildir: tam 1.000 ₺ olan sipariş "1.000–2.000 ₺" satırına girer. Aralıklar eşit genişlikte değildir.
+- Açık talep bütün açık talepleri, Taleplerin durumu yalnızca seçilen dönemde açılanları sayar. Eski bir talep hâlâ açıksa iki sayı farklı olur.
+- Sipariş kayıtları seçilen dönemde başlıyorsa geri dönen ayrımı yapılamaz; grafik yerine nedeni yazar.
+- Geri dönen ile tekrar alım farklıdır: geri dönen, dönemden önce de siparişi olandır; tekrar alım, dönem içinde en az iki siparişi olanların oranıdır.
 
 ## Elde yeniden hesap: ortalama sepet
 
@@ -75,4 +98,4 @@ Dönem 28 Kasım – 27 Aralık 2026, örnek verinin 27 Aralık 2026 hâli:
 
 Panelde "Nasıl hesaplandı?" düğmesi aynı iki sayıyı ve bölmeyi seçilen her dönem için gösterir.
 
-Hesabın kodu `sunucu/crm/kurallar/kpi.mjs` (dönem ve formül) ile `sunucu/crm/veri/rakamlar.mjs` (sorgu) dosyalarındadır. Doğrulama kümesi `node tools/crm-kontrol.mjs` ile sınanır.
+Hesabın kodu `sunucu/crm/kurallar/kpi.mjs` (dönem ve formül) ile `sunucu/crm/veri/rakamlar.mjs` (sorgu ve grafik verisi) dosyalarındadır. Doğrulama kümesi `node tools/crm-kontrol.mjs` ile sınanır.

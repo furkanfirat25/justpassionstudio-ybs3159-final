@@ -42,15 +42,15 @@ export const rozet = (metin, vurgulu = false) => el("span", { class: vurgulu ? "
 /* --- Yüzeyler --------------------------------------------------------------- */
 export const bolum = (baslik, ...icerik) => el("section", { class: "bolum" }, el("h2", {}, baslik), icerik);
 
-// Grafiğin çerçevesi: başlık, çizim ya da boş durum ve altında kaynağı anlatan not.
-export const grafikAlani = ({ baslik, icerik, not }) => el("figure", { class: "bolum grafik" },
-  el("figcaption", {}, el("h2", {}, baslik)), icerik, not && el("p", { class: "grafik__not" }, not));
+// Grafiğin çerçevesi: başlık, varsa sağında ek, çizim ya da boş durum ve altında kısa not. en: 12 sütunluk düzende kapladığı yer.
+export const grafikAlani = ({ baslik, icerik, not, eylem, en = 12 }) => el("figure", { class: `kart grafik grafik--${en}` },
+  el("figcaption", {}, el("h3", {}, baslik), eylem || null), icerik, not ? el("p", { class: "grafik__not" }, not) : null);
 
 /* --- Veri tablosu ----------------------------------------------------------- */
-// sutunlar: [{ ad, deger: (kayit) => metin ya da öğe }]. İlk sütun satır başlığıdır. Dar alanda her satır karta döner.
-export function veriTablosu({ baslik, sutunlar, kayitlar }) {
+// sutunlar: [{ ad, deger: (kayit) => metin ya da öğe }]. İlk sütun satır başlığıdır. Dar alanda her satır karta döner; sik: sayı listesi gibi dar tablolarda dönmez.
+export function veriTablosu({ baslik, sutunlar, kayitlar, sik = false }) {
   const id = kimlik("tablo");
-  return el("div", { class: "tablo", tabindex: "0", role: "region", "aria-labelledby": id },
+  return el("div", { class: sik ? "tablo tablo--sik" : "tablo", tabindex: "0", role: "region", "aria-labelledby": id },
     el("table", {},
       el("caption", { id }, baslik),
       el("thead", {}, el("tr", {}, sutunlar.map((s) => el("th", { scope: "col" }, s.ad)))),
@@ -99,6 +99,10 @@ export function pencereAc({ baslik, icerik, genis = false }) {
 }
 
 /* --- Biçim ------------------------------------------------------------------ */
+export const sayi = (n, basamak = 0) => n.toLocaleString("tr-TR", { minimumFractionDigits: basamak, maximumFractionDigits: basamak });
+export const lira = (kurus, basamak = 0) => `${sayi(kurus / 100, basamak)}\u00a0₺`;
+const GUN_ARALIGI = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export const gunAraligi = ({ bas, son }) => GUN_ARALIGI.formatRange(new Date(bas), new Date(son));
 const TARIH = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Istanbul" });
 export const tarih = (iso) => TARIH.format(new Date(iso));
 // Türkiye takvim gününe göre "bugün", "dün" ya da "3 gün önce" yazar.

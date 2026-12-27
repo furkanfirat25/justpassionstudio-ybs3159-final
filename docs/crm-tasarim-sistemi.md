@@ -20,18 +20,25 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 |---|---|
 | Menü | 960 pikselin üstünde solda, daraltılabilir. Altında "Menü" düğmesiyle açılır, Escape ile kapanır |
 | Giriş ekranı | Ortada tek kart: üstü koyu zeminde logo, altı form. Fotoğraf yok |
-| Panelin açılışı | Gün, selam ve sıradaki iki işi söyleyen bir cümle; altında beş iş kartı |
-| İş kartı | Simge, büyük sayı, işin adı ve tek kısa satır; kişi ya da liste yazmaz. Çizgi yerine yumuşak gölge taşır. Bekleyen şikâyet varsa yalnızca o kart koyudur. Listesi hazır olan kartın tamamı tıklanır ve ok taşır |
-| Rakam kartı | İş kartıyla aynı görünür: simge, sayı, ad ve önceki döneme göre tek satır değişim. Formül kartta değil, "Nasıl hesaplandı?" penceresindedir |
-| Dönem seçimi | Yan yana dört seçenek; seçili olan koyudur. Altında tarihler açıkça yazar |
-| Diğer kartlar | İnce kum rengi çizgi, gölge yok. Kart içine kart konmaz |
+| Panelin üst alanı | Koyu zemin, üst çubuk dahil. Sıra değişmez: gün ve selam, bekleyen beş iş, rakamlar ve büyük grafik. İşler en üstte durur, çünkü sayfa açılınca ilk onlar görülmelidir |
+| İş kartı | Krem kart, koyu zeminde öne çıkar: simge, büyük sayı, işin adı ve tek kısa satır; kişi ya da liste yazmaz. Bekleyen talep varsa yalnızca o kart amberdir. Listesi hazır olan kartın tamamı tıklanır ve ok taşır |
+| Ölçü kutusu | Rakam, adı ve önceki döneme göre değişimi. Aynı zamanda büyük grafiğin düğmesidir; seçilenin altı amber çizilir, dolu amber yalnızca iş kartınındır. Formül "Nasıl hesaplandı?" penceresindedir |
+| Dönem seçimi | Yan yana dört seçenek; seçili olan amberdir. Altında tarihler açıkça yazar |
+| Sekmeler | Genel bakış, Ürünler, Müşteriler, Destek. Seçilenin altı terrakota çizilir, sol ve sağ okla gezilir. Seçim dönem değişince korunur |
+| Diğer kartlar | Krem yüzey, yumuşak gölge, çizgi yok. Kart içine kart konmaz |
 | Tablo | İlk sütun satırın adıdır. Telefonda her satır etiketli bir karta döner |
 | Form | Etiket her zaman görünür. Hata, alanın altında yazıyla söylenir |
 | Durum rozeti | Durum adı her zaman yazılır, renk tek başına anlam taşımaz. Dolu rozet "ilgi bekliyor" demektir, diğer durumlar çizgilidir |
 | Örnek kayıt | Listede "Kaynak" sütununda "Örnek" yazar. Siteden gelen gerçek kayıt "Siteden" rozetiyle ayrılır |
 | Boş durum | Burada ne görüneceğini ve şimdi ne yapılabileceğini söyler |
 | Hata | Ne olduğunu yazar, "Yeniden dene" düğmesi verir |
-| Grafik | Altında kaynağı yazar, aynı veri tabloyla da okunabilir |
+| Grafik | Kart içinde başlık, çizim ve gerekiyorsa tek satır not; kaynaklar `docs/kpi-sozlugu.md` içindedir |
+| Sütun grafiği | Zaman için, koyu zeminde. Amber sütunun arkasındaki soluk sütun önceki dönemin aynı sıradaki günüdür. Sayı fareyle, dokunarak ya da ok tuşlarıyla okunur, "Tablo" düğmesi aynı veriyi tabloda açar |
+| Satır grafiği | Durum, konu, şehir ve tutar aralığı için. Sayı her satırda yazar |
+| Üretim hattı | Siparişin beş aşaması soldan sağa, telefonda alt alta. En kalabalık aşamanın simgesi doludur |
+| Ürün çubuğu | Her model bir çubuk; parçaları baskı türüdür: DTF terrakota, DTG koyulaştırılmış amber, nakış koyu |
+| Kumaş şeridi | Tek yer burasıdır ki ham renk kullanılır: kumaşın kendi rengi ürün verisidir, yanında adı ve payı yazar |
+| Halka | Yeni ve geri dönen müşteri. Terrakota ile koyulaştırılmış amber; renk körlüğü sınamasından geçti, yanında adı, sayısı ve payı yazar |
 
 ## Erişilebilirlik
 

@@ -5,11 +5,11 @@ export const karsilama = true; // ekran kendi açılışını çizer, üstteki s
 
 // `ekran` yalnızca listesi hazır olan işlerde yazılır; kart boş bir ekrana götürmez.
 const ISLER = {
-  sikayet: { ad: "Açık şikâyet", simge: "sikayet" },
+  sikayet: { ad: "Açık talep", simge: "sikayet" },
   teklif: { ad: "Yanıt bekleyen teklif", simge: "teklifler", ekran: "teklifler" },
   mesaj: { ad: "Yeni mesaj", simge: "destek", ekran: "destek" },
-  dukkan: { ad: "Teslime hazır sipariş", simge: "siparisler" },
-  kargo: { ad: "Kargoya hazır sipariş", simge: "kargo" }
+  dukkan: { ad: "Dükkândan alınacak", simge: "siparisler", onay: true },
+  kargo: { ad: "Kargoya verilecek", simge: "kargo", onay: true }
 };
 
 const bicim = (secenek) => new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", ...secenek });
@@ -23,7 +23,7 @@ const ilkAd = (ad) => { const a = ad.trim().split(/\s+/)[0]; return a.charAt(0).
 function ozet(isler) {
   const s = Object.fromEntries(isler.map((i) => [i.id, i]));
   const [ilk, ikinci] = [
-    s.sikayet.acil ? `${s.sikayet.acil} acil şikâyete bak` : s.sikayet.sayi && `${s.sikayet.sayi} şikâyeti çöz`,
+    s.sikayet.acil ? `${s.sikayet.acil} acil talebe bak` : s.sikayet.sayi && `${s.sikayet.sayi} talebi çöz`,
     s.teklif.sayi && `${s.teklif.sayi} teklife yanıt ver`,
     s.mesaj.sayi && `${s.mesaj.sayi} mesajı oku`,
     s.kargo.sayi && `${s.kargo.sayi} siparişi kargoya ver`
@@ -33,8 +33,8 @@ function ozet(isler) {
 
 // Her iş ayrı bir karttır: simge, sayı, işin adı ve tek kısa satır. Listesi hazır olan kartın tamamı tıklanır.
 function isKarti({ id, sayi, enEski, acil }) {
-  const { ad, simge: isim, ekran } = ISLER[id];
-  const not = !sayi ? "Bekleyen yok" : acil ? `${acil} tanesi acil` : `En eskisi ${gunOnce(enEski)}`;
+  const { ad, simge: isim, ekran, onay } = ISLER[id];
+  const not = !sayi ? "Bekleyen yok" : acil ? `${acil} tanesi acil` : `En eskisi ${gunOnce(enEski)}${onay ? " onaylandı" : ""}`;
   const git = Boolean(ekran && sayi);
   return el("li", {}, el(git ? "a" : "div", { class: id === "sikayet" && sayi ? "kart kart--once" : "kart", href: git ? `#/${ekran}` : null },
     el("span", { class: "kart__ust" }, el("span", { class: "kart__simge" }, simge(isim)), git ? simge("ileri") : null),
@@ -46,12 +46,14 @@ function isKarti({ id, sayi, enEski, acil }) {
 export const ciz = async ({ api, kisi }) => {
   const [{ isler }, rakamlar] = await Promise.all([api("bugun"), rakamlarBolumu(api)]);
   return [
-    el("section", { class: "karsilama", "aria-labelledby": "karsilama-baslik" },
-      el("div", { class: "karsilama__soz" },
-        el("h2", { id: "karsilama-baslik" }, `${selam()}, ${ilkAd(kisi)}`),
-        el("p", { class: "karsilama__gun" }, bicim({ day: "numeric", month: "long", weekday: "long" }).format(new Date())),
-        el("p", { class: "karsilama__ozet" }, ozet(isler))),
-      el("ul", { class: "kartlar kartlar--is", "aria-label": "Bugün yapılacaklar" }, isler.map(isKarti))),
-    rakamlar
+    el("div", { class: "sahne" },
+      el("section", { class: "karsilama", "aria-labelledby": "karsilama-baslik" },
+        el("div", { class: "karsilama__soz" },
+          el("p", { class: "karsilama__gun" }, bicim({ day: "numeric", month: "long", weekday: "long" }).format(new Date())),
+          el("h2", { id: "karsilama-baslik" }, `${selam()}, ${ilkAd(kisi)}`),
+          el("p", { class: "karsilama__ozet" }, ozet(isler))),
+        el("ul", { class: "kartlar kartlar--is", "aria-label": "Bugün yapılacaklar" }, isler.map(isKarti))),
+      rakamlar.ust),
+    rakamlar.alt
   ];
 };
