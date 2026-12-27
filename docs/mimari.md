@@ -20,7 +20,7 @@ flowchart LR
 | `crm/` | Panelin sayfası. `crm.js` girişi, menüyü ve adresi yönetir. `ortak.js` tablo, form, rozet gibi ortak parçaları tutar. `moduller/` içinde her ekranın bir dosyası vardır |
 | `sunucu/just-ai.mjs` | Tek sunucu. Siteyi yayınlar, istekleri ilgili dosyaya iletir |
 | `sunucu/crm/crm.mjs` | CRM'in kapısı. Önce oturuma, sonra yetkiye bakar, en son veriyi verir |
-| `sunucu/crm/kurallar/` | Kurallar: hangi rol neyi açar (`yetki.mjs`), şifre ve oturum (`giris.mjs`) |
+| `sunucu/crm/kurallar/` | Kurallar: hangi rol neyi açar (`yetki.mjs`), şifre ve oturum (`giris.mjs`), rakamlar (`kpi.mjs`), müşteri formu (`musteri.mjs`) |
 | `sunucu/crm/veri/` | Veritabanı sorguları |
 | `database/schema.sql` | Tabloların tanımı. Sunucu her açılışta çalıştırır, var olan tabloya dokunmaz |
 
@@ -32,6 +32,16 @@ flowchart LR
 4. Sunucu oturumu ve rolü denetler, en yeni kaydı en üstte gönderir.
 
 Mesaj da aynı yolu `iletisim.html`, `mesajlar` tablosu ve M-1001 numarasıyla izler.
+
+## Bir müşteri kaydının yolu
+
+1. Çalışan formu doldurur. Tarayıcı `POST /api/crm/musteri-kaydet` adresine gönderir; arşiv için adres `musteri-arsiv`dir.
+2. Sunucu isteğin panelden geldiğine, oturuma ve role bakar, sonra bilgileri denetler. Hatalı alan varsa 422 döner ve uyarı o alanın altında görünür.
+3. Düzenlemede form, açıldığı andaki sürümü de gönderir. Kayıt o arada değiştiyse 409 döner, yeni bilginin üstüne eskisi yazılmaz.
+4. Kayıt numarası veritabanından gelir ve hiçbir istekle değişmez. Müşteri silinmez, arşivlenir; siparişi, teklifi ve satış rakamı yerinde kalır.
+5. "Site" kaynağı elle verilemez ve değişmez, çünkü gizlilik metnindeki bir yıllık silme bu kaynağa bakar.
+
+CSV tarayıcıda, ekrandaki süzülmüş listeden üretilir. Telefon ve e-posta liste yanıtında hiç bulunmaz, harcama yalnızca Yönetici'ye gelir.
 
 ## Giriş ve yetki
 
@@ -48,7 +58,7 @@ Mesaj da aynı yolu `iletisim.html`, `mesajlar` tablosu ve M-1001 numarasıyla i
 
 Bu tablonun kaynağı `sunucu/crm/kurallar/yetki.mjs` dosyasıdır. Menü, sunucu denetimi ve Görev ve Yetki ekranı aynı listeyi okur.
 
-Müşterinin e-postası ve telefonu `atolye` rolüne gönderilmez. Adım 01'deki listeler bu iki bilgiyi veritabanından hiç seçmez, yani hiçbir role göndermez. Sonraki adımlarda diğer rollere açılırsa ayrım yine sunucuda yapılır.
+Müşterinin e-postası ve telefonu `atolye` rolüne gönderilmez. Listeler bu iki bilgiyi hiçbir role göndermez; yalnızca tek müşteri kartı açılınca Yönetici ve Müşteri İlişkileri rollerine gelir.
 
 ## Kararlar
 

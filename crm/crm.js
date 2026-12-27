@@ -1,5 +1,5 @@
 // Panelin girişi: oturumu sorar, menüyü kurar, adresteki ekranı açar.
-import { el, simge, yukleniyor, bosDurum, hataBildirimi, formAlani } from "./ortak.js";
+import { el, simge, simgeleriYukle, yukleniyor, bosDurum, hataBildirimi, formAlani } from "./ortak.js";
 import * as panel from "./moduller/panel.js";
 import * as musteriler from "./moduller/musteriler.js";
 import * as siparisler from "./moduller/siparisler.js";
@@ -17,7 +17,7 @@ let acik = null;   // açık ekranın istekleri; ekran değişince iptal edilir
 
 /* --- Sunucu ----------------------------------------------------------------- */
 class ApiHatasi extends Error {
-  constructor(durum, mesaj) { super(mesaj); this.durum = durum; }
+  constructor(durum, mesaj, alanlar) { super(mesaj); this.durum = durum; this.alanlar = alanlar; } // alanlar: formda düzeltilecek yerler
 }
 
 async function api(yol, { govde, signal } = {}) {
@@ -31,14 +31,17 @@ async function api(yol, { govde, signal } = {}) {
     throw new ApiHatasi(0, "Sunucuya ulaşılamadı. Atölye bilgisayarında sunucunun açık olduğundan emin ol.");
   }
   const veri = await yanit.json().catch(() => null);
-  if (!yanit.ok || !veri) throw new ApiHatasi(yanit.status, veri?.mesaj || "Beklenmeyen bir sorun oldu. Yeniden dene.");
+  if (!yanit.ok || !veri) throw new ApiHatasi(yanit.status, veri?.mesaj || "Beklenmeyen bir sorun oldu. Yeniden dene.", veri?.alanlar);
   return veri;
 }
 
 /* --- Giriş ------------------------------------------------------------------ */
 const sablon = (ad) => document.getElementById(`sablon-${ad}`).content.cloneNode(true);
 
+const pencereleriKapat = () => { for (const p of document.querySelectorAll("dialog[open]")) p.close(); };
+
 function girisGoster(uyari = "") {
+  pencereleriKapat();
   oturum = null;
   acik?.abort();
   document.title = "Giriş · JustPassionStudio CRM";
@@ -148,6 +151,7 @@ async function ekranGoster(odakla) {
   const id = adrestekiEkran();
   if (!id) { history.replaceState(null, "", `#/${oturum.ilk}`); ekranGoster(odakla); return; }
   acik?.abort();
+  pencereleriKapat(); // önceki ekranın formu yeni ekranın üstünde kalmaz
   const bu = (acik = new AbortController());
   const ekran = oturum.ekranlar.find((e) => e.id === id);
   const ad = ekran?.ad ?? "Ekran açılamadı";
@@ -168,12 +172,18 @@ async function ekranGoster(odakla) {
     return;
   }
   icerik.replaceChildren(yukleniyor());
+  // Okuma, ekran değişince iptal edilir; kayıt yazma yarıda kesilmez. Oturum bittiyse ekran giriş sayfasına döner.
+  const ekranApi = async (yol, govde) => {
+    try { return await api(yol, govde ? { govde } : { signal: bu.signal }); } catch (e) {
+      if (e.durum === 401 && !bu.signal.aborted) girisGoster("Oturumun bitti. Yeniden giriş yap.");
+      throw e;
+    }
+  };
   try {
-    const parcalar = await MODULLER[id].ciz({ api: (yol) => api(yol, { signal: bu.signal }), ekranlar: oturum.ekranlar, kisi: oturum.ad });
+    const parcalar = await MODULLER[id].ciz({ api: ekranApi, ekranlar: oturum.ekranlar, kisi: oturum.ad });
     if (!bu.signal.aborted) icerik.replaceChildren(...(MODULLER[id].karsilama ? [] : [el("p", { class: "soru" }, ekran.soru)]), ...parcalar);
   } catch (e) {
     if (bu.signal.aborted) return;
-    if (e.durum === 401) { girisGoster("Oturumun bitti. Yeniden giriş yap."); return; }
     if (!(e instanceof ApiHatasi)) console.error(e);
     icerik.replaceChildren(hataBildirimi(e instanceof ApiHatasi ? e.message : "Ekran açılamadı. Yeniden dene.", () => ekranGoster(true)));
   }
@@ -184,7 +194,7 @@ addEventListener("hashchange", () => { if (oturum) ekranGoster(true); });
 async function basla() {
   kok.replaceChildren(el("div", { class: "acilis" }, yukleniyor()));
   try {
-    oturum = await api("oturum");
+    [oturum] = await Promise.all([api("oturum"), simgeleriYukle()]);
   } catch (e) {
     if (e.durum === 401) girisGoster();
     else kok.replaceChildren(el("div", { class: "acilis" }, hataBildirimi(e.message, basla)));

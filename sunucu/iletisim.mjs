@@ -63,7 +63,8 @@ const eskiyiSil = [
   vt.prepare(`DELETE FROM musteriler WHERE olusturma < ? AND sentetik = 0 AND kaynak = 'site'
     AND NOT EXISTS (SELECT 1 FROM siparisler WHERE musteri_id = musteriler.id)
     AND NOT EXISTS (SELECT 1 FROM teklifler WHERE musteri_id = musteriler.id)
-    AND NOT EXISTS (SELECT 1 FROM mesajlar WHERE musteri_id = musteriler.id)`)
+    AND NOT EXISTS (SELECT 1 FROM mesajlar WHERE musteri_id = musteriler.id)
+    AND NOT EXISTS (SELECT 1 FROM destek_talepleri WHERE musteri_id = musteriler.id)`)
 ];
 const suresiDolaniSil = () => eskiyiSil.forEach((s) => s.run(new Date(Date.now() - SAKLAMA_GUNU * 86400000).toISOString()));
 suresiDolaniSil();

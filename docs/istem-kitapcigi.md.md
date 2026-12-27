@@ -2118,3 +2118,37 @@ KABUL KRİTERLERİ
 - 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz, grafikler klavyeyle de okunur.
 
 Sonuç notu: Açılış ve giriş ekranı üç taslak denemesinden sonra sade kart düzenine geçti, rakamlar ve beş grafik eklendi. İlk grafikler yüzeysel bulundu; iki taslaktan koyu olan seçildi, bekleyen işler en üste alındı, büyük grafik önceki dönemle kıyaslandı ve üretim hattı, ürün, renk, beden, şehir ve destek konusu çizimleri dört sekmede toplandı. Rakamlar ve grafikler ayrı yazılan bir hesapla dört dönemde karşılaştırıldı, fark çıkmadı; `tools/crm-kontrol.mjs` panel rakamları için 16 sınama yapıyor.
+
+## İSTEM 23 — Müşteriler ekranı
+
+Parça: CRM, Adım 08 (müşteriler)
+Araç: Claude Code
+Tarih: 28.12.2026
+
+C - CONTEXT / BAĞLAM
+Panel çalışıyor, veritabanında 800 örnek müşteri ve siteden gelen kayıtlar var. Müşteriler ekranı boş. Üç taslak hazırlandı: defter, koyu müşteri kartı ve harita.
+
+O - OBJECTIVE / AMAÇ
+Üç taslak tek ekranda harmanlansın. Çalışan müşteriyi arasın, süzsün, geçmişini görsün, kimin aranması gerektiğini fark etsin; müşteri eklesin, düzenlesin, arşivlesin ve listeyi CSV olarak indirsin.
+
+S - STYLE / BİÇİM
+Arama ve müşteri grupları koyu üst alanda dursun. Aynı kayıtlar Liste, Kartlar ve Harita olarak görülebilsin. Seçilen satır koyu müşteri kartına bağlansın. Kart az yazılı olsun; harcama, yılın sipariş ritmi ve son siparişler görünsün.
+
+T - TONE / TON
+Kısa ve yol gösteren. Hata, alanın altında ne yapılacağını söyler.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölye sahibi ve müşteri ilişkileri çalışanı. Harcama ve sipariş tutarını yalnızca Yönetici görür.
+
+R - RESPONSE / ÇIKTI
+Çalışan ekran, CSV çıktısı ve yeni müşterinin harcamasının sıfır olduğunu gösteren test.
+
+KABUL KRİTERLERİ
+- Arama, durum süzgeci, ekleme, düzenleme ve arşiv aynı veritabanını kullanır.
+- Müşterinin kayıt numarası hiçbir işlemde değişmez.
+- Arşivleme siparişleri, teklifleri ve satış rakamlarını değiştirmez, geri alınabilir.
+- CSV yalnızca süzülmüş kayıtları ve rolün görebildiği alanları içerir; telefon ve e-posta içermez.
+- Boş sonuç ve hatalı form ne yapılacağını söyler.
+- 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
+
+Sonuç notu: Üç taslak tek ekranda birleşti. "İlgi bekliyor" grubu, 90 gündür almayan ve en az 10.000 ₺ harcamış müşterileri gösterir; iki sınır da öneridir, tek yerden değişir. İki ayrı incelemeden sonra telefon ve e-posta kartın üstüne bağlantı olarak alındı, çift kayıt açılması ve başka çalışanın değişikliğinin üstüne yazılması engellendi, uzun adların tabloyu taşırması düzeltildi. `tools/crm-kontrol.mjs` bu ekran için 17 sınama yapıyor; yeni müşterinin sıfır harcaması bunların içinde.

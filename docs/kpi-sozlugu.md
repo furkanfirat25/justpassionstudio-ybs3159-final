@@ -100,3 +100,16 @@ Dönem 30 Kasım – 29 Aralık 2026, örnek verinin tamamı (29 Aralık saat 10
 Panelde "Nasıl hesaplandı?" düğmesi aynı iki sayıyı ve bölmeyi seçilen her dönem için gösterir.
 
 Hesabın kodu `sunucu/crm/kurallar/kpi.mjs` (dönem ve formül) ile `sunucu/crm/veri/rakamlar.mjs` (sorgu ve grafik verisi) dosyalarındadır. Doğrulama kümesi `node tools/crm-kontrol.mjs` ile sınanır.
+
+## Müşteriler ekranındaki rakamlar
+
+Hepsi her açılışta siparişlerden hesaplanır. İptal ve tam iade sayılmaz, kısmi iadede iade edilen adet düşülür.
+
+| Rakam | Tanım |
+|---|---|
+| Harcama | Müşterinin geçerli siparişlerinin net tutarı, bütün zamanlar. Yalnızca Yönetici görür |
+| Son 30 günde aldı | Bugün dahil son 30 takvim gününde geçerli siparişi olan. Panelin 30 günlük aktif müşteri sayısıyla aynıdır; arşivlenen müşteri burada sayılmaz, panelde sayılır |
+| 90 gündür almadı | Son geçerli siparişi 90 gün ya da daha önce olan |
+| Hiç almadı | Geçerli siparişi olmayan |
+| İlgi bekliyor | 90 gündür almamış ve 10.000 ₺ ya da üstü harcamış olan. Sınırlar `sunucu/crm/kurallar/musteri.mjs` içindeki `ILGI` değeridir |
+| Açık talebi var | Çözülmemiş destek talebi olan |

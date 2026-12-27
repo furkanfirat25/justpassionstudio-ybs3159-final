@@ -18,6 +18,7 @@ Bandırma'daki tişört ve sweatshirt baskı/nakış atölyesinin yedi sayfalık
 - `/crm/` paneli `crm/` klasöründedir, verisi `/api/crm/` adresinden gelir; anlatımı `docs/mimari.md`, istemleri `docs/crm-istemler.md`.
 - `sunucu/crm/crm.mjs` kapı (oturum 401, yetki 403, sonra veri), `sunucu/crm/kurallar/` iş kuralları, `sunucu/crm/veri/` sorgular. Yeni veri adresi `VERILER` listesine ekranıyla birlikte eklenir.
 - Ekran adları ve roller yalnızca `sunucu/crm/kurallar/yetki.mjs` içindedir. Ekrandaki rol adları Yönetici, Müşteri İlişkileri ve Baskı Personeli (`atolye`). Müşterinin e-postası ve telefonu `atolye` rolüne sunucudan gönderilmez.
+- Veri değiştiren adresler `crm.mjs` içindeki `YAZMALAR` listesindedir. Müşteri formunun kuralları yalnızca `sunucu/crm/kurallar/musteri.mjs` içinde durur; müşteri silinmez, arşivlenir.
 - Ekranlar `crm/moduller/`, ortak parçalar `crm/ortak.js`. Metin `el()` ile yazılır, `innerHTML` kullanılmaz. CRM'in güvenlik başlığı satır içi stil ve betiği engeller.
 - Kullanıcı `node tools/crm-kullanici.mjs` ile açılır. CRM kodu `JustAI.exe` içinde yüklenmez.
 - `tools/site-kontrol.mjs` yalnızca `website/` klasörünü sınar, CRM'i görmez. CRM'in veri kuralları için `node tools/crm-kontrol.mjs` çalıştır.

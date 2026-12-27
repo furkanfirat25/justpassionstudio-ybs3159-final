@@ -9,14 +9,17 @@ import * as kisi from "./veri/kullanicilar.mjs";
 import { teklifListesi, mesajListesi } from "./veri/kayitlar.mjs";
 import { bugunYapilacaklar } from "./veri/panel.mjs";
 import { panelRakamlari } from "./veri/rakamlar.mjs";
+import { musteriListesi, musteriKarti, musteriKaydet, musteriArsivle } from "./veri/musteriler.mjs";
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "crm");
 const CEREZ = "jps_oturum";
 
 // Her adres bir ekrana bağlıdır; ekranı açamayan rol verisini de alamaz. `getir` tanımadığı seçimde null döner.
 const VERILER = {
-  bugun: { ekran: "panel", getir: bugunYapilacaklar },
+  bugun: { ekran: "panel", getir: () => bugunYapilacaklar() },
   rakamlar: { ekran: "panel", getir: ({ rol, sorgu }) => panelRakamlari({ rol, donem: sorgu.get("donem") ?? "30" }) },
+  musteriler: { ekran: "musteriler", getir: ({ rol }) => musteriListesi({ rol }) },
+  musteri: { ekran: "musteriler", getir: ({ rol, sorgu }) => musteriKarti({ rol, sorgu }) },
   teklifler: { ekran: "teklifler", getir: teklifListesi },
   mesajlar: { ekran: "destek", getir: mesajListesi },
   yetkiler: {
@@ -26,6 +29,12 @@ const VERILER = {
       ekranlar: EKRANLAR.map(({ id, ad, roller }) => ({ id, ad, roller }))
     })
   }
+};
+
+// Veri değiştiren adresler. `yaz` { durum, veri } döner.
+const YAZMALAR = {
+  "musteri-kaydet": { ekran: "musteriler", yaz: musteriKaydet },
+  "musteri-arsiv": { ekran: "musteriler", yaz: musteriArsivle }
 };
 
 const GUVENLIK = {
@@ -93,8 +102,16 @@ async function api(q, y, ad, araclar) {
     json(y, 200, { durum: "kapandi" });
     return;
   }
+  const yazar = Object.hasOwn(YAZMALAR, ad) ? YAZMALAR[ad] : null;
+  if (yazar && yazma) {
+    yazmaDenetle(q, Hata);
+    if (!acabilir(k.rol, yazar.ekran)) throw new Hata(403, "yetki", "Bu değişikliği yapma yetkin yok.");
+    const { durum, veri } = yazar.yaz(await araclar.govdeOku(q));
+    json(y, durum, veri);
+    return;
+  }
   const veri = Object.hasOwn(VERILER, ad) ? VERILER[ad] : null;
-  if (ad !== "oturum" && !veri) throw new Hata(["giris", "cikis"].includes(ad) ? 405 : 404, "yok", "Böyle bir adres yok.");
+  if (ad !== "oturum" && !veri) throw new Hata(["giris", "cikis"].includes(ad) || yazar ? 405 : 404, "yok", "Böyle bir adres yok.");
   if (q.method !== "GET") throw new Hata(405, "gecersiz", "Bu adres yalnızca okunur.");
   if (veri && !acabilir(k.rol, veri.ekran)) throw new Hata(403, "yetki", "Bu bilgiyi görme yetkin yok.");
   const yanit = veri ? veri.getir({ rol: k.rol, sorgu: new URL(q.url, "http://yerel").searchParams }) : kimlik(k);

@@ -19,4 +19,18 @@
   <symbol id="tasarim" viewBox="0 0 24 24"><path d="m4 20 1-4L16.500 4.500l3 3L8 19zM14 7l3 3"/></symbol>
   <symbol id="baski" viewBox="0 0 24 24"><path d="M5 9h14v8H5zM8 9V4h8v5M8 14h8v6H8z"/></symbol>
   <symbol id="paket" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/></symbol>
+  <symbol id="onceki" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="indir" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="arsiv" viewBox="0 0 24 24"><path d="M3.5 5h17v4h-17zM5 9v10h14V9M10 13h4"/></symbol>
+  <symbol id="geri" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"/></symbol>
+  <symbol id="liste" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="izgara" viewBox="0 0 24 24"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></symbol>
+  <symbol id="harita" viewBox="0 0 24 24"><path d="M4 4v16h16"/><circle cx="9" cy="14" r="1.2"/><circle cx="13" cy="9" r="1.2"/><circle cx="17.5" cy="12.5" r="1.2"/><circle cx="17.5" cy="6" r="1.2"/></symbol>
+  <symbol id="telefon" viewBox="0 0 24 24"><path d="M5 4h4l1.500 4.500-2.300 1.500a12 12 0 0 0 5.800 5.800l1.500-2.300L20 15v4a1.500 1.500 0 0 1-1.600 1.500C10.500 20 4 13.500 3.500 5.600A1.500 1.500 0 0 1 5 4Z"/></symbol>
+  <symbol id="eposta" viewBox="0 0 24 24"><path d="M3.500 6h17v12.500h-17zM4 6.500l8 6.500 8-6.500"/></symbol>
+  <symbol id="suz" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+  <symbol id="birey" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.8 3.4-6 7-6s6.500 2.200 7 6"/></symbol>
+  <symbol id="kurum" viewBox="0 0 24 24"><path d="M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3"/></symbol>
 </svg>

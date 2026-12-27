@@ -25,11 +25,16 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Ölçü kutusu | Rakam, adı ve önceki döneme göre değişimi. Aynı zamanda büyük grafiğin düğmesidir; seçilenin altı amber çizilir, dolu amber yalnızca iş kartınındır. Formül "Nasıl hesaplandı?" penceresindedir |
 | Dönem seçimi | Yan yana dört seçenek; seçili olan amberdir. Altında tarihler açıkça yazar |
 | Sekmeler | Genel bakış, Ürünler, Müşteriler, Destek. Seçilenin altı terrakota çizilir, sol ve sağ okla gezilir. Seçim dönem değişince korunur |
+| Müşteri grupları | Koyu alanda altı sayılı sekme; seçilen krem olur ve alttaki sayfayla birleşir. "İlgi bekliyor" sayısı amberdir |
+| Müşteri görünümleri | Liste, Kartlar ve Harita aynı süzülmüş kayıtları gösterir. Listede seçilen satır koyulaşıp sağdaki karta akar |
+| Müşteri kartı | Koyu yüzey: ad, harcama, sipariş, son sipariş, yılın sipariş ritmi, son siparişler, iletişim. 1200 pikselin altında sağdan açılan penceredir |
+| Sipariş ritmi | Her blok bir sipariş, her sütun bir ay. Kayıttan önceki aylar taralıdır |
+| Müşteri haritası | Her nokta bir müşteri; tek vurgu rengi amberdir ve ilgi bekleyenleri gösterir. Aynı bilgi Liste görünümünde yazıyla okunur |
 | Diğer kartlar | Krem yüzey, yumuşak gölge, çizgi yok. Kart içine kart konmaz |
 | Tablo | İlk sütun satırın adıdır. Telefonda her satır etiketli bir karta döner |
 | Form | Etiket her zaman görünür. Hata, alanın altında yazıyla söylenir |
 | Durum rozeti | Durum adı her zaman yazılır, renk tek başına anlam taşımaz. Dolu rozet "ilgi bekliyor" demektir, diğer durumlar çizgilidir |
-| Örnek kayıt | Listede "Kaynak" sütununda "Örnek" yazar. Siteden gelen gerçek kayıt "Siteden" rozetiyle ayrılır |
+| Örnek kayıt | Teklif ve mesaj listesinde "Kaynak" sütununda, müşteri kartında adın altında "Örnek" yazar. Siteden gelen gerçek kayıt "Siteden" rozetiyle ayrılır |
 | Boş durum | Burada ne görüneceğini ve şimdi ne yapılabileceğini söyler |
 | Hata | Ne olduğunu yazar, "Yeniden dene" düğmesi verir |
 | Grafik | Kart içinde başlık, çizim ve gerekiyorsa tek satır not; kaynaklar `docs/kpi-sozlugu.md` içindedir |

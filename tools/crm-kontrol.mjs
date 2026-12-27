@@ -107,6 +107,37 @@ ayni("Ürün, renk ve beden adetleri iade düşülmüş satışa eşittir", [top
 bak("Atölye sayımı teslim, iptal ve iadeyi içermez", Object.values(suAn().asamalar).reduce((a, b) => a + b, 0) === bir("SELECT count(*) n FROM siparisler WHERE asama IN ('onaylandi', 'tasarim_hazir', 'baskida', 'teslime_hazir', 'kargoda')").n);
 ayni("Destek grafiği dönemde açılan talepleri sayar", cizim.talep, { acik: 1, islemde: 1, cozuldu: 1, kapandi: 0 });
 
+console.log("\nMüşteriler ekranı");
+const { musteriListesi, musteriKarti, musteriKaydet, musteriArsivle } = await import("../sunucu/crm/veri/musteriler.mjs");
+const { csvYap } = await import("../crm/moduller/musteri-csv.js");
+const satir = (no, rol = "yonetici") => musteriListesi({ rol }).kayitlar.find((m) => m.no === no);
+const kart = (no, rol = "yonetici") => musteriKarti({ rol, sorgu: new URLSearchParams({ no }) });
+const form = { ad: "  Deneme   Takımı ", tur: "topluluk", kaynak: "tavsiye", sehir: "Bandırma", eposta: "Yeni@Ornek.test", telefon: "0500 000 00 00" };
+const eklenen = musteriKaydet(form), yeniNo = eklenen.veri.no, yeniKayit = satir(yeniNo);
+bak("Yeni müşteri eklenir, sentetik değildir", eklenen.durum === 201 && yeniKayit?.ad === "Deneme Takımı" && yeniKayit.ornek === false);
+ayni("Yeni müşterinin harcaması sıfır, son siparişi boştur", [yeniKayit.harcama, yeniKayit.siparis, yeniKayit.son, yeniKayit.gun, yeniKayit.ilgi, kart(yeniNo).sonSiparisler], [0, 0, null, null, false, []]);
+ayni("Hatalı form alan alan reddedilir", Object.keys(musteriKaydet({ ad: "A", tur: "x", kaynak: "", eposta: "a@b", telefon: "12" }).veri.alanlar).sort(), ["ad", "eposta", "kaynak", "telefon", "tur"]);
+bak("Boş ya da bozuk istek kayıt açmaz", [null, [], "x", {}].every((g) => musteriKaydet(g).durum === 422));
+bak("Aynı e-posta ikinci kez kaydedilmez", musteriKaydet(form).veri.alanlar?.eposta?.includes(String(yeniNo)));
+const oncekiKayit = bir("SELECT id, olusturma, durum, sentetik FROM musteriler WHERE id = ?", yeniNo);
+bak("Düzenleme kaydedilir", musteriKaydet({ ...form, no: yeniNo, surum: kart(yeniNo).surum, ad: "Yeni Ad", eposta: "", id: 1, durum: "arsiv", sentetik: 1, olusturma: "2000" }).durum === 200 && satir(yeniNo).ad === "Yeni Ad" && kart(yeniNo).eposta === null);
+ayni("Düzenleme numarayı, kayıt tarihini ve durumu değiştirmez", bir("SELECT id, olusturma, durum, sentetik FROM musteriler WHERE id = ?", yeniNo), oncekiKayit);
+bak("Başkası değiştirdiyse eski bilgiyle kayıt yazılmaz", musteriKaydet({ ...form, no: yeniNo, surum: "eski" }).durum === 409 && satir(yeniNo).ad === "Yeni Ad");
+bak("Site kaynağı elle verilemez, siteden gelende değişmez", musteriKaydet({ ...form, eposta: "", kaynak: "site" }).veri.alanlar?.kaynak && musteriKaydet({ ...form, no: b.id, surum: kart(b.id).surum, eposta: "b@ornek.test" }).durum === 200 && satir(b.id).kaynak === "site");
+bak("Olmayan müşteri düzenlenmez ve arşivlenmez", musteriKaydet({ ...form, no: 99999 }).durum === 404 && musteriArsivle({ no: 99999, arsiv: true }).durum === 404 && kart(99999) === null);
+const alici = bir("SELECT musteri_id no FROM siparisler WHERE asama NOT IN ('iptal', 'iade') LIMIT 1").no;
+const iliski = () => JSON.stringify([satir(alici).siparis, satir(alici).harcama, kart(alici), bir("SELECT count(*) n FROM teklifler WHERE musteri_id = ?", alici).n, panelRakamlari({ rol: "yonetici", donem: "yil" }).toplamlar]);
+const arsivOnce = iliski();
+bak("Arşivlenen müşterinin siparişi, teklifi ve satış rakamı korunur", musteriArsivle({ no: alici, arsiv: true }).durum === 200 && satir(alici).durum === "arsiv" && iliski() === arsivOnce);
+bak("Arşivden geri alınır", musteriArsivle({ no: alici, arsiv: false }).durum === 200 && satir(alici).durum === "aktif");
+const yetkisiz = musteriListesi({ rol: "musteri_iliskileri" });
+bak("Müşteri İlişkileri harcama ve sipariş tutarı almaz", !/harcama|tutar":\d/.test(JSON.stringify([yetkisiz, kart(alici, "musteri_iliskileri")])));
+bak("Telefon ve e-posta listeyle gönderilmez", !/eposta|telefon/.test(JSON.stringify(musteriListesi({ rol: "yonetici" }))));
+const tam = musteriListesi({ rol: "yonetici" }), csv = csvYap([{ ...satir(alici), ad: '=1+1;"x"' }], tam);
+bak("CSV yalnızca verilen kayıtları yazar", csv.trim().split("\r\n").length === 2);
+bak("CSV'de formül ve ayraç zararsızdır", csv.includes(`;"'=1+1;""x""";`), csv);
+bak("CSV telefon ve e-posta içermez, harcama yalnızca yetkiliye yazılır", !/posta|telefon/i.test(csv) && csv.includes("Harcama") && !csvYap(yetkisiz.kayitlar, yetkisiz).includes("Harcama"));
+
 console.log("\nÖrnek veri");
 const ornek = await import("../database/ornek-veri.mjs");
 const gercek = () => JSON.stringify(["musteriler", "teklifler", "mesajlar", "siparisler"].map((t) => vt.prepare(`SELECT * FROM ${t} WHERE sentetik = 0`).all()));

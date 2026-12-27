@@ -16,9 +16,20 @@ export function simge(ad) {
   s.setAttribute("class", "simge");
   s.setAttribute("aria-hidden", "true");
   const u = document.createElementNS("http://www.w3.org/2000/svg", "use");
-  u.setAttribute("href", `/crm/simgeler.svg#${ad}`);
+  u.setAttribute("href", document.getElementById(`s-${ad}`) ? `#s-${ad}` : `/crm/simgeler.svg#${ad}`);
   s.append(u);
   return s;
+}
+
+// Simgeler açılışta sayfaya bir kez alınır; ekran her yenilendiğinde dosyadan yeniden okunup titremez.
+export async function simgeleriYukle() {
+  try {
+    const svg = new DOMParser().parseFromString(await (await fetch("/crm/simgeler.svg")).text(), "image/svg+xml").documentElement;
+    if (svg.localName !== "svg") return;
+    for (const s of svg.querySelectorAll("symbol")) s.id = `s-${s.id}`;
+    svg.setAttribute("hidden", "");
+    document.body.append(document.adoptNode(svg));
+  } catch { /* alınamazsa simge() dosyayı kullanır */ }
 }
 
 let sayac = 0;

@@ -87,7 +87,7 @@ export function satirGrafigi(satirlar) {
 }
 
 const SVG = "http://www.w3.org/2000/svg";
-const sekil = (etiket, ozellik) => { const e = document.createElementNS(SVG, etiket); for (const [ad, deger] of Object.entries(ozellik)) e.setAttribute(ad, deger); return e; };
+export const sekil = (etiket, ozellik) => { const e = document.createElementNS(SVG, etiket); for (const [ad, deger] of Object.entries(ozellik)) e.setAttribute(ad, deger); return e; };
 
 // İki ya da üç parçalı halka; ortasında toplam. parcalar: [{ ad, sayi }]
 export function halka(parcalar, birim) {
