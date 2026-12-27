@@ -1,0 +1,196 @@
+// Panelin girişi: oturumu sorar, menüyü kurar, adresteki ekranı açar.
+import { el, simge, yukleniyor, bosDurum, hataBildirimi, formAlani } from "./ortak.js";
+import * as panel from "./moduller/panel.js";
+import * as musteriler from "./moduller/musteriler.js";
+import * as siparisler from "./moduller/siparisler.js";
+import * as teklifler from "./moduller/teklifler.js";
+import * as destek from "./moduller/destek.js";
+import * as kampanyalar from "./moduller/kampanyalar.js";
+import * as analitik from "./moduller/analitik.js";
+import * as yetki from "./moduller/yetki.js";
+
+const MODULLER = { panel, musteriler, siparisler, teklifler, destek, kampanyalar, analitik, yetki };
+const kok = document.getElementById("uygulama");
+const genis = matchMedia("(min-width: 960px)");
+let oturum = null; // { ad, rol, ilk, ekranlar } sunucudan gelir; menü yalnızca izinli ekranları gösterir
+let acik = null;   // açık ekranın istekleri; ekran değişince iptal edilir
+
+/* --- Sunucu ----------------------------------------------------------------- */
+class ApiHatasi extends Error {
+  constructor(durum, mesaj) { super(mesaj); this.durum = durum; }
+}
+
+async function api(yol, { govde, signal } = {}) {
+  let yanit;
+  try {
+    yanit = await fetch(`/api/crm/${yol}`, govde
+      ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(govde), signal }
+      : { signal });
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+    throw new ApiHatasi(0, "Sunucuya ulaşılamadı. Atölye bilgisayarında sunucunun açık olduğundan emin ol.");
+  }
+  const veri = await yanit.json().catch(() => null);
+  if (!yanit.ok || !veri) throw new ApiHatasi(yanit.status, veri?.mesaj || "Beklenmeyen bir sorun oldu. Yeniden dene.");
+  return veri;
+}
+
+/* --- Giriş ------------------------------------------------------------------ */
+const sablon = (ad) => document.getElementById(`sablon-${ad}`).content.cloneNode(true);
+
+function girisGoster(uyari = "") {
+  oturum = null;
+  acik?.abort();
+  document.title = "Giriş · JustPassionStudio CRM";
+  const s = sablon("giris");
+  const form = s.querySelector("form"), yer = s.querySelector("[data-yer=uyari]");
+  if (uyari) yer.append(hataBildirimi(uyari));
+
+  const eposta = formAlani({ etiket: "E-posta", ad: "eposta", type: "email", autocomplete: "username", spellcheck: "false", required: true, enterkeyhint: "next" });
+  const sifre = formAlani({ etiket: "Şifre", ad: "sifre", type: "password", autocomplete: "current-password", required: true, enterkeyhint: "done" });
+  const goster = el("button", {
+    class: "dugme dugme--yazi", type: "button", "aria-pressed": "false",
+    onclick: () => {
+      const acikMi = sifre.girdi.type === "password";
+      sifre.girdi.type = acikMi ? "text" : "password";
+      goster.setAttribute("aria-pressed", String(acikMi));
+    }
+  }, "Şifreyi göster");
+  const gir = el("button", { class: "dugme dugme--dolu" }, "Giriş yap");
+  form.append(eposta.kok, sifre.kok, goster, gir);
+
+  form.addEventListener("submit", async (o) => {
+    o.preventDefault();
+    if (gir.getAttribute("aria-disabled")) return;
+    eposta.hataYaz(eposta.girdi.value.trim() ? "" : "E-posta adresini yaz.");
+    sifre.hataYaz(sifre.girdi.value ? "" : "Şifreni yaz.");
+    const eksik = [eposta, sifre].find((a) => a.girdi.hasAttribute("aria-invalid"));
+    if (eksik) { eksik.girdi.focus(); return; }
+    gir.setAttribute("aria-disabled", "true");
+    gir.textContent = "Giriş yapılıyor";
+    try {
+      oturum = await api("giris", { govde: { eposta: eposta.girdi.value, sifre: sifre.girdi.value } });
+      if (!oturum.ekranlar.some((e) => e.id === adrestekiEkran())) history.replaceState(null, "", `#/${oturum.ilk}`);
+      panelGoster();
+      ekranGoster(true);
+    } catch (e) {
+      yer.replaceChildren(hataBildirimi(e.message));
+      gir.removeAttribute("aria-disabled");
+      gir.textContent = "Giriş yap";
+      sifre.girdi.select();
+      sifre.girdi.focus();
+    }
+  });
+  kok.replaceChildren(s);
+  eposta.girdi.focus();
+}
+
+/* --- Panel ------------------------------------------------------------------ */
+const adrestekiEkran = () => location.hash.replace(/^#\//, "");
+
+// Dar menü tercihi bu bilgisayarda kalır; depolama kapalıysa menü geniş açılır.
+const DAR = "crm-menu-dar";
+const darOku = () => { try { return localStorage.getItem(DAR) === "1"; } catch { return false; } };
+const darYaz = (dar) => { try { localStorage.setItem(DAR, dar ? "1" : "0"); } catch { /* tercih saklanmaz */ } };
+
+function panelGoster() {
+  const s = sablon("panel");
+  const cerceve = s.querySelector(".panel"), daralt = s.querySelector(".yan__daralt");
+  const cekmece = s.querySelector(".cekmece"), menuDugmesi = s.querySelector(".ust__menu");
+  s.querySelector(".ust__kisi strong").textContent = oturum.ad;
+  s.querySelector(".ust__kisi span").textContent = oturum.rol;
+  for (const menu of s.querySelectorAll(".menu")) menu.append(el("ul", {}, oturum.ekranlar.map((e) =>
+    el("li", {}, el("a", { href: `#/${e.id}`, "data-ekran": e.id }, simge(e.id), el("span", {}, e.ad))))));
+
+  const daraltUygula = (dar) => {
+    cerceve.classList.toggle("panel--dar", dar);
+    daralt.setAttribute("aria-expanded", String(!dar));
+    daralt.replaceChildren(simge("daralt"), el("span", {}, dar ? "Menüyü genişlet" : "Menüyü daralt"));
+    // Dar menüde yazı görünmez; fareyle üzerine gelince ekran adı çıkar.
+    for (const a of cerceve.querySelectorAll(".yan a")) if (dar) a.title = a.textContent; else a.removeAttribute("title");
+    daralt.title = dar ? "Menüyü genişlet" : "";
+  };
+  daraltUygula(darOku());
+  daralt.addEventListener("click", () => {
+    const dar = !cerceve.classList.contains("panel--dar");
+    daraltUygula(dar);
+    darYaz(dar);
+  });
+
+  menuDugmesi.addEventListener("click", () => { cekmece.showModal(); menuDugmesi.setAttribute("aria-expanded", "true"); });
+  cekmece.addEventListener("close", () => menuDugmesi.setAttribute("aria-expanded", "false"));
+  cekmece.addEventListener("click", (o) => {
+    // closedby desteklemeyen tarayıcı için: menünün dışına dokununca da kapanır.
+    const k = cekmece.getBoundingClientRect();
+    if (o.target.closest("a") || (o.target === cekmece && o.clientX > k.right)) cekmece.close();
+  });
+
+  // Adresin # bölümü ekranı tuttuğu için bağlantı adresi değiştirmeden odağı taşır.
+  s.querySelector(".atla").addEventListener("click", (o) => { o.preventDefault(); document.getElementById("icerik").focus(); });
+  s.querySelector(".ust__cikis").addEventListener("click", cikisYap);
+  kok.replaceChildren(s);
+}
+
+genis.addEventListener("change", () => { if (genis.matches) document.getElementById("cekmece")?.close(); });
+
+async function cikisYap() {
+  try { await api("cikis", { govde: {} }); } catch (e) {
+    if (e.durum !== 401) { // oturum sunucuda kapanmadıysa kapandı denmez
+      document.getElementById("icerik").prepend(hataBildirimi(`Çıkış yapılamadı. ${e.message}`, (o) => { o.target.closest(".hata").remove(); cikisYap(); }));
+      return;
+    }
+  }
+  history.replaceState(null, "", location.pathname);
+  girisGoster();
+}
+
+async function ekranGoster(odakla) {
+  const id = adrestekiEkran();
+  if (!id) { history.replaceState(null, "", `#/${oturum.ilk}`); ekranGoster(odakla); return; }
+  acik?.abort();
+  const bu = (acik = new AbortController());
+  const ekran = oturum.ekranlar.find((e) => e.id === id);
+  const ad = ekran?.ad ?? "Ekran açılamadı";
+  const baslik = kok.querySelector(".ust h1"), icerik = document.getElementById("icerik");
+
+  document.title = `${ad} · JustPassionStudio CRM`;
+  baslik.textContent = ad;
+  for (const a of kok.querySelectorAll(".menu a")) {
+    if (a.dataset.ekran === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  if (odakla) { scrollTo(0, 0); baslik.focus({ preventScroll: true }); }
+
+  if (!ekran) {
+    icerik.replaceChildren(bosDurum({
+      baslik: "Bu ekranı açamazsın", metin: "Adres yanlış olabilir ya da rolün bu ekranı görmüyor.",
+      eylemler: [el("a", { class: "dugme dugme--cizgi", href: `#/${oturum.ilk}` }, "İlk ekrana dön")]
+    }));
+    return;
+  }
+  icerik.replaceChildren(yukleniyor());
+  try {
+    const parcalar = await MODULLER[id].ciz({ api: (yol) => api(yol, { signal: bu.signal }), ekranlar: oturum.ekranlar });
+    if (!bu.signal.aborted) icerik.replaceChildren(el("p", { class: "soru" }, ekran.soru), ...parcalar);
+  } catch (e) {
+    if (bu.signal.aborted) return;
+    if (e.durum === 401) { girisGoster("Oturumun bitti. Yeniden giriş yap."); return; }
+    if (!(e instanceof ApiHatasi)) console.error(e);
+    icerik.replaceChildren(hataBildirimi(e instanceof ApiHatasi ? e.message : "Ekran açılamadı. Yeniden dene.", () => ekranGoster(true)));
+  }
+}
+
+addEventListener("hashchange", () => { if (oturum) ekranGoster(true); });
+
+async function basla() {
+  kok.replaceChildren(el("div", { class: "acilis" }, yukleniyor()));
+  try {
+    oturum = await api("oturum");
+  } catch (e) {
+    if (e.durum === 401) girisGoster();
+    else kok.replaceChildren(el("div", { class: "acilis" }, hataBildirimi(e.message, basla)));
+    return;
+  }
+  panelGoster();
+  ekranGoster(false);
+}
+basla();
