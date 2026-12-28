@@ -2,7 +2,7 @@
 import { el, simge, rozet, bosDurum, bildirimAlani, sayi, lira, gunOnce } from "../ortak.js";
 import { kimdir, ilkHarf } from "./musteri-karti.js";
 import { musteriFormu, arsivOnayi } from "./musteri-formu.js";
-import { yasamCizgisi } from "./yasam-cizgisi.js";
+import { yasamCizgisi, yilinOzeti } from "./yasam-cizgisi.js";
 import { dolap } from "./dolap.js";
 import { olaylar, TURLER, KALIP, BASKI, BEDENLER, ASAMA, KANAL, gunAy, tamTarih, saatli, gunSaat, saat, gunu, yili, gunFarki, sure, kumasAdi, boya } from "./profil-olaylari.js";
 
@@ -99,7 +99,7 @@ export async function profilCiz({ api, no, baslikYaz }) {
     const i = liste.findIndex((o) => o.id === d.secili), o = liste[i];
     kutu.classList.toggle("olay--bos", !o);
     if (!o) {
-      kutu.replaceChildren(el("div", {}, el("h3", {}, "Çizgi ilk kayıtla başlar"), el("p", {}, p.eposta ? "Sitedeki formu bu e-postayla doldurursa teklifi ve mesajı kendiliğinden buraya düşer." : "E-postası kayıtlıysa sitedeki formdan gönderdiği teklif ve mesaj kendiliğinden buraya düşer.")),
+      kutu.replaceChildren(el("div", {}, el("h3", {}, "İlk kayıtla grafik oluşur"), el("p", {}, p.eposta ? "Sitedeki formu bu e-postayla doldurursa teklifi ve mesajı kendiliğinden buraya düşer." : "E-postası kayıtlıysa sitedeki formdan gönderdiği teklif ve mesaj kendiliğinden buraya düşer.")),
         ...(p.eposta ? [] : [el("button", { class: "dugme dugme--dolu", type: "button", onclick: duzenle }, simge("eposta"), "E-posta ekle")]));
       return;
     }
@@ -124,9 +124,9 @@ export async function profilCiz({ api, no, baslikYaz }) {
   /* --- Çizginin başlığı ve yıl seçimi --- */
   const cizgiAdi = el("h2", { id: "yc-ad" }), yillar = el("div", { class: "yc-yillar", role: "group", "aria-label": "Yıl" }), cizgiSozu = el("p");
   function yilCiz() {
-    const ilk = yili(liste.length && liste[0].zaman < p.kayit ? liste[0].zaman : p.kayit), son = yili(p.simdi), n = liste.filter((o) => yili(o.zaman) === d.yil).length;
-    cizgiAdi.textContent = `${d.yil} yaşam çizgisi`;
-    cizgiSozu.textContent = n ? `${sayi(n)} olay. ${matchMedia("(max-width: 699px)").matches ? "Yana kaydır, birine bas." : "Ayrıntısı için birine bas."}` : liste.length ? "Bu yıl olay yok" : "Henüz teklif, sipariş ya da görüşme yok";
+    const ilk = yili(liste.length && liste[0].zaman < p.kayit ? liste[0].zaman : p.kayit), son = yili(p.simdi), n = liste.some((o) => yili(o.zaman) === d.yil);
+    cizgiAdi.textContent = `${d.yil} yılı, ay ay`;
+    cizgiSozu.replaceChildren(el("span", {}, yilinOzeti(p, liste, d.yil)), n ? el("small", {}, "Ayrıntı için sütuna ya da simgeye bas") : "");
     yillar.hidden = ilk === son;
     yillar.replaceChildren(...Array.from({ length: son - ilk + 1 }, (_, i) => ilk + i).map((y) => el("button", { type: "button", "aria-pressed": String(y === d.yil), onclick: () => {
       const sonu = liste.filter((o) => yili(o.zaman) === y).at(-1);
@@ -212,7 +212,7 @@ export async function profilCiz({ api, no, baslikYaz }) {
     d.yil = secili ? yili(secili.zaman) : yili(p.simdi);
     cizgi = yasamCizgisi({ p, olaylar: liste, sec, suz });
     // Kutunun sivri ucu seçili olayın altında durur.
-    cizgi.ucBagla((x) => { kutu.classList.toggle("olay--ucsuz", x === null); if (x !== null) kutu.style.setProperty("--uc", `${Math.min(kutu.clientWidth - 24, Math.max(24, x - kutu.offsetLeft + cizgi.kok.offsetLeft))}px`); });
+    cizgi.ucBagla((x) => { kutu.classList.toggle("olay--ucsuz", x === null); if (x !== null) kutu.style.setProperty("--uc", `${Math.min(kutu.clientWidth - 20, Math.max(20, x - kutu.offsetLeft + cizgi.kok.offsetLeft))}px`); });
     cizgi.guncelle({ secili: d.secili, yil: d.yil, tur: d.tur });
     cizgiBolumu.replaceChildren(el("div", { class: "yasam__ust" }, cizgiAdi, yillar, cizgiSozu), cizgi.kok, kutu);
     kutuCiz();

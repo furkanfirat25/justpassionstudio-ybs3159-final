@@ -34,6 +34,7 @@
   <symbol id="birey" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.8 3.4-6 7-6s6.500 2.200 7 6"/></symbol>
   <symbol id="kurum" viewBox="0 0 24 24"><path d="M5 20V4h9v16M14 9h5v11M3 20h18M8 8h3M8 12h3M8 16h3"/></symbol>
   <symbol id="dukkan" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6"/></symbol>
+  <symbol id="iptal" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
   <symbol id="tik" viewBox="0 0 24 24"><path d="m5 12.500 5 5L19 7"/></symbol>
   <symbol id="sohbet" viewBox="0 0 24 24"><path d="M12.500 4a8 8 0 1 1-4 14.900L4 20l1.200-4.300A8 8 0 0 1 12.500 4ZM9 10.500h7M9 13.500h4.500"/></symbol>
   <symbol id="sms" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM10.500 18h3"/></symbol>

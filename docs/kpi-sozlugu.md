@@ -126,6 +126,7 @@ Müşteriler listesiyle aynı kuralı kullanır; iki ekranın aynı sonucu verdi
 | Son sipariş | En yeni geçerli siparişin günü ve bugüne uzaklığı |
 | Dolabı | Geçerli siparişlerdeki ürün adedi, iade edilen düşülür |
 | Çözüm süresi | Talebin açılışından çözülmesine geçen süre; açık talepte şu ana kadar geçen süre |
+| Aylık harcama | Yıl grafiğindeki sütun: o ayın geçerli siparişlerinin net tutarı. Tutarı görmeyen rolde net ürün adedi |
 | RFM puanı | Adım 13'te hesaplanır; o zamana kadar "Henüz hesaplanmadı" yazar |
 
 Memnuniyet puanı toplanmadığı için hiçbir ekranda gösterilmez.

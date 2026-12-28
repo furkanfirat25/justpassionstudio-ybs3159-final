@@ -88,6 +88,29 @@ function girisGoster(uyari = "") {
   eposta.girdi.focus();
 }
 
+/* --- Geçiş ------------------------------------------------------------------ */
+// İki ekran birbirine erir (crm.css, view-transition). Tarayıcı desteklemiyorsa ya da hareket azaltma açıksa doğrudan değişir.
+function gecis(degistir) {
+  if (!document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) { degistir(); return; }
+  const g = document.startViewTransition(degistir);
+  for (const s of [g.ready, g.finished]) s.catch(() => {}); // hızlı basışta yarıda kalan geçiş hata sayılmaz
+}
+
+// Menüdeki seçili kutu, basılan ekrana kayarak gider.
+function menuIsareti(menu) {
+  const isaret = el("i", { class: "menu__isaret", "aria-hidden": "true" });
+  menu.append(isaret);
+  const koy = (kayarak) => {
+    const a = menu.querySelector("[aria-current]");
+    isaret.classList.toggle("menu__isaret--kayar", kayarak && isaret.style.opacity === "1");
+    isaret.style.opacity = a ? "1" : "0";
+    if (a) { isaret.style.translate = `0 ${a.offsetTop}px`; isaret.style.blockSize = `${a.offsetHeight}px`; }
+  };
+  let en = "";
+  new ResizeObserver(() => { const yeni = `${menu.clientWidth}x${menu.clientHeight}`; if (yeni !== en) { en = yeni; koy(false); } }).observe(menu);
+  menu.isaretKoy = koy;
+}
+
 /* --- Panel ------------------------------------------------------------------ */
 // "#/musteriler/5617" iki parçadır: ekran ve o ekranda açılan kayıt. Kayıt sayfası olmayan ekranda ikinci parça kabul edilmez.
 const adrestekiEkran = () => location.hash.replace(/^#\//, "").split("/")[0];
@@ -106,6 +129,8 @@ function panelGoster() {
   s.querySelector(".ust__kisi span").textContent = oturum.rol;
   for (const menu of s.querySelectorAll(".menu")) menu.append(el("ul", {}, oturum.ekranlar.map((e) =>
     el("li", {}, el("a", { href: `#/${e.id}`, "data-ekran": e.id }, simge(e.id), el("span", {}, e.ad))))));
+
+  menuIsareti(s.querySelector(".yan .menu"));
 
   const daraltUygula = (dar) => {
     cerceve.classList.toggle("panel--dar", dar);
@@ -163,20 +188,37 @@ async function ekranGoster(odakla) {
   const baslikYaz = (metin) => { if (!bu.signal.aborted) document.title = `${metin} · JustPassionStudio CRM`; };
   baslikYaz(ad);
   // Kayıt sayfasında başlık, listeye dönen bağlantıdır.
-  baslik.replaceChildren(ekran && kayit ? el("a", { class: "ust__geri", href: `#/${id}` }, simge("onceki"), ad) : ad);
+  const baslikKoy = () => baslik.replaceChildren(ekran && kayit ? el("a", { class: "ust__geri", href: `#/${id}` }, simge("onceki"), ad) : ad);
   for (const a of kok.querySelectorAll(".menu a")) {
     if (a.dataset.ekran === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
-  if (odakla) { scrollTo(0, 0); baslik.focus({ preventScroll: true }); }
+  kok.querySelector(".yan .menu").isaretKoy(true);
+
+  // Yeni ekran hazır olana kadar eskisi yerinde durur; araya boş sayfa girmez.
+  let yerlesti = false;
+  const yerlestir = (...parcalar) => {
+    const degistir = () => {
+      if (bu.signal.aborted) return;
+      icerik.inert = false;
+      icerik.replaceChildren(...parcalar);
+      if (yerlesti) return;
+      yerlesti = true;
+      baslikKoy();
+      if (odakla) { scrollTo(0, 0); baslik.focus({ preventScroll: true }); }
+    };
+    if (odakla) gecis(degistir); else degistir();
+  };
 
   if (!ekran) {
-    icerik.replaceChildren(bosDurum({
+    yerlestir(bosDurum({
       baslik: "Bu ekranı açamazsın", metin: "Adres yanlış olabilir ya da rolün bu ekranı görmüyor.",
       eylemler: [el("a", { class: "dugme dugme--cizgi", href: `#/${oturum.ilk}` }, "İlk ekrana dön")]
     }));
     return;
   }
-  icerik.replaceChildren(yukleniyor());
+  icerik.inert = true;
+  if (!odakla) yerlestir(yukleniyor());
+  const gecikti = setTimeout(() => yerlestir(yukleniyor()), 700); // sunucu yavaşsa beklendiği söylenir
   // Okuma, ekran değişince iptal edilir; kayıt yazma yarıda kesilmez. Oturum bittiyse ekran giriş sayfasına döner.
   const ekranApi = async (yol, govde) => {
     try { return await api(yol, govde ? { govde } : { signal: bu.signal }); } catch (e) {
@@ -186,11 +228,13 @@ async function ekranGoster(odakla) {
   };
   try {
     const parcalar = await MODULLER[id].ciz({ api: ekranApi, ekranlar: oturum.ekranlar, kisi: oturum.ad, kayit, baslikYaz });
-    if (!bu.signal.aborted) icerik.replaceChildren(...(MODULLER[id].karsilama ? [] : [el("p", { class: "soru" }, ekran.soru)]), ...parcalar);
+    clearTimeout(gecikti);
+    if (!bu.signal.aborted) yerlestir(...(MODULLER[id].karsilama ? [] : [el("p", { class: "soru" }, ekran.soru)]), ...parcalar);
   } catch (e) {
+    clearTimeout(gecikti);
     if (bu.signal.aborted) return;
     if (!(e instanceof ApiHatasi)) console.error(e);
-    icerik.replaceChildren(hataBildirimi(e instanceof ApiHatasi ? e.message : "Ekran açılamadı. Yeniden dene.", () => ekranGoster(true)));
+    yerlestir(hataBildirimi(e instanceof ApiHatasi ? e.message : "Ekran açılamadı. Yeniden dene.", () => ekranGoster(true)));
   }
 }
 

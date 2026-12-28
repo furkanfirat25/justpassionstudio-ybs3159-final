@@ -1,7 +1,7 @@
 // Müşteriler ekranı. Harita, liste ve kartlar aynı süzülmüş kayıtları gösterir; seçilen kişi koyu kartta açılır.
 import { el, simge, rozet, hataBildirimi, bildirimAlani, sayi, lira, gunOnce, kucuk } from "../ortak.js";
 import { musteriHaritasi } from "./musteri-haritasi.js";
-import { musteriKarti, kimdir } from "./musteri-karti.js";
+import { musteriKarti, kimdir, kartiCanlandir, ayrintiyiYaz } from "./musteri-karti.js";
 import { musteriFormu, arsivOnayi, turSimgesi } from "./musteri-formu.js";
 import { csvYap } from "./musteri-csv.js";
 import { profilCiz } from "./musteri-profili.js";
@@ -31,20 +31,17 @@ const BOY = 12;
 const TEMIZ = { ara: "", grup: "tum", tur: "", sehir: "", kaynak: "", durum: "aktif", sayfa: 1 };
 const genis = matchMedia("(min-width: 1200px)"); // altında kart listenin yanına sığmaz, pencerede açılır
 
-function haritaAcikMi() {
-  try { return localStorage.getItem("crm-harita") !== "kapali"; } catch { return true; }
-}
-
 let donus = null; // profil açılırken listenin hâli; geri dönünce arama, süzgeç ve seçili kişi yerinde durur
 
 export async function ciz({ api, kayit, baslikYaz }) {
   if (kayit) return profilCiz({ api, no: kayit, baslikYaz });
   let veri = await api("musteriler");
-  const d = { ...TEMIZ, sira: "son", gorunum: "liste", secili: null, harita: haritaAcikMi(), ...donus };
+  const d = { ...TEMIZ, sira: "son", gorunum: "liste", secili: null, harita: true, ...donus };
+  let haritaBekliyor = !donus; // ekrana girişte harita kapalı başlar ve yumuşakça açılır; profilden dönüşte bırakıldığı gibidir
   donus = null;
   if (SIRALAR[d.sira].tutar && !veri.tutar) d.sira = "son";
   const kartlar = new Map(); // no → sunucudan gelen ayrıntı
-  let harita = null, haritaVerisi = null, istek = 0, bekle = 0, sayfaPenceresi = null, aciliyor = false;
+  let harita = null, haritaVerisi = null, istek = 0, bekle = 0, sayfaPenceresi = null, aciliyor = false, haritaSuresi = 0, cizilen = null, secimSuresi = 0;
 
   /* --- Süzme --- */
   const temel = (durum = d.durum) => {
@@ -74,9 +71,9 @@ export async function ciz({ api, kayit, baslikYaz }) {
   const adet = el("h2", { role: "status" }), dagilim = el("p", { class: "sonuc__dagilim" }), temizle = el("button", { class: "dugme dugme--yazi", type: "button", onclick: () => { ayarla(TEMIZ); ara.focus(); } }, "Süzgeçleri temizle");
   const csv = el("button", { class: "dugme dugme--cizgi", type: "button", onclick: indir });
   const yer = el("div", { class: "defter__yer" }), kartYeri = el("div", { class: "defter__kart" }), sayfalar = el("nav", { class: "sayfalar", "aria-label": "Sayfalar" });
-  const haritaBaslik = el("h2"), haritaYeri = el("div"), haritaDugmesi = el("button", { class: "dugme dugme--cizgi", type: "button", "aria-controls": "musteri-haritasi", onclick: haritaAc });
-  const haritaGovde = el("div", { class: "harita__govde", id: "musteri-haritasi" }, haritaYeri,
-    el("p", { class: "harita__not" }, `Her nokta bir müşteri. Sağa gittikçe son sipariş eskir, yukarı çıktıkça ${veri.tutar ? "harcama" : "sipariş sayısı"} artar.${veri.tutar ? "" : " Amber noktalar toplam alışverişe göre seçilir."}`));
+  const haritaBaslik = el("h2"), haritaYeri = el("div"), haritaSozu = el("span"), haritaDugmesi = el("button", { class: "harita__dugme", type: "button", "aria-controls": "musteri-haritasi", onclick: haritaAc }, haritaSozu, el("i", {}, simge("ileri")));
+  const haritaGovde = el("div", { class: "harita__govde", id: "musteri-haritasi" }, el("div", { class: "harita__ic" }, haritaYeri,
+    el("p", { class: "harita__not" }, `Her nokta bir müşteri. Sağa gittikçe son sipariş eskir, yukarı çıktıkça ${veri.tutar ? "harcama" : "sipariş sayısı"} artar.${veri.tutar ? "" : " Amber noktalar toplam alışverişe göre seçilir."}`)));
   const haritaBolumu = el("section", { class: "harita" }, el("div", { class: "harita__ust" },
     el("div", {}, haritaBaslik, el("p", {}, veri.tutar ? `${lira(veri.ilgi.harcama)} ve üstü harcadı, ${veri.ilgi.gun} gündür sipariş vermedi.` : `Değerli müşteriler, ${veri.ilgi.gun} gündür sipariş vermedi.`)), haritaDugmesi), haritaGovde);
   const { kok: bildirim, goster: bildirimYaz } = bildirimAlani();
@@ -112,8 +109,9 @@ export async function ciz({ api, kayit, baslikYaz }) {
     const ilgi = temel().filter((m) => m.ilgi).length;
     haritaBaslik.textContent = ilgi ? `${sayi(ilgi)} müşteri ilgi bekliyor` : "İlgi bekleyen müşteri yok";
     haritaDugmesi.setAttribute("aria-expanded", String(d.harita));
-    haritaDugmesi.replaceChildren(simge("harita"), d.harita ? "Haritayı gizle" : "Haritayı göster");
-    haritaGovde.hidden = !d.harita;
+    haritaSozu.textContent = d.harita ? "Haritayı kapat" : "Haritayı aç";
+    haritaGovde.classList.toggle("harita__govde--acik", d.harita && !haritaBekliyor);
+    haritaGovde.inert = !d.harita;
     if (!d.harita) return;
     if (!harita || haritaVerisi !== d.durum) {
       harita = musteriHaritasi({ kayitlar: veri.kayitlar.filter((m) => m.durum === d.durum), veri, sec: haritadanSec });
@@ -124,8 +122,14 @@ export async function ciz({ api, kayit, baslikYaz }) {
   }
   function haritaAc() {
     d.harita = !d.harita;
-    try { localStorage.setItem("crm-harita", d.harita ? "acik" : "kapali"); } catch { /* hatırlanmazsa ekran varsayılanla açılır */ }
+    haritaBekliyor = false;
+    if (d.harita) haritaCanlandir(); else haritaBolumu.classList.remove("harita--acilis");
     ciz();
+  }
+  function haritaCanlandir() {
+    clearTimeout(haritaSuresi);
+    haritaBolumu.classList.add("harita--acilis");
+    haritaSuresi = setTimeout(() => haritaBolumu.classList.remove("harita--acilis"), 1800); // pencere boyu değişince yeniden oynamaz
   }
   // Haritada basılan kişi listede başka sayfadaysa o sayfa açılır, kartı ekrana gelir.
   function haritadanSec(no) {
@@ -189,18 +193,42 @@ export async function ciz({ api, kayit, baslikYaz }) {
   }
 
   function kartCiz(hata = null) {
-    const m = bul(d.secili);
-    const kart = m && musteriKarti({
-      m, veri, kart: kartlar.get(m.no),
+    const m = bul(d.secili), ayrinti = m && kartlar.get(m.no), dar = !genis.matches;
+    if (dar) kartYeri.replaceChildren();
+    if (!dar || !m) sayfaPenceresi?.close();
+    if (!m) { kartYeri.replaceChildren(); cizilen = null; return; }
+    if (!ayrinti && !hata) { clearTimeout(bekle); bekle = setTimeout(() => ayrintiGetir(m.no), 120); } // hızlı yazarken her harfte istek gitmez
+    const kart = musteriKarti({
+      m, veri, kart: ayrinti,
       hata: hata && hataBildirimi(hata.message, () => ayrintiGetir(m.no)),
-      profileGit: () => { donus = { ...d }; }, duzenle: () => formAc(m), arsivle: () => arsivAc(m), kapat: genis.matches ? null : () => sayfaPenceresi?.close()
+      profileGit: () => { donus = { ...d }; }, duzenle: () => formAc(m), arsivle: () => arsivAc(m), kapat: dar ? () => sayfaPenceresi?.close() : null
     });
-    const eski = document.activeElement?.closest(".mkart") ? document.activeElement : null; // kart yeniden kurulunca odak aynı düğmede kalır
-    if (genis.matches || !m) sayfaPenceresi?.close();
-    if (genis.matches) kartYeri.replaceChildren(...(kart ? [kart] : []));
-    else { kartYeri.replaceChildren(); if (kart) sayfaPenceresi?.replaceChildren(kart, ...(bildirim.parentNode === sayfaPenceresi ? [bildirim] : [])); }
-    if (eski && kart) (kart.querySelector(eski.dataset.is ? `[data-is="${eski.dataset.is}"]` : "h2") ?? kart.querySelector("h2")).focus({ preventScroll: true });
-    if (m && !kartlar.has(m.no) && !hata) { clearTimeout(bekle); bekle = setTimeout(() => ayrintiGetir(m.no), 120); } // hızlı yazarken her harfte istek gitmez
+    const eski = cizilen;
+    if (eski?.m === m && eski.dar === dar && eski.eleman.isConnected && !hata && !eski.hata) { // kişi aynı: kart yerinde kalır, yalnızca yeni gelen ayrıntı yazılır
+      if (eski.ayrinti !== ayrinti) { ayrintiyiYaz(eski.eleman, kart); eski.ayrinti = ayrinti; }
+      return;
+    }
+    const odak = document.activeElement?.closest(".mkart") ? document.activeElement : null; // kart yeniden kurulunca odak aynı düğmede kalır
+    cizilen = { m, ayrinti, dar, hata, eleman: kart };
+    if (dar) sayfaPenceresi?.replaceChildren(kart, ...(bildirim.parentNode === sayfaPenceresi ? [bildirim] : []));
+    else kartYeri.replaceChildren(kart);
+    if (eski?.m.no !== m.no) {
+      if (!dar && eski && !eski.dar) kartiUgurla(eski.eleman);
+      kartiCanlandir(kart, m, eski?.m);
+    }
+    if (odak) (kart.querySelector(odak.dataset.is ? `[data-is="${odak.dataset.is}"]` : "h2") ?? kart.querySelector("h2")).focus({ preventScroll: true });
+  }
+  // Önceki kişinin kartı yenisinin üstünde eriyerek kaybolur.
+  function kartiUgurla(eleman) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    eleman.querySelector("h2").removeAttribute("id");
+    eleman.removeAttribute("aria-labelledby");
+    eleman.setAttribute("aria-hidden", "true");
+    eleman.inert = true;
+    eleman.classList.remove("mkart--gelis");
+    eleman.classList.add("mkart--giden");
+    kartYeri.append(eleman);
+    setTimeout(() => eleman.remove(), 340);
   }
   async function ayrintiGetir(no) {
     const bu = ++istek;
@@ -216,6 +244,11 @@ export async function ciz({ api, kayit, baslikYaz }) {
   }
   function sec(no) {
     const klavye = yer.contains(document.activeElement) && document.activeElement.matches("button");
+    if (no !== d.secili) { // satırın koyulaşması yumuşar
+      yer.classList.add("defter__yer--secim");
+      clearTimeout(secimSuresi);
+      secimSuresi = setTimeout(() => yer.classList.remove("defter__yer--secim"), 500);
+    }
     d.secili = no;
     if (!genis.matches && !sayfaPenceresi) {
       sayfaPenceresi = el("dialog", { class: "mkart-pencere", "aria-labelledby": "mkart-ad", onclose: () => { if (bildirim.parentNode !== kok) kok.append(bildirim); sayfaPenceresi?.remove(); sayfaPenceresi = null; if (!genis.matches) { d.secili = null; ciz(); yer.querySelector(`tr[data-no="${no}"] button, button[data-no="${no}"]`)?.focus({ preventScroll: true }); } } });
@@ -284,5 +317,16 @@ export async function ciz({ api, kayit, baslikYaz }) {
     bildirim);
   genis.addEventListener("change", function degisti() { if (kok.isConnected) ciz(); else genis.removeEventListener("change", degisti); });
   ciz();
+  if (haritaBekliyor) {
+    haritaCanlandir();
+    // Kapalı hâli bir kez çizilsin ki açılış geçişi görünsün.
+    let deneme = 0;
+    const ac = () => {
+      if (!haritaBekliyor || deneme++ > 120) return;
+      if (!kok.isConnected) { requestAnimationFrame(ac); return; }
+      requestAnimationFrame(() => { haritaCanlandir(); haritaBekliyor = false; ciz(); });
+    };
+    requestAnimationFrame(ac);
+  }
   return [kok];
 }

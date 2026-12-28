@@ -40,7 +40,7 @@ export function olaylar(p) {
     l.push({
       tur: "siparis", id: `siparis-${s.no}`, zaman: s.zaman, k: s, isim: "siparisler", adet, ad: cesitler.length ? KALIP[cesitler[0].kalip] : `Sipariş ${s.no}`,
       alt: !cesitler.length ? "Ürün yazılmamış" : [BASKI[cesitler[0].baski], cesitler.length > 1 && `${cesitler.length - 1} çeşit daha`].filter(Boolean).join(" ve "),
-      olcu: p.tutar ? s.tutar : adet, yazi: p.tutar ? lira(s.tutar) : `${sayi(adet)} adet`, son: ASAMA[s.asama]
+      olcu: p.tutar ? s.tutar : s.kalemler.reduce((t, k) => t + k.adet - k.iade, 0), yazi: p.tutar ? lira(s.tutar) : `${sayi(adet)} adet`, son: ASAMA[s.asama]
     });
   }
   for (const t of p.teklifler) l.push({ tur: "teklif", id: `teklif-${t.no}`, zaman: t.zaman, k: t, isim: "teklifler", ad: `Teklif T-${t.no}`, alt: [KALIP[t.kalip], BASKI[t.baski]].filter(Boolean).join(", "), son: TEKLIF[t.durum], siparis: p.siparisler.find((s) => s.teklif === t.no) });

@@ -4,7 +4,7 @@ import { sutunGrafigi, satirGrafigi, halka, uretimHatti, urunGrafigi, kumasGrafi
 
 const DONEMLER = { 7: "7 gün", 30: "30 gün", 90: "90 gün", yil: "Bu yıl" };
 const SEKMELER = { genel: "Genel bakış", urunler: "Ürünler", musteriler: "Müşteriler", destek: "Destek" };
-const secim = { donem: "30", olcu: "satis", sekme: "genel" }; // ekranlar arasında gezerken korunur, sayfa yenilenince başa döner
+const secim = { donem: "30", olcu: "satis", sekme: "genel", karsilastir: false }; // ekranlar arasında gezerken korunur, sayfa yenilenince başa döner
 
 const saat = (n) => `${sayi(n, 1)}\u00a0saat`;
 const yuzde = (n) => `%${n.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}`;
@@ -80,11 +80,21 @@ function buyukGrafik(veri) {
       sutunlar: [{ ad: "Tarih", deger: dilimAdi }, { ad: donemAdi, deger: (d) => yaz(deger(d)) }, ...(onceki ? [{ ad: "Önceki dönem", deger: (d) => yaz(deger(d.eski)) }] : [])]
     })
   });
+  const grafik = sutunGrafigi({ ad: `${ad}, ${donemAdi.toLocaleLowerCase("tr")}`, birim, dilimler: sutunlar, onceki, deger, yaz, acik: secim.karsilastir });
+  const aciklama = lejant([["isaret--bu", donemAdi], ...(onceki ? [["isaret--onceki", `Önceki ${donem.gun} gün`]] : [])]);
+  const eskisi = onceki && aciklama.lastElementChild;
+  if (eskisi) eskisi.hidden = !secim.karsilastir;
+  const dugme = onceki && el("button", { class: "karsilastir", type: "button", role: "switch", "aria-checked": String(secim.karsilastir), onclick: () => {
+    secim.karsilastir = !secim.karsilastir;
+    dugme.setAttribute("aria-checked", String(secim.karsilastir));
+    eskisi.hidden = !secim.karsilastir;
+    grafik.karsilastir(secim.karsilastir);
+  } }, `Önceki ${donem.gun} günü göster`, el("i", { "aria-hidden": "true" }));
   return [
-    el("h3", {}, `${SIKLIK[birim]} ${ad.toLocaleLowerCase("tr")}`),
-    sutunGrafigi({ ad: `${ad}, ${donemAdi.toLocaleLowerCase("tr")}`, birim, dilimler: sutunlar, onceki, deger, yaz }),
+    el("div", { class: "sahne__baslik" }, el("h3", {}, `${SIKLIK[birim]} ${ad.toLocaleLowerCase("tr")}`), dugme || null),
+    grafik.kok,
     el("div", { class: "sahne__alt" },
-      lejant([["isaret--bu", donemAdi], ...(onceki ? [["isaret--onceki", `Önceki ${donem.gun} gün`]] : [])]),
+      aciklama,
       el("p", {}, enYuksek(birim, sutunlar, deger, yaz) + SUREN[birim]),
       el("div", { class: "sahne__dugmeler" },
         el("button", { class: "dugme dugme--yazi", type: "button", onclick: tablo }, "Tablo"),

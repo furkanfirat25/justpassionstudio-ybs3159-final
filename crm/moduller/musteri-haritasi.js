@@ -62,6 +62,9 @@ export function musteriHaritasi({ kayitlar, veri, sec }) {
     const katlar = veri.tutar ? [[100000, "1 bin ₺"], [1000000, "10 bin ₺"], [10000000, "100 bin ₺"]] : [[1, "1"], [5, "5"], [15, "15"]];
     const gunler = dar ? [[0, "Bugün", "start"], [30, "30 gün", "middle"], [90, "90 gün", "middle"], [YIL, "1 yıl", "end"]] : [[0, "Bugün", "start"], ...(en > 900 ? [[7, "7 gün", "middle"]] : []), [30, "30 gün", "middle"], [90, "90 gün", "middle"], [180, "180 gün", "middle"], [YIL, "1 yıl", "end"]];
     daireler = new Map(yer.noktalar.map((p) => [p.m, sekil("circle", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r })]));
+    // Noktalar soldan sağa on iki dilimde belirir; her dilim bir öncekinden az sonra gelir (crm.css, harita--acilis).
+    const dilimler = Array.from({ length: 12 }, (_, i) => { const g = sekil("g", { class: "harita__dilim" }); g.style.animationDelay = `${260 + i * 55}ms`; return g; });
+    for (const p of yer.noktalar) dilimler[sikistir(Math.floor((p.x / en) * 12), 0, 11)].append(daireler.get(p.m));
     halka = sekil("circle", { class: "nokta__halka", r: r + 4 });
     cizim.setAttribute("viewBox", `0 0 ${en} ${boy}`);
     cizim.setAttribute("height", boy);
@@ -71,7 +74,7 @@ export function musteriHaritasi({ kayitlar, veri, sec }) {
       cizgi(x30, x30, ust, alt), cizgi(x90, x90, ust, alt), cizgi(sol, sag, alt, alt, "iz--taban"),
       ...gunler.map(([g, ad, a]) => yazi(ad, x(g), alt + 24, a)),
       ...(yer.hicSayisi ? [yazi("Hiç almadı", dar ? 0 : sag + 28, dar ? alt + 50 : alt + 24, "start")] : []),
-      ...daireler.values(), halka);
+      ...dilimler, halka);
     boya();
   };
 

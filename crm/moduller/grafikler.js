@@ -30,7 +30,8 @@ function etiket(birim, adet, i) {
 const etiketYaz = (birim, adet, gun, son) => (son && birim === "gun" ? "Bugün" : birim === "ay" ? ayAdi(gun) : birim === "gun" && adet <= 7 ? gunAdi(gun) : kisaGun(gun));
 
 // Fare, dokunma ya da ok tuşlarıyla seçilen sütunun tarihi ve sayısı üstünde yazar. onceki: aynı sıradaki eski sütunlar, yoksa null.
-export function sutunGrafigi({ ad, birim, dilimler, onceki, deger, yaz }) {
+// Eski sütunlar yalnızca karsilastir(true) çağrılınca arkada yükselir. Eksen iki dönemi de kapsar, açıp kapatınca turuncu sütunlar oynamaz.
+export function sutunGrafigi({ ad, birim, dilimler, onceki, deger, yaz, acik = false }) {
   const enCok = Math.max(1, ...dilimler.map(deger), ...(onceki ?? []).map(deger)), adim = adimBul(enCok), tavan = Math.ceil(enCok / adim) * adim;
   const boy = (n) => ({ blockSize: `${(100 * n) / tavan}%` });
   const balon = el("div", { class: "cizim__balon", role: "status", hidden: true });
@@ -38,7 +39,7 @@ export function sutunGrafigi({ ad, birim, dilimler, onceki, deger, yaz }) {
     const [goster, seyrek] = etiket(birim, dilimler.length, i), son = i === dilimler.length - 1, eski = onceki && deger(onceki[i]);
     const kenar = dilimler.length <= 12 ? "" : son ? " cizim__tarih--son" : i === 0 ? " cizim__tarih--ilk" : ""; // dar sütunda kenardaki yazı karttan taşmaz
     return el("div", { class: "cizim__sutun" },
-      eski ? olcu(el("div", { class: "cizim__onceki" }), boy(eski)) : null,
+      eski ? olcu(el("div", { class: "cizim__onceki" }), { ...boy(eski), transitionDelay: `${i * (300 / dilimler.length)}ms` }) : null,
       deger(d) ? olcu(el("div", { class: son && birim !== "hafta" ? "cizim__cubuk cizim__cubuk--suren" : "cizim__cubuk" }), boy(deger(d))) : null,
       goster ? el("span", { class: `cizim__tarih${seyrek ? " cizim__tarih--seyrek" : ""}${kenar}` }, etiketYaz(birim, dilimler.length, d.bas, son)) : null);
   });
@@ -51,7 +52,7 @@ export function sutunGrafigi({ ad, birim, dilimler, onceki, deger, yaz }) {
     if (i < 0) return;
     sutunlar[i].classList.add("cizim__sutun--secili");
     balon.replaceChildren(el("span", {}, el("strong", {}, yaz(deger(dilimler[i]))), dilimAdi(dilimler[i])),
-      ...(onceki ? [el("span", { class: "cizim__eski" }, `Önceki dönem, ${onceki[i].bas === onceki[i].son ? kisaGun(onceki[i].bas) : gunAraligi(onceki[i])}: ${yaz(deger(onceki[i]))}`)] : []));
+      ...(onceki && acik ? [el("span", { class: "cizim__eski" }, `Önceki dönem, ${onceki[i].bas === onceki[i].son ? kisaGun(onceki[i].bas) : gunAraligi(onceki[i])}: ${yaz(deger(onceki[i]))}`)] : []));
     const s = sutunlar[i], en = balon.offsetWidth, orta = s.offsetLeft + s.offsetWidth / 2;
     balon.style.insetInlineStart = `${Math.max(0, Math.min(alan.clientWidth - en, orta - en / 2))}px`;
   };
@@ -73,7 +74,10 @@ export function sutunGrafigi({ ad, birim, dilimler, onceki, deger, yaz }) {
     onkeydown: tus, onfocus: () => { if (secili < 0 && alan.matches(":focus-visible")) sec(sutunlar.length - 1); }, onblur: () => sec(-1)
   }, Array.from({ length: Math.round(tavan / adim) + 1 }, (_, i) => olcu(el("div", { class: "cizim__cizgi", "aria-hidden": "true" }, el("span", {}, eksen(i * adim))), { insetBlockEnd: `${(100 * i * adim) / tavan}%` })),
     sutunlar, balon);
-  return el("div", { class: "cizim" }, alan);
+  const kok = el("div", { class: "cizim" }, alan);
+  const karsilastir = (yeni) => { acik = yeni; sec(-1); kok.classList.toggle("cizim--karsilastir", acik); };
+  karsilastir(acik);
+  return { kok, karsilastir };
 }
 
 /* --- Dağılımlar ------------------------------------------------------------- */

@@ -1,17 +1,34 @@
-// Yaşam çizgisi: seçilen yıl soldan sağa akar, her olay türü kendi şeridindedir. Dar ekranda yana kayar.
-import { el, simge, sayi } from "../ortak.js";
-import { sekil } from "./grafikler.js";
-import { TURLER, gunAy, gunFarki, gunu, yili, sureKisa } from "./profil-olaylari.js";
+// Yaşam çizgisi: seçilen yılın ay ay okunan grafiği. Üstte sipariş sütunları, altında aynı aylara hizalı olay satırları.
+import { el, simge, sayi, lira } from "../ortak.js";
+import { TURLER, gunAy, gunFarki, gunu, yili } from "./profil-olaylari.js";
 
 const AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
-const UST = 28, ALT = 30, EN_AZ = 760;
+const AY_ADLARI = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+// Olay satırları. İptal ve iade satış sayılmadığı için sütuna değil, kendi satırına yazılır.
+const SATIRLAR = { teklif: ["Teklif istedi", "teklifler"], iptal: ["İptal, iade", "iptal"], gorusme: ["Görüştük", "telefon"], destek: ["Destek istedi", "destek"], kampanya: ["Kampanya aldı", "kampanyalar"] };
+const SESSIZ = 60; // bu kadar gün sipariş gelmezse grafikte ve cümlede söylenir
 const yer = (e, stil) => { for (const [ad, d] of Object.entries(stil)) e.style[ad] = typeof d === "number" ? `${d}px` : d; return e; };
+const ayi = (z) => Number(gunu(z).slice(5, 7)) - 1;
+const satiri = (o) => (o.tur === "siparis" ? (o.k.gecerli ? null : "iptal") : o.tur);
 
-// p: profil verisi, olaylar: eskiden yeniye. sec(id) olayı açar, suz(tur) şeridi süzer.
+// Grafiğin üstündeki tek cümle: rakamı görmeden de yılın nasıl geçtiği anlaşılır.
+export function yilinOzeti(p, olaylar, yil) {
+  const bu = olaylar.filter((o) => yili(o.zaman) === yil), alis = bu.filter((o) => o.tur === "siparis" && o.k.gecerli);
+  if (!olaylar.length) return "Henüz teklif, sipariş ya da görüşme yok.";
+  if (!alis.length) return bu.length ? "Bu yıl geçerli siparişi yok." : "Bu yıl olay yok.";
+  const ay = Array(12).fill(0), toplam = alis.reduce((t, o) => t + o.olcu, 0);
+  for (const o of alis) ay[ayi(o.zaman)] += o.olcu;
+  const enCok = ay.indexOf(Math.max(...ay)), dolu = ay.filter(Boolean).length;
+  const aldi = `${sayi(alis.length)} siparişle ${p.tutar ? `${lira(toplam)} harcadı` : `${sayi(toplam)} ürün aldı`}.`, sessiz = yil === yili(p.simdi) ? gunFarki(alis.at(-1).zaman, p.simdi) : 0;
+  if (sessiz >= SESSIZ) return `${sayi(sessiz)} gündür sipariş vermedi. Öncesinde ${aldi}`; // asıl haber önce söylenir
+  return `${aldi}${dolu > 1 ? ` En çok ${AY_ADLARI[enCok]} ayında aldı.` : ""}`;
+}
+
+// p: profil verisi, olaylar: eskiden yeniye. sec(id) olayı açar, suz(tur) satırı süzer.
 export function yasamCizgisi({ p, olaylar, sec, suz }) {
-  const kaydir = el("div", { class: "yc__kaydir" }), adlar = el("div", { class: "yc__adlar" }), ipucu = el("div", { class: "yc__ipucu", hidden: true, "aria-hidden": "true" });
-  const kok = el("div", { class: "yc", role: "group", "aria-label": "Yaşam çizgisi. Sağ ve sol ok tuşlarıyla olaylar arasında gezilir.", onkeydown: tus }, kaydir, adlar, ipucu);
-  let d = { yil: yili(p.simdi), secili: null, tur: "" }, en = 0, imler = new Map(), sap = null, boy = 0, uzerinde = null;
+  const alan = el("div", { class: "yc__alan" }), ipucu = el("div", { class: "yc__ipucu", hidden: true, "aria-hidden": "true" });
+  const kok = el("div", { class: "yc", role: "group", "aria-label": "Yılın olayları. Sağ ve sol ok tuşlarıyla olaylar arasında gezilir.", onkeydown: tus }, alan, ipucu);
+  let d = { yil: yili(p.simdi), secili: null, tur: "" }, en = 0, imler = new Map(), serit = null, canli = true;
   let ucYaz = () => {};
 
   function tus(o) {
@@ -24,181 +41,144 @@ export function yasamCizgisi({ p, olaylar, sec, suz }) {
     imler.get(yeni.id)?.dugme.focus({ preventScroll: true });
   }
 
+  const adi = (o) => [`${gunAy(o.zaman)}, ${TURLER[o.tur][0]}: ${o.ad}`, o.yazi, o.son].filter(Boolean).join(", ");
+  function ipucuBagla(dugme, x, ust, baslik, alt) {
+    dugme.addEventListener("pointerenter", (o) => {
+      if (o.pointerType !== "mouse") return;
+      ipucu.replaceChildren(el("strong", {}, baslik()), alt());
+      ipucu.hidden = false;
+      const yari = ipucu.offsetWidth / 2;
+      yer(ipucu, { top: ust - 8, left: Math.min(kok.clientWidth - yari - 4, Math.max(yari + 4, x)) });
+    });
+    dugme.addEventListener("pointerleave", () => { ipucu.hidden = true; });
+  }
+
   function ciz() {
     const W = kok.clientWidth;
     if (!W) return;
-    const dar = W < 700, bos = !olaylar.length, tam = dar ? Math.max(W, bos ? W : EN_AZ) : W;
-    const kenar = parseFloat(getComputedStyle(kok.closest(".sahne")).paddingInlineStart) || 16;
-    const R = dar ? 22 : W < 1000 ? 25 : 34, adEn = dar ? 0 : 188;
-    const x0 = kenar + adEn + (dar ? 22 : R + 6), x1 = tam - kenar - (dar ? 26 : R);
-    const bas = Date.parse(`${d.yil}-01-01T00:00:00+03:00`), sonu = Date.parse(`${d.yil + 1}-01-01T00:00:00+03:00`);
-    const X = (z) => x0 + (Math.min(1, Math.max(0, (new Date(z) - bas) / (sonu - bas)))) * (x1 - x0);
-    const pay = dar ? 26 : 0, boylar = dar ? { teklif: 34, siparis: 54, gorusme: 38, destek: 32, kampanya: 32 } : { teklif: 58, siparis: 96, gorusme: 58, destek: 58, kampanya: 56 };
-    const S = {};
-    let y = UST;
-    for (const t of Object.keys(TURLER)) { S[t] = { y, boy: boylar[t] + pay, orta: y + pay + boylar[t] / 2 }; y += boylar[t] + pay; }
-    const taban = y;
-    boy = taban + ALT;
+    const dar = W < 640, kenar = dar ? 0 : 172, ayEn = (W - kenar) / 12, X = (a) => kenar + ayEn * (a + 0.5);
+    const bu = olaylar.filter((o) => yili(o.zaman) === d.yil), simdiYil = d.yil === yili(p.simdi), sonAy = simdiYil ? ayi(p.simdi) : 11;
+    const alislar = bu.filter((o) => o.tur === "siparis" && o.k.gecerli), toplam = Array(12).fill(0);
+    for (const o of alislar) toplam[ayi(o.zaman)] += o.olcu;
+    // Ölçek bütün yıllarda aynıdır, yıl değişince sütunlar karşılaştırılabilir kalır.
+    const aylik = new Map();
+    for (const o of olaylar) if (o.tur === "siparis" && o.k.gecerli) { const a = gunu(o.zaman).slice(0, 7); aylik.set(a, (aylik.get(a) ?? 0) + o.olcu); }
+    const enCok = Math.max(1, ...aylik.values()), UST = olaylar.length ? (dar ? 56 : 30) : 0, BOY = !olaylar.length ? 64 : dar ? 140 : 180, taban = UST + BOY;
+    const ilk = olaylar.length && olaylar[0].zaman < p.kayit ? olaylar[0].zaman : p.kayit, ilkAy = yili(ilk) < d.yil ? 0 : yili(ilk) > d.yil ? 12 : ayi(ilk);
 
-    const alan = el("div", { class: "yc__alan" });
-    yer(alan, { width: tam, height: boy });
-    kaydir.replaceChildren(alan);
-    adlar.replaceChildren();
-    const koy = (e, stil) => { alan.append(yer(e, stil)); return e; };
-    const yazi = (metin, sinif = "") => el("span", { class: `yc__yazi ${sinif}` }, metin);
-    const bu = olaylar.filter((o) => yili(o.zaman) === d.yil), simdiYil = d.yil === yili(p.simdi);
-    const ilk = olaylar.length && olaylar[0].zaman < p.kayit ? olaylar[0].zaman : p.kayit; // kayıttan önceki olay taralı alanda kalmaz
-    const kx = yili(ilk) < d.yil ? null : X(ilk), bx = simdiYil ? X(p.simdi) : x1, sol = dar ? 0 : kenar + adEn;
-
-    Object.keys(TURLER).forEach((t, i) => koy(el("div", { class: i % 2 ? "yc__serit" : "yc__serit yc__serit--dolu" }), { top: S[t].y, height: S[t].boy }));
-    if (kx !== null && kx - sol > 3) koy(el("div", { class: kx - sol > 420 || bos ? "yc__once yc__once--genis" : "yc__once" }, kx - sol > 84 && !(dar && bos) ? el("span", {}, "Kayıt öncesi") : null), { left: sol, width: kx - sol, top: UST, height: taban - UST });
-
-    const zemin = sekil("svg", { class: "yc__zemin", width: tam, height: boy, "aria-hidden": "true" });
-    const cizgi = (sinif, xa, xb, ya, yb) => zemin.append(sekil("line", { class: sinif, x1: xa, x2: xb, y1: ya, y2: yb }));
-    alan.append(zemin);
-    const ayAra = Math.ceil(34 / ((x1 - x0) / 12)); // dar çizimde ay adları seyrelir
-    const aylar = AYLAR.map((ad, a) => {
-      const x = X(`${d.yil}-${String(a + 1).padStart(2, "0")}-01T00:00:00+03:00`);
-      if (a) cizgi("yc__ayrac", x, x, UST, taban);
-      return koy(el("span", { class: "yc__ay", "aria-hidden": "true" }, a % ayAra ? "" : ad), { left: X(`${d.yil}-${String(a + 1).padStart(2, "0")}-15T12:00:00+03:00`), top: 2 });
-    });
-    if (!bos) for (const t of Object.keys(TURLER)) if (t !== "kampanya" || bu.some((o) => o.tur === t)) cizgi("yc__eksen", kx ?? x0, bx, S[t].orta, S[t].orta);
-    if (simdiYil) cizgi("yc__bugun", bx, bx, UST, taban + 5);
-
-    // Dairenin alanı tutarla (tutar görmeyen rolde adetle) büyür; ölçek bütün yıllarda aynıdır.
-    const hepsi = olaylar.filter((o) => o.tur === "siparis"), siparisler = bu.filter((o) => o.tur === "siparis"), enCok = Math.max(1, ...hepsi.map((o) => o.olcu)), enBuyuk = siparisler.find((o) => o.olcu === enCok);
-    const yaricap = (o) => Math.max(5, R * Math.sqrt(o.olcu / enCok));
-    for (const t of bu) { // siparişe dönen teklif, siparişine bağlanır
-      const s = t.siparis && siparisler.find((o) => o.k === t.siparis);
-      if (!s) continue;
-      const a = X(t.zaman), b = X(s.zaman), ya = S.teklif.orta + 9, yb = S.siparis.orta - yaricap(s), o = (ya + yb) / 2;
-      zemin.append(sekil("path", { class: "yc__bag", d: `M${a} ${ya} C${a} ${o} ${b} ${o} ${b} ${yb}` }));
-    }
-    const sonGecerli = hepsi.filter((o) => o.k.gecerli).at(-1), sessiz = sonGecerli ? gunFarki(sonGecerli.zaman, p.simdi) : 0;
-    if (simdiYil && sessiz >= 90) {
-      const a = (siparisler.length ? X(siparisler.at(-1).zaman) + yaricap(siparisler.at(-1)) : x0) + 10, e = koy(yazi(`${sayi(sessiz)} gündür sipariş yok`, "yc__yazi--kutu"), { top: S.siparis.orta - 10 });
-      if (bx - a > e.offsetWidth + 24) { cizgi("yc__sessiz", a, bx - 6, S.siparis.orta, S.siparis.orta); yer(e, { left: (a + bx - e.offsetWidth) / 2 }); } else e.remove();
-    }
-
+    alan.replaceChildren();
+    alan.classList.toggle("yc__alan--gelis", canli);
     imler = new Map();
-    const destekler = bu.filter((o) => o.tur === "destek");
-    const sonYer = {};
-    // Büyük daire önce çizilir, üstüne gelen küçük sipariş görünür ve basılır kalır.
-    for (const o of [...bu.filter((o) => o.tur !== "siparis"), ...siparisler.toSorted((a, b) => b.olcu - a.olcu)]) {
-      let y = S[o.tur].orta;
-      let x = X(o.zaman), g = 26, h = 26, sinif = `yc__im yc__im--${o.tur}`, ic = null;
-      if (o.tur === "siparis") {
-        g = h = 2 * yaricap(o);
-        const suren = o.k.gecerli && o.k.asama !== "teslim_edildi";
-        if (!o.k.gecerli) sinif += " yc__im--iptal"; else if (suren) sinif += " yc__im--suren";
-        if (o === enBuyuk && R > 30 && !suren && o.k.gecerli) { const e = koy(yazi(o.yazi, "yc__yazi--daire"), { top: S.siparis.orta - 10 }); e.dataset.tur = "siparis"; if (e.offsetWidth > g - 6 || siparisler.some((q) => q !== o && Math.abs(X(q.zaman) - x) < e.offsetWidth / 2 + yaricap(q) + 2)) e.remove(); else yer(e, { left: x - e.offsetWidth / 2 }); }
-      } else if (o.tur === "teklif" && o.siparis) sinif += " yc__im--oldu";
-      else if (o.tur === "gorusme" || o.tur === "kampanya") { 
-        g = h = dar ? 24 : 30; ic = simge(o.isim);
-        const once = sonYer[o.tur], kay = dar ? 6 : 10; // yakın iki işaret biri yukarı biri aşağı kayar
-        if (once && x - once.x < g * 0.8) { if (!once.kay) { once.kay = -kay; once.i.y -= kay; once.i.dugme.style.top = `${once.i.y}px`; } y -= Math.sign(once.kay) * kay; }
-        sonYer[o.tur] = { x, kay: y - S[o.tur].orta };
-      }
-      else if (o.tur === "destek") {
-        const bitis = o.k.cozum ? X(o.k.cozum) : bx;
-        g = Math.max(8, bitis - x);
-        h = dar ? 18 : 24;
-        const e = koy(yazi(`${sureKisa(new Date(o.k.cozum ?? p.simdi) - new Date(o.zaman))}${o.k.cozum ? "" : ", açık"}`), { top: S.destek.orta - 10 }), sag = x + g + 7, l = sag + e.offsetWidth > (x < bx - 24 ? bx - 6 : tam - 8) ? x - 7 - e.offsetWidth : sag;
-        e.dataset.tur = "destek";
-        yer(e, { left: l });
-        if (destekler.some((q) => q !== o && X(q.zaman) > l - 8 && X(q.zaman) < l + e.offsetWidth + 8)) e.remove(); // komşusunun üstüne yazmaz
-        x += g / 2;
-      }
-      const dugme = koy(el("button", { class: sinif, type: "button", tabindex: "-1", "data-id": o.id, "aria-label": [`${gunAy(o.zaman)}, ${TURLER[o.tur][0]}: ${o.ad}`, o.yazi, o.son].filter(Boolean).join(", "), onclick: () => sec(o.id) }, ic), { left: x, top: y, width: g, height: h });
-      imler.set(o.id, { dugme, x, y, r: h / 2, o });
-      if (sonYer[o.tur]) sonYer[o.tur].i = imler.get(o.id);
-    }
+    const koy = (e, stil) => { alan.append(yer(e, stil)); return e; };
+    serit = koy(el("div", { class: "yc__serit", hidden: true }), { top: 0, width: ayEn });
 
-    // Küçük işarete tam basmak gerekmez: şeritte en yakın olay seçilir.
-    for (const t of Object.keys(TURLER)) {
-      const yakin = (o) => {
-        const k = alan.getBoundingClientRect(), x = o.clientX - k.left, y = o.clientY - k.top;
-        let id = null, uzak = 30;
-        for (const [no, i] of imler) if (i.o.tur === t) {
-          const u = Math.hypot(i.x - x, i.y - y), f = t === "siparis" && u <= i.r ? i.r / 1000 : Math.abs(i.x - x) + Math.abs(i.y - y) / 100; // iç içe dairelerde küçük olan seçilir
-          if (f < uzak) { uzak = f; id = no; }
-        }
-        return id;
-      };
-      koy(el("div", { class: "yc__dokun", onpointermove: (o) => { if (o.pointerType === "mouse") goster(yakin(o)); }, onpointerleave: () => goster(null), onclick: (o) => { const id = yakin(o); if (id) sec(id); } }), { left: sol, right: 0, top: S[t].y, height: S[t].boy });
-    }
-
-    const NOT = { teklif: "Çizgi: sipariş oldu", siparis: `Büyüklük: ${p.tutar ? "tutar" : dar ? "adet" : "ürün adedi"}`, destek: "Sayı: çözüm süresi" };
-    Object.entries(TURLER).forEach(([t, [ad, isim]], i) => {
-      const n = bu.filter((o) => o.tur === t).length, sinif = i % 2 ? "yc__ad" : "yc__ad yc__ad--dolu", ic = [simge(isim), el("span", {}, ad), n ? el("b", {}, sayi(n)) : null];
-      adlar.append(dar ? yer(el("p", { class: sinif }, ic, n && NOT[t] ? el("small", {}, NOT[t]) : null), { left: kenar - 8, top: S[t].y + 2, height: 24 })
-        : yer(el("button", { class: sinif, type: "button", "data-tur": t, onclick: () => suz(d.tur === t ? "" : t) }, ic, n && NOT[t] ? el("small", {}, NOT[t]) : null), { left: kenar - 8, top: S[t].y + 4, height: S[t].boy - 8, width: adEn - 4 }));
+    /* Ay adları ve sütunlar */
+    const bin = p.tutar && ayEn < 62; // dar sütunda tutar bin lira olarak yazar
+    const kisa = (n) => (!p.tutar ? sayi(n) : !bin ? lira(n) : sayi(n / 100000, n < 1000000 ? 1 : 0));
+    const govde = Math.min(dar ? 20 : 40, ayEn - 6);
+    AYLAR.forEach((ad, a) => {
+      const simdi = simdiYil && a === sonAy;
+      koy(el("span", { class: ["yc__ay", (a < ilkAy && ilkAy * ayEn >= 104) || a > sonAy ? "yc__ay--disi" : ""].join(" "), "aria-hidden": "true", "data-ay": a }, ayEn < 34 ? ad[0] : ad), { left: X(a), top: taban + 8 });
+      if (simdi) koy(el("span", { class: "yc__buay", "aria-hidden": "true" }, "bu ay"), { left: X(a), top: taban + 28 });
+      const ayin = alislar.filter((o) => ayi(o.zaman) === a);
+      if (!ayin.length) return;
+      // Küçük bloğa tam basmak gerekmez: ayın sütununda en yakın sipariş açılır.
+      koy(el("div", { class: "yc__sutun", onclick: (olay) => { const y = olay.clientY - alan.getBoundingClientRect().top; sec(ayin.map((o) => { const b = imler.get(o.id).dugme; return [Math.abs(b.offsetTop + b.offsetHeight / 2 - y), o.id]; }).sort((x, z) => x[0] - z[0])[0][1]); } }), { left: X(a) - ayEn / 2, top: UST - 24, width: ayEn, height: BOY + 56 });
+      const bosluk = 3, enAz = Math.min(8, (BOY - bosluk * ayin.length) / ayin.length);
+      const boylar = ayin.map((o) => Math.max(enAz, (BOY * o.olcu) / enCok - bosluk)), tasan = boylar.reduce((t, b) => t + b + bosluk, 0) / BOY, oran = Math.max(1, tasan);
+      let alt = taban;
+      ayin.forEach((o, i) => {
+        const h = boylar[i] / oran;
+        alt -= h;
+        const suren = o.k.asama !== "teslim_edildi";
+        const b = koy(el("button", { class: `yc__im yc__im--siparis${suren ? " yc__im--suren" : ""}${i === ayin.length - 1 ? " yc__im--tepe" : ""}`, type: "button", tabindex: "-1", "data-id": o.id, "aria-label": adi(o), onclick: () => sec(o.id) }), { left: X(a) - govde / 2, top: alt, width: govde, height: h, animationDelay: `${120 + a * 40 + i * 70}ms` });
+        ipucuBagla(b, X(a), alt, () => o.yazi, () => `${gunAy(o.zaman)}, ${o.ad}${suren ? `, ${o.son.toLocaleLowerCase("tr")}` : ""}`);
+        imler.set(o.id, { dugme: b, x: X(a), a, idler: [o.id] });
+        alt -= bosluk;
+      });
+      koy(el("span", { class: a === toplam.indexOf(Math.max(...toplam)) ? "yc__deger yc__deger--cok" : "yc__deger", "aria-hidden": "true" }, kisa(toplam[a])), { left: X(a), top: alt - 22, animationDelay: `${420 + a * 40}ms` });
     });
-    if (!bos && !bu.some((o) => o.tur === "kampanya")) { const e = koy(yazi("Kampanya kaydı yok", "yc__yazi--serit"), { top: S.kampanya.orta - 10 }); yer(e, { left: Math.min((kx ?? x0) + 14, tam - e.offsetWidth - 12) }); }
-    if (kx !== null) { const e = koy(yazi(bos && gunu(p.kayit) === gunu(p.simdi) ? "Bugün kaydedildi" : `${gunAy(ilk)}, ${ilk === p.kayit ? "müşteri kaydı" : "ilk olay"}`, "yc__yazi--taban"), { top: taban + 8 }); yer(e, { left: Math.min(tam - kenar - e.offsetWidth, Math.max(sol + 4, kx + 8)) }); }
-    if (simdiYil && !bos) {
-      const e = koy(yazi("Bugün"), { top: 2 });
-      yer(e, { left: Math.min(tam - 6 - e.offsetWidth, bx - 8) });
-      for (const a of aylar) if (a.offsetLeft + a.offsetWidth / 2 > e.offsetLeft - 5 && a.offsetLeft - a.offsetWidth / 2 < e.offsetLeft + e.offsetWidth + 5) a.remove();
+    koy(el("div", { class: "yc__taban" }), { left: kenar, right: 0, top: taban });
+
+    /* Boş aylar neden boş: kayıttan önce ya da uzun süredir alışveriş yok */
+    const not = (metin, bas, son) => {
+      if (son - bas < 1) return;
+      const e = koy(el("span", { class: "yc__not" }, metin), { left: kenar + bas * ayEn + 6, width: (son - bas) * ayEn - 12, bottom: 0 });
+      yer(e, { bottom: "auto", top: taban - e.offsetHeight - 12 });
+      if ((son - bas) * ayEn < 104) e.remove();
+    };
+    if (!olaylar.length) not("Sipariş verdikçe her ay burada bir sütun olur.", 0, 12);
+    else {
+      if (ilkAy > 0 && ilkAy < 12) not(`${gunAy(ilk)} öncesi kayıt yok`, 0, ilkAy);
+      const sonGecerli = olaylar.filter((o) => o.tur === "siparis" && o.k.gecerli).at(-1), sessiz = sonGecerli ? gunFarki(sonGecerli.zaman, p.simdi) : 0;
+      if (simdiYil && sessiz >= SESSIZ) not(`${sayi(sessiz)} gündür sipariş yok`, yili(sonGecerli.zaman) < d.yil ? 0 : ayi(sonGecerli.zaman) + 1, sonAy + 1);
     }
-    sap = koy(el("div", { class: "yc__sap", hidden: true }), {});
-    kenarlar();
-    isaretle(true);
+    const ad1 = p.tutar ? `Aylık harcama${bin && alislar.length ? ", bin ₺" : ""}` : "Aylık ürün adedi";
+    if (dar && olaylar.length) koy(el("p", { class: "yc__ad", "data-tur": "siparis" }, simge("siparisler"), el("span", {}, ad1)), { left: 0, top: 0, height: 24 });
+    if (!dar) koy(el("button", { class: "yc__ad yc__ad--ana", type: "button", "data-tur": "siparis", onclick: () => suz(d.tur === "siparis" ? "" : "siparis") }, simge("siparisler"), el("span", {}, ad1), el("small", {}, "Her blok bir sipariş")), { left: 0, top: taban - 52, width: kenar - 12, height: 52 });
+
+    /* Olay satırları: yalnızca bu yıl kaydı olan türler çizilir */
+    let y = taban + 54;
+    const satirBoy = dar ? 62 : 48, cap = dar ? Math.min(26, ayEn - 2) : 32;
+    for (const [t, [ad, isim]] of Object.entries(SATIRLAR)) {
+      const bunlar = bu.filter((o) => satiri(o) === t);
+      if (!bunlar.length) continue;
+      const tur = t === "iptal" ? "siparis" : t, orta = y + (dar ? 42 : satirBoy / 2);
+      koy(el("div", { class: "yc__ayrac" }), { left: 0, right: 0, top: y });
+      koy(dar ? el("p", { class: "yc__ad", "data-tur": tur }, simge(isim), el("span", {}, ad)) : el("button", { class: "yc__ad", type: "button", "data-tur": tur, onclick: () => suz(d.tur === tur ? "" : tur) }, simge(isim), el("span", {}, ad)),
+        { left: 0, top: y + (dar ? 4 : 2), width: dar ? W : kenar - 12, height: dar ? 22 : satirBoy - 4 });
+      for (let a = 0; a < 12; a++) {
+        const ayin = bunlar.filter((o) => ayi(o.zaman) === a);
+        if (!ayin.length) continue;
+        // Aynı ayda birden çok olay varsa yan yana, sığmıyorsa tek yuvarlakta sayısıyla durur; bastıkça sırayla açılır.
+        const yanYana = ayin.length * (cap + 2) <= ayEn, gruplar = yanYana ? ayin.map((o) => [o]) : [ayin];
+        gruplar.forEach((g, i) => {
+          const son = g.at(-1), x = X(a) + (i - (gruplar.length - 1) / 2) * (cap + 2);
+          const acik = t === "destek" && g.some((o) => !o.k.cozum);
+          const b = koy(el("button", { class: `yc__im yc__im--${t}${acik ? " yc__im--acik" : ""}`, type: "button", tabindex: "-1", "data-id": son.id, "aria-label": g.length > 1 ? `${AY_ADLARI[a]}, ${ad}: ${sayi(g.length)} kayıt. Bastıkça sırayla açılır.` : adi(son), onclick: () => { const k = g.findIndex((o) => o.id === d.secili); sec(g[k > 0 ? k - 1 : g.length - 1].id); } },
+            g.length > 1 ? el("b", {}, sayi(g.length)) : simge(isim)), { left: x - cap / 2, top: orta - cap / 2, width: cap, height: cap, animationDelay: `${380 + a * 40}ms` });
+          ipucuBagla(b, x, orta - cap / 2, () => (g.length > 1 ? `${sayi(g.length)} kayıt` : t === "iptal" ? `${son.yazi}, ${son.son.toLocaleLowerCase("tr")}` : son.ad), () => (g.length > 1 ? `${AY_ADLARI[a]}, ${ad.toLocaleLowerCase("tr")}` : `${gunAy(son.zaman)}, ${t === "iptal" ? son.ad : son.alt}`));
+          for (const o of g) imler.set(o.id, { dugme: b, x, a, idler: g.map((k) => k.id) });
+        });
+      }
+      y += satirBoy;
+    }
+    const dip = [dar && alislar.length ? "Her blok bir sipariş." : "", alislar.some((o) => o.k.asama !== "teslim_edildi") ? "Çizgili blok henüz teslim edilmedi." : ""].filter(Boolean).join(" ");
+    yer(serit, { height: y });
+    if (dip) { const e = koy(el("p", { class: "yc__dip" }, dip), { left: kenar ? kenar + 6 : 0, right: 0, top: y + 6 }); y += e.offsetHeight + 8; }
+    yer(alan, { height: y + 14 });
+    canli = false;
+    isaretle();
   }
 
-  // Yana kayan çizimde devamı olan kenar solar.
-  function kenarlar() {
-    kok.classList.toggle("yc--sol", kaydir.scrollLeft > 4);
-    kok.classList.toggle("yc--sag", kaydir.scrollLeft + kaydir.clientWidth < kaydir.scrollWidth - 4);
-  }
-
-  function goster(id) {
-    if (uzerinde === id) return;
-    imler.get(uzerinde)?.dugme.classList.remove("yc__im--uzerinde");
-    uzerinde = id;
-    const i = imler.get(id);
-    ipucu.hidden = !i;
-    if (!i) return;
-    i.dugme.classList.add("yc__im--uzerinde");
-    ipucu.replaceChildren(el("strong", {}, i.o.yazi ?? i.o.ad), `${gunAy(i.o.zaman)}, ${i.o.yazi ? i.o.ad : i.o.alt}`);
-    const yari = ipucu.offsetWidth / 2, x = i.x - kaydir.scrollLeft;
-    yer(ipucu, { top: i.y - i.r - 10, left: Math.min(kok.clientWidth - yari - 8, Math.max(yari + 8, x)) });
-  }
-
-  function isaretle(kaydirmasiz = false) {
-    for (const [id, { dugme, o }] of imler) {
-      const bu = id === d.secili;
+  function isaretle() {
+    const secili = imler.get(d.secili);
+    for (const { dugme, idler } of imler.values()) {
+      const bu = idler.includes(d.secili), tur = olaylar.find((o) => o.id === idler[0]).tur;
       if (bu) dugme.setAttribute("aria-current", "true"); else dugme.removeAttribute("aria-current");
       dugme.tabIndex = bu ? 0 : -1;
-      dugme.classList.toggle("yc__im--sonuk", Boolean(d.tur) && o.tur !== d.tur && !bu);
+      dugme.classList.toggle("yc__im--sonuk", Boolean(d.tur) && tur !== d.tur && !bu);
     }
-    if (imler.size && !imler.has(d.secili)) [...imler.values()].at(-1).dugme.tabIndex = 0;
-    for (const e of kaydir.querySelectorAll(".yc__yazi[data-tur]")) e.classList.toggle("yc__yazi--sonuk", Boolean(d.tur) && e.dataset.tur !== d.tur);
-    for (const e of kaydir.querySelectorAll(".yc__bag")) e.classList.toggle("yc__bag--sonuk", Boolean(d.tur) && !["teklif", "siparis"].includes(d.tur));
-    for (const b of adlar.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.tur === d.tur));
-    const i = imler.get(d.secili);
-    sap.hidden = !i;
-    if (i) {
-      yer(sap, { left: i.x, top: i.y + i.r, height: boy - i.y - i.r + 4 });
-      const x = i.x - kaydir.scrollLeft, gorunur = x > 40 && x < kok.clientWidth - 40;
-      if (!gorunur) kaydir.scrollTo({ left: i.x - kok.clientWidth * 0.7, behavior: kaydirmasiz || matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    }
-    ucYaz(i ? i.x - kaydir.scrollLeft : null);
+    if (imler.size && !secili) [...imler.values()].at(-1).dugme.tabIndex = 0;
+    for (const e of alan.querySelectorAll(".yc__ad")) { if (e.matches("button")) e.setAttribute("aria-pressed", String(e.dataset.tur === d.tur)); e.classList.toggle("yc__ad--sonuk", Boolean(d.tur) && e.dataset.tur !== d.tur); }
+    for (const e of alan.querySelectorAll("[data-ay]")) e.classList.toggle("yc__ay--secili", Number(e.dataset.ay) === secili?.a);
+    serit.hidden = !secili;
+    if (secili) yer(serit, { left: secili.dugme.matches(".yc__im--siparis") ? secili.x - serit.offsetWidth / 2 : alan.clientWidth - (12 - secili.a) * serit.offsetWidth });
+    ucYaz(secili ? secili.x : null);
   }
 
-  kaydir.addEventListener("scroll", () => { goster(null); kenarlar(); const i = imler.get(d.secili); ucYaz(i ? i.x - kaydir.scrollLeft : null); }, { passive: true });
   new ResizeObserver(() => { if (kok.clientWidth !== en) { en = kok.clientWidth; ciz(); } }).observe(kok);
-  document.fonts?.ready.then(() => { if (kok.isConnected) ciz(); });
 
   return {
     kok,
-    // uc(x): açılan kutunun sivri ucu seçili olayın altında durur; x çizginin sol kenarına göredir, null ise uç gizlenir.
+    // uc(x): açılan kutunun sivri ucu seçili olayın altında durur; x grafiğin sol kenarına göredir, null ise uç gizlenir.
     ucBagla(is) { ucYaz = is; },
     guncelle(yeni) {
       const yilDegisti = yeni.yil !== undefined && yeni.yil !== d.yil;
       d = { ...d, ...yeni };
+      ipucu.hidden = true;
       if (!en) return;
-      if (yilDegisti) ciz(); else isaretle();
+      if (yilDegisti) { canli = true; ciz(); } else isaretle();
     }
   };
 }

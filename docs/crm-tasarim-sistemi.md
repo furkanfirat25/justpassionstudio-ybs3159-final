@@ -29,11 +29,12 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Müşteri görünümleri | Liste ve Kartlar aynı süzülmüş kayıtları gösterir. Listede seçilen satır koyulaşıp sağdaki karta akar |
 | Müşteri kartı | Koyu yüzey: ad, harcama, sipariş, son sipariş, yılın sipariş ritmi, son siparişler, iletişim. 1200 pikselin altında sağdan açılan penceredir |
 | Sipariş ritmi | Her blok bir sipariş, her sütun bir ay. Kayıttan önceki aylar taralıdır |
-| Müşteri haritası | Koyu alanda, müşteri gruplarının üstünde durur; gizlenebilir, son tercih tarayıcıda hatırlanır. Her nokta bir müşteri, amber olanlar ilgi bekleyenlerdir. Süzgeç uymayanı soluklaştırır, noktaya basınca kişi listede ve kartta açılır. Aynı bilgi listede yazıyla okunur |
+| Müşteri haritası | Koyu alanda, müşteri gruplarının üstünde durur; ekrana her girişte yumuşakça açılır, noktalar soldan sağa belirir. Yuvarlak oklu düğmeyle kapanır; hareket azaltma açıksa canlandırma olmaz. Her nokta bir müşteri, amber olanlar ilgi bekleyenlerdir. Süzgeç uymayanı soluklaştırır, noktaya basınca kişi listede ve kartta açılır. Aynı bilgi listede yazıyla okunur |
 | Müşteri profili | Sıra değişmez: ad ve üç rakam, yaşam çizgisi, Dolabı, Olaylar. Başlıktaki "Müşteriler" listeye döner, liste bırakıldığı gibi açılır |
-| Yaşam çizgisi | Koyu alanda bir yıl, beş şerit: teklif, sipariş, görüşme, destek, kampanya. Dairenin büyüklüğü siparişin tutarıdır (tutarı görmeyen rolde adedi). İptal üstü çizili halkadır; büyük daire altta, küçük üstte çizilir. Profil çözülmemiş taleple, yoksa süren siparişle, yoksa son siparişle açılır. Seçilen olay alttaki krem kutuya bağlanır, ok tuşlarıyla gezilir. Telefonda yana kaydırılır |
+| Yaşam çizgisi | "2026 yılı, ay ay" başlığıyla durur. Üstte yılı anlatan tek cümle, altında aylık sütunlar: her blok bir sipariş, çizgili blok teslim edilmemiş olan. Aynı aylara hizalı satırlarda teklif, iptal ve iade, görüşme, destek ve kampanya simgeleri; kaydı olmayan tür çizilmez. Seçilen ay açık bantla vurgulanır, ayrıntısı alttaki krem kutuda açılır. Ok tuşlarıyla gezilir, telefonda kaydırmadan sığar |
 | Dolabı | Amberin açık tonunda tek kart. Her simge müşterinin aldığı bir parçadır ve kumaşın kendi rengindedir. 60 parçadan sonra bedenlere ayrılır, her hücrede adet yazar. İptal ve iade edilen parça girmez |
 | Olaylar | Yaşam çizgisinin yazılı hâli, en yeni üstte. Tür düğmeleri çizimi de süzer |
+| Hareket | Ekran değişince sağ taraf yarım saniyede erir, menüdeki seçili kutu basılan ekrana kayar. Müşteri kartında satırlar sırayla gelir, sipariş blokları düşüp yerine oturur, rakamlar önceki kişinin değerinden akar. Hareket azaltma açıksa hiçbiri oynamaz |
 | Diğer kartlar | Krem yüzey, yumuşak gölge, çizgi yok. Kart içine kart konmaz |
 | Tablo | İlk sütun satırın adıdır. Telefonda her satır etiketli bir karta döner |
 | Form | Etiket her zaman görünür. Hata, alanın altında yazıyla söylenir |
@@ -42,7 +43,7 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Boş durum | Burada ne görüneceğini ve şimdi ne yapılabileceğini söyler |
 | Hata | Ne olduğunu yazar, "Yeniden dene" düğmesi verir |
 | Grafik | Kart içinde başlık, çizim ve gerekiyorsa tek satır not; kaynaklar `docs/kpi-sozlugu.md` içindedir |
-| Sütun grafiği | Zaman için, koyu zeminde. Amber sütunun arkasındaki soluk sütun önceki dönemin aynı sıradaki günüdür. Sayı fareyle, dokunarak ya da ok tuşlarıyla okunur, "Tablo" düğmesi aynı veriyi tabloda açar |
+| Sütun grafiği | Zaman için, koyu zeminde. Önce yalnızca seçilen dönem görünür. "Önceki 30 günü göster" düğmesi açılınca önceki dönemin aynı sıradaki günü, amber sütunun arkasında soluk ve geniş bir sütun olarak yükselir; eksen değişmez. Sayı fareyle, dokunarak ya da ok tuşlarıyla okunur, "Tablo" düğmesi aynı veriyi tabloda açar |
 | Satır grafiği | Durum, konu, şehir ve tutar aralığı için. Sayı her satırda yazar |
 | Üretim hattı | Siparişin beş aşaması soldan sağa, telefonda alt alta. En kalabalık aşamanın simgesi doludur |
 | Ürün çubuğu | Her model bir çubuk; parçaları baskı türüdür: DTF terrakota, DTG koyulaştırılmış amber, nakış koyu |
