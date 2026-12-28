@@ -15,6 +15,8 @@ function liste(tablo, harf, ek) {
   });
 }
 
-export const teklifListesi = liste("teklifler", "T", `t.kalip, t.renk, t.baski, t.teslim,
+const teklifler = liste("teklifler", "T", `t.kalip, t.renk, t.baski, t.teslim, t.tasarim_id tasarim,
   (SELECT sum(b.adet) FROM teklif_bedenleri b WHERE b.teklif_id = t.id) adet, (SELECT s.id FROM siparisler s WHERE s.teklif_id = t.id AND s.siparis_zamani <= :simdi) siparis`);
+const tasarimi = vt.prepare("SELECT id no, ad, dosya_adi dosya, en px, boy, ornek FROM tasarimlar WHERE id = ?");
+export const teklifListesi = (d) => { const l = teklifler(d); for (const k of l.kayitlar) k.tasarim &&= tasarimi.get(k.tasarim); return l; };
 export const mesajListesi = liste("mesajlar", "M", "t.konu, t.mesaj");

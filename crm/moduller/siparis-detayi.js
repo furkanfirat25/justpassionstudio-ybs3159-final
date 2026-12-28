@@ -1,5 +1,6 @@
 // Siparişin yan penceresi: aşama çizgisi, kalemler, tutar ve yapılabilecek işler. Kurallar sunucudadır (kurallar/siparis.mjs).
 import { el, simge, hataBildirimi, yukleniyor, formAlani, disTik, sayi, lira } from "../ortak.js";
+import { baskiMasasi } from "./baski-masasi.js";
 import { KALIP, BASKI, ASAMA, gunSaat, kumasAdi, boya } from "./profil-olaylari.js";
 
 const ORTAK = ["onaylandi", "tasarim_hazir", "baskida", "teslime_hazir"];
@@ -10,14 +11,14 @@ const kumas = (renk) => boya(el("i", { class: "sip-kumas", "aria-hidden": "true"
 const kimZaman = (kim, zaman) => (kim ? `${kim}, ${gunSaat(zaman)}` : gunSaat(zaman));
 export const asamaAdi = (s, a = s.asama) => (a === "teslime_hazir" && s.teslimat === "kargo" ? "Kargoya hazır" : ASAMA[a]);
 
-export function siparisDetayi({ api, no, degisti, kapandi }) {
-  const govde = el("div", { class: "sip-detay__govde" }, yukleniyor()), durum = el("p", { class: "sip-detay__durum", role: "status" });
+export function siparisDetayi({ api, no, ilkMesaj = "", degisti, kapandi }) {
+  const govde = el("div", { class: "masa__govde" }, yukleniyor()), durum = el("p", { class: "sip-detay__durum", role: "status" });
   const p = el("dialog", {
-    class: "sip-detay", "aria-labelledby": "sip-detay-baslik",
+    class: "sip-detay masa", "aria-labelledby": "sip-detay-baslik",
     onclick: (o) => { if (disTik(o, p)) p.close(); },
     onclose: () => { p.remove(); if (location.hash === `#/siparisler/${no}`) history.replaceState(null, "", "#/siparisler"); kapandi?.(); }
-  }, el("header", {}, el("h2", { id: "sip-detay-baslik", tabindex: "-1", autofocus: true }, `Sipariş ${no}`), el("button", { class: "sip-kapat", type: "button", "aria-label": "Kapat", onclick: () => p.close() }, simge("iptal"))), govde, durum);
-  let s, alt, mesgul = false;
+  }, el("header", { class: "masa__ust" }, el("div", {}, el("h2", { id: "sip-detay-baslik", tabindex: "-1", autofocus: true }, `Sipariş ${no}`), el("p", { class: "sip-detay__kisi" })), el("button", { class: "sip-kapat", type: "button", "aria-label": "Kapat", onclick: () => p.close() }, simge("iptal"))), govde);
+  let s, alt, masa = null, mesgul = false;
   document.body.append(p);
   p.showModal();
 
@@ -30,7 +31,8 @@ export function siparisDetayi({ api, no, degisti, kapandi }) {
 
   // Bütün işler buradan geçer: aynı düğmeye iki kez basılamaz, sonuç pencerede ve listede birlikte yenilenir.
   async function yap(yol, ek, soyle, alanlar = {}) {
-    if (mesgul) return;
+    if (mesgul) return false;
+    let oldu = false;
     mesgul = true;
     alt.setAttribute("aria-busy", "true");
     durum.textContent = "";
@@ -39,6 +41,7 @@ export function siparisDetayi({ api, no, degisti, kapandi }) {
       await api(yol, { no: s.no, asama: s.asama, ...ek });
       await Promise.all([yukle(), degisti()]);
       durum.textContent = soyle(once, s);
+      oldu = true;
       p.querySelector("h2").focus({ preventScroll: true });
     } catch (e) {
       for (const [ad, a] of Object.entries(alanlar)) a.hataYaz(e.alanlar?.[ad] ?? "");
@@ -48,6 +51,7 @@ export function siparisDetayi({ api, no, degisti, kapandi }) {
     }
     mesgul = false;
     alt.removeAttribute("aria-busy");
+    return oldu;
   }
 
   function asamalar() {
@@ -79,7 +83,7 @@ export function siparisDetayi({ api, no, degisti, kapandi }) {
   function tasarim() {
     const suruyor = Boolean(s.sonraki);
     if (!s.tasarim && !suruyor) return null;
-    return el("div", { class: "sip-not-satiri" }, el("div", {}, el("h3", {}, "Tasarım notu"), el("p", {}, s.tasarim ?? "Ne basılacağı yazılmamış.")),
+    return el("div", { class: "sip-not-satiri" }, el("div", {}, el("h3", {}, "Tasarım notu"), el("p", {}, s.tasarim ?? (s.tasarimlar.length ? "Not yazılmamış." : "Ne basılacağı yazılmamış."))),
       suruyor ? el("button", { class: "dugme dugme--yazi", type: "button", onclick: notSor }, s.tasarim ? "Değiştir" : "Not ekle") : null);
   }
 
@@ -102,8 +106,18 @@ export function siparisDetayi({ api, no, degisti, kapandi }) {
   const eylemler = () => [
     s.onceki ? el("button", { class: "dugme dugme--yazi sip-geri", type: "button", onclick: () => yap("siparis-geri", {}, (_, yeni) => `Son adım geri alındı. Sipariş yeniden: ${asamaAdi(yeni)}.`) }, "Son adımı geri al") : null,
     s.iptalOlur ? dugme("İptal et", iptalSor) : s.iadeOlur ? dugme("İade al", iadeSor) : null,
-    s.sonraki ? dugme(EYLEM[s.sonraki], s.sonraki === "kargoda" ? kargoSor : () => yap("siparis-ilerlet", {}, (_, yeni) => `Aşama güncellendi: ${asamaAdi(yeni, yeni.asama)}.`), true) : null
+    s.sonraki ? dugme(EYLEM[s.sonraki], s.sonraki === "kargoda" ? kargoSor : s.sonraki === "tasarim_hazir" && (!s.tasarimlar.length || s.tasarimlar.some((t) => !t.onay)) ? tasarimSor : ilerlet, true) : null
   ];
+
+  const ilerlet = () => yap("siparis-ilerlet", {}, (_, yeni) => `Aşama güncellendi: ${asamaAdi(yeni, yeni.asama)}.`);
+
+  // Tasarım görselsiz ya da onaysız da ilerleyebilir (yalnızca yazı basılan iş, dükkânda sözlü onay); ama bilerek yapılır.
+  function tasarimSor() {
+    const yok = !s.tasarimlar.length;
+    altaKoy(el("div", { class: "sip-soru" }, el("h3", {}, yok ? "Tasarım yüklenmedi" : "Müşteri henüz onaylamadı"),
+      el("p", {}, yok ? "Görsel olmadan ilerlersen Baskı Personeli yalnızca tasarım notunu görür." : "Baskıdan önce müşteriye göster. Onayladıysa önce “Müşteri onayladı” düğmesine bas."),
+      vazgec(), dugme(yok ? "Tasarımsız ilerlet" : "Onaysız ilerlet", ilerlet, true)));
+  }
 
   function notSor() {
     const alan = formAlani({ etiket: "Ne basılacak, nereye?", ad: "tasarim", autocomplete: "off", maxlength: 300, placeholder: "Örnek: ön göğüs, beyaz logo" });
@@ -153,9 +167,11 @@ export function siparisDetayi({ api, no, degisti, kapandi }) {
 
   function ciz() {
     alt = el("div", { class: "sip-eylem" }, eylemler());
-    govde.replaceChildren(
-      el("p", { class: "sip-detay__kisi" }, s.musteri ? el("a", { href: `#/musteriler/${s.musteri}` }, s.ad, simge("ileri")) : s.ad, s.ornek ? null : el("span", {}, "Gerçek kayıt")),
-      asamalar(), ...[tasarim(), kalemler(), ...hesap()].filter(Boolean), alt);
+    masa ??= baskiMasasi({ yap, durum: (m) => { durum.textContent = m; }, ac: (yeni) => { p.close(); location.hash = `#/siparisler/${yeni}`; } });
+    p.querySelector(".sip-detay__kisi").replaceChildren(s.musteri ? el("a", { href: `#/musteriler/${s.musteri}` }, s.ad, simge("ileri")) : s.ad, el("span", {}, asamaAdi(s)), ...(s.ornek ? [] : [el("span", {}, "Gerçek kayıt")]));
+    const { sahne, kart, beden, digerleri } = masa.ciz(s);
+    govde.replaceChildren(sahne, el("div", { class: "masa__yan" }, ...[kart, tasarim(), beden, digerleri, el("section", { "aria-label": "Aşamalar" }, asamalar()), kalemler(), ...hesap()].filter(Boolean),
+      el("div", { class: "masa__alt" }, durum, alt)));
   }
-  yukle();
+  yukle().then(() => { if (ilkMesaj) durum.textContent = ilkMesaj; });
 }

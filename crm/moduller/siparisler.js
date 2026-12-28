@@ -209,7 +209,7 @@ export async function ciz({ api, kayit }) {
     const bu = ayIstegi; // bu sırada başka ay seçildiyse geç gelen yanıt ekranı geri almaz
     try { const yeni = await api(`siparisler?ay=${veri.ay}`); if (bu === ayIstegi) { veri = yeni; hepsi(); } } catch (e) { if (e.name !== "AbortError") goster(e.message); }
   }
-  const detayAc = (no) => siparisDetayi({ api, no, degisti: yenile, kapandi: () => { // satır yeniden çizildiyse odak aynı siparişe, yoksa listeye döner
+  const detayAc = (no, ilkMesaj) => siparisDetayi({ api, no, ilkMesaj, degisti: yenile, kapandi: () => { // satır yeniden çizildiyse odak aynı siparişe, yoksa listeye döner
     if (document.querySelector("dialog[open]") || !defter.isConnected) return;
     (govde.querySelector(`[data-no="${Number(no)}"]`) ?? sekmeler.querySelector("[aria-pressed=true]"))?.focus({ preventScroll: true });
   } });
@@ -220,10 +220,10 @@ export async function ciz({ api, kayit }) {
     try { await is(); } catch (e) { if (e.name !== "AbortError") goster(e.message); }
     aciliyor = false;
   };
-  const yeniSiparis = () => pencereAc(() => siparisFormu({ api, eklendi: async (no) => {
+  const yeniSiparis = () => pencereAc(() => siparisFormu({ api, eklendi: async (no, mesaj) => {
     ayIstegi++;
     try { veri = await api("siparisler"); suz({ sehir: "", asama: "", gun: 0, grup: "suren" }); } catch { goster(`Sipariş ${no} açıldı ama liste yenilenemedi. Sayfayı yenile.`); return; }
-    detayAc(no);
+    detayAc(no, mesaj);
   } }));
 
   sahne.append(

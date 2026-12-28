@@ -10,6 +10,7 @@ export const OFIS = ["yonetici", "musteri_iliskileri"]; // sipariş açar, iptal
 // Görev ve Yetki ekranında yazan işler; sunucu aynı kuralı crm.mjs içindeki listelerle uygular.
 export const YETKILI_ISLER = [
   { id: "ilerlet", ad: "Siparişin aşamasını ilerletir", roller: [...OFIS, "atolye"] },
+  { id: "tasarim", ad: "Tasarım yükler, yerini ayarlar", roller: [...OFIS, "atolye"] },
   { id: "ac", ad: "Sipariş açar, iptal eder, iade alır", roller: OFIS },
   { id: "musteri", ad: "Müşteri ekler, düzenler, arşivler", roller: OFIS },
   { id: "destek", ad: "Destek talebi açar, yanıtlar, çözer", roller: OFIS },

@@ -1,6 +1,7 @@
 // Dolabı: müşterinin aldığı her parça kendi kumaş rengi ve bedeniyle çizilir. İptal ve iade edilenler dolaba girmez.
 import { el, simge, sayi } from "../ortak.js";
 import { sekil, KUMAS } from "./grafikler.js";
+import { giysi } from "./giysi.js";
 import { KALIP, BASKI, BEDENLER, tamTarih, boya } from "./profil-olaylari.js";
 
 // Kıyafet siluetleri, 48'lik kutuda düz şekil; DETAY yaka, cep ve fermuar çizgileridir.
@@ -31,14 +32,21 @@ function kiyafet({ kalip, sinif, ipucu, beden, renk }) {
 }
 const parcaCiz = (p, harfli) => kiyafet({
   kalip: p.kalip, renk: p.renk, beden: harfli ? p.beden : null, sinif: [ACIK.includes(p.renk) ? "parca--acik" : "", p.suren ? "parca--suren" : "", harfli ? "" : "parca--sade"].join(" "),
-  ipucu: `${KALIP[p.kalip]}, ${p.beden}\n${KUMAS[p.renk][0]}, ${BASKI[p.baski]}\n${tamTarih(p.zaman)}${p.suren ? "\nHenüz teslim edilmedi" : ""}`
+  ipucu: `${KALIP[p.kalip]}, ${p.beden}\n${KUMAS[p.renk][0]}, ${BASKI[p.baski]}\n${tamTarih(p.zaman)}${p.tasarim ? `\nTasarım: ${p.tasarim.ad}` : ""}${p.suren ? "\nHenüz teslim edilmedi" : ""}`
 });
+
+// Her tasarım, en son basıldığı ürünün üstünde bir kez görünür; basınca siparişin baskı masası açılır.
+const tasarimlari = (l) => {
+  const basilan = l.filter((t) => t.siparis && t.gecerli);
+  return basilan.length ? el("ul", { class: "dolap__tasarimlar", "aria-label": "Bastırdığı tasarımlar" }, basilan.map((t) => el("li", {},
+    el("a", { href: `#/siparisler/${t.siparis}` }, giysi({ kalip: t.kalip, renk: t.renk, yuz: t.yuz, tasarim: t }), el("b", {}, t.ad), el("small", {}, tamTarih(t.zaman)))))) : null;
+};
 
 const say = (dizi) => { const t = {}; for (const x of dizi) t[x] = (t[x] ?? 0) + 1; return t; };
 
 export function dolap(p, { tamamla }) {
   const parcalar = p.siparisler.filter((s) => s.gecerli).flatMap((s) => s.kalemler.flatMap((k) =>
-    Array.from({ length: k.adet - k.iade }, () => ({ kalip: k.kalip, baski: k.baski, renk: k.renk, beden: k.beden, zaman: s.zaman, suren: s.asama !== "teslim_edildi" }))));
+    Array.from({ length: k.adet - k.iade }, () => ({ kalip: k.kalip, baski: k.baski, renk: k.renk, beden: k.beden, zaman: s.zaman, tasarim: s.tasarim, suren: s.asama !== "teslim_edildi" }))));
   const ust = (sag) => el("div", { class: "dolap__ust" }, el("h2", { id: "dolap-ad" }, "Dolabı"), el("p", {}, sag));
   if (!parcalar.length) return el("section", { class: "dolap dolap--bos", "aria-labelledby": "dolap-ad" }, ust("Henüz parça yok"),
     el("ul", { class: "dolap__askilar", "aria-hidden": "true" }, URUNLER.map((id) => el("li", {}, kiyafet({ kalip: id, sinif: "parca--bos" }), KALIP[id]))),
@@ -62,7 +70,7 @@ export function dolap(p, { tamamla }) {
     for (const s of kok.querySelectorAll(".parca")) s.classList.toggle("parca--sonuk", Boolean(yeni) && s.dataset.renk !== yeni);
     for (const b of kok.querySelectorAll("button[data-renk]")) b.setAttribute("aria-pressed", String(b.dataset.renk === yeni));
   };
-  const kok = el("section", { class: cok ? "dolap dolap--cok" : "dolap", "aria-labelledby": "dolap-ad" }, ust([el("strong", {}, sayi(parcalar.length)), " parça aldı"]),
+  const kok = el("section", { class: cok ? "dolap dolap--cok" : "dolap", "aria-labelledby": "dolap-ad" }, ust([el("strong", {}, sayi(parcalar.length)), " parça aldı"]), tasarimlari(p.tasarimlari),
     el("div", { class: "raflar" },
       cok ? el("div", { class: "raf raf--bas", "aria-hidden": "true" }, el("span", {}, "Beden"), el("div", { class: "raf__beden" }, BEDENLER.map((b) => el("div", {}, el("b", {}, b), el("span", {}, sayi(bedenler[b] ?? 0)))))) : null,
       urunler.map(raf)),

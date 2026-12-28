@@ -3,6 +3,7 @@
 import { vt, birlikte } from "../../iletisim.mjs";
 import { RENKLER, BEDENLER, XS_YOK } from "../../teklif.mjs";
 import { birKez } from "./bir-kez.mjs";
+import { siparisTasarimlari, musteriTasarimlari } from "./tasarimlar.mjs";
 import { gunu, sinirlar } from "../kurallar/kpi.mjs";
 import { kayitNo, tutarGorur } from "../kurallar/musteri.mjs";
 import { SUREN, OFIS, siradaki, oncekiAsama, EN_COK_NOT, simdikiAsama, iptalOlur, iadeOlur, siparisDenetle, tekSatir } from "../kurallar/siparis.mjs";
@@ -47,11 +48,12 @@ export function siparisAyrintisi({ rol, kim, sorgu, simdi = new Date().toISOStri
   const ofis = OFIS.includes(rol), tutar = tutarGorur(rol), kalemler = kalemleri.all(s.no);
   const toplam = kalemler.reduce((t, k) => t + k.adet * k.fiyat, 0), iade = kalemler.reduce((t, k) => t + k.iade * k.fiyat, 0);
   if (!tutar) for (const k of kalemler) { delete k.fiyat; delete k.liste; }
+  const tasarimlar = siparisTasarimlari(s.no), tasarimlari = musteriTasarimlari(s.musteri, simdi);
   if (!ofis) delete s.musteri;
   const gecisler = gecisleri.all(s.no);
   return {
     ...s, ornek: s.ornek === 1, sonraki: siradaki(s), onceki: oncekiAsama(s, gecisler.at(-1), kim, simdi), iptalOlur: ofis && iptalOlur(s.asama), iadeOlur: ofis && iadeOlur(s.asama),
-    tutar, ...(tutar ? { toplam, iade, net: ["iptal", "iade"].includes(s.asama) ? 0 : toplam - iade } : {}), kalemler, gecisler: gecisler.map(({ id, kimNo, ...g }) => g)
+    tutar, ...(tutar ? { toplam, iade, net: ["iptal", "iade"].includes(s.asama) ? 0 : toplam - iade } : {}), kalemler, tasarimlar, tasarimlari, gecisler: gecisler.map(({ id, kimNo, ...g }) => g)
   };
 }
 

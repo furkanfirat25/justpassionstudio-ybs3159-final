@@ -19,22 +19,16 @@
   /* -----------------------------------------------------------------------
      1. VERİ — adlar ve renkler products.js ve sunucu/just-ai.mjs ile aynıdır.
      Fotoğraf adresi ve kumaş tonu urun-tonu.js'tedir (teklif sayfasıyla ortak).
-     alan: güvenli baskı alanı, fotoğrafın yüzdesi olarak [sol, üst, en, boy].
+     alan: güvenli baskı alanı, fotoğrafın yüzdesi olarak [sol, üst, en, boy]; o da urun-tonu.js'tedir.
      İki alan varsa (fermuar, düğme patı) tasarım ortadaki şeride hiç giremez.
      ----------------------------------------------------------------------- */
   var URUNLER = {
-    "regular-tisort": { ad: "Regular Tişört",
-      alan: { on: [[30, 27, 40, 46]], arka: [[30, 23, 40, 50]] } },
-    "oversize-tisort": { ad: "Oversize Tişört",
-      alan: { on: [[31, 31, 38, 42]], arka: [[31, 28, 38, 44]] } },
-    "polo-yaka": { ad: "Polo Yaka", dtgZayif: true,
-      alan: { on: [[27.5, 30, 17, 26], [55.5, 30, 17, 26]], arka: [[31, 25, 38, 46]] } },
-    "bisiklet-yaka-sweatshirt": { ad: "Bisiklet Yaka Sweatshirt",
-      alan: { on: [[31, 29, 38, 40]], arka: [[31, 29, 38, 40]] } },
-    "kapusonlu-hoodie": { ad: "Kapüşonlu Hoodie",
-      alan: { on: [[34.5, 34.2, 31, 24.2]], arka: [[32, 39, 36, 33]] } },
-    "fermuarli-hoodie": { ad: "Fermuarlı Hoodie", dtgZayif: true,
-      alan: { on: [[26, 32, 15, 24], [59, 32, 15, 24]], arka: [[32, 36.5, 36, 34]] } }
+    "regular-tisort": { ad: "Regular Tişört", alan: UrunTonu.alan("regular-tisort") },
+    "oversize-tisort": { ad: "Oversize Tişört", alan: UrunTonu.alan("oversize-tisort") },
+    "polo-yaka": { ad: "Polo Yaka", dtgZayif: true, alan: UrunTonu.alan("polo-yaka") },
+    "bisiklet-yaka-sweatshirt": { ad: "Bisiklet Yaka Sweatshirt", alan: UrunTonu.alan("bisiklet-yaka-sweatshirt") },
+    "kapusonlu-hoodie": { ad: "Kapüşonlu Hoodie", alan: UrunTonu.alan("kapusonlu-hoodie") },
+    "fermuarli-hoodie": { ad: "Fermuarlı Hoodie", dtgZayif: true, alan: UrunTonu.alan("fermuarli-hoodie") }
   };
   var KUMASLAR = {
     "beyaz": { ad: "Beyaz", hex: "#FAF9F6", koyu: false },

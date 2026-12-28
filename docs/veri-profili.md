@@ -85,6 +85,10 @@ Aralıklar yoğun aylarda kısalır, sakin aylarda uzar. Sonuçta geçerli sipar
 - Örnek siparişler kampanyadan etkilenerek üretilmedi. Oranlar, bu dönemde zaten alan kişileri de içerir; kampanyanın etkisi olarak okunmaz.
 - `node database/ornek-veri.mjs --kampanya` yalnızca bu altı kampanyayı yeniler, başka kayda dokunmaz.
 
+## Örnek tasarımlar
+
+Örnek siparişlerin bir bölümünde sitenin kendi galerisinden kesilmiş yedi tasarım durur (`crm/ornek-tasarimlar/`). Ekranda "Örnek tasarım" yazar; gerçek müşterinin dosyası değildir. Siparişe dönmemiş örnek tekliflerin yaklaşık yarısında da dosya vardır. `node database/ornek-veri.mjs --tasarim` yalnızca bunları yeniler.
+
 ## Varsayımlar
 
 - Çalışma saati 09.30–19.00 sayıldı. Pazar günü sipariş onaylanmaz.

@@ -62,6 +62,15 @@ CSV tarayıcıda, ekrandaki süzülmüş listeden üretilir. Telefon ve e-posta 
 
 Sipariş açma, iptal ve iade Yönetici ile Müşteri İlişkileri'nin işidir. Baskı Personeli aşama ilerletir ve ne basılacağını söyleyen tasarım notunu yazar. Ürün fiyatını yalnızca Yönetici değiştirir.
 
+## Bir tasarımın yolu
+
+1. Müşteri dosyayı `teklif.html` formuna ekler ya da çalışan onu CRM'de siparişe yükler. PNG, JPG ve WebP kabul edilir, sınır 8 MB'tır.
+2. `sunucu/gorsel.mjs` dosyanın adına değil içine bakar: türünü ve piksel ölçüsünü oradan okur. SVG kod taşıyabildiği için alınmaz; yarım kalan ya da 50 megapikselden büyük dosya da reddedilir. Siteden gelip siparişe girmemiş dosyaların toplamı 500 MB'ı geçemez.
+3. Dosya veritabanındaki `tasarimlar` tablosuna yazılır, site klasörüne konmaz. Görsel yalnızca `GET /api/crm/tasarim-dosya?no=…` ile, oturum ve yetki denetiminden sonra gelir.
+4. Yer, en ve yakadan uzaklık `siparis_tasarimlari` tablosunda santimetredir. İzin verilen yerler `sunucu/crm/kurallar/tasarim.mjs` içindedir. Ekran santimetreyi `website/js/urun-tonu.js` içindeki ölçekle fotoğrafa çevirir.
+5. Çalışan müşterinin onayını yazar. Görsel, yer ya da ölçü değişirse onay silinir. Başkası o arada değiştirdiyse 409 döner.
+6. İptal edilen siparişin tasarımı değişmez. Siparişten kaldırılan tasarım müşterinin dosyaları arasında kalır; hiçbir siparişte kullanılmayan dosya 1 yıl sonra silinir.
+
 ## Bir destek talebinin yolu
 
 1. Çalışan talebi elle ya da siteden gelen bir mesajdan açar (`talep-ac`). Mesajın müşterisi sunucudan okunur; bir mesajdan ikinci talep açılmaz, "yeni" mesaj "okundu" olur.
@@ -110,6 +119,8 @@ Müşterinin e-postası ve telefonu `atolye` rolüne gönderilmez. Listeler bu i
 
 ## Bilinen sınırlar
 
+- Tasarım dosyası olduğu gibi saklanır; telefon fotoğrafı konum bilgisi taşıyorsa o da dosyada kalır.
+- Baskı masasındaki yer ve ölçü M beden kalıba göre yaklaşıktır, üretim ölçüsü sayılmaz. Bir siparişin bütün ürünleri aynı ön ve arka tasarımı kullanır.
 - Sunucu varsayılan olarak yalnızca kendi bilgisayarından açılır. Telefondan girmek için `HOST=0.0.0.0` ile ağa açmak gerekir. Bağlantı o zaman şifresizdir, bu yüzden yalnızca güvenilen ağda denenmelidir.
 - Teklif ve mesaj listeleri en yeni 2.000 kaydı gösterir; fazlası varsa toplam ayrıca yazar.
 - CRM'de değişen ürün fiyatı yalnızca yeni siparişlerde geçerlidir, sitedeki fiyat `website/js/products.js` içinde ayrıca değiştirilir.

@@ -32,7 +32,10 @@ for (const t of ["mesajlar", "teklifler"]) {
   const sutunlar = vt.prepare("PRAGMA table_info(kampanyalar)").all().map((s) => s.name);
   if (sutunlar.length) for (const [ad, tanim] of [["mesaj", "TEXT CHECK (length(mesaj) <= 300)"], ["gorsel", "TEXT"], ["ornek_yanit", "TEXT"], ["gonderildi", "TEXT"]]) if (!sutunlar.includes(ad)) vt.exec(`ALTER TABLE kampanyalar ADD COLUMN ${ad} ${tanim}`);
 }
-vt.exec(fs.readFileSync(path.join(KLASOR, "schema.sql"), "utf8"));
+{ // Baskı masasından önce teklife tasarım dosyası eklenemezdi. Sütun şemada değil burada açılır, çünkü tasarimlar tablosu teklifler'den sonra kurulur.
+  vt.exec(fs.readFileSync(path.join(KLASOR, "schema.sql"), "utf8"));
+  if (!vt.prepare("PRAGMA table_info(teklifler)").all().some((s) => s.name === "tasarim_id")) vt.exec("ALTER TABLE teklifler ADD COLUMN tasarim_id INTEGER REFERENCES tasarimlar (id) ON DELETE SET NULL");
+}
 
 // İçindeki yazmalar birlikte kaydedilir ya da hiç kaydedilmez.
 export function birlikte(is) {
@@ -68,6 +71,9 @@ const SAKLAMA_GUNU = 365;
 // Siteden gelip hiç sipariş vermeyen kişinin müşteri kaydı da son talebiyle birlikte silinir. Örnek kayıtlara dokunulmaz.
 const eskiyiSil = [
   ...["mesajlar", "teklifler"].map((t) => vt.prepare(`DELETE FROM ${t} WHERE olusturma < ? AND sentetik = 0`)),
+  vt.prepare(`DELETE FROM tasarimlar WHERE olusturma < ? AND sentetik = 0
+    AND NOT EXISTS (SELECT 1 FROM siparis_tasarimlari WHERE tasarim_id = tasarimlar.id)
+    AND NOT EXISTS (SELECT 1 FROM teklifler WHERE tasarim_id = tasarimlar.id)`),
   vt.prepare(`DELETE FROM musteriler WHERE olusturma < ? AND sentetik = 0 AND kaynak = 'site'
     AND NOT EXISTS (SELECT 1 FROM siparisler WHERE musteri_id = musteriler.id)
     AND NOT EXISTS (SELECT 1 FROM teklifler WHERE musteri_id = musteriler.id)

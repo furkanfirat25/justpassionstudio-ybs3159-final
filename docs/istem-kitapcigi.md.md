@@ -2288,3 +2288,38 @@ KABUL KRİTERLERİ
 - 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
 
 Sonuç notu: Ekran yıl kadranıyla açılıyor; kampanyaya basınca kadran dönüyor, telefondaki mesaj ve dört sayı yanında geliyor. Altı örnek kampanyada 571 mesaj ulaştı, dönüşüm %0 ile %19,8 arasında; ikisinde ROI bilerek hesaplanamıyor. İki ayrı incelemeden sonra süren kampanya kadranda "%0" yerine "Sürüyor" yazar oldu, yanıt düğmesi geri alınabilen bir seçime döndü, hedef grup ve "az kişi" notu eklendi; alıcısı silinen kampanyanın yeniden gönderilebilmesi ve önceki yılın günlerinin ortalamaya karışması düzeltildi. Örnek siparişler kampanyadan bağımsız üretildiği için oranlar gerçek bir kampanya başarısı değildir. Mesaj metinleri, maliyetler ve 30 kişi sınırı örnektir. `tools/crm-kontrol.mjs` izinli ve izinsiz müşteriyi, çakışan kampanyaları, süre sınırlarını ve rolleri sınıyor.
+
+## İSTEM 28 — Baskı masası
+
+Parça: CRM, Siparişler ekranına ek (müşteri tasarımları)
+Araç: Claude Code
+Tarih: 28.12.2026
+
+C - CONTEXT / BAĞLAM
+Yönetici siparişte ürünü, rengi ve bedeni görüyor, ama tişörtün üstüne ne basılacağını göremiyordu; tasarım yalnızca tek satırlık bir nottu. İki taslaktan "Baskı masası" seçildi.
+
+O - OBJECTIVE / AMAÇ
+Sipariş açılınca müşterinin tasarımını kendi ürününün üstünde, basılacağı yerde göster. Müşteri dosyasını teklif formuna ekleyebilsin, çalışan CRM'de yükleyip yerini ayarlasın ve müşteri onayını yazsın.
+
+S - STYLE / BİÇİM
+Koyu sahnede gerçek kumaş renginde ürün, üstünde tasarım ve santimetre ölçüleri; ön ve arka döner. Sağda krem panelde dosya, yeri, onayı ve sıradaki iş.
+
+T - TONE / TON
+Kısa ve yol gösteren. Sırada ne yapılacağını söyler.
+
+A - AUDIENCE / HEDEF KİTLE
+Yönetici, Müşteri İlişkileri ve Baskı Personeli. Sitede teklif isteyen müşteri.
+
+R - RESPONSE / ÇIKTI
+Baskı masası, teklif formunda dosya alanı, Teklifler listesinde ve müşteri profilinde tasarımlar, örnek veri ve test.
+
+KABUL KRİTERLERİ
+- Tasarım dosyasını yalnızca oturum açmış ve ekrana yetkili çalışan görür; dosya site klasörüne ve depoya girmez.
+- Türü dosyanın içinden okunur; SVG, bozuk ve 8 MB'tan büyük dosya reddedilir.
+- Yer, ölçü ya da görsel değişince müşteri onayı silinir. İptal edilen siparişin tasarımı değişmez.
+- Kola ve bileğe baskı seçeneği yoktur; Polo Yaka ve Fermuarlı Hoodie'nin ön ortasına baskı konmaz.
+- Tasarımı ya da onayı eksik sipariş, sorulmadan "Tasarım hazır" yapılmaz.
+- Örnek tasarımlar ekranda "Örnek tasarım" diye yazar.
+- 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
+
+Sonuç notu: Sipariş penceresi baskı masasına dönüştü; tasarım, eni ve yakadan uzaklığı ürünün üstünde görünüyor. Teklif formu dosya alıyor, dosya Teklifler listesinde ve profildeki Dolabı'nda da duruyor. İki ayrı incelemeden sonra ölçünün başladığı yaka dikişi altı kalıpta düzeltildi, açık kumaşta ölçü yazısı koyulaştı, eksik tasarımda soru eklendi, siteden gelen dosyalara toplam sınır kondu. Örnek görseller sitenin galerisinden kesildi, gerçek müşteri dosyası değildir. Santimetreler M beden kalıba göre yaklaşıktır. `tools/crm-kontrol.mjs` yüklemeyi, yer kurallarını, onayı, eşzamanlı değişikliği ve yetkiyi sınıyor.

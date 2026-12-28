@@ -85,6 +85,7 @@ async function anahtarKaydet(govde) {
 const EN_COK_FIKIR = 400;
 const EN_COK_SVG = 60000;
 const EN_COK_GOVDE = 600000; // düzeltmede önceki görselin küçük kopyası da gelir
+const EN_COK_DOSYA = 11500000; // 8 MB'lık tasarım dosyası, metne çevrilince üçte bir büyür
 const SAATLIK_HAK = 30; // kişi başı; ücretsiz kotayı tek kişinin bitirmesini önler
 
 /* --- Dil modeline verilen görev ------------------------------------------ */
@@ -420,12 +421,12 @@ function hakDus(ip) {
 }
 const hakIade = (ip) => kullanim.get(ip)?.pop(); // çizilemeyen istek haktan düşmez
 
-async function govdeOku(q) {
+async function govdeOku(q, enCok = EN_COK_GOVDE) {
   const parcalar = [];
   let boy = 0;
   for await (const p of q) {
     boy += p.length;
-    if (boy > EN_COK_GOVDE) throw new Hata(413, "gecersiz", "Gönderilen veri çok büyük.");
+    if (boy > enCok) throw new Hata(413, "gecersiz", "Gönderilen veri çok büyük.");
     parcalar.push(p);
   }
   try { return JSON.parse(Buffer.concat(parcalar).toString("utf8")); }
@@ -517,7 +518,7 @@ const sunucu = http.createServer(async (q, y) => {
     if (/^\/(?:api\/)?crm(?:\/|$)/.test(yol)) {
       // CRM atölyenin bilgisayarında çalışır; müşteriye verilen .exe içinde yoktur.
       if (EXE) { y.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Sayfa bulunamadı"); return; }
-      await (await import("./crm/crm.mjs")).crmIstegi(q, y, yol, { YEREL, TUR, Hata, json, govdeOku });
+      await (await import("./crm/crm.mjs")).crmIstegi(q, y, yol, { YEREL, TUR, Hata, json, govdeOku, EN_COK_DOSYA });
       return;
     }
     if (["/api/tasarim", "/api/anahtar", "/api/iletisim", "/api/teklif"].includes(yol)) {
@@ -526,7 +527,7 @@ const sunucu = http.createServer(async (q, y) => {
       if (!/^application\/json/i.test(q.headers["content-type"] || "")) throw new Hata(415, "gecersiz", "JSON bekleniyor.");
       // Yerelde yalnızca bu bilgisayardaki adres kabul edilir (DNS yönlendirme oyunlarına karşı).
       if (YEREL && !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(q.headers.host || "")) throw new Hata(403, "gecersiz", "İzin yok.");
-      const govde = await govdeOku(q);
+      const govde = await govdeOku(q, yol === "/api/teklif" ? EN_COK_DOSYA : undefined);
       if (yol === "/api/anahtar") {
         if (!YEREL || hepsiOrtamda()) throw new Hata(403, "gecersiz", "Anahtar buradan değiştirilemez.");
         json(y, 200, await anahtarKaydet(govde));

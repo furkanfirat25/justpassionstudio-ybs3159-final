@@ -258,8 +258,54 @@ async function kapi(rol, ad, govde) {
   try { await crmIstegi(q, {}, `/api/crm/${ad.split("?")[0]}`, { Hata, json: (_, d) => { durum = d; }, govdeOku: async () => govde, YEREL: true }); } catch (e) { durum = e.durum ?? 500; }
   return durum;
 }
+/* --- Baskı masası --- */
+const { default: zlib } = await import("node:zlib"), { gorselCoz, EN_COK_BAYT } = await import("../sunucu/gorsel.mjs"), tas = await import("../sunucu/crm/veri/tasarimlar.mjs");
+const pngYap = (en, boy) => { // gerçek, açılabilir bir PNG
+  const parca = (tur, v) => { const g = Buffer.concat([Buffer.from(tur), v]), b = Buffer.alloc(4), c = Buffer.alloc(4); b.writeUInt32BE(v.length); c.writeUInt32BE(zlib.crc32(g)); return Buffer.concat([b, g, c]); };
+  const bas = Buffer.alloc(13); bas.writeUInt32BE(en); bas.writeUInt32BE(boy, 4); bas.set([8, 6, 0, 0, 0], 8);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), parca("IHDR", bas), parca("IDAT", zlib.deflateSync(Buffer.alloc((en * 4 + 1) * boy))), parca("IEND", Buffer.alloc(0))]).toString("base64");
+};
+const dosya = { ad: "C:\\gizli\\kulup_logosu.exe.png", veri: pngYap(600, 300) }, cozulen = gorselCoz(dosya);
+ayni("Görselin türü ve ölçüsü içinden okunur, klasör yolu atılır", [cozulen.tur, cozulen.en, cozulen.boy, cozulen.dosya, cozulen.ad], ["image/png", 600, 300, "kulup_logosu.exe.png", "kulup logosu.exe"]);
+const kodla = (m) => Buffer.from(m).toString("base64");
+bak("SVG, HTML, boş ve görsel olmayan dosya reddedilir", ["<svg xmlns='http://www.w3.org/2000/svg' onload='x()'/>", "<html><script>1</script></html>", ""].every((m) => gorselCoz({ ad: "a.png", veri: kodla(m) }).hata) && !!gorselCoz(null).hata && !!gorselCoz({ veri: 5 }).hata);
+bak("8 MB'tan büyük dosya ve 12.000 pikselden büyük kenar reddedilir", !!gorselCoz({ ad: "a.png", veri: "A".repeat(Math.ceil(EN_COK_BAYT * 4 / 3) + 8) }).hata && !!gorselCoz({ ad: "a.png", veri: pngYap(12001, 16) }).hata);
+bak("Yarım kalan dosya ve 50 megapikselden büyük görsel reddedilir", !!gorselCoz({ ad: "a.png", veri: Buffer.from(dosya.veri, "base64").subarray(0, -12).toString("base64") }).hata && (() => { const b = Buffer.from(dosya.veri, "base64"); b.writeUInt32BE(9000, 16); b.writeUInt32BE(9000, 20); return !!gorselCoz({ ad: "a.png", veri: b.toString("base64") }).hata; })());
+const tMus = kisi("Tasarım Deneme"), tDiger = kisi("Başka Müşteri"), tSip = (musteri, urun) => { const no = siparis({ musteri }); kalem(no, { urun }); return no; };
+const ts1 = tSip(tMus, "regular-tisort-dtf"), ts2 = tSip(tMus, "fermuarli-hoodie-dtf"), ts3 = tSip(tDiger, "regular-tisort-dtf");
+const yer = { yuz: "on", yer: "orta", en: 28, ust: 8 }, tBak = (no, rol = "yonetici") => sip.siparisAyrintisi({ rol, sorgu: new URLSearchParams({ no }) });
+const ilkYukleme = { no: ts1, ...yer, surum: null, anahtar: "t1", dosya };
+bak("Tasarım yüklenir, siparişte yeri ve ölçüsüyle görünür", tas.tasarimYukle(ilkYukleme).durum === 201 && tBak(ts1).tasarimlar.length === 1 && tBak(ts1).tasarimlar[0].en === 28 && tBak(ts1).tasarimlar[0].px === 600);
+bak("Aynı yükleme iki kez gelirse ikinci dosya oluşmaz", tas.tasarimYukle(ilkYukleme).durum === 201 && bir("SELECT count(*) n FROM tasarimlar WHERE musteri_id = ?", tMus).n === 1);
+const t1 = () => tBak(ts1).tasarimlar[0], inen = tas.tasarimDosyasi({ sorgu: new URLSearchParams({ no: t1().no }) });
+bak("İndirilen dosya yüklenenle aynıdır", inen.icerik.toString("base64") === dosya.veri && inen.tur === "image/png");
+bak("Baskı Personeli tasarımı görür, müşteri numarasını görmez", tBak(ts1, "atolye").tasarimlar.length === 1 && !("musteri" in tBak(ts1, "atolye")));
+bak("Eski ekrandan gelen değişiklik üstüne yazmaz", tas.tasarimYerlestir({ no: ts1, ...yer, en: 20, tasarim: t1().no, surum: "2020-01-01T00:00:00.000Z" }).durum === 409 && t1().en === 28);
+tas.tasarimOnayi({ no: ts1, yuz: "on", onay: true, surum: t1().surum });
+const onayli = !!t1().onay, adliSurum = t1().surum;
+tas.tasarimYerlestir({ no: ts1, ...yer, tasarim: t1().no, ad: "Kulüp logosu", surum: adliSurum });
+bak("Adı değişen tasarıma eski ekrandan yazılmaz", tas.tasarimYerlestir({ no: ts1, ...yer, tasarim: t1().no, ad: "Eski ad", surum: adliSurum }).durum === 409);
+bak("Yalnızca adı değişen tasarımın onayı kalır", onayli && t1().ad === "Kulüp logosu" && !!t1().onay);
+tas.tasarimYerlestir({ no: ts1, ...yer, en: 20, tasarim: t1().no, surum: t1().surum });
+bak("Ölçüsü değişen tasarımın müşteri onayı silinir", t1().en === 20 && t1().onay === null);
+const ilet = (no, ek) => tas.tasarimYerlestir({ no, ...yer, tasarim: t1().no, surum: null, ...ek }).durum;
+bak("Fermuarlı ürünün ön ortasına, sırtın yanına ve sınır dışı ölçüye baskı konmaz", ilet(ts2, {}) === 422 && ilet(ts2, { yuz: "arka", yer: "sol-gogus" }) === 422 && ilet(ts2, { yer: "sol-gogus", en: 41 }) === 422 && ilet(ts2, { yer: "kol" }) === 422 && ilet(ts2, { yuz: ["on"] }) === 422 && ilet(ts2, { yer: "sol-gogus", en: 8.5 }) === 422);
+bak("Aynı müşterinin öteki siparişinde kullanılır, başka müşterinin siparişine konmaz", ilet(ts2, { yer: "sol-gogus", en: 8 }) === 201 && ilet(ts3, {}) === 404 && tBak(ts2).tasarimlari.length === 1 && tBak(ts3).tasarimlari.length === 0);
+bak("Profilde müşterinin tasarımı bir kez durur", profil(tMus).tasarimlari.length === 1 && profil(tMus).siparisler.every((s) => s.tasarim?.no === t1().no));
+bak("Siparişten kaldırılan tasarımın dosyası müşteride kalır", tas.tasarimKaldir({ no: ts1, yuz: "on", surum: t1().surum }).durum === 200 && tBak(ts1).tasarimlar.length === 0 && bir("SELECT count(*) n FROM tasarimlar WHERE musteri_id = ?", tMus).n === 1);
+sip.siparisIptal({ no: ts2, asama: tBak(ts2).asama });
+bak("İptal edilen sipariş, müşterinin bastırdığı tasarım sayılmaz", profil(tMus).tasarimlari.every((t) => !t.gecerli));
+bak("İptal edilen siparişin tasarımı değişmez", tas.tasarimKaldir({ no: ts2, yuz: "on", surum: tBak(ts2).tasarimlar[0].surum }).durum === 409 && tBak(ts2).tasarimlar.length === 1);
+const tTek = teklifAl({ ...teklif, eposta: "tasarim@ornek.test", tasarim: dosya }, "tasarim"), tTekNo = Number(tTek.veri.no?.slice(2)) - 1000;
+bak("Siteden eklenen dosya teklifle ve müşteriyle birlikte kaydedilir", tTek.durum === 201 && bir("SELECT d.musteri_id = t.musteri_id AS ayni FROM teklifler t JOIN tasarimlar d ON d.id = t.tasarim_id WHERE t.id = ?", tTekNo)?.ayni === 1);
+const { yerVar } = await import("../sunucu/gorsel.mjs");
+bak("Siteden gelen dosyaların toplamı sınırlıdır", yerVar(0) && !yerVar(1, 0) && !yerVar(0, 10));
+const tTekSay = bir("SELECT count(*) n FROM teklifler").n;
+bak("Bozuk dosyalı teklif hiç kaydedilmez, hatası alanında döner", !!teklifAl({ ...teklif, tasarim: { ad: "a.png", veri: kodla("metin") } }, "tasarim").veri.hatalar?.tasarim && bir("SELECT count(*) n FROM teklifler").n === tTekSay);
+bak("Teklif listesinde tasarım görünür, dosyanın içi listeye girmez", (await import("../sunucu/crm/veri/kayitlar.mjs")).teklifListesi({ rol: "atolye" }).kayitlar.some((k) => k.tasarim?.px === 600 && !("icerik" in k.tasarim)));
+
 const kapilar = async (rol, adlar, govde) => (await Promise.all(adlar.map((ad) => kapi(rol, ad, govde)))).join();
-ayni("Oturumsuz istek 401 alır", await kapilar("", ["siparisler", "siparis-secenek"]), "401,401");
+ayni("Oturumsuz istek 401 alır", await kapilar("", ["siparisler", "siparis-secenek", "tasarim-dosya?no=1"]), "401,401,401");
 ayni("Baskı Personeli sipariş açamaz, iptal ve iade edemez, fiyat değiştiremez", await kapilar("atolye", ["siparis-ekle", "siparis-iptal", "siparis-iade", "urun-fiyat", "musteri-kaydet"], { no: 999999 }), "403,403,403,403,403");
 ayni("Baskı Personeli aşama ilerletir, geri alır, not yazar", await kapilar("atolye", ["siparis-ilerlet", "siparis-geri", "siparis-not"], { no: 999999 }), "404,404,404");
 ayni("Baskı Personeli form seçeneklerini, fiyatları ve müşterileri okuyamaz", await kapilar("atolye", ["siparis-secenek", "urun-fiyatlari", "musteriler", "rakamlar", "siparisler"]), "403,403,403,403,200");
@@ -390,6 +436,11 @@ const kGercekSon = bir("SELECT count(*) n FROM kampanyalar WHERE sentetik = 0").
 const kDiger = () => JSON.stringify(["musteriler", "siparisler", "izinler"].map((t) => vt.prepare(`SELECT * FROM ${t}`).all())), kDigerOnce = kDiger();
 ornek.kampanyaYukle(vt, birlikte);
 bak("Yalnızca kampanyaları yenilemek başka kayda dokunmaz, gerçek kampanya kalır", kDiger() === kDigerOnce && JSON.stringify(kOrnek().map(({ no, ...k }) => k)) === JSON.stringify(altili.map(({ no, ...k }) => k)) && bir("SELECT count(*) n FROM kampanyalar WHERE sentetik = 0").n === kGercekSon);
+const tKayitlar = () => JSON.stringify(vt.prepare("SELECT siparis_id, yuz, yer, en, ust, onay_zamani FROM siparis_tasarimlari ORDER BY 1, 2").all()), tOnce = tKayitlar(), tDosya = bir("SELECT count(*) n FROM tasarimlar WHERE icerik IS NOT NULL").n;
+ornek.tasarimYukle(vt, birlikte);
+bak("Örnek tasarımlar tek başına yenilenir, yüklenen dosya kalır", tKayitlar() === tOnce && bir("SELECT count(*) n FROM tasarimlar WHERE icerik IS NOT NULL").n === tDosya && tDosya > 0);
+bak("Örnek tasarımların görseli yerinde, ölçüsü doğru", vt.prepare("SELECT DISTINCT ornek, en, boy FROM tasarimlar WHERE ornek IS NOT NULL").all().every((t) => { const g = gorselCoz({ ad: "a", veri: fs.readFileSync(new URL(`../crm/ornek-tasarimlar/${t.ornek}.webp`, import.meta.url)).toString("base64") }); return g.en === t.en && g.boy === t.boy; }));
+bak("Polo ve fermuarlı örneklerde ön orta baskı yoktur", bir("SELECT count(*) n FROM siparis_tasarimlari y JOIN siparis_kalemleri k ON k.siparis_id = y.siparis_id JOIN urunler u ON u.id = k.urun_id WHERE y.yuz = 'on' AND y.yer = 'orta' AND u.kalip IN ('polo-yaka', 'fermuarli-hoodie')").n === 0);
 const p = ornek.profil(vt);
 bak("Yaklaşık 2.500 sipariş", p.siparis >= 2300 && p.siparis <= 2700, p.siparis);
 bak("İptal oranı %3-6", p.iptal >= 0.03 && p.iptal <= 0.06, p.iptal);

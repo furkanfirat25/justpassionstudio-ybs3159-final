@@ -2,6 +2,7 @@
 import { vt } from "../../iletisim.mjs";
 import { TURLER, KAYNAKLAR, kacGunOnce, kayitNo, tutarGorur } from "../kurallar/musteri.mjs";
 import { simdikiAsama } from "../kurallar/siparis.mjs";
+import { siparisTasarimlari, musteriTasarimlari } from "./tasarimlar.mjs";
 import { musteriKampanyalari } from "./kampanyalar.mjs";
 
 const tek = (sql) => { const s = vt.prepare(sql); return (d) => s.get(d); };
@@ -43,13 +44,13 @@ export function musteriProfili({ rol, sorgu, simdi = new Date().toISOString() })
       ozet.urun += parca.reduce((t, x) => t + x.adet - x.iade, 0);
       ozet.son = s.zaman;
     } else ozet[s.asama]++;
-    return { ...s, gecerli, ...(tutar ? { tutar: net } : {}), kalemler: parca.map(({ siparis, fiyat, ...x }) => x) };
+    return { ...s, gecerli, ...(tutar ? { tutar: net } : {}), tasarim: siparisTasarimlari(s.no)[0] ?? null, kalemler: parca.map(({ siparis, fiyat, ...x }) => x) };
   });
   ozet.gun = kacGunOnce(ozet.son, simdi);
   if (!tutar) delete ozet.harcama; // tutar yetkisi olmayan role para bilgisi hiç gönderilmez
   return {
     ...bilgi, ornek: sentetik === 1, simdi, tutar, turler: TURLER, kaynaklar: KAYNAKLAR, sehirler: sehirler.all().map((s) => s.sehir), ozet,
-    siparisler: alislar, teklifler: teklifler(d), temaslar: temaslar(d), mesajlar: mesajlar(d), destek: destek(d), kampanyalar: musteriKampanyalari(d), izinler: izinler(d),
+    siparisler: alislar, tasarimlari: musteriTasarimlari(no, simdi), teklifler: teklifler(d), temaslar: temaslar(d), mesajlar: mesajlar(d), destek: destek(d), kampanyalar: musteriKampanyalari(d), izinler: izinler(d),
     rfm: null // puanlar Adım 13'te hesaplanacak; hesaplanana kadar ekran bunu açıkça söyler
   };
 }

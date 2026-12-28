@@ -39,6 +39,7 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Sipariş ayrıntısı | Sağdan açılan pencere, telefonda tam ekran. Sıra değişmez: aşama çizgisi, tasarım notu, kalemler, tutar, altta sıradaki iş ile iptal ya da iade |
 | Hedef çizimi | Her çubuk bir talep, boyu hedef sürenin kullanılan payı. Noktalı çizgi hedeftir; üstündeki kızıl alana giren hedefi aşmıştır ve numarası yazar. Bekleyen talep amber ve halkalıdır. Çubuğa basınca talep açılır, aynı bilgi listede yazıyla durur |
 | Talep penceresi | Sipariş ayrıntısıyla aynı kalıp. Sıra değişmez: sorun, durum çizgisi, iki hedef, sorumlu ve öncelik, altta sıradaki iş |
+| Baskı masası | Sipariş açılınca koyu sahnede ürün gerçek kumaş renginde durur, tasarım basılacağı yerdedir; amber çizgiler enini ve yakadan uzaklığını yazar. Ön ve arka küçük resimlerle değişir. Sağda dosya, yeri, müşteri onayı, altta sıradaki iş durur |
 | Yıl kadranı | Her çizgi bir gün, boyu o günkü sipariş; amber olanlar kampanyanın dönüşüm süresidir. Çevresinde kampanyanın adı ve dönüşüm oranı yazar, ibre bugünü gösterir. Ada ya da çizgilere basınca kadran büyür, sola kayar ve o kampanyayı mesajın yanına çevirir. Dar ekranda adlar yalnızca listede durur |
 | Kampanya mesajı | Telefon çizimi müşterinin göreceği mesajdır, yanında izinli, ulaşan, ilgilenen ve sipariş veren sayıları ile oranın payı ve paydası durur. Altında "Bu sonuç nasıl hesaplandı?" atıf kuralını ve ROI'yi yazar |
 | Rolün ekranı | Baskı Personeli Siparişler ekranını haritasız açar, aşamalar ve liste ilk ekrandadır |

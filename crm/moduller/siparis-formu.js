@@ -2,6 +2,8 @@
 import { el, simge, hataBildirimi, formAlani, sayi, lira } from "../ortak.js";
 import { KALIP, BASKI, kumasAdi, boya } from "./profil-olaylari.js";
 import { SEHIRLER } from "./dunya.js";
+import { ilkYer, yerler } from "./giysi.js";
+import { dosyaOku, DOSYA_TURU } from "./baski-masasi.js";
 
 let sira = 0;
 const kapat = (p) => el("button", { class: "sip-kapat", type: "button", "aria-label": "Kapat", onclick: () => p.close() }, simge("iptal"));
@@ -30,6 +32,10 @@ export async function siparisFormu({ api, eklendi }) {
     sehir: secimAlani("Şehir", [["", "Şehir seç"], ...Object.keys(SEHIRLER).sort((a, b) => a.localeCompare(b, "tr")).map((s) => [s, s])], () => alanlar.sehir.hataYaz(""))
   };
   alanlar.tasarim = formAlani({ etiket: "Tasarım notu (isteğe bağlı)", ad: "tasarim", autocomplete: "off", maxlength: 300, placeholder: "Örnek: ön göğüs, beyaz logo" });
+  alanlar.dosya = formAlani({ etiket: "Tasarım dosyası (isteğe bağlı)", ad: "dosya", type: "file", accept: DOSYA_TURU, onchange: async () => {
+    alanlar.dosya.hataYaz("");
+    try { if (alanlar.dosya.girdi.files[0]) await dosyaOku(alanlar.dosya.girdi.files[0]); } catch (e) { alanlar.dosya.girdi.value = ""; alanlar.dosya.hataYaz(e.message); }
+  } });
   alanlar.sehir.kok.hidden = true;
 
   const anahtar = `${Date.now()}-${Math.random()}`;
@@ -77,7 +83,7 @@ export async function siparisFormu({ api, eklendi }) {
   const gonder = el("button", { class: "dugme dugme--dolu" }, "Siparişi onayla");
   const p = el("dialog", { class: "sip-form", "aria-labelledby": `${id}-baslik`, onclose: () => p.remove() });
   const form = el("form", { novalidate: true }, el("header", {}, el("h2", { id: `${id}-baslik` }, "Yeni sipariş"), kapat(p)), uyari,
-    el("div", { class: "sip-form__ust" }, alanlar.musteri.kok, alanlar.teslimat.kok, alanlar.sehir.kok, alanlar.tasarim.kok), el("datalist", { id: liste }, [...kisiler.keys()].map((ad) => el("option", { value: ad }))),
+    el("div", { class: "sip-form__ust" }, alanlar.musteri.kok, alanlar.teslimat.kok, alanlar.sehir.kok, alanlar.tasarim.kok, alanlar.dosya.kok), el("datalist", { id: liste }, [...kisiler.keys()].map((ad) => el("option", { value: ad }))),
     satirlar,
     el("button", { class: "dugme dugme--yazi sip-ekle", type: "button", onclick: () => { kalemler.push({ ...kalemler.at(-1), adet: 1 }); satirlariCiz(); satirlar.lastChild.querySelector("select").focus(); } }, simge("arti"), "Ürün ekle"),
     el("footer", {}, el("p", {}, "Fiyatlar onay anında bu siparişe kaydedilir. Sonra ürün fiyatı değişse de sipariş değişmez."), el("div", { "aria-live": "polite" }, adet, tutar), gonder));
@@ -88,7 +94,7 @@ export async function siparisFormu({ api, eklendi }) {
     if (hatali) { hatali.focus(); return; }
     gonder.setAttribute("aria-disabled", "true");
     uyari.replaceChildren();
-    let no = 0;
+    let no = 0, dosyaHatasi = "";
     try {
       ({ no } = await api("siparis-ekle", { anahtar, musteri: kisiler.get(alanlar.musteri.girdi.value.trim())?.no ?? 0, teslimat: alanlar.teslimat.girdi.value, sehir: alanlar.sehir.girdi.value, tasarim: alanlar.tasarim.girdi.value, toplam: toplam(), kalemler: kalemler.map(({ renk, beden, adet: n, ...k }) => ({ urun: urunBul(k).id, renk, beden, adet: n })) }));
     } catch (e) {
@@ -98,8 +104,14 @@ export async function siparisFormu({ api, eklendi }) {
       if (ilk) alanlar[ilk].girdi.focus(); else uyari.replaceChildren(hataBildirimi(e.alanlar?.kalemler ?? e.message));
       if (e.durum === 409) try { secenek = await api("siparis-secenek"); satirlariCiz(); } catch { /* yeni fiyat bir sonraki denemede alınır */ }
     }
+    // Sipariş açıldıktan sonra tasarımı yüklenir. Yüklenemezse sipariş durur, baskı masası dosyayı yeniden ister.
+    const f = alanlar.dosya.girdi.files[0];
+    if (no && f) try {
+      const d = await dosyaOku(f), l = kalemler.map((k) => yerler(k.kalip, "on")).reduce((a, b) => a.filter((y) => b.includes(y)));
+      await api("tasarim-yukle", { no, yuz: "on", ...ilkYer(kalemler[0].kalip, "on", d, l[0]), surum: null, anahtar: `${anahtar}-tasarim`, dosya: { ad: d.ad, veri: d.veri } });
+    } catch (e) { dosyaHatasi = `Sipariş açıldı, tasarım yüklenemedi: ${e.message}`; }
     gonder.removeAttribute("aria-disabled");
-    if (no) { p.close(); await eklendi(no); }
+    if (no) { p.close(); await eklendi(no, dosyaHatasi); }
   });
   p.append(form);
   satirlariCiz();

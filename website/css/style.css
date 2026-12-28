@@ -5973,6 +5973,43 @@ html:not(.js) .ai-kontrol {
   margin-block-start: var(--space-1);
 }
 
+.teklif-dosya__satir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.teklif-dosya__satir .ai-metin {
+  flex: 1 1 14rem;
+  inline-size: auto;
+  min-inline-size: 0;
+}
+
+.teklif-dosya .btn[hidden],
+.teklif-onay__dugmeler .btn[hidden] {
+  display: none;
+}
+
+.teklif-dosya ::file-selector-button {
+  margin-inline-end: 12px;
+  padding: var(--space-half) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-inverse);
+  color: var(--text-inverse);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.teklif-ozet__sahne .teklif-ozet__baski {
+  position: absolute;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
+  filter: none;
+}
+
 .teklif-kisi {
   display: grid;
   gap: var(--space-3);
@@ -5990,6 +6027,14 @@ html:not(.js) .ai-kontrol {
   block-size: clamp(200px, 38svh, 400px);
   border-radius: var(--radius-lg);
   background: radial-gradient(circle at 50% 42%, var(--color-cream) 0%, var(--color-sand) 92%);
+}
+
+/* Fotoğrafın kendi oranında durur; baskı yüzdesi buna göre hesaplanır. */
+.teklif-ozet__urun {
+  position: relative;
+  block-size: 100%;
+  aspect-ratio: 2 / 3;
+  margin-inline: auto;
 }
 
 .teklif-ozet__sahne img {

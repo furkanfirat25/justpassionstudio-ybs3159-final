@@ -1,6 +1,7 @@
 // Örnek (sentetik) veri üreticisi. Gerçek kişi, telefon ya da e-posta içermez.
 // Kullanım: node database/ornek-veri.mjs [--bitis YYYY-AA-GG]   (bitiş günü saat 10.00'a kadar)
 //           node database/ornek-veri.mjs --kampanya                (yalnızca altı örnek kampanyayı yeniler)
+//           node database/ornek-veri.mjs --tasarim                 (yalnızca örnek siparişlerin tasarımlarını yeniler)
 // Aynı tohum ve bitiş günü her zaman aynı veriyi üretir. Yeniden çalışınca yalnızca eski örnek
 // kayıtlar silinir; siteden ya da CRM'den girilen kayıtlara dokunulmaz.
 import { createHash } from "node:crypto";
@@ -8,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { HEDEF_SORGUSU, hedefDegerleri, gecerliSiparis, gunSonra } from "../sunucu/crm/kurallar/kampanya.mjs";
 
-export const TOHUM = 3159, DESTEK_TOHUMU = 3169, KAMPANYA_TOHUMU = 3179;
+export const TOHUM = 3159, DESTEK_TOHUMU = 3169, KAMPANYA_TOHUMU = 3179, TASARIM_TOHUMU = 3189;
 export const BASLANGIC = "2026-01-01";
 export const BITIS = "2026-12-29", BITIS_SAATI = 10; // son gün saat 10.00'a kadar yazılır; sunum anındaki işler yarım kalmış görünür
 export const MUSTERI_SAYISI = 800;
@@ -280,6 +281,57 @@ function kampanyalariYaz(vt) {
   return ulasan;
 }
 
+/* --- Tasarımlar -------------------------------------------------------------- */
+// Atölyenin galerisindeki yedi tasarım, örnek müşterilere dağıtılır; gerçek müşteri dosyası değildir. zemin: tasarımın okunduğu kumaş, en: cm.
+const TASARIMLAR = {
+  balikcil: { ad: "Balıkçıl", px: [637, 720], zemin: "koyu", en: 26 }, dolunay: { ad: "Dolunay", px: [638, 504], zemin: "hepsi", en: 28 }, dag: { ad: "Dağ yolu", px: [622, 514], zemin: "koyu", en: 30 },
+  pelikan: { ad: "Pelikan", px: [564, 720], zemin: "acik", en: 27 }, gelincik: { ad: "Gelincik", px: [206, 356], zemin: "acik", en: 15 },
+  kirlangic: { ad: "Kırlangıç", px: [360, 336], zemin: "acik", en: 13, nakis: true }, zeytin: { ad: "Zeytin dalı", px: [534, 354], zemin: "koyu", en: 25, nakis: true }
+};
+const ACIK_KUMAS = ["beyaz", "kemik-krem"], ORTASIZ = ["polo-yaka", "fermuarli-hoodie"];
+// Yakadan uzaklık (cm): güvenli baskı alanının başladığı yer.
+const YAKADAN = {
+  on: { "regular-tisort": 6, "oversize-tisort": 7, "polo-yaka": 7, "bisiklet-yaka-sweatshirt": 8, "kapusonlu-hoodie": 10, "fermuarli-hoodie": 6 },
+  arka: { "regular-tisort": 9, "oversize-tisort": 11, "polo-yaka": 9, "bisiklet-yaka-sweatshirt": 12, "kapusonlu-hoodie": 6, "fermuarli-hoodie": 5 }
+};
+
+// Veritabanındaki örnek siparişlerle çalışır; birlikte() içinden çağrılır. Elle yüklenen dosyaya ve onun siparişteki yerine dokunmaz.
+function tasarimlariYaz(vt) {
+  const { r, sec } = rastgeleKur(TASARIM_TOHUMU);
+  vt.exec("DELETE FROM siparis_tasarimlari WHERE tasarim_id IN (SELECT id FROM tasarimlar WHERE ornek IS NOT NULL); DELETE FROM tasarimlar WHERE ornek IS NOT NULL");
+  const siparisler = vt.prepare(`SELECT s.id, s.musteri_id musteri, s.teklif_id teklif, s.siparis_zamani zaman, s.asama, (SELECT g.zaman FROM siparis_gecisleri g WHERE g.siparis_id = s.id AND g.asama = 'tasarim_hazir') hazir
+    FROM siparisler s WHERE s.sentetik = 1 ORDER BY s.siparis_zamani, s.id`).all();
+  const kalemler = Map.groupBy(vt.prepare("SELECT k.siparis_id siparis, k.renk, u.kalip, u.baski FROM siparis_kalemleri k JOIN urunler u ON u.id = k.urun_id JOIN siparisler s ON s.id = k.siparis_id WHERE s.sentetik = 1 ORDER BY k.id").all(), (k) => k.siparis);
+  const ekle = vt.prepare("INSERT INTO tasarimlar (musteri_id, ad, dosya_adi, tur, en, boy, ornek, sentetik, olusturma) VALUES (?, ?, ?, 'image/webp', ?, ?, ?, 1, ?)");
+  const koy = vt.prepare("INSERT OR IGNORE INTO siparis_tasarimlari (siparis_id, yuz, tasarim_id, yer, en, ust, onay_zamani, guncelleme) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+  const teklifeYaz = vt.prepare("UPDATE teklifler SET tasarim_id = ? WHERE id = ?");
+  const olan = new Map(); // müşteri|tasarım → numara: aynı tasarımı yeniden bastıran müşterinin dosyası bir kez durur
+  let sayi = 0;
+  for (const s of siparisler) {
+    const l = kalemler.get(s.id) ?? [];
+    if (!l.length || (s.asama === "onaylandi" && r() < 0.5)) continue; // yeni siparişlerin yarısında dosya henüz gelmemiştir
+    const acik = l.filter((k) => ACIK_KUMAS.includes(k.renk)).length, zemin = acik === l.length ? "acik" : acik ? "karisik" : "koyu", nakis = l[0].baski === "nakis";
+    let adaylar = Object.keys(TASARIMLAR).filter((a) => Boolean(TASARIMLAR[a].nakis) === nakis && [zemin, "hepsi"].includes(TASARIMLAR[a].zemin));
+    if (!adaylar.length) adaylar = ["dolunay"];
+    const eski = adaylar.filter((a) => olan.has(`${s.musteri}|${a}`)), ad = eski.length && r() < 0.45 ? eski[0] : sec(Object.fromEntries(adaylar.map((a) => [a, 1])));
+    const t = TASARIMLAR[ad], anahtar = `${s.musteri}|${ad}`, onay = s.asama === "onaylandi" ? null : s.hazir ?? s.zaman;
+    if (!olan.has(anahtar)) olan.set(anahtar, Number(ekle.run(s.musteri, t.ad, `${ad}.webp`, ...t.px, ad, s.zaman).lastInsertRowid));
+    const no = olan.get(anahtar), ortasiz = l.some((k) => ORTASIZ.includes(k.kalip)), yuz = r() < (ortasiz ? 0.4 : 0.55) ? "arka" : "on", kucuk = yuz === "on" && (ortasiz || r() < 0.15);
+    koy.run(s.id, yuz, no, kucuk ? "sol-gogus" : "orta", kucuk ? 8 : t.en, YAKADAN[yuz][l[0].kalip], onay, s.zaman);
+    if (s.teklif) teklifeYaz.run(no, s.teklif);
+    sayi++;
+  }
+  // Henüz siparişe dönmemiş taleplerin yarıdan çoğunda müşteri dosyasını formla göndermiştir.
+  for (const t of vt.prepare("SELECT id, musteri_id musteri, renk, baski, olusturma zaman FROM teklifler WHERE sentetik = 1 AND musteri_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM siparisler WHERE teklif_id = teklifler.id) ORDER BY olusturma, id").all()) {
+    if (r() >= 0.6) continue;
+    const zemin = ACIK_KUMAS.includes(t.renk) ? "acik" : "koyu", adaylar = Object.keys(TASARIMLAR).filter((a) => Boolean(TASARIMLAR[a].nakis) === (t.baski === "nakis") && [zemin, "hepsi"].includes(TASARIMLAR[a].zemin));
+    const ad = sec(Object.fromEntries(adaylar.map((a) => [a, 1]))), anahtar = `${t.musteri}|${ad}`, x = TASARIMLAR[ad];
+    if (!olan.has(anahtar)) olan.set(anahtar, Number(ekle.run(t.musteri, x.ad, `${ad}.webp`, ...x.px, ad, t.zaman).lastInsertRowid));
+    teklifeYaz.run(olan.get(anahtar), t.id);
+  }
+  return sayi;
+}
+
 /* --- Veritabanına yazma ------------------------------------------------------- */
 export function yukle(vt, birlikte, secenek = {}) {
   const urunler = new Map(vt.prepare("SELECT id, liste_fiyati FROM urunler").all().map((u) => [u.id, u.liste_fiyati]));
@@ -334,11 +386,14 @@ export function yukle(vt, birlikte, secenek = {}) {
       for (const x of m.destek) destek({ ...x, musteri_id: m.id, siparis_id: m.siparisler[x.no].id, sorumlu_id: personel[x.sorumlu], acilis: iso(x.acilis), ilk_yanit: z(x.ilk_yanit), cozum: z(x.cozum), sentetik: 1 });
     }
     kampanyalariYaz(vt);
+    tasarimlariYaz(vt);
   });
   return imza;
 }
 
 export const kampanyaYukle = (vt, birlikte) => birlikte(() => kampanyalariYaz(vt));
+
+export const tasarimYukle = (vt, birlikte) => birlikte(() => tasarimlariYaz(vt));
 
 /* --- Profil: hedef ve gerçekleşen, veritabanından yeniden hesaplanır --------------- */
 export function profil(vt) {
@@ -367,6 +422,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { vt, birlikte } = await import("../sunucu/iletisim.mjs");
   try {
     if (process.argv.includes("--kampanya")) { console.log(`Altı örnek kampanya yazıldı, ${kampanyaYukle(vt, birlikte)} mesaj ulaştı sayıldı. Başka hiçbir kayıt değişmedi.`); process.exit(0); }
+    if (process.argv.includes("--tasarim")) { console.log(`${tasarimYukle(vt, birlikte)} örnek siparişe tasarım yazıldı. Başka hiçbir kayıt değişmedi.`); process.exit(0); }
     console.log(`İmza: ${yukle(vt, birlikte, { bitis })} (tohum ${TOHUM}, ${BASLANGIC} - ${bitis})`);
     console.dir(profil(vt), { depth: 4 });
   } catch (e) {

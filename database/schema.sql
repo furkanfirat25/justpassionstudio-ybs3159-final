@@ -138,6 +138,38 @@ CREATE TABLE IF NOT EXISTS siparis_kalemleri (
 );
 CREATE INDEX IF NOT EXISTS siparis_kalemleri_urun ON siparis_kalemleri (urun_id);
 
+-- Bir satır, müşterinin bir tasarım dosyasıdır. Dosyanın kendisi buradadır; örnek kayıtta crm/ornek-tasarimlar içindeki adı yazar.
+CREATE TABLE IF NOT EXISTS tasarimlar (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  musteri_id  INTEGER NOT NULL REFERENCES musteriler (id) ON DELETE CASCADE,
+  ad          TEXT NOT NULL CHECK (length(ad) BETWEEN 1 AND 60),
+  dosya_adi   TEXT NOT NULL CHECK (length(dosya_adi) BETWEEN 1 AND 120),
+  tur         TEXT NOT NULL CHECK (tur IN ('image/png', 'image/jpeg', 'image/webp')),
+  en          INTEGER NOT NULL CHECK (en > 0), -- piksel
+  boy         INTEGER NOT NULL CHECK (boy > 0),
+  icerik      BLOB,
+  ornek       TEXT,
+  sentetik    INTEGER NOT NULL DEFAULT 0 CHECK (sentetik IN (0, 1)),
+  olusturma   TEXT NOT NULL,
+  CHECK ((icerik IS NULL) <> (ornek IS NULL))
+);
+CREATE INDEX IF NOT EXISTS tasarimlar_musteri ON tasarimlar (musteri_id);
+
+-- Bir satır, siparişin bir yüzüne basılacak tasarım ve yeridir. Tasarım ya da yeri değişince müşteri onayı silinir.
+CREATE TABLE IF NOT EXISTS siparis_tasarimlari (
+  siparis_id   INTEGER NOT NULL REFERENCES siparisler (id) ON DELETE CASCADE,
+  yuz          TEXT NOT NULL CHECK (yuz IN ('on', 'arka')),
+  tasarim_id   INTEGER NOT NULL REFERENCES tasarimlar (id) ON DELETE RESTRICT,
+  yer          TEXT NOT NULL CHECK (yer IN ('orta', 'sol-gogus', 'sag-gogus')),
+  en           INTEGER NOT NULL CHECK (en BETWEEN 3 AND 40), -- cm
+  ust          INTEGER NOT NULL CHECK (ust BETWEEN 0 AND 45), -- yakadan aşağı, cm
+  onay_zamani  TEXT, -- müşterinin baskı yerini onayladığı an
+  guncelleme   TEXT NOT NULL, -- başkasının değişikliğinin üstüne yazılmasını önler
+  PRIMARY KEY (siparis_id, yuz),
+  CHECK (yuz = 'on' OR yer = 'orta')
+);
+CREATE INDEX IF NOT EXISTS siparis_tasarimlari_tasarim ON siparis_tasarimlari (tasarim_id);
+
 -- Bir satır, siparişin bir aşamaya geçtiği andır; iptal ve iadenin izi buradan sürülür. Kısmi iadede adet yazılır, aşama 'iade' görünür ama sipariş geçerli kalır.
 CREATE TABLE IF NOT EXISTS siparis_gecisleri (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,

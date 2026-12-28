@@ -75,6 +75,49 @@
   alan.teslim.min = gun(1);
   alan.teslim.max = gun(365);
 
+  /* --- Tasarım dosyası: özetteki ürünün üstünde görünür, taleple birlikte gider ---- */
+  let tasarim = null, okunan = 0, okuma = Promise.resolve();
+  const baskiFoto = bul("ozet-baski-foto"), EN_COK_BAYT = 8 * 1024 * 1024; // sunucu/gorsel.mjs ile aynı
+  function baskiyiCiz() {
+    baskiFoto.hidden = !tasarim;
+    if (!tasarim) { baskiFoto.removeAttribute("src"); return; }
+    const oran = tasarim.boy / tasarim.en, y = UrunTonu.baski(alan.kalip.value, "on", UrunTonu.ilkYer(alan.kalip.value, "on", oran), oran);
+    if (baskiFoto.getAttribute("src") !== tasarim.adres) baskiFoto.src = tasarim.adres;
+    Object.assign(baskiFoto.style, { left: `${y.sol}%`, top: `${y.ust}%`, width: `${y.en}%` });
+  }
+  function dosyayiKaldir() {
+    okunan++;
+    tasarim = null;
+    alan.tasarim.value = "";
+    bul("dosya-kaldir").hidden = true;
+    baskiyiCiz();
+  }
+  async function dosyayiOku(f) {
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) throw new Error("PNG, JPG ya da WebP bir görsel seç.");
+    if (f.size > EN_COK_BAYT) throw new Error("Dosya 8 MB'tan büyük. Daha küçük bir kopyasını seç.");
+    const adres = await new Promise((ok, hata) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => hata(new Error("Dosya okunamadı. Yeniden seç.")); r.readAsDataURL(f); });
+    const resim = new Image();
+    resim.src = adres;
+    try { await resim.decode(); } catch { throw new Error("Bu dosya görsel olarak açılamadı. Başka bir kopyasını seç."); }
+    return { ad: f.name, adres, en: resim.naturalWidth, boy: resim.naturalHeight };
+  }
+  alan.tasarim.addEventListener("change", () => { okuma = dosyaSecildi(); });
+  async function dosyaSecildi() {
+    const f = alan.tasarim.files[0], bu = ++okunan;
+    tasarim = null; // yeni dosya okunana dek eskisi gönderilmez
+    baskiyiCiz();
+    goster("tasarim", "");
+    if (!f) { dosyayiKaldir(); return; }
+    try {
+      const d = await dosyayiOku(f);
+      if (bu !== okunan) return; // bu sırada başka dosya seçildi
+      tasarim = d;
+      bul("dosya-kaldir").hidden = false;
+      baskiyiCiz();
+    } catch (e) { if (bu === okunan) { dosyayiKaldir(); goster("tasarim", e.message); } }
+  }
+  bul("dosya-kaldir").addEventListener("click", () => { dosyayiKaldir(); goster("tasarim", ""); alan.tasarim.focus(); });
+
   /* --- Özet --------------------------------------------------------------- */
   const urun = () => PRODUCTS.find((u) => u.id === alan.kalip.value);
   const renk = () => COLORS.find((r) => r.id === alan.renk.value);
@@ -101,6 +144,7 @@
     const foto = bul("ozet-foto"), kaynak = UrunTonu.adres(u.id, "on");
     if (foto.getAttribute("src") !== kaynak) foto.src = kaynak;
     foto.alt = `${r.name} ${u.name}, önden görünüm`;
+    baskiyiCiz();
     bul("ton").setAttribute("values", UrunTonu.matris(u.id, r.id, r.hex, "on"));
     bul("ozet-ad").textContent = u.name;
     const fiyat = `${u.price} fiyatla`;
@@ -147,7 +191,7 @@
     }
     if (g.name === "kalip") bedenleriKur();
     const ad = g.name.startsWith("adet-") ? "bedenler" : g.name;
-    if (hatali.has(ad)) denetle(ad);
+    if (hatali.has(ad) && kurallar[ad]) denetle(ad);
     ozetle();
     sakla();
   });
@@ -175,6 +219,9 @@
 
     dugme.setAttribute("aria-disabled", "true");
     dugme.textContent = "Gönderiliyor";
+    const eskiHata = hatali.has("tasarim");
+    await okuma; // seçilen dosya hâlâ okunuyorsa beklenir
+    if (!eskiHata && hatali.has("tasarim")) { dugme.removeAttribute("aria-disabled"); dugme.textContent = "Teklif iste"; ilkHata(); return; }
     try {
       const yanit = await fetch("/api/teklif", {
         method: "POST",
@@ -184,14 +231,17 @@
           bedenler: Object.fromEntries(secilenler().map((x) => [x.b, Math.min(EN_COK, Number(x.giris.value))])),
           teslim: alan.teslim.value, aciklama: alan.aciklama.value,
           ad: alan.ad.value, eposta: alan.eposta.value, telefon: alan.telefon.value,
+          ...(tasarim ? { tasarim: { ad: tasarim.ad, veri: tasarim.adres.slice(tasarim.adres.indexOf(",") + 1) } } : {}),
           kvkk: alan.kvkk.checked, web_sitesi: alan.web_sitesi.value
         }),
-        signal: AbortSignal.timeout(15000)
+        signal: AbortSignal.timeout(tasarim ? 90000 : 15000)
       });
       const veri = await yanit.json().catch(() => null);
       if (yanit.status === 201 && veri?.no) {
         bul("no").textContent = veri.no;
         bul("dosya").href = WHATSAPP + encodeURIComponent(`Merhaba, ${veri.no} numaralı teklif talebimin tasarımını gönderiyorum.`);
+        bul("dosya").hidden = Boolean(tasarim);
+        bul("dosya-notu").textContent = tasarim ? "Tasarım dosyan da talebinle birlikte ulaştı." : "Logon ya da çizimin varsa WhatsApp'tan gönder. Kayıt numaran mesajda hazır yazar.";
         sessionStorage.removeItem(ANAHTAR);
         form.hidden = true;
         onay.hidden = false;
@@ -214,6 +264,7 @@
   bul("yeni-talep").addEventListener("click", () => {
     bedenler.forEach((x) => { x.giris.value = ""; });
     alan.aciklama.value = "";
+    dosyayiKaldir();
     alan.teslim.value = "";
     ozetle();
     onay.hidden = true;

@@ -25,6 +25,10 @@ erDiagram
   kullanicilar |o--o{ temaslar : yazar
   kullanicilar ||--o{ oturumlar : acar
   siparisler ||--o{ siparis_gecisleri : gecer
+  musteriler ||--o{ tasarimlar : gonderir
+  tasarimlar ||--o{ siparis_tasarimlari : basilir
+  siparisler ||--o{ siparis_tasarimlari : tasir
+  tasarimlar |o--o{ teklifler : eklenir
   kullanicilar |o--o{ siparis_gecisleri : yapar
 ```
 
@@ -37,7 +41,9 @@ erDiagram
 | `siparisler` (Orders) | Bir sipariş | `id` | musteri_id, teklif_id | musteri_id, teslimat, asama, siparis_zamani | aşağıda |
 | `siparis_kalemleri` (OrderItems) | Siparişteki bir ürün, renk ve beden | `id` | siparis_id, urun_id | adet, birim_fiyat, renk, beden | iade_adet |
 | `siparis_gecisleri` | Bir siparişin bir aşamaya geçişi ya da bir iade | `id` | siparis_id, kullanici_id | asama, zaman | sipariş aşamaları; adet yalnızca iadede |
-| `teklifler` (Reservations) | Siteden gelen bir teklif talebi | `id` | musteri_id | ad, eposta, kalip, renk, baski | yeni, teklif_verildi, onaylandi, iptal |
+| `tasarimlar` | Müşterinin bir tasarım görseli | `id` | musteri_id | ad, dosya_adi, tur, en ve boy (piksel); ya dosyanın kendisi (`icerik`) ya da örnek görselin adı (`ornek`) | yok |
+| `siparis_tasarimlari` | Bir siparişin bir yüzüne basılacak tasarım | siparis_id, yuz | siparis_id, tasarim_id | yer, en ve ust (santimetre) | onay_zamani doluysa müşteri onayladı |
+| `teklifler` (Reservations) | Siteden gelen bir teklif talebi | `id` | musteri_id, tasarim_id | ad, eposta, kalip, renk, baski | yeni, teklif_verildi, onaylandi, iptal |
 | `teklif_bedenleri` | Teklifteki bir beden ve adedi | teklif_id, beden | teklif_id | adet | yok |
 | `mesajlar` | İletişim formundan gelen bir mesaj | `id` | musteri_id | ad, eposta, konu, mesaj | yeni, okundu, yanitlandi |
 | `temaslar` (Interactions) | Bir görüşme ya da not | `id` | musteri_id, kullanici_id | tur, ozet, zaman | yok |
@@ -92,6 +98,9 @@ Satış anındaki fiyat 580 ₺'dir. Bir ürün iade edildiği için net tutar (
 | Her siparişin en az bir kalemi vardır | Kontrol |
 | Müşteri kaydı ilk siparişinden sonra açılmış olamaz | Kontrol |
 | Kampanya hedefinin o kanalda, o tarihte geçerli izni vardır | Kontrol |
+| Bir yüzde tek tasarım vardır; sırtta yalnızca orta kullanılır | Veritabanı |
+| Tasarım siparişin kendi müşterisinindir | Kontrol |
+| Polo Yaka ve Fermuarlı Hoodie'nin ön ortasına baskı konmaz | Kontrol |
 | Üretilmeyen beden satılmaz (Polo Yaka ve Fermuarlı Hoodie'de XS yok) | Kontrol |
 
 ## Siteden gelen kişi

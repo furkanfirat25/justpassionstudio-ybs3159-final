@@ -12,6 +12,7 @@ import { panelRakamlari } from "./veri/rakamlar.mjs";
 import { musteriListesi, musteriKarti, musteriKaydet, musteriArsivle } from "./veri/musteriler.mjs";
 import { musteriProfili } from "./veri/profil.mjs";
 import * as siparis from "./veri/siparisler.mjs";
+import * as tasarim from "./veri/tasarimlar.mjs";
 import * as destek from "./veri/destek.mjs";
 import * as kampanya from "./veri/kampanyalar.mjs";
 import { OFIS, YETKILI_ISLER } from "./kurallar/siparis.mjs";
@@ -28,6 +29,7 @@ const VERILER = {
   profil: { ekran: "musteriler", yok: "Bu numarada bir müşteri yok.", getir: ({ rol, sorgu }) => musteriProfili({ rol, sorgu }) },
   siparisler: { ekran: "siparisler", getir: siparis.siparisListesi },
   siparis: { ekran: "siparisler", yok: "Bu numarada bir sipariş yok.", getir: siparis.siparisAyrintisi },
+  "tasarim-dosya": { ekran: "siparisler", yok: "Bu tasarım dosyası bulunamadı.", getir: tasarim.tasarimDosyasi },
   "siparis-secenek": { ekran: "siparisler", roller: OFIS, getir: () => siparis.siparisSecenekleri() },
   "urun-fiyatlari": { ekran: "siparisler", roller: ["yonetici"], getir: siparis.urunFiyatlari },
   teklifler: { ekran: "teklifler", getir: teklifListesi },
@@ -58,6 +60,10 @@ const YAZMALAR = {
   "siparis-ilerlet": { ekran: "siparisler", yaz: siparis.siparisIlerlet },
   "siparis-geri": { ekran: "siparisler", yaz: siparis.siparisGeri },
   "siparis-not": { ekran: "siparisler", yaz: siparis.siparisNotu },
+  "tasarim-yukle": { ekran: "siparisler", dosya: true, yaz: tasarim.tasarimYukle },
+  "tasarim-yerlestir": { ekran: "siparisler", yaz: tasarim.tasarimYerlestir },
+  "tasarim-kaldir": { ekran: "siparisler", yaz: tasarim.tasarimKaldir },
+  "tasarim-onay": { ekran: "siparisler", yaz: tasarim.tasarimOnayi },
   "siparis-iptal": { ekran: "siparisler", roller: OFIS, yaz: siparis.siparisIptal },
   "siparis-iade": { ekran: "siparisler", roller: OFIS, yaz: siparis.siparisIade },
   "talep-ac": { ekran: "destek", yaz: destek.talepAc },
@@ -141,7 +147,7 @@ async function api(q, y, ad, araclar) {
   if (yazar && yazma) {
     yazmaDenetle(q, Hata);
     if (!girebilir(k.rol, yazar)) throw new Hata(403, "yetki", "Bu değişikliği yapma yetkin yok.");
-    const { durum, veri } = yazar.yaz(await araclar.govdeOku(q), { kim: k.id, rol: k.rol });
+    const { durum, veri } = yazar.yaz(await araclar.govdeOku(q, yazar.dosya ? araclar.EN_COK_DOSYA : undefined), { kim: k.id, rol: k.rol });
     json(y, durum, veri);
     return;
   }
@@ -152,6 +158,11 @@ async function api(q, y, ad, araclar) {
   const yanit = veri ? veri.getir({ rol: k.rol, kim: k.id, sorgu: new URL(q.url, "http://yerel").searchParams }) : kimlik(k);
   if (!yanit && veri.yok) throw new Hata(404, "yok", veri.yok);
   if (!yanit) throw new Hata(422, "gecersiz", "Bu seçim tanınmadı.");
+  if (yanit.icerik) { // müşterinin yüklediği görsel; yalnızca görsel türüyle ve yalnızca oturumu olana gider
+    y.writeHead(200, { ...GUVENLIK, "Content-Type": yanit.tur, "Content-Length": yanit.icerik.length, "Cache-Control": "private, no-store", "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(yanit.dosya).replace(/['()*]/g, "")}` });
+    y.end(yanit.icerik);
+    return;
+  }
   json(y, 200, yanit);
 }
 
