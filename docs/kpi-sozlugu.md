@@ -155,6 +155,22 @@ Kaynak `siparisler` ve `siparis_kalemleri` tablolarıdır; arşivdeki müşteri 
 | 30 günde dönen | 30 gün önce o grupta olup sonra yeniden geçerli sipariş veren kişi ÷ 30 gün önce o grupta olan kişi. Payda sıfırsa "—" yazar |
 | Henüz almadı | Kaydı olan, geçerli siparişi olmayan kişi. Puan almaz |
 
+### Geri dönüş (kohort)
+
+Kaynak `siparisler` tablosudur. Geçerli sipariş, iptal ve tam iade dışındaki sipariştir. Ay, Türkiye takvim ayıdır. Arşivdeki müşteri de sayılır, çünkü payda sonradan küçülmez. Kurallar `sunucu/crm/kurallar/kohort.mjs` içindedir.
+
+| Rakam | Tanım |
+|---|---|
+| Kohort (grup) | İlk geçerli siparişini aynı ayda veren müşteriler. Kişi tek bir gruba girer ve grubu değişmez |
+| M0, M1, M2 | İlk sipariş ayı, onu izleyen ay, ondan sonraki ay |
+| Geri dönüş oranı | O ay en az bir geçerli sipariş veren farklı kişi ÷ grubun M0'daki kişi sayısı. Örnek: 76 / 200 = %38. Aynı ay birden çok sipariş veren kişi bir kez sayılır |
+| Tam ay | Bitmiş ay. Kimse dönmediyse %0 yazar |
+| Kısmi ay | İçinde bulunduğumuz ay. Kesikli çerçeveyle gösterilir, sayı artabilir |
+| Gözlenmedi | Henüz gelmemiş ay. Pay ve payda yazmaz, sıfır sayılmaz |
+| Ortalama | Bitmiş ayların payları toplamı ÷ paydaları toplamı. Kısmi ay girmez |
+
+Haritada en yeni 12 grup görünür.
+
 ## Siparişler ekranındaki rakamlar
 
 Ekran seçilen ayı gösterir. Ay sınırı Türkiye saatidir ve siparişin onaylandığı güne bakar.

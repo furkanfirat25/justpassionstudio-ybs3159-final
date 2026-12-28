@@ -127,3 +127,10 @@ export const gunOnce = (iso) => {
   return (Math.abs(gun) < 2 ? YAKIN : UZAK).format(gun, "day");
 };
 export const kucuk = (metin) => metin.toLocaleLowerCase("tr");
+
+export const yuzde = (n) => `%${sayi(n, n > 0 && n < 1 ? 1 : 0)}`;
+// "%47'sini": ek, sayının okunuşuna uyar.
+const EK = { 1: "ini", 2: "sini", 3: "ünü", 4: "ünü", 5: "ini", 6: "sını", 7: "sini", 8: "ini", 9: "unu" }, ONLAR = { 10: "unu", 20: "sini", 30: "unu", 40: "ını", 50: "sini", 60: "ını", 70: "ini", 80: "ini", 90: "ını", 100: "ünü" };
+const yuzdeEki = (n) => EK[n % 10] ?? ONLAR[n] ?? "ını";
+export const yuzdesini = (n) => `${yuzde(n)}'${yuzdeEki(n)}`;
+export const yuzdeninEki = (n) => `${yuzde(n)}'${yuzdeEki(n).slice(0, -2)}`; // "%47'si"

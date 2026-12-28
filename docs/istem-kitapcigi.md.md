@@ -2358,3 +2358,37 @@ KABUL KRİTERLERİ
 - 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
 
 Sonuç notu: Analitik ekranı açıldı. Harita WebGL2 ile kütüphanesiz çizilir; açılışta kurulur, "Yılı oynat" ile müşteriler ay ay gruptan gruba uçar, gruba basınca kamera yaklaşır. Kart grubun önerisini, riskli gruplarda önce aranacak kişi sayısını söyler ve kampanya formunu o grupla açar. Taze göz incelemesinden sonra başlık gösterilen aya bağlandı, telefona grup adlarını taşıyan şerit eklendi, etiketler bloklarına çizgiyle bağlandı. Grubun R, F ve M puanı tabloda, kartta ve harita eksenlerinde yazar. Menüden girince haritanın beyaz kalması giderildi; iki 3B harita bir kez kurulup sonraki girişlerde yeniden kullanılır. Puan eşikleri örnektir. Örnek veride 120 günden uzun süre sessiz kalan hiç kimse geri dönmediği için uzaklaşan grupların "30 günde dönen" oranı sıfırdır.
+
+## İSTEM 30 — Geri dönüş haritası (kohort)
+
+Parça: CRM, Analitik ekranı (Hafta 11, Adım 14)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Müşteri haritası kimin bugün nerede durduğunu gösteriyor, ama yeni gelen müşterinin sonraki aylarda dönüp dönmediğini göstermiyordu.
+
+O - OBJECTIVE / AMAÇ
+Müşterileri ilk geçerli sipariş ayına göre grupla. Sonraki her ayda dönen kişileri grubun ilk büyüklüğüne böl.
+
+S - STYLE / BİÇİM
+Koyu sahnede 3B şehir: satır ilk ay, sütun M0'dan M11'e, blok yükseldikçe oran artar. Seçilen kutunun kartında her kişi bir boncuktur, o ay alan yanar.
+
+T - TONE / TON
+Kısa ve açık. Süren ay için kesin konuşmaz.
+
+A - AUDIENCE / HEDEF KİTLE
+Yönetici ve Müşteri İlişkileri.
+
+R - RESPONSE / ÇIKTI
+Analitik ekranında Geri dönüş görünümü, aylık gözlem tanımı, o ay almayanların listesi ve testler.
+
+KABUL KRİTERLERİ
+- 200 kişiden 76'sı dönünce %38 yazar.
+- Yüzdenin yanında pay ve payda durur, payda her ay aynı kalır.
+- Gelecek ay "gözlenmedi", süren ay "kısmi", gözlenen sıfır %0 olur.
+- Aynı ay birden çok sipariş veren kişi bir kez sayılır.
+- İptal ve tam iade gruba da dönüşe de girmez.
+- 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
+
+Sonuç notu: Geri dönüş görünümü `#/analitik/kohort` adresinde açıldı. "Ay ay izle" düğmesi seçilen grubu ilk aydan bugüne oynatır. Taze göz incelemesinden sonra "dönmeyen" sözü "o ay almayan" oldu, çünkü o kişi sonraki ay geri gelmiş olabilir; hiç dönmeyenler ayrı sekmeye alındı. Tanımlar ve renk anahtarı haritanın yanına taşındı. Örnek veride biten ayların M1 ortalaması %32'dir (195/610). İlk hâl düz tabloydu ve amatör bulundu; iki taslaktan "3B şehir" seçildi ve harita kütüphanesiz WebGL2 ile yeniden çizildi. Tablet ve telefonda sayılar okunsun diye tablo kaldı. Örnek veride sıfır dönüşlü ay bulunmadığı için %0 yalnızca testte sınandı.

@@ -1,21 +1,20 @@
 // Analitik ekranı: müşteri grupları (RFM). 3B harita, seçilen grubun kartı, yılı oynatan çubuk; altında gruplar, müşteriler ve puan kuralları.
-import { el, simge, bildirimAlani, sayi, lira } from "../ortak.js";
+import { el, simge, bildirimAlani, sayi, lira, yuzde, yuzdesini } from "../ortak.js";
 import { kayitListesi, kisiAdi } from "./liste.js";
 import { musteriKabartmasi } from "./musteri-kabartmasi.js";
 import { kampanyaFormu } from "./kampanya-formu.js";
+import { analitikGecisi } from "./analitik-gecisi.js";
+import { kohortCiz } from "./kohort.js";
 
 export const karsilama = true;
-export const kayitPenceresi = true; // #/analitik/sampiyon o grubu yakından açar
+export const kayitPenceresi = true; // #/analitik/sampiyon o grubu yakından, #/analitik/kohort geri dönüş haritasını açar
 
 const AY = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "Europe/Istanbul" });
 const azalt = matchMedia("(prefers-reduced-motion: reduce)");
-const yuzde = (n) => `%${sayi(n, n > 0 && n < 1 ? 1 : 0)}`;
-// "%47'sini": ek, sayının okunuşuna uyar.
-const EK = { 1: "ini", 2: "sini", 3: "ünü", 4: "ünü", 5: "ini", 6: "sını", 7: "sini", 8: "ini", 9: "unu" }, ONLAR = { 10: "unu", 20: "sini", 30: "unu", 40: "ını", 50: "sini", 60: "ını", 70: "ini", 80: "ini", 90: "ını", 100: "ünü" };
-const yuzdesini = (n) => `${yuzde(n)}'${EK[n % 10] ?? ONLAR[n] ?? "ını"}`;
 const BOS = { id: "bos", ad: "Henüz almadı", kim: "Kaydı var, geçerli siparişi yok. Puan almaz.", oneri: "Teklif isteyip vazgeçmiş olabilir. Tek parçayla başlayabileceğini söyle." };
 
 export async function ciz({ api, kayit }) {
+  if (kayit === "kohort") return kohortCiz({ api });
   const veri = await api("rfm"), son = veri.kareler.length - 1, bugun = veri.kareler[son];
   const { kok: bildirim, goster } = bildirimAlani();
   const uyesi = (id) => { const h = id === "bos" ? "h" : String(veri.gruplar.findIndex((g) => g.id === id)); return (m) => m.yol[son] === h; };
@@ -34,7 +33,7 @@ export async function ciz({ api, kayit }) {
     altBaslik.textContent = dun ? `${ay}, ${veri.gruplar[i].ad}` : "Bir gruba bas, ne yapacağını gör.";
   }
   const geri = el("button", { class: "dugme kamp__geri rfm__geri", type: "button", onclick: () => sec(null) }, simge("geri"), "Haritanın tamamı");
-  const ust = el("div", { class: "rfm__ust" }, el("div", { class: "rfm__baslik" }, baslik, altBaslik), geri);
+  const ust = el("div", { class: "rfm__ust" }, analitikGecisi("gruplar"), el("div", { class: "rfm__baslik" }, baslik, altBaslik), geri);
   const yedek = () => alan.replaceChildren(el("p", { class: "rfm__yedek" }, "Bu tarayıcı 3B haritayı açamadı. Bütün gruplar aşağıdaki tabloda."));
   // Çizim ekran kartında düşerse harita iki kez yeniden kurulur; yine olmazsa tabloya yönlendirilir.
   let harita = null, deneme = 0;

@@ -444,6 +444,27 @@ ayni("Analitiği Baskı Personeli açamaz, ofis açar", [await kapilar("atolye",
 yap("INSERT INTO izinler (musteri_id, kanal, durum, zaman) VALUES (?, 'sms', 'verildi', ?)", ra, rGun(50));
 ayni("Kampanya hedefi olarak grup: yalnızca o gruptakiler, izni olan listeye girer", (({ izinli, izinsiz }) => [izinli, izinsiz])(kmp.hedefSayisi({ sorgu: new URLSearchParams({ kanal: "sms", hedef: "rfm-sampiyon" }), simdi: RS })), [1, rH().kareler.at(-1).sayi[2] - 1]);
 
+console.log("\nGeri dönüş (kohort)");
+const kohortKural = await import("../sunucu/crm/kurallar/kohort.mjs"), { geriDonus } = await import("../sunucu/crm/veri/kohort.mjs");
+const kAlis = (no, ...zamanlar) => zamanlar.map((z) => ({ no, zaman: `${z}T10:00:00.000Z` })), KS = "2018-11-15T12:00:00.000Z";
+const k200 = kohortKural.kohortKur(Array.from({ length: 200 }, (_, i) => kAlis(i, "2018-09-05", ...(i < 76 ? ["2018-10-03", "2018-10-20"] : []))).flat(), KS), kEylul = k200.kohortlar[0];
+ayni("200 kişiden 76'sı dönünce %38; aynı ay iki sipariş bir kişidir", [kEylul.hucreler[1].pay, kEylul.hucreler[1].payda, kohortKural.yuzdesi(76, 200)], [76, 200, 38]);
+ayni("Biten ay tam, süren ay kısmi, gelmeyen ay gözlenmedi", [kEylul.hucreler.map((h) => h.durum), k200.kohortlar[1].hucreler.map((h) => h.durum)], [["tam", "tam", "kismi"], ["tam", "kismi", "gozlenmedi"]]);
+const kSifir = kohortKural.kohortKur([...kAlis(1, "2018-08-02"), ...kAlis(2, "2018-08-09", "2018-10-01")], KS).kohortlar[0].hucreler;
+ayni("Gözlenmiş sıfır %0'dır, gözlenmeyen ayda pay ve payda yazmaz", [kSifir[1].pay, kohortKural.yuzdesi(kSifir[1].pay, kSifir[1].payda), "pay" in k200.kohortlar[1].hucreler[2]], [0, 0, false]);
+bak("Payda her ay aynı kalır, M0 bütün gruptur", kEylul.hucreler.every((h) => h.payda === 200) && kEylul.hucreler[0].pay === 200);
+ayni("Ay sınırı Türkiye saatidir, yıl dönümünde ay sayısı bozulmaz", [kohortKural.ayi("2018-12-31T21:30:00.000Z"), kohortKural.kohortKur([{ no: 1, zaman: "2018-12-10T10:00:00.000Z" }, { no: 1, zaman: "2018-12-31T21:30:00.000Z" }], "2019-01-20T10:00:00.000Z").kohortlar[0].uyeler[0].aylar], ["2019-01", [0, 1]]);
+ayni("Ortalama yalnızca biten ayları toplar", kohortKural.kohortKur([...kAlis(1, "2018-09-01", "2018-10-01"), ...kAlis(2, "2018-10-01", "2018-11-01"), ...kAlis(3, "2018-10-02")], KS).ortalama[1], { pay: 1, payda: 1 });
+bak("Sipariş yoksa harita boştur, sıfır paydada oran hesaplanmaz", kohortKural.kohortKur([], KS).kohortlar.length === 0 && kohortKural.yuzdesi(0, 0) === null);
+const kohortA = kisi("KOHORT A");
+siparis({ musteri: kohortA, siparis: "2017-03-10T10:00:00.000Z", asama: "iptal", iptal: "2017-03-11T10:00:00.000Z" }); kalem(siparis({ musteri: kohortA, siparis: "2017-04-10T10:00:00.000Z" }));
+const kUye = geriDonus({ simdi: "2017-05-20T10:00:00.000Z" }).kohortlar.find((g) => g.uyeler.some((u) => u.no === kohortA));
+bak("İptal edilen ilk sipariş ayı başlatmaz, grup ilk geçerli siparişin ayıdır", kUye?.ay === "2017-04", kUye?.ay);
+const kTum = geriDonus({}), ayinYenileri = (ay) => vt.prepare("SELECT musteri_id FROM siparisler WHERE asama NOT IN ('iptal','iade') GROUP BY musteri_id HAVING strftime('%Y-%m', min(siparis_zamani), '+3 hours') = ?").all(ay).length;
+bak("Grup büyüklükleri siparişlerden ayrıca sayılınca aynıdır", kTum.kohortlar.every((g) => g.uyeler.length === ayinYenileri(g.ay)));
+bak("Geri dönüş verisinde tutar yoktur", !/tutar|harcama|telefon|eposta/.test(JSON.stringify(kTum)));
+ayni("Geri dönüşü Baskı Personeli açamaz, ofis açar", [await kapilar("atolye", ["kohort"]), await kapilar("musteri_iliskileri", ["kohort"])], ["403", "200"]);
+
 console.log("\nÖrnek veri");
 const ornek = await import("../database/ornek-veri.mjs");
 const gercek = () => JSON.stringify(["musteriler", "teklifler", "mesajlar", "siparisler"].map((t) => vt.prepare(`SELECT * FROM ${t} WHERE sentetik = 0`).all()));

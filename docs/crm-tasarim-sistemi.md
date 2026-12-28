@@ -60,6 +60,7 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Üretim hattı | Siparişin beş aşaması soldan sağa, telefonda alt alta. En kalabalık aşamanın simgesi doludur |
 | Ürün çubuğu | Her model bir çubuk; parçaları baskı türüdür: DTF terrakota, DTG koyulaştırılmış amber, nakış koyu |
 | Kumaş şeridi | Tek yer burasıdır ki ham renk kullanılır: kumaşın kendi rengi ürün verisidir, yanında adı ve payı yazar |
+| Isı haritası | Geniş ekranda 3B şehir: blok yükseldikçe ve ambere yaklaştıkça oran artar. Tablet ve telefonda düz tablo, koyudan ambere yedi basamak. Yüzde ve pay/payda her kutuda yazar. Kısmi ay kesikli çerçeve, gözlenmeyen ay boş yuvadır. Ok tuşlarıyla gezilir |
 | Halka | Yeni ve geri dönen müşteri. Terrakota ile koyulaştırılmış amber; renk körlüğü sınamasından geçti, yanında adı, sayısı ve payı yazar |
 
 ## Erişilebilirlik

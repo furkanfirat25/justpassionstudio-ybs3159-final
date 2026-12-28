@@ -137,3 +137,10 @@ Müşterinin e-postası ve telefonu `atolye` rolüne gönderilmez. Listeler bu i
 4. "Mesaj hazırla" kampanya formunu o grupla açar; profildeki puan aynı kuraldan hesaplanır ve haritaya bağlanır.
 
 Harcama, satış payı ve M puanı yalnızca Yönetici'nin yanıtında bulunur.
+
+## Geri dönüş haritasının yolu
+
+1. `#/analitik/kohort` açılınca tarayıcı `GET /api/crm/kohort` ister. Baskı Personeli 403 alır.
+2. `sunucu/crm/veri/kohort.mjs` geçerli siparişlerin müşteri numarasını ve zamanını okur. `sunucu/crm/kurallar/kohort.mjs` ilk aya göre grupları kurar, her ayı tam, kısmi ya da gözlenmedi diye işaretler. Hiçbir oran saklanmaz.
+3. `crm/moduller/kohort-sehri.js` haritayı 3B şehir olarak çizer: WebGL2 kullanır, kütüphane yoktur. Bloklar yükselirken hızlı ışık hesabı çalışır, durunca ışık yolları üst üste toplanır; toplama bitince çizim durur. Düğmeler tablonun kendi düğmeleridir, blokların üstüne yerleştirilir; bu yüzden klavye ve ekran okuyucu aynı kalır. 1059 piksel ve altında ya da WebGL2 yokken tablo görünür.
+4. `crm/moduller/kohort.js` seçilen kutunun kartını ve dönmeyenlerin listesini çizer. Yanıtta tutar bulunmaz.
