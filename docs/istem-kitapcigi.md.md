@@ -2392,3 +2392,35 @@ KABUL KRİTERLERİ
 - 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
 
 Sonuç notu: Geri dönüş görünümü `#/analitik/kohort` adresinde açıldı. "Ay ay izle" düğmesi seçilen grubu ilk aydan bugüne oynatır. Taze göz incelemesinden sonra "dönmeyen" sözü "o ay almayan" oldu, çünkü o kişi sonraki ay geri gelmiş olabilir; hiç dönmeyenler ayrı sekmeye alındı. Tanımlar ve renk anahtarı haritanın yanına taşındı. Örnek veride biten ayların M1 ortalaması %32'dir (195/610). İlk hâl düz tabloydu ve amatör bulundu; iki taslaktan "3B şehir" seçildi ve harita kütüphanesiz WebGL2 ile yeniden çizildi. Tablet ve telefonda sayılar okunsun diye tablo kaldı. Örnek veride sıfır dönüşlü ay bulunmadığı için %0 yalnızca testte sınandı.
+
+## İSTEM 31 — Uçtan uca kabul testi
+
+Parça: CRM, bütün ekranlar (Hafta 11, Adım 16)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Her ekranın kuralı ayrı ayrı sınanıyordu, ama siparişin açılmasından paneldeki rakama kadar bütün yolu tek seferde deneyen bir test yoktu.
+
+O - OBJECTIVE / AMAÇ
+Hocanın Ekim örneğini çalışan sunucuda baştan sona dene. C1'in tamamlanmış iki siparişi 200 ve 300 TL, C2'nin iptal siparişi 100 TL, C3'ün Eylül siparişi 150 TL.
+
+S - STYLE / BİÇİM
+Adım, beklenen, gerçekleşen, kanıt ve sonuç sütunlu tablo.
+
+T - TONE / TON
+Dürüst. Çalıştırılmayan kontrol PASS yazmaz, nedeni yanında durur.
+
+A - AUDIENCE / HEDEF KİTLE
+Projeyi değerlendiren hoca ve atölyenin yöneticisi.
+
+R - RESPONSE / ÇIKTI
+`tools/kabul-testi.mjs`, `docs/kabul-testi.md`, panelin iki Ekim görüntüsü ve bilinen sorunlar listesi.
+
+KABUL KRİTERLERİ
+- Ekim sonucu 500 TL net satış, 2 geçerli sipariş, 250 TL AOV, 1 alıcı ve %100 tekrar satın almadır.
+- Rol ve filtre, boş dönem, geçersiz giriş, müşteri izolasyonu, iptal, destek ve yedek dönüşü denenir.
+- Test atölyenin gerçek kayıtlarına dokunmaz.
+- Kural bozulunca test başarısız olur.
+
+Sonuç notu: 43 kontrolün 40'ı geçti, hiçbiri başarısız olmadı, 3'ü çalıştırılmadı. Çalıştırılmayanlar: JSON aktarımı (Adım 15'te yapılacak), gerçek e-posta gönderimi, Safari, Firefox ve gerçek telefon. CRM kodunda düzeltme gerekmedi. İptal kuralı bir kopyada bilerek bozulunca test 7 satırda başarısız oldu. Yedek dönüşü veritabanı dosyasıyla denendi, panelde yedek düğmesi henüz yoktur.

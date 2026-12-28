@@ -29,6 +29,7 @@ Bandırma'daki tişört ve sweatshirt baskı/nakış atölyesinin yedi sayfalık
 - Ekranlar `crm/moduller/`, ortak parçalar `crm/ortak.js`. Metin `el()` ile yazılır, `innerHTML` kullanılmaz. CRM'in güvenlik başlığı satır içi stil ve betiği engeller.
 - Kullanıcı `node tools/crm-kullanici.mjs` ile açılır. CRM kodu `JustAI.exe` içinde yüklenmez.
 - `tools/site-kontrol.mjs` yalnızca `website/` klasörünü sınar, CRM'i görmez. CRM'in veri kuralları için `node tools/crm-kontrol.mjs` çalıştır.
+- Hocanın Ekim örneği `node tools/kabul-testi.mjs` ile çalışan sunucuda ve tarayıcıda sınanır; `--yaz`, `docs/kabul-testi.md` içindeki tabloyu ve iki görüntüyü yeniler. Tablo elle değiştirilmez.
 - Örnek veri `node database/ornek-veri.mjs` ile yüklenir; yalnızca `sentetik = 1` kayıtları yeniler. Varsayım değişince `docs/veri-profili.md` de değişir, ardından `node tools/veri-denetimi.mjs` çalıştırılır.
 - Rakamların tanımı `docs/kpi-sozlugu.md`, tablolar ve aşamalar `docs/veri-modeli.md`, görünüş `docs/crm-tasarim-sistemi.md` içindedir; hesap ya da şema değişince belgesi de değişir.
 
