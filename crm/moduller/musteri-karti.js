@@ -37,7 +37,7 @@ function sonSiparisler(m, kart, tutar) {
 }
 
 // kart: sunucudan sonradan gelen ayrıntı; gelene kadar listedeki bilgiler görünür. hata varsa siparişlerin yerine yazılır.
-export function musteriKarti({ m, kart, hata, veri, duzenle, arsivle, kapat }) {
+export function musteriKarti({ m, kart, hata, veri, profileGit, duzenle, arsivle, kapat }) {
   const arsivde = m.durum === "arsiv";
   const satir = (ad, deger) => el("div", {}, el("dt", {}, ad), el("dd", {}, deger || "—"));
   return el("article", { class: "mkart", "aria-labelledby": "mkart-ad" },
@@ -45,13 +45,14 @@ export function musteriKarti({ m, kart, hata, veri, duzenle, arsivle, kapat }) {
       el("div", {},
         el("h2", { id: "mkart-ad", tabindex: "-1", class: m.ad.length > 28 ? "mkart__uzun" : null }, m.ad),
         el("p", { class: "mkart__kim" }, el("span", {}, kimdir(m, veri.turler)), rozet(m.ornek ? "Örnek" : m.kaynak === "site" ? "Siteden" : "Gerçek kayıt"), arsivde ? rozet("Arşivde") : null, m.talep ? rozet(`${m.talep} açık talep`, true) : null)),
+      el("a", { class: "dugme mkart__profil", href: `#/musteriler/${m.no}`, onclick: profileGit }, "Profili aç", simge("ileri")),
       el("div", { class: "mkart__eylem" },
         el("button", { class: "dugme dugme--cizgi", type: "button", "data-is": "duzenle", onclick: duzenle }, simge("tasarim"), "Düzenle"),
         el("button", { class: "dugme dugme--cizgi", type: "button", "data-is": "arsivle", onclick: arsivle }, simge(arsivde ? "geri" : "arsiv"), arsivde ? "Geri al" : "Arşivle"),
         kapat ? el("button", { class: "dugme dugme--cizgi mkart__kapat", type: "button", "data-is": "kapat", onclick: kapat }, "Kapat") : null)),
-    kart ? el("p", { class: "mkart__iletisim" },
+    kart ? el("p", { class: "mkart__iletisim" }, ...(m.ornek && !kart.telefon && !kart.eposta ? [el("span", {}, "Örnek kayıtta telefon ve e-posta bulunmaz")] : [
       kart.telefon ? el("a", { href: `tel:${kart.telefon.replace(/[^+\d]/g, "")}` }, simge("telefon"), kart.telefon) : el("span", {}, simge("telefon"), "Telefon yok"),
-      kart.eposta ? el("a", { href: `mailto:${encodeURIComponent(kart.eposta).replace("%40", "@")}` }, simge("eposta"), kart.eposta) : el("span", {}, simge("eposta"), "E-posta yok")) : null,
+      kart.eposta ? el("a", { href: `mailto:${encodeURIComponent(kart.eposta).replace("%40", "@")}` }, simge("eposta"), kart.eposta) : el("span", {}, simge("eposta"), "E-posta yok")])) : null,
     el("dl", { class: "mkart__olculer" },
       veri.tutar ? olcu("Harcama", lira(m.harcama), m.siparis ? `Sipariş başına ${lira(m.harcama / m.siparis)}` : "Henüz sipariş yok", "mkart__olcu--ana") : null,
       olcu("Sipariş", sayi(m.siparis)),

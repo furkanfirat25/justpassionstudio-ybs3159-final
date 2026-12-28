@@ -10,16 +10,18 @@ import { teklifListesi, mesajListesi } from "./veri/kayitlar.mjs";
 import { bugunYapilacaklar } from "./veri/panel.mjs";
 import { panelRakamlari } from "./veri/rakamlar.mjs";
 import { musteriListesi, musteriKarti, musteriKaydet, musteriArsivle } from "./veri/musteriler.mjs";
+import { musteriProfili } from "./veri/profil.mjs";
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "crm");
 const CEREZ = "jps_oturum";
 
-// Her adres bir ekrana bağlıdır; ekranı açamayan rol verisini de alamaz. `getir` tanımadığı seçimde null döner.
+// Her adres bir ekrana bağlıdır; ekranı açamayan rol verisini de alamaz. `getir` tanımadığı seçimde null döner; `yok` yazılıysa yanıt 404 olur.
 const VERILER = {
   bugun: { ekran: "panel", getir: () => bugunYapilacaklar() },
   rakamlar: { ekran: "panel", getir: ({ rol, sorgu }) => panelRakamlari({ rol, donem: sorgu.get("donem") ?? "30" }) },
   musteriler: { ekran: "musteriler", getir: ({ rol }) => musteriListesi({ rol }) },
   musteri: { ekran: "musteriler", getir: ({ rol, sorgu }) => musteriKarti({ rol, sorgu }) },
+  profil: { ekran: "musteriler", yok: "Bu numarada bir müşteri yok.", getir: ({ rol, sorgu }) => musteriProfili({ rol, sorgu }) },
   teklifler: { ekran: "teklifler", getir: teklifListesi },
   mesajlar: { ekran: "destek", getir: mesajListesi },
   yetkiler: {
@@ -115,6 +117,7 @@ async function api(q, y, ad, araclar) {
   if (q.method !== "GET") throw new Hata(405, "gecersiz", "Bu adres yalnızca okunur.");
   if (veri && !acabilir(k.rol, veri.ekran)) throw new Hata(403, "yetki", "Bu bilgiyi görme yetkin yok.");
   const yanit = veri ? veri.getir({ rol: k.rol, sorgu: new URL(q.url, "http://yerel").searchParams }) : kimlik(k);
+  if (!yanit && veri.yok) throw new Hata(404, "yok", veri.yok);
   if (!yanit) throw new Hata(422, "gecersiz", "Bu seçim tanınmadı.");
   json(y, 200, yanit);
 }

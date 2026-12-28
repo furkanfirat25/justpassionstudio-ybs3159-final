@@ -138,6 +138,39 @@ bak("CSV yalnızca verilen kayıtları yazar", csv.trim().split("\r\n").length =
 bak("CSV'de formül ve ayraç zararsızdır", csv.includes(`;"'=1+1;""x""";`), csv);
 bak("CSV telefon ve e-posta içermez, harcama yalnızca yetkiliye yazılır", !/posta|telefon/i.test(csv) && csv.includes("Harcama") && !csvYap(yetkisiz.kayitlar, yetkisiz).includes("Harcama"));
 
+console.log("\nMüşteri profili");
+const { musteriProfili } = await import("../sunucu/crm/veri/profil.mjs");
+const profil = (no, rol = "yonetici") => musteriProfili({ rol, sorgu: new URLSearchParams({ no }) });
+// İki müşteriye her türden birer kayıt: birinin profilinde ötekinin hiçbir kaydı görünmemeli.
+const kampanyaNo = Number(yap("INSERT INTO kampanyalar (ad, kanal, segment, baslangic, bitis) VALUES ('Deneme kampanyası', 'sms', 'hepsi', ?, ?)", once(9), once(1)).lastInsertRowid);
+const doldur = (ad) => {
+  const no = kisi(ad), izli = (tur) => `${ad} ${tur}`;
+  const teklifNo = Number(yap("INSERT INTO teklifler (ad, eposta, kalip, renk, baski, durum, kvkk_zamani, olusturma, musteri_id) VALUES (?, 'x@ornek.test', 'polo-yaka', 'siyah', 'dtg', 'onaylandi', ?, ?, ?)", ad, once(8), once(8), no).lastInsertRowid);
+  const s = siparis({ musteri: no, teklif: teklifNo, asama: "teslim_edildi", siparis: once(7), teslim: once(3) });
+  kalem(s, { adet: 3, fiyat: 10000, iade: 1 });
+  kalem(siparis({ musteri: no, asama: "iptal", siparis: once(5), iptal: once(4) }), { adet: 9, fiyat: 10000 });
+  yap("INSERT INTO temaslar (musteri_id, tur, ozet, zaman) VALUES (?, 'telefon', ?, ?)", no, izli("görüşme"), once(6));
+  yap("INSERT INTO mesajlar (ad, eposta, konu, mesaj, kvkk_zamani, olusturma, musteri_id) VALUES (?, 'x@ornek.test', 'diger', ?, ?, ?, ?)", ad, izli("mesajı"), once(6), once(6), no);
+  yap("INSERT INTO destek_talepleri (musteri_id, siparis_id, konu, acilis) VALUES (?, ?, ?, ?)", no, s, izli("talebi"), once(2));
+  yap("INSERT INTO kampanya_olaylari (kampanya_id, musteri_id, tur, zaman) VALUES (?, ?, 'ulasti', ?)", kampanyaNo, no, once(2));
+  yap("INSERT INTO izinler (musteri_id, kanal, durum, zaman) VALUES (?, 'sms', 'verildi', ?), (?, 'sms', 'geri_alindi', ?)", no, once(9), no, once(1));
+  return no;
+};
+const birinci = doldur("Yalıtım Bir"), ikinci = doldur("Yalıtım İki");
+const TABLOLAR = { siparisler: "siparisler", teklifler: "teklifler", temaslar: "temaslar", mesajlar: "mesajlar", destek: "destek_talepleri", kampanyalar: "kampanya_olaylari" };
+const baskasinin = (no) => Object.entries(TABLOLAR).flatMap(([alan, tablo]) => profil(no)[alan].filter((k) => bir(`SELECT musteri_id m FROM ${tablo} WHERE id = ?`, k.no).m !== no).map((k) => `${alan} ${k.no}`));
+bak("Yalıtım: iki profilde de yalnızca kendi kayıtları vardır", !baskasinin(birinci).length && !baskasinin(ikinci).length && !JSON.stringify(profil(birinci)).includes("Yalıtım İki") && !JSON.stringify(profil(ikinci)).includes("Yalıtım Bir"), [...baskasinin(birinci), ...baskasinin(ikinci)].join());
+ayni("Profil altı tür kaydın hepsini getirir", Object.keys(TABLOLAR).map((a) => profil(birinci)[a].length), [2, 1, 1, 1, 1, 1]);
+const { son: sonAlis, gun: sonGun, ...rakamlar } = profil(birinci).ozet;
+ayni("İptal sayılmaz, kısmi iade harcamadan ve üründen düşer", rakamlar, { siparis: 1, urun: 2, harcama: 20000, iptal: 1, iade: 0 });
+bak("Profil ile müşteri listesi aynı rakamı verir", [birinci, ikinci, alici, c1, c2, c3].every((n) => { const o = profil(n).ozet, l = satir(n); return o.siparis === l.siparis && o.harcama === l.harcama && o.son === l.son && o.gun === l.gun; }));
+ayni("Kanalda en yeni izin kararı geçerlidir", profil(birinci).izinler.map((i) => [i.kanal, i.durum]), [["sms", "geri_alindi"]]);
+const bosProfil = profil(kisi("Yeni Müşteri"));
+bak("Yeni müşterinin profili boştur, rakamı sıfırdır", Object.keys(TABLOLAR).every((a) => !bosProfil[a].length) && !bosProfil.izinler.length && bosProfil.ozet.siparis === 0 && bosProfil.ozet.harcama === 0 && bosProfil.ozet.son === null);
+bak("Müşteri İlişkileri profilde tutar almaz", !/harcama|tutar":\d|fiyat/.test(JSON.stringify(profil(birinci, "musteri_iliskileri"))) && profil(birinci, "musteri_iliskileri").ozet.siparis === 1);
+bak("Hesaplanmamış puan ve memnuniyet uydurulmaz", profil(birinci).rfm === null && !/memnuniyet|csat|nps/i.test(JSON.stringify(profil(birinci))));
+bak("Olmayan ya da bozuk numara profil açmaz", [99999, "abc", "", `${birinci} OR 1=1`].every((n) => profil(n) === null));
+
 console.log("\nÖrnek veri");
 const ornek = await import("../database/ornek-veri.mjs");
 const gercek = () => JSON.stringify(["musteriler", "teklifler", "mesajlar", "siparisler"].map((t) => vt.prepare(`SELECT * FROM ${t} WHERE sentetik = 0`).all()));

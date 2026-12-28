@@ -135,7 +135,7 @@ export function urunGrafigi(urunler) {
 }
 
 // Kumaş renkleri marka rengi değil, ürün verisidir; website/js/products.js ile aynı olmalı.
-const KUMAS = { beyaz: ["Beyaz", "#FAF9F6"], "kemik-krem": ["Kemik Krem", "#F4ECDF"], "espresso-kahve": ["Espresso Kahve", "#3B2618"], antrasit: ["Antrasit", "#2F3134"], siyah: ["Siyah", "#17181A"] };
+export const KUMAS = { beyaz: ["Beyaz", "#FAF9F6"], "kemik-krem": ["Kemik Krem", "#F4ECDF"], "espresso-kahve": ["Espresso Kahve", "#3B2618"], antrasit: ["Antrasit", "#2F3134"], siyah: ["Siyah", "#17181A"] };
 export function kumasGrafigi(renkler) {
   const tum = renkler.reduce((t, r) => t + r.adet, 0), boya = (e, id) => olcu(e, { backgroundColor: KUMAS[id][1] });
   return el("div", { class: "kumas" },

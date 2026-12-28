@@ -11,6 +11,9 @@ const gunNo = (zaman) => Date.parse(GUN.format(new Date(zaman))) / GUN_MS;
 export const kacGunOnce = (zaman, simdi) => (zaman ? gunNo(simdi) - gunNo(zaman) : null); // Türkiye takvim günü
 export const ilgiBekler = ({ gun, harcama }) => gun !== null && gun >= ILGI.gun && harcama >= ILGI.harcama;
 
+export const kayitNo = (d) => (/^\d{1,9}$/.test(String(d ?? "")) ? Number(d) : 0); // tanınmayan numara 0 olur, hiçbir kayda uymaz
+export const tutarGorur = (rol) => rol === "yonetici"; // para tutarı yalnızca Yönetici'ye gönderilir
+
 const tekSatir = (d) => (typeof d === "string" ? d.replace(/\s+/g, " ").trim() : "");
 const sec = (liste, d) => (typeof d === "string" && Object.hasOwn(liste, d) ? d : "");
 

@@ -7,7 +7,7 @@ const sikistir = (d, alt, ust) => Math.min(ust, Math.max(alt, d));
 
 // Noktaların yeri. Üst üste binenler biraz itilir ama hiçbiri 30 gün, 90 gün ve harcama sınırını geçmez.
 function yerlestir(kayitlar, { en, tutar, ilgi, simdi }) {
-  const dar = en < 560, sol = dar ? 48 : 72, hicEn = dar ? 0 : Math.min(132, en * 0.18), sag = en - (hicEn ? hicEn + 28 : 0), ust = 6, alt = dar ? 260 : Math.min(560, Math.round(en * 0.85)), r = dar ? 2.4 : 3.5, pay = r + 0.6;
+  const dar = en < 560, sol = dar ? 48 : 72, hicEn = dar ? 0 : Math.min(168, en * 0.18), sag = en - (hicEn ? hicEn + 28 : 0), ust = 6, alt = dar ? 220 : 250, r = dar ? 2.4 : 3.2, pay = r + 0.6;
   const x = (gun) => sol + Math.sqrt(sikistir(gun, 0, YIL) / YIL) * (sag - sol);
   const olcu = (m) => (tutar ? m.harcama : m.siparis);
   const enCok = Math.max(tutar ? 30000000 : 20, ...kayitlar.map(olcu)), enAz = tutar ? 40000 : 1;

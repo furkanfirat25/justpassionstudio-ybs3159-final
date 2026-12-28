@@ -89,7 +89,9 @@ function girisGoster(uyari = "") {
 }
 
 /* --- Panel ------------------------------------------------------------------ */
-const adrestekiEkran = () => location.hash.replace(/^#\//, "");
+// "#/musteriler/5617" iki parçadır: ekran ve o ekranda açılan kayıt. Kayıt sayfası olmayan ekranda ikinci parça kabul edilmez.
+const adrestekiEkran = () => location.hash.replace(/^#\//, "").split("/")[0];
+const adrestekiKayit = () => location.hash.replace(/^#\//, "").split("/").slice(1).join("/");
 
 // Dar menü tercihi bu bilgisayarda kalır; depolama kapalıysa menü geniş açılır.
 const DAR = "crm-menu-dar";
@@ -153,12 +155,15 @@ async function ekranGoster(odakla) {
   acik?.abort();
   pencereleriKapat(); // önceki ekranın formu yeni ekranın üstünde kalmaz
   const bu = (acik = new AbortController());
-  const ekran = oturum.ekranlar.find((e) => e.id === id);
+  const kayit = adrestekiKayit();
+  const ekran = oturum.ekranlar.find((e) => e.id === id && (!kayit || MODULLER[id].kayitSayfasi));
   const ad = ekran?.ad ?? "Ekran açılamadı";
   const baslik = kok.querySelector(".ust h1"), icerik = document.getElementById("icerik");
 
-  document.title = `${ad} · JustPassionStudio CRM`;
-  baslik.textContent = ad;
+  const baslikYaz = (metin) => { if (!bu.signal.aborted) document.title = `${metin} · JustPassionStudio CRM`; };
+  baslikYaz(ad);
+  // Kayıt sayfasında başlık, listeye dönen bağlantıdır.
+  baslik.replaceChildren(ekran && kayit ? el("a", { class: "ust__geri", href: `#/${id}` }, simge("onceki"), ad) : ad);
   for (const a of kok.querySelectorAll(".menu a")) {
     if (a.dataset.ekran === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
@@ -180,7 +185,7 @@ async function ekranGoster(odakla) {
     }
   };
   try {
-    const parcalar = await MODULLER[id].ciz({ api: ekranApi, ekranlar: oturum.ekranlar, kisi: oturum.ad });
+    const parcalar = await MODULLER[id].ciz({ api: ekranApi, ekranlar: oturum.ekranlar, kisi: oturum.ad, kayit, baslikYaz });
     if (!bu.signal.aborted) icerik.replaceChildren(...(MODULLER[id].karsilama ? [] : [el("p", { class: "soru" }, ekran.soru)]), ...parcalar);
   } catch (e) {
     if (bu.signal.aborted) return;

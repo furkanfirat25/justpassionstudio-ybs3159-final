@@ -26,10 +26,14 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Dönem seçimi | Yan yana dört seçenek; seçili olan amberdir. Altında tarihler açıkça yazar |
 | Sekmeler | Genel bakış, Ürünler, Müşteriler, Destek. Seçilenin altı terrakota çizilir, sol ve sağ okla gezilir. Seçim dönem değişince korunur |
 | Müşteri grupları | Koyu alanda altı sayılı sekme; seçilen krem olur ve alttaki sayfayla birleşir. "İlgi bekliyor" sayısı amberdir |
-| Müşteri görünümleri | Liste, Kartlar ve Harita aynı süzülmüş kayıtları gösterir. Listede seçilen satır koyulaşıp sağdaki karta akar |
+| Müşteri görünümleri | Liste ve Kartlar aynı süzülmüş kayıtları gösterir. Listede seçilen satır koyulaşıp sağdaki karta akar |
 | Müşteri kartı | Koyu yüzey: ad, harcama, sipariş, son sipariş, yılın sipariş ritmi, son siparişler, iletişim. 1200 pikselin altında sağdan açılan penceredir |
 | Sipariş ritmi | Her blok bir sipariş, her sütun bir ay. Kayıttan önceki aylar taralıdır |
-| Müşteri haritası | Her nokta bir müşteri; tek vurgu rengi amberdir ve ilgi bekleyenleri gösterir. Aynı bilgi Liste görünümünde yazıyla okunur |
+| Müşteri haritası | Koyu alanda, müşteri gruplarının üstünde durur; gizlenebilir, son tercih tarayıcıda hatırlanır. Her nokta bir müşteri, amber olanlar ilgi bekleyenlerdir. Süzgeç uymayanı soluklaştırır, noktaya basınca kişi listede ve kartta açılır. Aynı bilgi listede yazıyla okunur |
+| Müşteri profili | Sıra değişmez: ad ve üç rakam, yaşam çizgisi, Dolabı, Olaylar. Başlıktaki "Müşteriler" listeye döner, liste bırakıldığı gibi açılır |
+| Yaşam çizgisi | Koyu alanda bir yıl, beş şerit: teklif, sipariş, görüşme, destek, kampanya. Dairenin büyüklüğü siparişin tutarıdır (tutarı görmeyen rolde adedi). İptal üstü çizili halkadır; büyük daire altta, küçük üstte çizilir. Profil çözülmemiş taleple, yoksa süren siparişle, yoksa son siparişle açılır. Seçilen olay alttaki krem kutuya bağlanır, ok tuşlarıyla gezilir. Telefonda yana kaydırılır |
+| Dolabı | Amberin açık tonunda tek kart. Her simge müşterinin aldığı bir parçadır ve kumaşın kendi rengindedir. 60 parçadan sonra bedenlere ayrılır, her hücrede adet yazar. İptal ve iade edilen parça girmez |
+| Olaylar | Yaşam çizgisinin yazılı hâli, en yeni üstte. Tür düğmeleri çizimi de süzer |
 | Diğer kartlar | Krem yüzey, yumuşak gölge, çizgi yok. Kart içine kart konmaz |
 | Tablo | İlk sütun satırın adıdır. Telefonda her satır etiketli bir karta döner |
 | Form | Etiket her zaman görünür. Hata, alanın altında yazıyla söylenir |

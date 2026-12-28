@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { vt } from "../../iletisim.mjs";
 import { gunu } from "../kurallar/kpi.mjs";
-import { TURLER, KAYNAKLAR, ILGI, kacGunOnce, ilgiBekler, musteriDenetle } from "../kurallar/musteri.mjs";
+import { TURLER, KAYNAKLAR, ILGI, kacGunOnce, ilgiBekler, musteriDenetle, kayitNo as no, tutarGorur } from "../kurallar/musteri.mjs";
 
 const GECERLI = "asama NOT IN ('iptal', 'iade') AND siparis_zamani <= :simdi";
 const kisiler = vt.prepare(`SELECT m.id no, m.ad, m.tur, m.sehir, m.kaynak, m.durum, m.sentetik, m.olusturma kayit,
@@ -14,7 +14,7 @@ const siparisler = vt.prepare(`SELECT s.musteri_id no, s.siparis_zamani zaman, c
 const kisi = vt.prepare("SELECT id no, ad, tur, sehir, kaynak, eposta, telefon FROM musteriler WHERE id = ?");
 const surumu = (k) => createHash("sha256").update(JSON.stringify(k)).digest("hex").slice(0, 16); // bilgiler değişince değişir
 const siparisSayisi = vt.prepare("SELECT count(*) n FROM siparisler WHERE musteri_id = :no AND siparis_zamani <= :simdi");
-const sonlar = vt.prepare(`SELECT s.id, s.siparis_zamani zaman, s.asama, count(k.id) cesit, sum(k.adet) adet, coalesce(sum((k.adet - k.iade_adet) * k.birim_fiyat), 0) tutar,
+const sonlar = vt.prepare(`SELECT s.id, s.siparis_zamani zaman, s.asama, count(k.id) cesit, sum(k.adet) adet, coalesce(sum((k.adet - iif(s.asama = 'iade', 0, k.iade_adet)) * k.birim_fiyat), 0) tutar,
   (SELECT u.ad FROM siparis_kalemleri i JOIN urunler u ON u.id = i.urun_id WHERE i.siparis_id = s.id ORDER BY i.adet * i.birim_fiyat DESC, i.id LIMIT 1) urun
   FROM siparisler s LEFT JOIN siparis_kalemleri k ON k.siparis_id = s.id WHERE s.musteri_id = :no AND s.siparis_zamani <= :simdi
   GROUP BY s.id ORDER BY s.siparis_zamani DESC, s.id DESC LIMIT 4`);
@@ -23,8 +23,6 @@ const epostaSahibi = vt.prepare("SELECT id FROM musteriler WHERE eposta = ? AND 
 const ekle = vt.prepare("INSERT INTO musteriler (ad, tur, sehir, kaynak, eposta, telefon, olusturma) VALUES (:ad, :tur, :sehir, :kaynak, :eposta, :telefon, :an)");
 const duzenle = vt.prepare("UPDATE musteriler SET ad = :ad, tur = :tur, sehir = :sehir, kaynak = :kaynak, eposta = :eposta, telefon = :telefon WHERE id = :no");
 const durumYaz = vt.prepare("UPDATE musteriler SET durum = ? WHERE id = ?");
-
-const tutarGorur = (rol) => rol === "yonetici";
 
 // Sayılar her istekte siparişlerden hesaplanır. İptal ve iade sayılmaz; tanımlar docs/kpi-sozlugu.md içindedir.
 export function musteriListesi({ rol, simdi = new Date().toISOString() }) {
@@ -47,8 +45,6 @@ export function musteriListesi({ rol, simdi = new Date().toISOString() }) {
   });
   return { yil: Number(yil), ay: Number(gunu(simdi).slice(5, 7)), tutar: tutarGorur(rol), ilgi: tutarGorur(rol) ? ILGI : { gun: ILGI.gun }, turler: TURLER, kaynaklar: KAYNAKLAR, kayitlar };
 }
-
-const no = (d) => (/^\d{1,9}$/.test(String(d ?? "")) ? Number(d) : 0);
 
 export function musteriKarti({ rol, sorgu, simdi = new Date().toISOString() }) {
   const k = kisi.get(no(sorgu.get("no")));

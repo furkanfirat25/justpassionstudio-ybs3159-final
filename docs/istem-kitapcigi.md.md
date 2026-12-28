@@ -2151,4 +2151,37 @@ KABUL KRİTERLERİ
 - Boş sonuç ve hatalı form ne yapılacağını söyler.
 - 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
 
-Sonuç notu: Üç taslak tek ekranda birleşti. "İlgi bekliyor" grubu, 90 gündür almayan ve en az 10.000 ₺ harcamış müşterileri gösterir; iki sınır da öneridir, tek yerden değişir. İki ayrı incelemeden sonra telefon ve e-posta kartın üstüne bağlantı olarak alındı, çift kayıt açılması ve başka çalışanın değişikliğinin üstüne yazılması engellendi, uzun adların tabloyu taşırması düzeltildi. `tools/crm-kontrol.mjs` bu ekran için 17 sınama yapıyor; yeni müşterinin sıfır harcaması bunların içinde.
+Sonuç notu: Üç taslak tek ekranda birleşti. "İlgi bekliyor" grubu, 90 gündür almayan ve en az 10.000 ₺ harcamış müşterileri gösterir; iki sınır da öneridir, tek yerden değişir. İki ayrı incelemeden sonra telefon ve e-posta kartın üstüne bağlantı olarak alındı, çift kayıt açılması ve başka çalışanın değişikliğinin üstüne yazılması engellendi, uzun adların tabloyu taşırması düzeltildi. Harita önce ayrı bir görünümdü; kullanıcının isteğiyle ana ekranın üstüne taşındı ve gruplarla birlikte çalışır hâle geldi. `tools/crm-kontrol.mjs` bu ekran için 17 sınama yapıyor; yeni müşterinin sıfır harcaması bunların içinde.
+
+## İSTEM 24 — Müşteri profili
+
+Parça: CRM, Adım 09 (360° müşteri profili)
+Araç: Claude Code
+Tarih: 28.12.2026
+
+C - CONTEXT / BAĞLAM
+Müşteriler ekranı çalışıyor, sağdaki kart kısa özet veriyor. Sipariş, teklif, görüşme, mesaj, destek, kampanya ve izin kayıtları ayrı tablolarda, hepsi müşteri numarasıyla bağlı. Üç taslak hazırlandı; A (yaşam çizgisi) ile C (Dolabı) harmanlanacak.
+
+O - OBJECTIVE / AMAÇ
+Müşterinin bütün temasları tek profilde görünsün. Geçerli sipariş sayısı, net harcama ve son sipariş tarihi hesaplansın.
+
+S - STYLE / BİÇİM
+Üstte ad ve üç rakam, altında bir yılı gösteren yaşam çizgisi, sonra müşterinin aldığı parçaların çizildiği Dolabı ve tarihli olay listesi dursun. Çizim ile liste birbirini seçsin. Dolabı'nın turuncusu taslaktakinden sakin olsun.
+
+T - TONE / TON
+Kısa ve kesin. Bilinmeyen bilgi için "yok" ya da "henüz hesaplanmadı" yazılır.
+
+A - AUDIENCE / HEDEF KİTLE
+Müşteriyi aramadan önce geçmişine bakan atölye sahibi ve müşteri ilişkileri çalışanı.
+
+R - RESPONSE / ÇIKTI
+Çalışan profil, iki farklı müşteride yalıtım testi ve kaydı olmayan yeni müşteri için boş durum.
+
+KABUL KRİTERLERİ
+- Bir müşterinin profilinde başka müşterinin hiçbir kaydı görünmez.
+- Rakamlar Müşteriler listesiyle aynıdır; iptal ve iade sayılmaz.
+- Tutarlar Müşteri İlişkileri rolüne sunucudan gönderilmez, Baskı Personeli profili açamaz.
+- RFM hesaplanmadıysa bu yazar, memnuniyet puanı uydurulmaz.
+- Olaylar fareyle, klavyeyle ve yazılı listeden okunur; 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
+
+Sonuç notu: Yaşam çizgisi ile Dolabı tek sayfada birleşti; profil listedeki "Profili aç" düğmesiyle ya da `#/musteriler/<no>` adresiyle açılır. Yalıtım testinde iki müşteriye altı türden kayıt eklendi, birinin profilinde ötekinin hiçbir kaydı çıkmadı. Yeni müşterinin rakamları sıfır, çizimleri boş durumla açılıyor. Dış incelemeden sonra üst üste binen siparişler görünür oldu, dolap hücrelerine adet yazıldı, telefonda boş durum düzeltildi ve profil en çok işe yarayan olayla açılır hâle geldi: çözülmemiş talep, süren sipariş, son sipariş. Kampanya kayıtları Adım 12, RFM puanı Adım 13 ile dolacak. `tools/crm-kontrol.mjs` profil için 9 sınama yapıyor.

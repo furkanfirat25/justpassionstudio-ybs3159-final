@@ -109,6 +109,18 @@ export function pencereAc({ baslik, icerik, genis = false }) {
   return p;
 }
 
+/* --- Kısa bildirim ---------------------------------------------------------- */
+export function bildirimAlani() {
+  const kok = el("div", { class: "bildirim", role: "status" });
+  let sure = 0;
+  const goster = (metin, geriAl) => {
+    kok.replaceChildren(el("div", {}, el("p", {}, metin), geriAl ? el("button", { type: "button", onclick: geriAl }, "Geri al") : null));
+    clearTimeout(sure);
+    sure = setTimeout(() => kok.replaceChildren(), 9000);
+  };
+  return { kok, goster };
+}
+
 /* --- Biçim ------------------------------------------------------------------ */
 export const sayi = (n, basamak = 0) => n.toLocaleString("tr-TR", { minimumFractionDigits: basamak, maximumFractionDigits: basamak });
 export const lira = (kurus, basamak = 0) => `${sayi(kurus / 100, basamak)}\u00a0₺`;
@@ -116,8 +128,11 @@ const GUN_ARALIGI = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "l
 export const gunAraligi = ({ bas, son }) => GUN_ARALIGI.formatRange(new Date(bas), new Date(son));
 const TARIH = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Istanbul" });
 export const tarih = (iso) => TARIH.format(new Date(iso));
-// Türkiye takvim gününe göre "bugün", "dün" ya da "3 gün önce" yazar.
+// Türkiye takvim gününe göre "bugün", "dün" ya da "2 gün önce" yazar.
 const GUN = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" });
-const ONCE = new Intl.RelativeTimeFormat("tr-TR", { numeric: "auto" });
-export const gunOnce = (iso) => ONCE.format(Math.round((Date.parse(GUN.format(new Date(iso))) - Date.parse(GUN.format(new Date()))) / 86400000), "day");
+const YAKIN = new Intl.RelativeTimeFormat("tr-TR", { numeric: "auto" }), UZAK = new Intl.RelativeTimeFormat("tr-TR");
+export const gunOnce = (iso) => {
+  const gun = Math.round((Date.parse(GUN.format(new Date(iso))) - Date.parse(GUN.format(new Date()))) / 86400000);
+  return (Math.abs(gun) < 2 ? YAKIN : UZAK).format(gun, "day");
+};
 export const kucuk = (metin) => metin.toLocaleLowerCase("tr");

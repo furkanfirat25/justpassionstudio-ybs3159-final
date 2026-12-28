@@ -43,6 +43,14 @@ Mesaj da aynı yolu `iletisim.html`, `mesajlar` tablosu ve M-1001 numarasıyla i
 
 CSV tarayıcıda, ekrandaki süzülmüş listeden üretilir. Telefon ve e-posta liste yanıtında hiç bulunmaz, harcama yalnızca Yönetici'ye gelir.
 
+## Bir müşteri profilinin yolu
+
+1. Adres `#/musteriler/5617` olur. Tarayıcı `GET /api/crm/profil?no=5617` ister.
+2. Sunucu önce oturuma (401), sonra Müşteriler ekranının yetkisine (403), en son numaraya bakar. Numara yoksa ya da bozuksa 404 döner.
+3. `sunucu/crm/veri/profil.mjs` siparişi, teklifi, görüşmeyi, mesajı, destek talebini, kampanyayı ve izni ayrı ayrı okur. Her sorgu aynı müşteri numarasıyla süzülür, başkasının kaydı yanıta girmez.
+4. Tutar alanları yalnızca Yönetici'nin yanıtında bulunur. Baskı Personeli bu adresi açamaz.
+5. Tarayıcı kayıtları tek listede birleştirir; yaşam çizgisi ve Olaylar aynı listeyi çizer.
+
 ## Giriş ve yetki
 
 - **Şifre:** Kendisi saklanmaz. scrypt adlı yavaş bir özet işleminden geçer. Her kişiye ayrı tuz (rastgele ek) kullanılır, aynı şifre iki kişide farklı görünür.

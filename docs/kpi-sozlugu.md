@@ -113,3 +113,19 @@ Hepsi her açılışta siparişlerden hesaplanır. İptal ve tam iade sayılmaz,
 | Hiç almadı | Geçerli siparişi olmayan |
 | İlgi bekliyor | 90 gündür almamış ve 10.000 ₺ ya da üstü harcamış olan. Sınırlar `sunucu/crm/kurallar/musteri.mjs` içindeki `ILGI` değeridir |
 | Açık talebi var | Çözülmemiş destek talebi olan |
+
+## Müşteri profilindeki rakamlar
+
+Müşteriler listesiyle aynı kuralı kullanır; iki ekranın aynı sonucu verdiği `tools/crm-kontrol.mjs` içinde sınanır.
+
+| Rakam | Tanım |
+|---|---|
+| Geçerli sipariş | İptal ve tam iade dışındaki siparişler. Sayılmayanlar altında ayrıca yazar |
+| Net harcama | Geçerli siparişlerde (adet - iade edilen adet) × satış anındaki fiyat. Yalnızca Yönetici görür |
+| Sipariş başına | Net harcama / geçerli sipariş |
+| Son sipariş | En yeni geçerli siparişin günü ve bugüne uzaklığı |
+| Dolabı | Geçerli siparişlerdeki ürün adedi, iade edilen düşülür |
+| Çözüm süresi | Talebin açılışından çözülmesine geçen süre; açık talepte şu ana kadar geçen süre |
+| RFM puanı | Adım 13'te hesaplanır; o zamana kadar "Henüz hesaplanmadı" yazar |
+
+Memnuniyet puanı toplanmadığı için hiçbir ekranda gösterilmez.
