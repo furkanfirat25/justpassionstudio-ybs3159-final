@@ -1,17 +1,20 @@
 // Sitenin yazdığı teklif ve mesajları okur; hiçbirini değiştirmez.
 // E-posta ve telefon bilerek seçilmez: teklifleri atolye rolü de görür ve bu bilgiler ona hiç gönderilmez.
 import { vt } from "../../iletisim.mjs";
+import { OFIS } from "../kurallar/siparis.mjs";
 
-const EN_COK = 500; // en yeni kayıtlar; toplam ayrıca bildirilir
+const EN_COK = 2000; // en yeni kayıtlar; toplam ayrıca bildirilir
 
-function liste(tablo, harf) {
-  const satirlar = vt.prepare(`SELECT id, ad, olusturma, durum, sentetik FROM ${tablo} ORDER BY olusturma DESC, id DESC LIMIT ${EN_COK}`);
-  const toplam = vt.prepare(`SELECT count(*) AS sayi FROM ${tablo}`);
-  return () => ({
-    toplam: toplam.get().sayi,
-    kayitlar: satirlar.all().map(({ id, sentetik, ...k }) => ({ no: `${harf}-${1000 + id}`, ...k, ornek: sentetik === 1 }))
+// Saati gelmemiş örnek kayıt panelde sayılmadığı gibi listede de görünmez.
+function liste(tablo, harf, ek) {
+  const satirlar = vt.prepare(`SELECT t.id, t.ad, t.olusturma, t.durum, t.sentetik, t.musteri_id musteri, ${ek} FROM ${tablo} t WHERE t.olusturma <= :simdi ORDER BY t.olusturma DESC, t.id DESC LIMIT ${EN_COK}`);
+  const toplam = vt.prepare(`SELECT count(*) AS sayi FROM ${tablo} WHERE olusturma <= :simdi`);
+  return ({ rol, simdi = new Date().toISOString() }) => ({
+    toplam: toplam.get({ simdi }).sayi,
+    kayitlar: satirlar.all({ simdi }).map(({ id, sentetik, musteri, ...k }) => ({ no: `${harf}-${1000 + id}`, ...k, ...(OFIS.includes(rol) ? { musteri } : {}), ornek: sentetik === 1 }))
   });
 }
 
-export const teklifListesi = liste("teklifler", "T");
-export const mesajListesi = liste("mesajlar", "M");
+export const teklifListesi = liste("teklifler", "T", `t.kalip, t.renk, t.baski, t.teslim,
+  (SELECT sum(b.adet) FROM teklif_bedenleri b WHERE b.teklif_id = t.id) adet, (SELECT s.id FROM siparisler s WHERE s.teklif_id = t.id AND s.siparis_zamani <= :simdi) siparis`);
+export const mesajListesi = liste("mesajlar", "M", "t.konu, t.mesaj");

@@ -7,10 +7,10 @@ const KALIPLAR = {
   "regular-tisort": "Regular Tişört", "oversize-tisort": "Oversize Tişört", "polo-yaka": "Polo Yaka",
   "bisiklet-yaka-sweatshirt": "Bisiklet Yaka Sweatshirt", "kapusonlu-hoodie": "Kapüşonlu Hoodie", "fermuarli-hoodie": "Fermuarlı Hoodie"
 };
-const XS_YOK = new Set(["polo-yaka", "fermuarli-hoodie"]);
-const RENKLER = { "beyaz": "Beyaz", "kemik-krem": "Kemik Krem", "espresso-kahve": "Espresso Kahve", "antrasit": "Antrasit", "siyah": "Siyah" };
+export const XS_YOK = new Set(["polo-yaka", "fermuarli-hoodie"]);
+export const RENKLER = { "beyaz": "Beyaz", "kemik-krem": "Kemik Krem", "espresso-kahve": "Espresso Kahve", "antrasit": "Antrasit", "siyah": "Siyah" };
 const BASKILAR = { oner: "Siz önerin", dtg: "Epson DTG Baskı", dtf: "DTF Baskı", nakis: "Özel Nakış" };
-const BEDENLER = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
+export const BEDENLER = ["XS", "S", "M", "L", "XL", "2XL", "3XL"];
 
 const teklifEkle = vt.prepare(`INSERT INTO teklifler (ad, eposta, telefon, kalip, renk, baski, teslim, aciklama, eposta_durumu, kvkk_zamani, olusturma, musteri_id)
   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);

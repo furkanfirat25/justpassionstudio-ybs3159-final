@@ -114,6 +114,19 @@ Hepsi her açılışta siparişlerden hesaplanır. İptal ve tam iade sayılmaz,
 | İlgi bekliyor | 90 gündür almamış ve 10.000 ₺ ya da üstü harcamış olan. Sınırlar `sunucu/crm/kurallar/musteri.mjs` içindeki `ILGI` değeridir |
 | Açık talebi var | Çözülmemiş destek talebi olan |
 
+## Siparişler ekranındaki rakamlar
+
+Ekran seçilen ayı gösterir. Ay sınırı Türkiye saatidir ve siparişin onaylandığı güne bakar.
+
+| Rakam | Tanım |
+|---|---|
+| Net tutar | Kalemlerde (adet - iade edilen adet) × satış anındaki birim fiyat. İptal ve tam iadede satışa giren tutar sıfırdır. Yalnızca Yönetici görür |
+| Birim fiyat | Sipariş açılırken katalogdan alınır ve kaleme yazılır. Ürün fiyatı sonradan değişse de eski siparişin tutarı değişmez |
+| İptal | Teslimden önce yapılır. Aşama bir kez `iptal` olur, ikinci istek 409 ile döner; gelirden iki kez düşülemez |
+| Geri alınan adım | Son aşamayı yapan kişi 10 dakika içinde geri alabilir. Gelir onayda yazıldığı için bu işlem hiçbir tutarı değiştirmez |
+| Teslim | Teslim saati gelmemiş örnek kayıt teslim edilmiş sayılmaz, bir önceki aşamasında görünür |
+| İade | Teslimden sonra yapılır, kalem kalem olabilir. İade edilen adet satın alınanı aşamaz; aynı isteğin tekrarı 409 ile döner |
+
 ## Müşteri profilindeki rakamlar
 
 Müşteriler listesiyle aynı kuralı kullanır; iki ekranın aynı sonucu verdiği `tools/crm-kontrol.mjs` içinde sınanır.

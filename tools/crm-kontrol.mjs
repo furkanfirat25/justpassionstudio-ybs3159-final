@@ -171,6 +171,96 @@ bak("Müşteri İlişkileri profilde tutar almaz", !/harcama|tutar":\d|fiyat/.te
 bak("Hesaplanmamış puan ve memnuniyet uydurulmaz", profil(birinci).rfm === null && !/memnuniyet|csat|nps/i.test(JSON.stringify(profil(birinci))));
 bak("Olmayan ya da bozuk numara profil açmaz", [99999, "abc", "", `${birinci} OR 1=1`].every((n) => profil(n) === null));
 
+console.log("\nSiparişler ekranı");
+const sip = await import("../sunucu/crm/veri/siparisler.mjs");
+const { SUREN, YOL } = await import("../sunucu/crm/kurallar/siparis.mjs");
+const ayrinti = (no, rol = "yonetici") => sip.siparisAyrintisi({ rol, sorgu: new URLSearchParams({ no }) });
+const sipListe = (rol = "yonetici", ay) => sip.siparisListesi({ rol, sorgu: new URLSearchParams(ay ? { ay } : {}) });
+const ilerlet = (no, ek = {}) => sip.siparisIlerlet({ no, asama: ayrinti(no).asama, ...ek });
+const panelSatis = () => { const t = panelRakamlari({ rol: "yonetici", donem: "7" }).toplamlar; return [t.net, t.siparis]; };
+const alan = kisi("Sipariş Müşterisi"), profilOzeti = () => { const o = profil(alan).ozet; return [o.harcama, o.siparis, o.urun]; };
+const fark = (once, sonra) => sonra.map((x, i) => x - once[i]);
+const ikiKalem = { musteri: alan, teslimat: "dukkan", toplam: 2 * 59000 + 134000, kalemler: [{ urun: "oversize-tisort-dtf", renk: "siyah", beden: "M", adet: 2 }, { urun: "kapusonlu-hoodie-nakis", renk: "kemik-krem", beden: "L", adet: 1 }] };
+const basta = panelSatis(), acilan = sip.siparisEkle(ikiKalem), y1 = acilan.veri.no;
+bak("İki kalemli sipariş açılır, satış anındaki fiyat kaleme yazılır", acilan.durum === 201 && ayrinti(y1).kalemler.map((k) => k.fiyat).join() === "59000,134000" && ayrinti(y1).net === 252000);
+ayni("Onaylanınca panel ve profil birlikte artar", [fark(basta, panelSatis()), profilOzeti()], [[252000, 1], [252000, 1, 3]]);
+for (const _ of YOL.dukkan.slice(1)) ilerlet(y1);
+bak("Beş aşamadan geçip tamamlanır, her geçiş zamanıyla kaydedilir", ayrinti(y1).asama === "teslim_edildi" && ayrinti(y1).teslim && ayrinti(y1).gecisler.map((g) => g.asama).join() === YOL.dukkan.join());
+ayni("Tamamlanınca gelir ikinci kez eklenmez", [fark(basta, panelSatis()), profilOzeti()], [[252000, 1], [252000, 1, 3]]);
+bak("Tamamlanan sipariş iptal edilmez, iadeye yönlendirilir", sip.siparisIptal({ no: y1, asama: "teslim_edildi" }).durum === 409 && ilerlet(y1).durum === 409);
+const [k1, k2] = ayrinti(y1).kalemler, kismi = { no: y1, kalemler: [{ no: k1.no, adet: 1, iade: 0 }] };
+bak("Kısmi iade alınır", sip.siparisIade(kismi).durum === 200 && ayrinti(y1).asama === "teslim_edildi");
+bak("Aynı iade isteği ikinci kez düşülmez", sip.siparisIade(kismi).durum === 409);
+ayni("Kısmi iade panelden ve profilden bir kez düşer", [fark(basta, panelSatis()), profilOzeti()], [[193000, 1], [193000, 1, 2]]);
+bak("Satılandan çok, sıfır ya da bozuk iade reddedilir", [[{ no: k1.no, adet: 2, iade: 1 }], [{ no: k2.no, adet: 0, iade: 0 }], [{ no: 999999, adet: 1, iade: 0 }], [], null, [null]].every((kalemler) => sip.siparisIade({ no: y1, kalemler }).durum === 422));
+bak("Kalan ürünler de gelince sipariş iade olur", sip.siparisIade({ no: y1, kalemler: [{ no: k1.no, adet: 1, iade: 1 }, { no: k2.no, adet: 1, iade: 0 }] }).veri.asama === "iade" && ayrinti(y1).net === 0);
+ayni("Tam iadeden sonra panel ve profil başa döner", [fark(basta, panelSatis()), profilOzeti()], [[0, 0], [0, 0, 0]]);
+const y2 = sip.siparisEkle(ikiKalem).veri.no;
+bak("Teslimden önce iptal edilir", sip.siparisIptal({ no: y2, asama: "onaylandi" }).durum === 200 && ayrinti(y2).iptal && ayrinti(y2).net === 0);
+bak("İptal ve iade edilen sipariş yeniden ilerletilemez", ayrinti(y2).sonraki === null && ilerlet(y2).durum === 409 && ayrinti(y2).asama === "iptal" && ayrinti(y1).sonraki === null && ilerlet(y1).durum === 409);
+const iptalSonrasi = JSON.stringify([panelSatis(), profilOzeti(), ayrinti(y2)]);
+bak("İkinci iptal reddedilir, gelir bir daha düşmez", sip.siparisIptal({ no: y2, asama: "iptal" }).durum === 409 && JSON.stringify([panelSatis(), profilOzeti(), ayrinti(y2)]) === iptalSonrasi);
+ayni("İptalden sonra gelir başa döner", fark(basta, panelSatis()), [0, 0]);
+const y3 = sip.siparisEkle({ ...ikiKalem, teslimat: "kargo", sehir: " İzmir " }).veri.no;
+bak("Ekran eskiyse aşama iki kez atlamaz", sip.siparisIlerlet({ no: y3, asama: "onaylandi" }).durum === 200 && sip.siparisIlerlet({ no: y3, asama: "onaylandi" }).durum === 409 && ayrinti(y3).asama === "tasarim_hazir");
+ilerlet(y3); ilerlet(y3);
+ayni("Kargo firması ve takip numarası istenir", Object.keys(ilerlet(y3).veri.alanlar), ["firma", "takip"]);
+bak("Bilgi yazılınca kargoya verilir", ilerlet(y3, { firma: "Örnek Kargo", takip: "ORNEK-9" }).veri.asama === "kargoda" && ayrinti(y3).takip === "ORNEK-9" && ayrinti(y3).sehir === "İzmir");
+const eskiNet = ayrinti(y3).net;
+bak("Ürün fiyatı değişir, geçmiş siparişin tutarı değişmez", sip.urunFiyati({ urun: "oversize-tisort-dtf", fiyat: 70000, eski: 59000 }).durum === 200 && ayrinti(y3).net === eskiNet && ayrinti(y3).kalemler[0].liste === 70000);
+bak("Eski fiyatla açık kalan pencere sipariş açamaz", sip.siparisEkle(ikiKalem).durum === 409);
+bak("Yeni sipariş yeni fiyatı alır, istekte gelen fiyat okunmaz", ayrinti(sip.siparisEkle({ ...ikiKalem, toplam: 274000, kalemler: ikiKalem.kalemler.map((k) => ({ ...k, fiyat: 1 })) }).veri.no).net === 274000);
+bak("Geçersiz fiyat kaydedilmez", [0, -5, 1.5, "70000", null, 1e9].every((fiyat) => sip.urunFiyati({ urun: "oversize-tisort-dtf", fiyat, eski: 70000 }).durum === 422) && sip.urunFiyati({ urun: "yok", fiyat: 500, eski: 1 }).durum === 404);
+const kalemHatasi = (k) => sip.siparisEkle({ ...ikiKalem, kalemler: [{ ...ikiKalem.kalemler[0], ...k }] }).veri.alanlar?.["kalem-0"];
+bak("Hatalı kalem reddedilir: ürün, renk, beden, XS, adet", [{ urun: "yok" }, { renk: "mor" }, { beden: "5XL" }, { urun: "polo-yaka-dtf", beden: "XS" }, { adet: 0 }, { adet: 1.5 }, { adet: "2" }].every(kalemHatasi));
+const sayim = () => bir("SELECT count(*) n FROM siparisler").n, sayimOnce = sayim();
+bak("Boş, bozuk ya da müşterisiz istek sipariş açmaz", [null, [], "x", {}, { ...ikiKalem, musteri: 999999 }, { ...ikiKalem, kalemler: [] }, { ...ikiKalem, teslimat: "kargo" }].every((g) => sip.siparisEkle(g).durum === 422) && sayim() === sayimOnce);
+const cift = sip.siparisEkle({ ...ikiKalem, toplam: 3 * 134000, kalemler: [{ ...ikiKalem.kalemler[1] }, { ...ikiKalem.kalemler[1], adet: 2 }] }).veri.no;
+bak("Aynı ürün iki satırda yazılırsa tek kalemde toplanır", ayrinti(cift).kalemler.length === 1 && ayrinti(cift).kalemler[0].adet === 3);
+musteriArsivle({ no: alan, arsiv: true });
+bak("Arşivdeki müşteriye sipariş açılmaz", !!sip.siparisEkle({ ...ikiKalem, toplam: 274000 }).veri.alanlar?.musteri);
+musteriArsivle({ no: alan, arsiv: false });
+const bugunku = sipListe(), aydaki = bugunku.kayitlar.filter((s) => s.ay), ayAraligi = { bas: `${bugunku.ay}-01`, son: `${bugunku.ay}-${bugunku.gunSayisi}` };
+ayni("Ekrandaki ay toplamı panelin kuralıyla aynıdır", [topla(aydaki, "net"), aydaki.filter((s) => !["iptal", "iade"].includes(s.asama)).length], (({ net, siparis: n }) => [net, n])(donemToplami(ayAraligi)));
+bak("Süren siparişlerin hepsi ay fark etmeden listelenir", bugunku.kayitlar.filter((s) => SUREN.includes(s.asama)).length === Object.values(suAn().asamalar).reduce((a, b) => a + b, 0));
+bak("Geçersiz ya da gelecek ay reddedilir", ["2026-13", "x", "2999-01", ""].every((ay) => sip.siparisListesi({ rol: "yonetici", sorgu: new URLSearchParams({ ay }) }) === null));
+bak("Yönetici dışındaki roller hiçbir tutar almaz", ["musteri_iliskileri", "atolye"].every((r) => !/"(net|fiyat|liste|toplam)":/.test(JSON.stringify([sipListe(r), ayrinti(y3, r)])) && !("iade" in ayrinti(y1, r))));
+bak("Baskı Personeli müşteri numarası, iptal ve iade almaz; telefon ve e-posta kimseye gitmez", !/"musteri":/.test(JSON.stringify([sipListe("atolye"), ayrinti(y3, "atolye")])) && !ayrinti(y3, "atolye").iptalOlur && !/eposta|telefon/.test(JSON.stringify([sipListe(), ayrinti(y3), sip.siparisSecenekleri()])));
+const yapan = Number(yap("INSERT INTO kullanicilar (ad, eposta, rol, sifre_ozeti, olusturma) VALUES ('Geri Alan', 'geri@ornek.test', 'atolye', 'x', ?)", new Date().toISOString()).lastInsertRowid), kimle = { kim: yapan };
+const y5 = sip.siparisEkle({ ...ikiKalem, toplam: 274000, tasarim: "  Ön göğüs,\n beyaz logo " }, kimle).veri.no, gorur = (kim, simdi) => sip.siparisAyrintisi({ rol: "atolye", kim, sorgu: new URLSearchParams({ no: y5 }), ...(simdi ? { simdi } : {}) }).onceki;
+bak("Tasarım notu kaydedilir, eski ekrandan üstüne yazılmaz, uzunu reddedilir", ayrinti(y5).tasarim === "Ön göğüs, beyaz logo" && sip.siparisNotu({ no: y5, eski: null, tasarim: "x" }).durum === 409 && sip.siparisNotu({ no: y5, eski: "Ön göğüs, beyaz logo", tasarim: "a".repeat(301) }).durum === 422 && sip.siparisNotu({ no: y5, eski: "Ön göğüs, beyaz logo", tasarim: "Sırt" }).durum === 200 && ayrinti(y5).tasarim === "Sırt" && sip.siparisNotu({ no: y1, eski: null, tasarim: "x" }).durum === 409);
+sip.siparisIlerlet({ no: y5, asama: "onaylandi" }, kimle);
+bak("Son adımı yalnızca yapan kişi, 10 dakika içinde geri alabilir", gorur(yapan) === "onaylandi" && gorur(yapan + 1) === null && gorur(yapan, new Date(Date.now() + 660000).toISOString()) === null && sip.siparisGeri({ no: y5, asama: "tasarim_hazir" }, { kim: yapan + 1 }).durum === 409);
+bak("Geri alınan adım silinir, sipariş önceki aşamadan yeniden ilerler", sip.siparisGeri({ no: y5, asama: "tasarim_hazir" }, kimle).durum === 200 && ayrinti(y5).asama === "onaylandi" && ayrinti(y5).gecisler.length === 1 && sip.siparisGeri({ no: y5, asama: "onaylandi" }, kimle).durum === 409 && sip.siparisIlerlet({ no: y5, asama: "onaylandi" }, kimle).durum === 200);
+for (const _ of YOL.dukkan.slice(2)) sip.siparisIlerlet({ no: y5, asama: ayrinti(y5).asama }, kimle);
+bak("Yanlış basılan teslim geri alınır, teslim saati silinir", ayrinti(y5).asama === "teslim_edildi" && sip.siparisGeri({ no: y5, asama: "teslim_edildi" }, kimle).veri.asama === "teslime_hazir" && ayrinti(y5).teslim === null);
+sip.siparisIptal({ no: y5, asama: "teslime_hazir" }, kimle);
+bak("İptal geri alınamaz", gorur(yapan) === null && sip.siparisGeri({ no: y5, asama: "iptal" }, kimle).durum === 409 && ayrinti(y5).asama === "iptal");
+const anahtarli = { ...ikiKalem, toplam: 274000, anahtar: "a1" }, ilkNo = sip.siparisEkle(anahtarli).veri.no, sayimAnahtar = sayim();
+bak("Yanıtı kaybolup yeniden gönderilen form ikinci sipariş açmaz", sip.siparisEkle(anahtarli).veri.no === ilkNo && sayim() === sayimAnahtar);
+bak("Dizi ya da nesne gönderilen alan hata verir, sunucuyu düşürmez", !!kalemHatasi({ renk: ["siyah"] }) && sip.siparisEkle({ ...ikiKalem, teslimat: ["dukkan"] }).durum === 422 && sip.siparisIlerlet({ no: { toString: 1 } }).durum === 404);
+const yarin = new Date(Date.now() + 86400000).toISOString(), y6 = Number(yap("INSERT INTO siparisler (musteri_id, teslimat, asama, siparis_zamani, teslim_zamani) VALUES (?, 'dukkan', 'teslim_edildi', ?, ?)", alan, an, yarin).lastInsertRowid);
+bak("Teslim saati gelmemiş kayıt teslim edilmiş sayılmaz", ayrinti(y6).asama === "teslime_hazir" && ayrinti(y6).teslim === null && !ayrinti(y6).iadeOlur && sipListe().kayitlar.find((s) => s.no === y6).asama === "teslime_hazir" && profil(alan).siparisler.find((s) => s.no === y6).asama === "teslime_hazir");
+bak("Teslime hazır görünen kayıt teslim edilebilir", ilerlet(y6).veri.asama === "teslim_edildi" && ayrinti(y6).teslim < yarin);
+
+// Kapı: istek gerçek adresten, gerçek oturumla geçer.
+const { crmIstegi } = await import("../sunucu/crm/crm.mjs"), { anahtarOzeti } = await import("../sunucu/crm/kurallar/giris.mjs"), kul = await import("../sunucu/crm/veri/kullanicilar.mjs");
+class Hata extends Error { constructor(durum) { super(); this.durum = durum; } }
+async function kapi(rol, ad, govde) {
+  if (rol) { const no = kul.kullaniciNo(`${rol}@kapi.test`) ?? kul.kullaniciEkle({ ad: "Kapı Deneme", eposta: `${rol}@kapi.test`, rol, sifreOzeti: "x" }); try { kul.oturumAc(anahtarOzeti(rol), no, 600); } catch { /* oturum zaten açık */ } }
+  let durum = 0;
+  const q = { method: govde ? "POST" : "GET", url: `/api/crm/${ad}`, headers: { host: "localhost:1", origin: "http://localhost:1", "content-type": "application/json", cookie: `jps_oturum=${rol}` } };
+  try { await crmIstegi(q, {}, `/api/crm/${ad.split("?")[0]}`, { Hata, json: (_, d) => { durum = d; }, govdeOku: async () => govde, YEREL: true }); } catch (e) { durum = e.durum ?? 500; }
+  return durum;
+}
+const kapilar = async (rol, adlar, govde) => (await Promise.all(adlar.map((ad) => kapi(rol, ad, govde)))).join();
+ayni("Oturumsuz istek 401 alır", await kapilar("", ["siparisler", "siparis-secenek"]), "401,401");
+ayni("Baskı Personeli sipariş açamaz, iptal ve iade edemez, fiyat değiştiremez", await kapilar("atolye", ["siparis-ekle", "siparis-iptal", "siparis-iade", "urun-fiyat", "musteri-kaydet"], { no: 999999 }), "403,403,403,403,403");
+ayni("Baskı Personeli aşama ilerletir, geri alır, not yazar", await kapilar("atolye", ["siparis-ilerlet", "siparis-geri", "siparis-not"], { no: 999999 }), "404,404,404");
+ayni("Baskı Personeli form seçeneklerini, fiyatları ve müşterileri okuyamaz", await kapilar("atolye", ["siparis-secenek", "urun-fiyatlari", "musteriler", "rakamlar", "siparisler"]), "403,403,403,403,200");
+ayni("Müşteri İlişkileri iptal ve iade eder, fiyat değiştiremez", await kapilar("musteri_iliskileri", ["siparis-iptal", "siparis-iade", "urun-fiyat"], { no: 999999 }), "404,404,403");
+bak("Olmayan sipariş açılmaz ve değişmez", ayrinti(999999) === null && [sip.siparisIlerlet, sip.siparisGeri, sip.siparisNotu, sip.siparisIptal, sip.siparisIade].every((f) => f({ no: 999999 }).durum === 404 && f(null).durum === 404));
+
 console.log("\nÖrnek veri");
 const ornek = await import("../database/ornek-veri.mjs");
 const gercek = () => JSON.stringify(["musteriler", "teklifler", "mesajlar", "siparisler"].map((t) => vt.prepare(`SELECT * FROM ${t} WHERE sentetik = 0`).all()));
@@ -180,6 +270,8 @@ const imza = ornek.yukle(vt, birlikte);
 bak("Aynı tohum aynı veriyi üretir", ornek.uret({ urunler: katalog }).imza === imza);
 bak("Yeniden yüklenince kayıtlar çoğalmaz", ornek.yukle(vt, birlikte) === imza && bir("SELECT count(*) n FROM musteriler WHERE sentetik = 1").n === 800);
 bak("Gerçek kayıtlar değişmez", gercek() === onceki);
+const ornekKisi = bir("SELECT id FROM musteriler WHERE sentetik = 1 AND durum = 'aktif' LIMIT 1").id, ornekSip = sip.siparisEkle({ ...ikiKalem, musteri: ornekKisi, toplam: 274000 });
+bak("Örnek müşteriye açılan sipariş örnektir ve yenilemede birlikte silinir", bir("SELECT sentetik n FROM siparisler WHERE id = ?", ornekSip.veri.no).n === 1 && ornek.yukle(vt, birlikte) && bir("SELECT count(*) n FROM siparis_gecisleri g JOIN siparisler s ON s.id = g.siparis_id WHERE s.sentetik = 1").n === 0);
 const p = ornek.profil(vt);
 bak("Yaklaşık 2.500 sipariş", p.siparis >= 2300 && p.siparis <= 2700, p.siparis);
 bak("İptal oranı %3-6", p.iptal >= 0.03 && p.iptal <= 0.06, p.iptal);

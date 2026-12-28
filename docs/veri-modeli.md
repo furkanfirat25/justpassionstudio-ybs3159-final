@@ -22,6 +22,8 @@ erDiagram
   kullanicilar |o--o{ destek_talepleri : sorumlu
   kullanicilar |o--o{ temaslar : yazar
   kullanicilar ||--o{ oturumlar : acar
+  siparisler ||--o{ siparis_gecisleri : gecer
+  kullanicilar |o--o{ siparis_gecisleri : yapar
 ```
 
 ## Tablolar
@@ -32,6 +34,7 @@ erDiagram
 | `urunler` (Products) | Bir kalıbın bir baskı türüyle satılan hâli | `id` | yok | kalip, baski, ad, liste_fiyati | aktif 1 ya da 0 |
 | `siparisler` (Orders) | Bir sipariş | `id` | musteri_id, teklif_id | musteri_id, teslimat, asama, siparis_zamani | aşağıda |
 | `siparis_kalemleri` (OrderItems) | Siparişteki bir ürün, renk ve beden | `id` | siparis_id, urun_id | adet, birim_fiyat, renk, beden | iade_adet |
+| `siparis_gecisleri` | Bir siparişin bir aşamaya geçişi ya da bir iade | `id` | siparis_id, kullanici_id | asama, zaman | sipariş aşamaları; adet yalnızca iadede |
 | `teklifler` (Reservations) | Siteden gelen bir teklif talebi | `id` | musteri_id | ad, eposta, kalip, renk, baski | yeni, teklif_verildi, onaylandi, iptal |
 | `teklif_bedenleri` | Teklifteki bir beden ve adedi | teklif_id, beden | teklif_id | adet | yok |
 | `mesajlar` | İletişim formundan gelen bir mesaj | `id` | musteri_id | ad, eposta, konu, mesaj | yeni, okundu, yanitlandi |

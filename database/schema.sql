@@ -104,6 +104,7 @@ CREATE TABLE IF NOT EXISTS siparisler (
   sehir           TEXT CHECK (length(sehir) <= 40),
   kargo_firmasi   TEXT CHECK (length(kargo_firmasi) <= 40),
   takip_no        TEXT CHECK (length(takip_no) <= 40),
+  tasarim_notu    TEXT CHECK (length(tasarim_notu) <= 300), -- ne basılacak, nereye
   asama           TEXT NOT NULL DEFAULT 'onaylandi' CHECK (asama IN ('onaylandi', 'tasarim_hazir', 'baskida', 'teslime_hazir', 'kargoda', 'teslim_edildi', 'iptal', 'iade')),
   siparis_zamani  TEXT NOT NULL, -- onaylandığı an; ödeme bu anda alınır, satış bu tarihe yazılır
   teslim_zamani   TEXT,
@@ -136,6 +137,19 @@ CREATE TABLE IF NOT EXISTS siparis_kalemleri (
   UNIQUE (siparis_id, urun_id, renk, beden)
 );
 CREATE INDEX IF NOT EXISTS siparis_kalemleri_urun ON siparis_kalemleri (urun_id);
+
+-- Bir satır, siparişin bir aşamaya geçtiği andır; iptal ve iadenin izi buradan sürülür. Kısmi iadede adet yazılır, aşama 'iade' görünür ama sipariş geçerli kalır.
+CREATE TABLE IF NOT EXISTS siparis_gecisleri (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  siparis_id    INTEGER NOT NULL REFERENCES siparisler (id) ON DELETE CASCADE,
+  asama         TEXT NOT NULL CHECK (asama IN ('onaylandi', 'tasarim_hazir', 'baskida', 'teslime_hazir', 'kargoda', 'teslim_edildi', 'iptal', 'iade')),
+  adet          INTEGER CHECK (adet > 0), -- yalnızca iadede: geri gelen ürün sayısı
+  kullanici_id  INTEGER REFERENCES kullanicilar (id) ON DELETE SET NULL,
+  zaman         TEXT NOT NULL,
+  CHECK ((asama = 'iade') = (adet IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS siparis_gecisleri_siparis ON siparis_gecisleri (siparis_id);
+CREATE UNIQUE INDEX IF NOT EXISTS siparis_gecisleri_tek ON siparis_gecisleri (siparis_id, asama) WHERE asama <> 'iade'; -- her aşama bir kez, iptal de
 
 -- Bir satır, müşteriyle yapılan bir görüşme ya da alınan bir nottur.
 CREATE TABLE IF NOT EXISTS temaslar (

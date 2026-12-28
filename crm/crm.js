@@ -128,7 +128,7 @@ function panelGoster() {
   s.querySelector(".ust__kisi strong").textContent = oturum.ad;
   s.querySelector(".ust__kisi span").textContent = oturum.rol;
   for (const menu of s.querySelectorAll(".menu")) menu.append(el("ul", {}, oturum.ekranlar.map((e) =>
-    el("li", {}, el("a", { href: `#/${e.id}`, "data-ekran": e.id }, simge(e.id), el("span", {}, e.ad))))));
+    el("li", {}, el("a", { href: `#/${e.id}`, "data-ekran": e.id }, simge(e.id), el("span", {}, e.ad, e.sirada ? el("small", {}, " Sırada") : null))))));
 
   menuIsareti(s.querySelector(".yan .menu"));
 
@@ -181,14 +181,14 @@ async function ekranGoster(odakla) {
   pencereleriKapat(); // önceki ekranın formu yeni ekranın üstünde kalmaz
   const bu = (acik = new AbortController());
   const kayit = adrestekiKayit();
-  const ekran = oturum.ekranlar.find((e) => e.id === id && (!kayit || MODULLER[id].kayitSayfasi));
+  const ekran = oturum.ekranlar.find((e) => e.id === id && (!kayit || MODULLER[id].kayitSayfasi || MODULLER[id].kayitPenceresi));
   const ad = ekran?.ad ?? "Ekran açılamadı";
   const baslik = kok.querySelector(".ust h1"), icerik = document.getElementById("icerik");
 
   const baslikYaz = (metin) => { if (!bu.signal.aborted) document.title = `${metin} · JustPassionStudio CRM`; };
   baslikYaz(ad);
   // Kayıt sayfasında başlık, listeye dönen bağlantıdır.
-  const baslikKoy = () => baslik.replaceChildren(ekran && kayit ? el("a", { class: "ust__geri", href: `#/${id}` }, simge("onceki"), ad) : ad);
+  const baslikKoy = () => baslik.replaceChildren(ekran && kayit && !MODULLER[id].kayitPenceresi ? el("a", { class: "ust__geri", href: `#/${id}` }, simge("onceki"), ad) : ad);
   for (const a of kok.querySelectorAll(".menu a")) {
     if (a.dataset.ekran === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }

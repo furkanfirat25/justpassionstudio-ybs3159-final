@@ -126,11 +126,11 @@ const hat = ({ atolye: { asamalar } }) => {
 };
 
 const sonSiparisler = ({ atolye: { sonSiparisler: s } }) => grafikAlani({
-  baslik: "Son siparişler", en: 8,
+  baslik: "Son siparişler", en: 8, eylem: el("a", { class: "grafik__ek", href: "#/siparisler" }, "Hepsini gör"),
   icerik: s.length ? el("div", { class: "sonlar" }, veriTablosu({
     baslik: "En son onaylanan altı sipariş", kayitlar: s,
     sutunlar: [
-      { ad: "Müşteri", deger: (k) => el("span", { class: "kisi" }, el("b", {}, k.musteri), el("small", {}, k.ornek ? gunOnce(k.zaman) : `${gunOnce(k.zaman)}, gerçek kayıt`)) },
+      { ad: "Müşteri", deger: (k) => el("span", { class: "kisi" }, el("a", { href: `#/siparisler/${k.id}` }, k.musteri), el("small", {}, k.ornek ? gunOnce(k.zaman) : `${gunOnce(k.zaman)}, gerçek kayıt`)) },
       { ad: "Ürün", deger: (k) => el("span", { class: "kisi" }, k.model > 1 ? `${k.urun} ve ${k.model - 1} model` : k.urun, el("small", {}, `${sayi(k.adet)} adet, ${k.teslimat === "kargo" ? "kargoyla" : "dükkândan"}`)) },
       { ad: "Aşama", deger: (k) => rozet(ASAMALAR[k.asama]) },
       ...("tutar" in s[0] ? [{ ad: "Tutar", deger: (k) => el("b", {}, lira(k.tutar)) }] : [])

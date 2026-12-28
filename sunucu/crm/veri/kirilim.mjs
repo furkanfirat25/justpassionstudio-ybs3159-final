@@ -1,6 +1,7 @@
 // Panelin ürün, teslimat ve üretim kırılımları. Dönemli olanlar rakamlarla aynı geçerli siparişleri kullanır.
 import { vt } from "../../iletisim.mjs";
 import { sinirlar } from "../kurallar/kpi.mjs";
+import { simdikiAsama } from "../kurallar/siparis.mjs";
 
 const DONEMDE = "s.asama NOT IN ('iptal', 'iade') AND s.siparis_zamani >= :bas AND s.siparis_zamani < :bit";
 const KALEMLER = `siparis_kalemleri k JOIN siparisler s ON s.id = k.siparis_id JOIN urunler u ON u.id = k.urun_id WHERE ${DONEMDE}`;
@@ -36,8 +37,8 @@ export function kirilim(donem) {
   };
 }
 
-const asamalar = vt.prepare("SELECT asama id, count(*) n FROM siparisler WHERE asama NOT IN ('teslim_edildi', 'iptal', 'iade') AND siparis_zamani <= :simdi GROUP BY asama");
-const sonlar = vt.prepare(`SELECT s.id, m.ad musteri, m.sentetik ornek, s.asama, s.teslimat, s.siparis_zamani zaman,
+const asamalar = vt.prepare(`SELECT ${simdikiAsama("")} id, count(*) n FROM siparisler WHERE ${simdikiAsama("")} NOT IN ('teslim_edildi', 'iptal', 'iade') AND siparis_zamani <= :simdi GROUP BY 1`);
+const sonlar = vt.prepare(`SELECT s.id, m.ad musteri, m.sentetik ornek, ${simdikiAsama("s.")} asama, s.teslimat, s.siparis_zamani zaman,
   (SELECT sum(k.adet - k.iade_adet) FROM siparis_kalemleri k WHERE k.siparis_id = s.id) adet,
   (SELECT sum((k.adet - k.iade_adet) * k.birim_fiyat) FROM siparis_kalemleri k WHERE k.siparis_id = s.id) tutar,
   (SELECT count(DISTINCT u.kalip) FROM siparis_kalemleri k JOIN urunler u ON u.id = k.urun_id WHERE k.siparis_id = s.id) model,

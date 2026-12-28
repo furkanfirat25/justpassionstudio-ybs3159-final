@@ -1,7 +1,8 @@
 // Panelin açılış kartları: şu an bekleyen işlerin sayısı ve en eskisinin zamanı. Müşteri bilgisi ve tutar göndermez.
 import { vt } from "../../iletisim.mjs";
+import { simdikiAsama } from "../kurallar/siparis.mjs";
 
-const hazir = (teslimat) => `SELECT count(*) sayi, min(siparis_zamani) enEski FROM siparisler WHERE asama = 'teslime_hazir' AND teslimat = '${teslimat}' AND siparis_zamani <= :simdi`;
+const hazir = (teslimat) => `SELECT count(*) sayi, min(siparis_zamani) enEski FROM siparisler WHERE ${simdikiAsama("")} = 'teslime_hazir' AND teslimat = '${teslimat}' AND siparis_zamani <= :simdi`;
 const sorgular = Object.entries({
   sikayet: "SELECT count(*) sayi, min(acilis) enEski, coalesce(sum(oncelik = 'acil'), 0) acil FROM destek_talepleri WHERE acilis <= :simdi AND (cozum IS NULL OR cozum > :simdi)",
   teklif: "SELECT count(*) sayi, min(olusturma) enEski FROM teklifler WHERE durum = 'yeni' AND olusturma <= :simdi",

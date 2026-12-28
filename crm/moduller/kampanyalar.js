@@ -1,6 +1,7 @@
-import { bosDurum } from "../ortak.js";
+import { el, bosDurum } from "../ortak.js";
 
 export const ciz = () => [bosDurum({
-  baslik: "Kampanyalar henüz yapılmadı",
-  metin: "Kampanyanın kime ulaştığı ve kaç kişinin döndüğü burada görünecek. Yalnızca kampanya izni kayıtlı kişiler hedef olabilir; formdaki KVKK onayı bu izin yerine geçmez. Bu ekranda şimdilik yapılacak bir iş yok."
+  baslik: "Sırada: kampanyalar",
+  metin: "Her kampanyanın kaç kişiye ulaştığı ve kaçının siparişe döndüğü burada görünecek. Yalnızca kampanya izni olan müşteriler hedef olur.",
+  eylemler: [el("a", { class: "dugme dugme--cizgi", href: "#/musteriler" }, "Müşterilere git")]
 })];

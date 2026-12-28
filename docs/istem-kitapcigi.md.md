@@ -2185,3 +2185,37 @@ KABUL KRİTERLERİ
 - Olaylar fareyle, klavyeyle ve yazılı listeden okunur; 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
 
 Sonuç notu: Yaşam çizgisi ile Dolabı tek sayfada birleşti; profil listedeki "Profili aç" düğmesiyle ya da `#/musteriler/<no>` adresiyle açılır. Yalıtım testinde iki müşteriye altı türden kayıt eklendi, birinin profilinde ötekinin hiçbir kaydı çıkmadı. Yeni müşterinin rakamları sıfır, çizimleri boş durumla açılıyor. Dış incelemeden sonra üst üste binen siparişler görünür oldu, dolap hücrelerine adet yazıldı, telefonda boş durum düzeltildi ve profil en çok işe yarayan olayla açılır hâle geldi: çözülmemiş talep, süren sipariş, son sipariş. Kampanya kayıtları Adım 12, RFM puanı Adım 13 ile dolacak. `tools/crm-kontrol.mjs` profil için 9 sınama yapıyor. Yaşam çizgisi ilk hâlinde üst üste binen dairelerden oluşuyordu ve karışık bulundu; ay ay okunan harcama sütunlarına ve altındaki olay satırlarına çevrildi.
+
+## İSTEM 25 — Siparişler ekranı
+
+Parça: CRM, Adım 10 (sipariş ve ürün işlemleri)
+Araç: Claude Code
+Tarih: 28.12.2026
+
+C - CONTEXT / BAĞLAM
+Panel, müşteri listesi ve profil çalışıyor; sipariş yalnızca örnek veriden geliyor, ekrandan açılamıyor. İlk düz taslak amatör bulundu, haritalı koyu taslak onaylandı.
+
+O - OBJECTIVE / AMAÇ
+Çalışan siparişi kalemleriyle açsın, aşama aşama ilerletsin, iptal etsin, iade alsın. Miktar ve satış anındaki birim fiyat kaydedilsin, net tutar KPI sözlüğüne göre hesaplansın.
+
+S - STYLE / BİÇİM
+Ekran açılırken dünya döner ve Türkiye'ye yaklaşır; aynı çizim, siparişlerin gittiği şehirleri gösteren üç boyutlu haritaya dönüşür. Altında üç kart ve sipariş tablosu durur. Bir yerde seçilen şehir, gün ya da aşama hepsini süzer.
+
+T - TONE / TON
+Kısa ve açıklayıcı. Her işlem, gelirde ne değiştiğini söyler.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölye sahibi, müşteri ilişkileri çalışanı ve baskı personeli. Tutarı yalnızca Yönetici görür; Baskı Personeli aşama ilerletir.
+
+R - RESPONSE / ÇIKTI
+Çalışan sipariş ekranı ile iki kalemli siparişin açılması, tamamlanması, iptali ve iadesinde panel ile profilin güncellendiğini gösteren test.
+
+KABUL KRİTERLERİ
+- Ürün fiyatı değişince geçmiş siparişin tutarı değişmez.
+- Aynı iptal ya da iade gelirden ikinci kez düşülmez; panel ve profil aynı sonucu verir.
+- Teslimden önce iptal, teslimden sonra iade yapılır; iade kalem kalem olabilir.
+- Yetki sunucuda denetlenir; Baskı Personeli iletişim bilgisi ve tutar almaz.
+- Hareket azaltma açıksa açılış oynamaz; harita olmadan da bütün bilgi yazıyla okunur.
+- 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
+
+Sonuç notu: Ekran kütüphanesiz bir çizimle kuruldu, tarayıcıda saniyede 60 kare ölçüldü. İki kalemli 2.520 ₺'lik sipariş açılınca panel ve profil birlikte arttı, tamamlanınca değişmedi, iadeyle başa döndü; ikinci istek reddedildi. İki ayrı incelemeden sonra tasarım notu, son adımı 10 dakika içinde geri alma ve çift gönderime karşı koruma eklendi; geçersiz adet, ay değiştirme yarışı ve teslimi gelecekte görünen örnek kayıtlar düzeltildi. Baskı Personeli ekranı haritasız, doğrudan listeyle açılıyor. Teklifler ekranı artık kimin ne istediğini, Görev ve Yetki ekranı da hangi rolün ne yapabildiğini gösteriyor. Kıyı çizgileri yaklaşıktır. `tools/crm-kontrol.mjs` bu ekran için 46 sınama yapıyor.

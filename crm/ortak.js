@@ -82,19 +82,6 @@ export function formAlani({ etiket, ad, ...ozellik }) {
   return { kok: el("div", { class: "alan" }, el("label", { for: id }, etiket), girdi, hata), girdi, hataYaz };
 }
 
-export function arama({ etiket, degisince }) {
-  const id = kimlik("arama");
-  const girdi = el("input", { class: "alan__girdi", id, type: "search", autocomplete: "off", oninput: () => degisince(girdi.value) });
-  return { kok: el("div", { class: "alan" }, el("label", { for: id }, etiket), girdi), girdi };
-}
-
-export function filtre({ etiket, secenekler, degisince }) {
-  const id = kimlik("filtre");
-  const secim = el("select", { class: "alan__girdi", id, onchange: () => degisince(secim.value) },
-    el("option", { value: "" }, "Hepsi"), Object.entries(secenekler).map(([deger, ad]) => el("option", { value: deger }, ad)));
-  return { kok: el("div", { class: "alan" }, el("label", { for: id }, etiket), secim), girdi: secim };
-}
-
 /* --- Pencere (modal) -------------------------------------------------------- */
 // Escape, odağı içeride tutma ve odağı geri verme <dialog> öğesinin kendi davranışıdır.
 export function pencereAc({ baslik, icerik, genis = false }) {

@@ -34,12 +34,18 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Yaşam çizgisi | "2026 yılı, ay ay" başlığıyla durur. Üstte yılı anlatan tek cümle, altında aylık sütunlar: her blok bir sipariş, çizgili blok teslim edilmemiş olan. Aynı aylara hizalı satırlarda teklif, iptal ve iade, görüşme, destek ve kampanya simgeleri; kaydı olmayan tür çizilmez. Seçilen ay açık bantla vurgulanır, ayrıntısı alttaki krem kutuda açılır. Ok tuşlarıyla gezilir, telefonda kaydırmadan sığar |
 | Dolabı | Amberin açık tonunda tek kart. Her simge müşterinin aldığı bir parçadır ve kumaşın kendi rengindedir. 60 parçadan sonra bedenlere ayrılır, her hücrede adet yazar. İptal ve iade edilen parça girmez |
 | Olaylar | Yaşam çizgisinin yazılı hâli, en yeni üstte. Tür düğmeleri çizimi de süzer |
+| Siparişler açılışı | Dünya döner, Türkiye'ye yaklaşır ve aynı çizim ayın haritasına dönüşür. Her ziyarette bir kez oynar, dokununca atlanır, hareket azaltma açıksa hiç oynamaz |
+| Sipariş haritası | Şehir sütununun boyu o aydaki sipariş sayısıdır. Şehre basınca tablo da o şehre süzülür; aynı bilgi yandaki şehir listesinde yazıyla okunur. WebGL yoksa düz çizim açılır |
+| Sipariş ayrıntısı | Sağdan açılan pencere, telefonda tam ekran. Sıra değişmez: aşama çizgisi, tasarım notu, kalemler, tutar, altta sıradaki iş ile iptal ya da iade |
+| Rolün ekranı | Baskı Personeli Siparişler ekranını haritasız açar, aşamalar ve liste ilk ekrandadır |
+| Yapılmamış ekran | Menüde "Sırada" yazar. İçinde ne geleceği tek cümleyle ve şimdi gidilecek yer bir düğmeyle durur |
 | Hareket | Ekran değişince sağ taraf yarım saniyede erir, menüdeki seçili kutu basılan ekrana kayar. Müşteri kartında satırlar sırayla gelir, sipariş blokları düşüp yerine oturur, rakamlar önceki kişinin değerinden akar. Hareket azaltma açıksa hiçbiri oynamaz |
 | Diğer kartlar | Krem yüzey, yumuşak gölge, çizgi yok. Kart içine kart konmaz |
 | Tablo | İlk sütun satırın adıdır. Telefonda her satır etiketli bir karta döner |
 | Form | Etiket her zaman görünür. Hata, alanın altında yazıyla söylenir |
 | Durum rozeti | Durum adı her zaman yazılır, renk tek başına anlam taşımaz. Dolu rozet "ilgi bekliyor" demektir, diğer durumlar çizgilidir |
-| Örnek kayıt | Teklif ve mesaj listesinde "Kaynak" sütununda, müşteri kartında adın altında "Örnek" yazar. Siteden gelen gerçek kayıt "Siteden" rozetiyle ayrılır |
+| Kayıt listesi | Teklifler ile mesajlar aynı parçayı kullanır: sayılı durum sekmeleri, arama ve 12 satırlık sayfalar. Yeni kayıt varsa "Yeni" sekmesi açık gelir |
+| Örnek kayıt | Müşteri kartında adın altında "Örnek" yazar. Teklif ve mesaj listesinde siteden gelen kayıt "Gerçek kayıt" notuyla ayrılır |
 | Boş durum | Burada ne görüneceğini ve şimdi ne yapılabileceğini söyler |
 | Hata | Ne olduğunu yazar, "Yeniden dene" düğmesi verir |
 | Grafik | Kart içinde başlık, çizim ve gerekiyorsa tek satır not; kaynaklar `docs/kpi-sozlugu.md` içindedir |

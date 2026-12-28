@@ -52,6 +52,7 @@ export async function profilCiz({ api, no, baslikYaz }) {
     const s = o.k, gruplar = Map.groupBy(s.kalemler, (k) => [k.kalip, k.baski, k.renk].join("|")), kacinci = HAT.indexOf(s.asama) + 1;
     const bag = [];
     if (s.teklif && varMi(`teklif-${s.teklif}`)) bag.push(git(`teklif-${s.teklif}`, `T-${s.teklif} teklifinden geldi`));
+    bag.push(el("a", { class: "olay__bagli", href: `#/siparisler/${s.no}` }, "Siparişi aç"));
     for (const t of p.destek) if (t.siparis === s.no) bag.push(git(`destek-${t.no}`, `Destek: ${t.konu}`));
     return {
       ad: `Sipariş ${s.no}`, bag,

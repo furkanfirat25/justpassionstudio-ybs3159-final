@@ -1,12 +1,13 @@
 // Müşteri profilinin verisi: tek müşterinin bütün temasları. Her sorgu müşteri numarasıyla süzülür; başka müşterinin kaydı gelemez.
 import { vt } from "../../iletisim.mjs";
 import { TURLER, KAYNAKLAR, kacGunOnce, kayitNo, tutarGorur } from "../kurallar/musteri.mjs";
+import { simdikiAsama } from "../kurallar/siparis.mjs";
 
 const tek = (sql) => { const s = vt.prepare(sql); return (d) => s.get(d); };
 const hepsi = (sql) => { const s = vt.prepare(sql); return (d) => s.all(d); };
 
 const kisi = tek("SELECT id no, ad, tur, sehir, kaynak, durum, sentetik, olusturma kayit, eposta, telefon FROM musteriler WHERE id = :no AND olusturma <= :simdi");
-const siparisler = hepsi("SELECT id no, teklif_id teklif, teslimat, asama, siparis_zamani zaman, teslim_zamani teslim, iptal_zamani iptal FROM siparisler WHERE musteri_id = :no AND siparis_zamani <= :simdi ORDER BY siparis_zamani, id");
+const siparisler = hepsi(`SELECT id no, teklif_id teklif, teslimat, ${simdikiAsama("")} asama, siparis_zamani zaman, iif(teslim_zamani > :simdi, NULL, teslim_zamani) teslim, iptal_zamani iptal FROM siparisler WHERE musteri_id = :no AND siparis_zamani <= :simdi ORDER BY siparis_zamani, id`);
 const kalemler = hepsi(`SELECT k.siparis_id siparis, u.kalip, u.baski, k.renk, k.beden, k.adet, k.iade_adet iade, k.birim_fiyat fiyat
   FROM siparis_kalemleri k JOIN siparisler s ON s.id = k.siparis_id JOIN urunler u ON u.id = k.urun_id
   WHERE s.musteri_id = :no AND s.siparis_zamani <= :simdi ORDER BY k.adet * k.birim_fiyat DESC, k.id`);

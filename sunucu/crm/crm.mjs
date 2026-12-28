@@ -11,32 +11,46 @@ import { bugunYapilacaklar } from "./veri/panel.mjs";
 import { panelRakamlari } from "./veri/rakamlar.mjs";
 import { musteriListesi, musteriKarti, musteriKaydet, musteriArsivle } from "./veri/musteriler.mjs";
 import { musteriProfili } from "./veri/profil.mjs";
+import * as siparis from "./veri/siparisler.mjs";
+import { OFIS, YETKILI_ISLER } from "./kurallar/siparis.mjs";
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "crm");
 const CEREZ = "jps_oturum";
 
-// Her adres bir ekrana bağlıdır; ekranı açamayan rol verisini de alamaz. `getir` tanımadığı seçimde null döner; `yok` yazılıysa yanıt 404 olur.
+// Her adres bir ekrana bağlıdır; ekranı açamayan rol verisini de alamaz. `roller` yazılıysa ekranı açanlardan yalnızca onlar geçer. `getir` tanımadığı seçimde null döner; `yok` yazılıysa yanıt 404 olur.
 const VERILER = {
   bugun: { ekran: "panel", getir: () => bugunYapilacaklar() },
   rakamlar: { ekran: "panel", getir: ({ rol, sorgu }) => panelRakamlari({ rol, donem: sorgu.get("donem") ?? "30" }) },
   musteriler: { ekran: "musteriler", getir: ({ rol }) => musteriListesi({ rol }) },
   musteri: { ekran: "musteriler", getir: ({ rol, sorgu }) => musteriKarti({ rol, sorgu }) },
   profil: { ekran: "musteriler", yok: "Bu numarada bir müşteri yok.", getir: ({ rol, sorgu }) => musteriProfili({ rol, sorgu }) },
+  siparisler: { ekran: "siparisler", getir: siparis.siparisListesi },
+  siparis: { ekran: "siparisler", yok: "Bu numarada bir sipariş yok.", getir: siparis.siparisAyrintisi },
+  "siparis-secenek": { ekran: "siparisler", roller: OFIS, getir: () => siparis.siparisSecenekleri() },
+  "urun-fiyatlari": { ekran: "siparisler", roller: ["yonetici"], getir: siparis.urunFiyatlari },
   teklifler: { ekran: "teklifler", getir: teklifListesi },
   mesajlar: { ekran: "destek", getir: mesajListesi },
   yetkiler: {
     ekran: "yetki",
     getir: () => ({
+      isler: YETKILI_ISLER,
       roller: Object.entries(ROLLER).map(([id, r]) => ({ id, ad: r.ad })),
       ekranlar: EKRANLAR.map(({ id, ad, roller }) => ({ id, ad, roller }))
     })
   }
 };
 
-// Veri değiştiren adresler. `yaz` { durum, veri } döner.
+// Veri değiştiren adresler. `yaz`, istekle birlikte işlemi yapan kişinin numarasını alır, { durum, veri } döner.
 const YAZMALAR = {
   "musteri-kaydet": { ekran: "musteriler", yaz: musteriKaydet },
-  "musteri-arsiv": { ekran: "musteriler", yaz: musteriArsivle }
+  "musteri-arsiv": { ekran: "musteriler", yaz: musteriArsivle },
+  "siparis-ekle": { ekran: "siparisler", roller: OFIS, yaz: siparis.siparisEkle },
+  "siparis-ilerlet": { ekran: "siparisler", yaz: siparis.siparisIlerlet },
+  "siparis-geri": { ekran: "siparisler", yaz: siparis.siparisGeri },
+  "siparis-not": { ekran: "siparisler", yaz: siparis.siparisNotu },
+  "siparis-iptal": { ekran: "siparisler", roller: OFIS, yaz: siparis.siparisIptal },
+  "siparis-iade": { ekran: "siparisler", roller: OFIS, yaz: siparis.siparisIade },
+  "urun-fiyat": { ekran: "siparisler", roller: ["yonetici"], yaz: siparis.urunFiyati }
 };
 
 const GUVENLIK = {
@@ -52,6 +66,7 @@ function cerezYaz(q, y, deger, saniye) {
   y.setHeader("Set-Cookie", `${CEREZ}=${deger}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${saniye}${guvenli}`);
 }
 
+const girebilir = (rol, adres) => acabilir(rol, adres.ekran) && (!adres.roller || adres.roller.includes(rol));
 const kimlik = (k) => ({ ad: k.ad, rol: ROLLER[k.rol].ad, ilk: ROLLER[k.rol].ilk, ekranlar: ekranlari(k.rol) });
 
 async function girisYap(q, y, { Hata, json, govdeOku }) {
@@ -107,16 +122,16 @@ async function api(q, y, ad, araclar) {
   const yazar = Object.hasOwn(YAZMALAR, ad) ? YAZMALAR[ad] : null;
   if (yazar && yazma) {
     yazmaDenetle(q, Hata);
-    if (!acabilir(k.rol, yazar.ekran)) throw new Hata(403, "yetki", "Bu değişikliği yapma yetkin yok.");
-    const { durum, veri } = yazar.yaz(await araclar.govdeOku(q));
+    if (!girebilir(k.rol, yazar)) throw new Hata(403, "yetki", "Bu değişikliği yapma yetkin yok.");
+    const { durum, veri } = yazar.yaz(await araclar.govdeOku(q), { kim: k.id });
     json(y, durum, veri);
     return;
   }
   const veri = Object.hasOwn(VERILER, ad) ? VERILER[ad] : null;
   if (ad !== "oturum" && !veri) throw new Hata(["giris", "cikis"].includes(ad) || yazar ? 405 : 404, "yok", "Böyle bir adres yok.");
   if (q.method !== "GET") throw new Hata(405, "gecersiz", "Bu adres yalnızca okunur.");
-  if (veri && !acabilir(k.rol, veri.ekran)) throw new Hata(403, "yetki", "Bu bilgiyi görme yetkin yok.");
-  const yanit = veri ? veri.getir({ rol: k.rol, sorgu: new URL(q.url, "http://yerel").searchParams }) : kimlik(k);
+  if (veri && !girebilir(k.rol, veri)) throw new Hata(403, "yetki", "Bu bilgiyi görme yetkin yok.");
+  const yanit = veri ? veri.getir({ rol: k.rol, kim: k.id, sorgu: new URL(q.url, "http://yerel").searchParams }) : kimlik(k);
   if (!yanit && veri.yok) throw new Hata(404, "yok", veri.yok);
   if (!yanit) throw new Hata(422, "gecersiz", "Bu seçim tanınmadı.");
   json(y, 200, yanit);

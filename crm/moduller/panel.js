@@ -5,11 +5,11 @@ export const karsilama = true; // ekran kendi açılışını çizer, üstteki s
 
 // `ekran` yalnızca listesi hazır olan işlerde yazılır; kart boş bir ekrana götürmez.
 const ISLER = {
-  sikayet: { ad: "Açık talep", simge: "sikayet" },
+  sikayet: { ad: "Açık talep", simge: "sikayet", ekran: "musteriler/acik-talep" },
   teklif: { ad: "Yanıt bekleyen teklif", simge: "teklifler", ekran: "teklifler" },
   mesaj: { ad: "Yeni mesaj", simge: "destek", ekran: "destek" },
-  dukkan: { ad: "Dükkândan alınacak", simge: "siparisler", onay: true },
-  kargo: { ad: "Kargoya verilecek", simge: "kargo", onay: true }
+  dukkan: { ad: "Dükkândan alınacak", simge: "siparisler", ekran: "siparisler/hazir-dukkan", onay: true },
+  kargo: { ad: "Kargoya verilecek", simge: "kargo", ekran: "siparisler/hazir-kargo", onay: true }
 };
 
 const bicim = (secenek) => new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", ...secenek });

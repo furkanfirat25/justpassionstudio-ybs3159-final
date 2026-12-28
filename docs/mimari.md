@@ -51,6 +51,17 @@ CSV tarayıcıda, ekrandaki süzülmüş listeden üretilir. Telefon ve e-posta 
 4. Tutar alanları yalnızca Yönetici'nin yanıtında bulunur. Baskı Personeli bu adresi açamaz.
 5. Tarayıcı kayıtları tek listede birleştirir; yaşam çizgisi ve Olaylar aynı listeyi çizer.
 
+## Bir siparişin yolu
+
+1. Çalışan formda müşteriyi, ürünü, rengi, bedeni ve adedi seçer. Tarayıcı `POST /api/crm/siparis-ekle` adresine gönderir.
+2. Sunucu birim fiyatı kendisi katalogdan okur. Aynı form iki kez gelirse ikinci sipariş açılmaz. Ekrandaki toplam artık geçerli değilse 409 döner, çalışan yeni tutarı görmeden sipariş açılmaz.
+3. Sipariş, kalemleri ve ilk aşaması tek işlemde yazılır; biri yazılamazsa hiçbiri kalmaz.
+4. Aşama `siparis-ilerlet` ile birer birer ilerler. İstek, ekranda görünen aşamayı da taşır; başkası ilerlettiyse 409 döner.
+5. İptal (`siparis-iptal`) teslimden önce, iade (`siparis-iade`) teslimden sonra yapılır. Her geçiş kişisi ve saatiyle `siparis_gecisleri` tablosuna yazılır. Yanlış basılan son adımı yapan kişi 10 dakika içinde geri alır (`siparis-geri`); iptal ve iade geri alınmaz.
+6. Panel ve müşteri profili satışı her açılışta kalemlerden hesaplar. Ayrıca saklanan bir toplam olmadığı için iptal hiçbir yerde ikinci kez düşülmez.
+
+Sipariş açma, iptal ve iade Yönetici ile Müşteri İlişkileri'nin işidir. Baskı Personeli aşama ilerletir ve ne basılacağını söyleyen tasarım notunu yazar. Ürün fiyatını yalnızca Yönetici değiştirir.
+
 ## Giriş ve yetki
 
 - **Şifre:** Kendisi saklanmaz. scrypt adlı yavaş bir özet işleminden geçer. Her kişiye ayrı tuz (rastgele ek) kullanılır, aynı şifre iki kişide farklı görünür.
@@ -80,5 +91,7 @@ Müşterinin e-postası ve telefonu `atolye` rolüne gönderilmez. Listeler bu i
 ## Bilinen sınırlar
 
 - Sunucu varsayılan olarak yalnızca kendi bilgisayarından açılır. Telefondan girmek için `HOST=0.0.0.0` ile ağa açmak gerekir. Bağlantı o zaman şifresizdir, bu yüzden yalnızca güvenilen ağda denenmelidir.
-- Listeler en yeni 500 kaydı gösterir, toplam sayı ayrıca yazar.
+- Teklif ve mesaj listeleri en yeni 2.000 kaydı gösterir; fazlası varsa toplam ayrıca yazar.
+- CRM'de değişen ürün fiyatı yalnızca yeni siparişlerde geçerlidir, sitedeki fiyat `website/js/products.js` içinde ayrıca değiştirilir.
+- Haritadaki kıyı çizgileri yaklaşıktır, ölçüm için kullanılmaz.
 - Siteden gelen kayıtlar en fazla 1 yıl saklanır (`sunucu/iletisim.mjs`). Süresi dolan kayıt CRM'den de kaybolur.

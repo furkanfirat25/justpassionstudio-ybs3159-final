@@ -24,6 +24,10 @@ for (const t of ["mesajlar", "teklifler"]) {
   if (!sutunlar.includes("musteri_id")) vt.exec(`ALTER TABLE ${t} ADD COLUMN musteri_id INTEGER REFERENCES musteriler (id) ON DELETE SET NULL`);
   if (!sutunlar.includes("sentetik")) vt.exec(`ALTER TABLE ${t} ADD COLUMN sentetik INTEGER NOT NULL DEFAULT 0 CHECK (sentetik IN (0, 1))`);
 }
+{ // Adım 10'dan önce kurulmuş veritabanında siparişin tasarım notu yoktur.
+  const sutunlar = vt.prepare("PRAGMA table_info(siparisler)").all().map((s) => s.name);
+  if (sutunlar.length && !sutunlar.includes("tasarim_notu")) vt.exec("ALTER TABLE siparisler ADD COLUMN tasarim_notu TEXT CHECK (length(tasarim_notu) <= 300)");
+}
 vt.exec(fs.readFileSync(path.join(KLASOR, "schema.sql"), "utf8"));
 
 // İçindeki yazmalar birlikte kaydedilir ya da hiç kaydedilmez.

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { vt } from "../../iletisim.mjs";
 import { gunu } from "../kurallar/kpi.mjs";
 import { TURLER, KAYNAKLAR, ILGI, kacGunOnce, ilgiBekler, musteriDenetle, kayitNo as no, tutarGorur } from "../kurallar/musteri.mjs";
+import { simdikiAsama } from "../kurallar/siparis.mjs";
 
 const GECERLI = "asama NOT IN ('iptal', 'iade') AND siparis_zamani <= :simdi";
 const kisiler = vt.prepare(`SELECT m.id no, m.ad, m.tur, m.sehir, m.kaynak, m.durum, m.sentetik, m.olusturma kayit,
@@ -14,7 +15,7 @@ const siparisler = vt.prepare(`SELECT s.musteri_id no, s.siparis_zamani zaman, c
 const kisi = vt.prepare("SELECT id no, ad, tur, sehir, kaynak, eposta, telefon FROM musteriler WHERE id = ?");
 const surumu = (k) => createHash("sha256").update(JSON.stringify(k)).digest("hex").slice(0, 16); // bilgiler değişince değişir
 const siparisSayisi = vt.prepare("SELECT count(*) n FROM siparisler WHERE musteri_id = :no AND siparis_zamani <= :simdi");
-const sonlar = vt.prepare(`SELECT s.id, s.siparis_zamani zaman, s.asama, count(k.id) cesit, sum(k.adet) adet, coalesce(sum((k.adet - iif(s.asama = 'iade', 0, k.iade_adet)) * k.birim_fiyat), 0) tutar,
+const sonlar = vt.prepare(`SELECT s.id, s.siparis_zamani zaman, ${simdikiAsama("s.")} asama, count(k.id) cesit, sum(k.adet) adet, coalesce(sum((k.adet - iif(s.asama = 'iade', 0, k.iade_adet)) * k.birim_fiyat), 0) tutar,
   (SELECT u.ad FROM siparis_kalemleri i JOIN urunler u ON u.id = i.urun_id WHERE i.siparis_id = s.id ORDER BY i.adet * i.birim_fiyat DESC, i.id LIMIT 1) urun
   FROM siparisler s LEFT JOIN siparis_kalemleri k ON k.siparis_id = s.id WHERE s.musteri_id = :no AND s.siparis_zamani <= :simdi
   GROUP BY s.id ORDER BY s.siparis_zamani DESC, s.id DESC LIMIT 4`);
