@@ -180,6 +180,19 @@ CREATE TABLE IF NOT EXISTS destek_talepleri (
   sentetik     INTEGER NOT NULL DEFAULT 0 CHECK (sentetik IN (0, 1)),
   CHECK ((durum IN ('cozuldu', 'kapandi')) = (cozum IS NOT NULL))
 );
+CREATE UNIQUE INDEX IF NOT EXISTS destek_talepleri_mesaj ON destek_talepleri (mesaj_id) WHERE mesaj_id IS NOT NULL; -- bir mesajdan bir talep açılır
+
+-- Bir satır, talebin bir duruma geçişi ya da öncelik değişikliğidir: kim, ne zaman. Çözülen talep yeniden açılırsa aynı durum birden çok kez yazılır.
+CREATE TABLE IF NOT EXISTS destek_gecisleri (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  talep_id      INTEGER NOT NULL REFERENCES destek_talepleri (id) ON DELETE CASCADE,
+  durum         TEXT NOT NULL CHECK (durum IN ('acik', 'islemde', 'cozuldu', 'kapandi')),
+  eski_oncelik  TEXT, -- yalnızca öncelik değişikliğinde dolu; o satırda durum değişmemiştir
+  oncelik       TEXT,
+  kullanici_id  INTEGER REFERENCES kullanicilar (id) ON DELETE SET NULL,
+  zaman         TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS destek_gecisleri_talep ON destek_gecisleri (talep_id);
 CREATE INDEX IF NOT EXISTS destek_durum ON destek_talepleri (durum, acilis);
 CREATE INDEX IF NOT EXISTS destek_musteri ON destek_talepleri (musteri_id);
 

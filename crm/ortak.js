@@ -51,8 +51,6 @@ export const hataBildirimi = (metin, yeniden) => el("div", { class: "hata", role
 export const rozet = (metin, vurgulu = false) => el("span", { class: vurgulu ? "rozet rozet--vurgulu" : "rozet" }, metin);
 
 /* --- Yüzeyler --------------------------------------------------------------- */
-export const bolum = (baslik, ...icerik) => el("section", { class: "bolum" }, el("h2", {}, baslik), icerik);
-
 // Grafiğin çerçevesi: başlık, varsa sağında ek, çizim ya da boş durum ve altında kısa not. en: 12 sütunluk düzende kapladığı yer.
 export const grafikAlani = ({ baslik, icerik, not, eylem, en = 12 }) => el("figure", { class: `kart grafik grafik--${en}` },
   el("figcaption", {}, el("h3", {}, baslik), eylem || null), icerik, not ? el("p", { class: "grafik__not" }, not) : null);
@@ -94,6 +92,12 @@ export function pencereAc({ baslik, icerik, genis = false }) {
   document.body.append(p);
   p.showModal();
   return p;
+}
+
+// Yalnızca pencerenin dışına yapılan tek tık kapatır; çift tıkın ikincisi ve iç boşluk kapatmaz.
+export function disTik(o, p) {
+  const r = p.getBoundingClientRect();
+  return o.target === p && o.detail < 2 && (o.clientX < r.left || o.clientX > r.right || o.clientY < r.top || o.clientY > r.bottom);
 }
 
 /* --- Kısa bildirim ---------------------------------------------------------- */

@@ -34,11 +34,6 @@ const genis = matchMedia("(min-width: 1200px)"); // altında kart listenin yanı
 let donus = null; // profil açılırken listenin hâli; geri dönünce arama, süzgeç ve seçili kişi yerinde durur
 
 export async function ciz({ api, kayit, baslikYaz }) {
-  if (kayit === "acik-talep") { // paneldeki kart, listeyi açık talebi olanlarla açar
-    donus = { ...TEMIZ, grup: "talep" };
-    location.replace("#/musteriler");
-    return [];
-  }
   if (kayit) return profilCiz({ api, no: kayit, baslikYaz });
   let veri = await api("musteriler");
   const d = { ...TEMIZ, sira: "son", gorunum: "liste", secili: null, harita: true, ...donus };

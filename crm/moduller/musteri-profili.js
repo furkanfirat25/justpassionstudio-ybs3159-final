@@ -85,7 +85,7 @@ export async function profilCiz({ api, no, baslikYaz }) {
     cubuk.style.inlineSize = `${pay}%`;
     if (pay > 50) soz.style.insetInlineEnd = `${100 - pay}%`; else soz.style.insetInlineStart = `${pay}%`;
     return {
-      ad: t.konu, bag: varMi(`siparis-${t.siparis}`) ? [git(`siparis-${t.siparis}`, `Sipariş ${t.siparis} için açıldı`)] : [],
+      ad: t.konu, bag: [...(varMi(`siparis-${t.siparis}`) ? [git(`siparis-${t.siparis}`, `Sipariş ${t.siparis} için açıldı`)] : []), el("a", { href: `#/destek/${t.no}` }, "Talebi aç")],
       orta: el("div", { class: "olay__olcek" }, el("span", {}, el("strong", {}, "Açıldı "), gunSaat(t.zaman)), el("div", { class: "olay__yol" }, cubuk), soz),
       son: [el("p", { class: "olay__sayi" }, cozum ? sure(cozum - bas) : "Açık"), el("p", {}, `${cozum ? "sonra çözüldü. " : `${sure(tum)} önce açıldı. `}${ONCELIK[t.oncelik]}.`)]
     };

@@ -2,6 +2,7 @@
 import { vt } from "../../iletisim.mjs";
 import { donemBul, sinirlar, hesapla, gunu, dilimler, TUTAR_SINIRLARI } from "../kurallar/kpi.mjs";
 import { kirilim, suAn } from "./kirilim.mjs";
+import { simdikiDurum } from "../kurallar/destek.mjs";
 
 const DONEMIN = "siparisler s WHERE s.asama NOT IN ('iptal', 'iade') AND s.siparis_zamani >= :bas AND s.siparis_zamani < :bit";
 const toplam = vt.prepare(`SELECT
@@ -20,7 +21,7 @@ const siparisler = vt.prepare(`SELECT s.siparis_zamani zaman, s.musteri_id muste
   (SELECT min(i.siparis_zamani) FROM siparisler i WHERE i.musteri_id = s.musteri_id AND i.asama NOT IN ('iptal', 'iade')) ilk,
   (SELECT coalesce(sum((k.adet - k.iade_adet) * k.birim_fiyat), 0) FROM siparis_kalemleri k WHERE k.siparis_id = s.id) tutar
   FROM ${DONEMIN}`);
-const talepler = vt.prepare("SELECT CASE WHEN cozum > :bit THEN CASE WHEN ilk_yanit <= :bit THEN 'islemde' ELSE 'acik' END ELSE durum END hal, count(*) n FROM destek_talepleri WHERE acilis >= :bas AND acilis < :bit GROUP BY hal");
+const talepler = vt.prepare(`SELECT ${simdikiDurum("", ":bit")} hal, count(*) n FROM destek_talepleri WHERE acilis >= :bas AND acilis < :bit GROUP BY hal`);
 
 export function donemToplami(aralik) {
   const [bas, bit] = sinirlar(aralik);

@@ -2,6 +2,7 @@
 // Tutar hiçbir yere yazılmaz, kalemlerden hesaplanır; bu yüzden panel ve profil aynı anda güncellenir.
 import { vt, birlikte } from "../../iletisim.mjs";
 import { RENKLER, BEDENLER, XS_YOK } from "../../teklif.mjs";
+import { birKez } from "./bir-kez.mjs";
 import { gunu, sinirlar } from "../kurallar/kpi.mjs";
 import { kayitNo, tutarGorur } from "../kurallar/musteri.mjs";
 import { SUREN, OFIS, siradaki, oncekiAsama, EN_COK_NOT, simdikiAsama, iptalOlur, iadeOlur, siparisDenetle, tekSatir } from "../kurallar/siparis.mjs";
@@ -76,17 +77,8 @@ const YOK = ret(404, "Bu sipariş bulunamadı. Listeyi yenileyip yeniden dene.")
 const DEGISTI = ret(409, "Bu sipariş sen bakarken değişti. Son hâli açıldı, bir kez daha bak.");
 const kisi = (kim) => kim ?? null;
 
-// Yanıtı yolda kaybolan istek yeniden gelirse ikinci sipariş açılmaz, ilkinin numarası döner. Anahtarı form açılırken tarayıcı üretir.
-const acilanlar = new Map();
-export function siparisEkle(govde, { kim } = {}) {
-  const anahtar = typeof govde?.anahtar === "string" && govde.anahtar.length <= 60 ? `${kisi(kim)}:${govde.anahtar}` : null;
-  if (acilanlar.has(anahtar)) return { durum: 201, veri: { no: acilanlar.get(anahtar) } };
-  const yanit = siparisKaydet(govde, kim);
-  if (anahtar && yanit.durum === 201) acilanlar.set(anahtar, yanit.veri.no);
-  if (acilanlar.size > 500) acilanlar.delete(acilanlar.keys().next().value);
-  return yanit;
-}
-function siparisKaydet(govde, kim) {
+export const siparisEkle = birKez(siparisKaydet);
+function siparisKaydet(govde, { kim } = {}) {
   return birlikte(() => {
     const katalog = new Map(urunler.all().map((u) => [u.id, u]));
     const { v, h } = siparisDenetle(govde, katalog), m = musteriBul.get(kayitNo(govde?.musteri));

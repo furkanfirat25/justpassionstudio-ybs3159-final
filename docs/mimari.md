@@ -62,6 +62,16 @@ CSV tarayıcıda, ekrandaki süzülmüş listeden üretilir. Telefon ve e-posta 
 
 Sipariş açma, iptal ve iade Yönetici ile Müşteri İlişkileri'nin işidir. Baskı Personeli aşama ilerletir ve ne basılacağını söyleyen tasarım notunu yazar. Ürün fiyatını yalnızca Yönetici değiştirir.
 
+## Bir destek talebinin yolu
+
+1. Çalışan talebi elle ya da siteden gelen bir mesajdan açar (`talep-ac`). Mesajın müşterisi sunucudan okunur; bir mesajdan ikinci talep açılmaz, "yeni" mesaj "okundu" olur.
+2. `talep-ilerlet` yalnızca sıradaki duruma geçirir: açık, işlemde, çözüldü, kapandı. "Müşteriye dönüldü" ilk yanıt saatini, "Çözüldü" çözüm saatini ve notunu yazar. Çözülen talep yeniden açılabilir, o zaman çözüm saati silinir, ilk yanıt kalır. Kapanan talep açılmaz.
+3. İstek ekranda görünen durumu, sorumluyu ve önceliği de taşır; başkası değiştirdiyse 409 döner. Her geçiş kişisi ve saatiyle `destek_gecisleri` tablosuna yazılır.
+4. Hedefin aşılıp aşılmadığı saklanmaz, her okumada zamanlardan hesaplanır. Öncelik değişince hedef de değişir.
+5. Ekrandaki ortalama çözüm süresi panelin hesabından gelir.
+
+Destek ekranını Yönetici ile Müşteri İlişkileri kullanır. Sistem müşteriye mesaj göndermez; yanıt telefonla, WhatsApp'tan ya da e-postayla verilir, burada kaydedilir.
+
 ## Giriş ve yetki
 
 - **Şifre:** Kendisi saklanmaz. scrypt adlı yavaş bir özet işleminden geçer. Her kişiye ayrı tuz (rastgele ek) kullanılır, aynı şifre iki kişide farklı görünür.

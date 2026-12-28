@@ -1,5 +1,5 @@
 // Siparişin yan penceresi: aşama çizgisi, kalemler, tutar ve yapılabilecek işler. Kurallar sunucudadır (kurallar/siparis.mjs).
-import { el, simge, hataBildirimi, yukleniyor, formAlani, sayi, lira } from "../ortak.js";
+import { el, simge, hataBildirimi, yukleniyor, formAlani, disTik, sayi, lira } from "../ortak.js";
 import { KALIP, BASKI, ASAMA, gunSaat, kumasAdi, boya } from "./profil-olaylari.js";
 
 const ORTAK = ["onaylandi", "tasarim_hazir", "baskida", "teslime_hazir"];
@@ -14,8 +14,7 @@ export function siparisDetayi({ api, no, degisti, kapandi }) {
   const govde = el("div", { class: "sip-detay__govde" }, yukleniyor()), durum = el("p", { class: "sip-detay__durum", role: "status" });
   const p = el("dialog", {
     class: "sip-detay", "aria-labelledby": "sip-detay-baslik",
-    // Yalnızca pencerenin dışına yapılan tek tık kapatır; çift tıkın ikincisi ve iç boşluk kapatmaz.
-    onclick: (o) => { const r = p.getBoundingClientRect(); if (o.target === p && o.detail < 2 && (o.clientX < r.left || o.clientX > r.right || o.clientY < r.top || o.clientY > r.bottom)) p.close(); },
+    onclick: (o) => { if (disTik(o, p)) p.close(); },
     onclose: () => { p.remove(); if (location.hash === `#/siparisler/${no}`) history.replaceState(null, "", "#/siparisler"); kapandi?.(); }
   }, el("header", {}, el("h2", { id: "sip-detay-baslik", tabindex: "-1", autofocus: true }, `Sipariş ${no}`), el("button", { class: "sip-kapat", type: "button", "aria-label": "Kapat", onclick: () => p.close() }, simge("iptal"))), govde, durum);
   let s, alt, mesgul = false;

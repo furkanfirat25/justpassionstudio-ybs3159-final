@@ -44,6 +44,8 @@ C1'in Ekim'den önce siparişi yoktur. Destek kaydı: D1 1 Ekim 10.00'da açıld
 | **Tekrar satın alma** | Alanların kaçı yeniden aldı? | Dönemde en az iki geçerli siparişi olan müşteri ÷ dönemin aktif müşterisi | `siparisler`, `siparis_zamani` | Alıcı yoksa hesaplanamaz | 1 ÷ 1 = **%100** |
 | **Açık talep** | Şu an kaç sorun bekliyor? | Durumu `acik` ya da `islemde` olan talep | `destek_talepleri.durum` | Dönemden bağımsız, anlık sayıdır | D2, D3 = **2** |
 | **Ortalama çözüm süresi** | Sorunu kaç saatte çözüyoruz? | Ortalama (`cozum` − `acilis`) | `destek_talepleri`, dönemi `cozum` belirler | Çözülmemiş talep girmez. Çözülen yoksa hesaplanamaz | D1 = **4,0 saat** |
+| **İlk yanıt hedefi** | Müşteriye zamanında dönüyor muyuz? | `ilk_yanit` − `acilis`, yalnızca açık saatler | `destek_talepleri`, dönemi `acilis` belirler | Yanıt yoksa şu ana kadar geçen süre sayılır; hedefi henüz aşmamış yanıtsız talep orana girmez | Acil 2 saat, normal 4 saat, düşük 1 iş günü |
+| **Çözüm hedefi** | Sorunu söz verdiğimiz sürede çözüyor muyuz? | `cozum` − `acilis`, yalnızca açık saatler | `destek_talepleri`, dönemi `acilis` belirler | İlk yanıttan ayrı ölçülür | Acil ve normal 1 iş günü, düşük 2 iş günü |
 
 Karşı örnek: S3 iptal edilmeseydi net satış 600 ₺, sipariş 3, ortalama sepet 200 ₺, aktif müşteri 2, tekrar satın alma %50 olurdu.
 
@@ -63,6 +65,8 @@ Panelde yer kazanmak için iki ad kısadır: "Sipariş" geçerli sipariştir, "T
 - Önceki dönemin ilk günü ilk siparişten eskiyse o dönem tam kayıtlı değildir; panel karşılaştırma yapmaz ve nedenini yazar.
 - Bugün henüz bitmediği için dönemin son günü eksiktir. Kıyas adil olsun diye önceki dönem de son gününün aynı saatinde kesilir: saat 14.00'te bakılıyorsa önceki dönemin son günü de 14.00'e kadar sayılır.
 - Değişim tutar ve sayılarda yüzde, tekrar satın almada puan, çözüm süresinde saat olarak yazılır.
+- Açık saat pazartesi–cumartesi 09.30–19.00'dur, bir iş günü 9,5 saattir. Hedefler açık saatle, ortalama çözüm süresi takvim saatiyle (gece ve pazar dahil) ölçülür; bu yüzden ortalama 9,5 saati geçse de talepler hedefte olabilir.
+- Çözüldü ve Kapandı müşterinin memnun olduğunu göstermez; memnuniyet ölçülmüyor.
 - Rakamlar şu ana kadar olan kayıtları sayar; saati gelmemiş örnek kayıt girmez, çözüm saati gelmemiş talep açık sayılır.
 - Açık talep anlıktır: dönem sonundaki değil, şu anki sayıdır. Tarih seçimi onu değiştirmez.
 

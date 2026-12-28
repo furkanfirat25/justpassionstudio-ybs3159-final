@@ -12,6 +12,7 @@ import { panelRakamlari } from "./veri/rakamlar.mjs";
 import { musteriListesi, musteriKarti, musteriKaydet, musteriArsivle } from "./veri/musteriler.mjs";
 import { musteriProfili } from "./veri/profil.mjs";
 import * as siparis from "./veri/siparisler.mjs";
+import * as destek from "./veri/destek.mjs";
 import { OFIS, YETKILI_ISLER } from "./kurallar/siparis.mjs";
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "crm");
@@ -30,6 +31,10 @@ const VERILER = {
   "urun-fiyatlari": { ekran: "siparisler", roller: ["yonetici"], getir: siparis.urunFiyatlari },
   teklifler: { ekran: "teklifler", getir: teklifListesi },
   mesajlar: { ekran: "destek", getir: mesajListesi },
+  destek: { ekran: "destek", getir: destek.destekListesi },
+  talep: { ekran: "destek", yok: "Bu numarada bir talep yok.", getir: destek.destekAyrintisi },
+  "talep-secenek": { ekran: "destek", getir: destek.destekSecenekleri },
+  "talep-siparisleri": { ekran: "destek", getir: destek.musteriSiparisleri },
   yetkiler: {
     ekran: "yetki",
     getir: () => ({
@@ -50,6 +55,10 @@ const YAZMALAR = {
   "siparis-not": { ekran: "siparisler", yaz: siparis.siparisNotu },
   "siparis-iptal": { ekran: "siparisler", roller: OFIS, yaz: siparis.siparisIptal },
   "siparis-iade": { ekran: "siparisler", roller: OFIS, yaz: siparis.siparisIade },
+  "talep-ac": { ekran: "destek", yaz: destek.talepAc },
+  "talep-ilerlet": { ekran: "destek", yaz: destek.talepIlerlet },
+  "talep-ata": { ekran: "destek", yaz: destek.talepAta },
+  "mesaj-isaretle": { ekran: "destek", yaz: destek.mesajIsaretle },
   "urun-fiyat": { ekran: "siparisler", roller: ["yonetici"], yaz: siparis.urunFiyati }
 };
 

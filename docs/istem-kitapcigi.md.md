@@ -2219,3 +2219,37 @@ KABUL KRİTERLERİ
 - 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
 
 Sonuç notu: Ekran kütüphanesiz bir çizimle kuruldu, tarayıcıda saniyede 60 kare ölçüldü. İki kalemli 2.520 ₺'lik sipariş açılınca panel ve profil birlikte arttı, tamamlanınca değişmedi, iadeyle başa döndü; ikinci istek reddedildi. İki ayrı incelemeden sonra tasarım notu, son adımı 10 dakika içinde geri alma ve çift gönderime karşı koruma eklendi; geçersiz adet, ay değiştirme yarışı ve teslimi gelecekte görünen örnek kayıtlar düzeltildi. Baskı Personeli ekranı haritasız, doğrudan listeyle açılıyor. Teklifler ekranı artık kimin ne istediğini, Görev ve Yetki ekranı da hangi rolün ne yapabildiğini gösteriyor. Kıyı çizgileri yaklaşıktır. `tools/crm-kontrol.mjs` bu ekran için 46 sınama yapıyor.
+
+## İSTEM 26 — Destek talepleri
+
+Parça: CRM, Adım 11 (destek modülü)
+Araç: Claude Code
+Tarih: 28.12.2026
+
+C - CONTEXT / BAĞLAM
+Destek talepleri panelde ve profilde sayılıyor ama ekrandan açılamıyor, ilerletilemiyor. Mesajlar ve Destek ekranı yalnızca siteden gelen mesajları listeliyor.
+
+O - OBJECTIVE / AMAÇ
+Çalışan talebi açsın; sorumlusu, önceliği ve durumuyla çözüme götürsün. İlk yanıt ve çözüm hedefi ayrı ölçülsün, hedefi aşan kayıt ilk bakışta görünsün.
+
+S - STYLE / BİÇİM
+Koyu üst alanda her çubuk bir taleptir; boyu hedef sürenin ne kadarının kullanıldığını gösterir, çizgiyi geçen hedefi aşmıştır. Altında durum sekmeli liste, yanda talep penceresi durur.
+
+T - TONE / TON
+Kısa ve açıklayıcı. Kalan süreyi, geciken süreyi ve sıradaki işi söyler.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölye sahibi ve müşteri ilişkileri çalışanı. Baskı Personeli bu ekranı açamaz.
+
+R - RESPONSE / ÇIKTI
+Destek listesi, durum geçiş testi, hedefi aşan örnek kayıt ve panel doğrulaması.
+
+KABUL KRİTERLERİ
+- Durum sırası Açık, İşlemde, Çözüldü, Kapandı'dır; adım atlanmaz, çözüm notu olmadan talep çözülmez.
+- Acil kayıtta ilk yanıt hedefi 2 saattir; süre yalnızca açık saatlerde işler.
+- Ortalama çözüm süresi yalnızca çözüm saati olan kayıtlardan çıkar; panel ve Destek ekranı aynı sayıyı verir.
+- Kapalı kayıttan memnuniyet türetilmez.
+- Yetki sunucuda denetlenir; eski ekrandan gelen değişiklik reddedilir.
+- 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
+
+Sonuç notu: Talep elle ya da siteden gelen mesajdan açılıyor, sorumlusu ve önceliğiyle dört durumdan geçiyor. Örnek veride D-1364 acil kaydı 2 saatlik ilk yanıt hedefini 7 dakika aşmış görünüyor. Açılan talep panelde hemen sayılıyor, çözülünce düşüyor. İki ayrı incelemeden sonra bekleyenler kalan süreye göre sıralandı, telefonda liste grafiğin üstüne alındı, öncelik değişikliği iz bırakır oldu ve yarım kalan çözüm notu korunuyor. Normal ve düşük önceliğin hedefleri varsayımdır, `sunucu/crm/kurallar/destek.mjs` içinden değişir.

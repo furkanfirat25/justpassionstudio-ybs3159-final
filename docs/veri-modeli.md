@@ -20,6 +20,8 @@ erDiagram
   siparisler |o--o{ kampanya_olaylari : donusum
   musteriler ||--o{ izinler : verir
   kullanicilar |o--o{ destek_talepleri : sorumlu
+  destek_talepleri ||--o{ destek_gecisleri : gecer
+  kullanicilar |o--o{ destek_gecisleri : yapar
   kullanicilar |o--o{ temaslar : yazar
   kullanicilar ||--o{ oturumlar : acar
   siparisler ||--o{ siparis_gecisleri : gecer
@@ -40,6 +42,7 @@ erDiagram
 | `mesajlar` | İletişim formundan gelen bir mesaj | `id` | musteri_id | ad, eposta, konu, mesaj | yeni, okundu, yanitlandi |
 | `temaslar` (Interactions) | Bir görüşme ya da not | `id` | musteri_id, kullanici_id | tur, ozet, zaman | yok |
 | `destek_talepleri` (Tickets) | Çözülecek bir sorun | `id` | musteri_id, siparis_id, mesaj_id, sorumlu_id | konu, oncelik, durum, acilis | acik, islemde, cozuldu, kapandi |
+| `destek_gecisleri` | Bir talebin bir duruma geçişi | `id` | talep_id, kullanici_id | durum, zaman | talep durumları |
 | `kampanyalar` (Campaigns) | Bir kampanya | `id` | yok | ad, kanal, segment, baslangic, bitis | tarihinden anlaşılır |
 | `kampanya_olaylari` (CampaignEvents) | Bir müşterinin kampanyadaki bir olayı | `id` | kampanya_id, musteri_id, siparis_id | tur, zaman | hedeflendi, ulasti, etkilesim, donusum |
 | `izinler` (Consents) | Bir kanal için bir izin kararı | `id` | musteri_id | kanal, durum, zaman | verildi, geri_alindi |

@@ -20,6 +20,7 @@ Bandırma'daki tişört ve sweatshirt baskı/nakış atölyesinin yedi sayfalık
 - Ekran adları ve roller yalnızca `sunucu/crm/kurallar/yetki.mjs` içindedir. Ekrandaki rol adları Yönetici, Müşteri İlişkileri ve Baskı Personeli (`atolye`). Müşterinin e-postası ve telefonu `atolye` rolüne sunucudan gönderilmez.
 - Veri değiştiren adresler `crm.mjs` içindeki `YAZMALAR` listesindedir. Müşteri formunun kuralları yalnızca `sunucu/crm/kurallar/musteri.mjs` içinde durur; müşteri silinmez, arşivlenir.
 - Sipariş aşaması, iptal ve iade kuralları yalnızca `sunucu/crm/kurallar/siparis.mjs` içindedir. Birim fiyatı sunucu katalogdan yazar, tarayıcıdan gelen fiyat kullanılmaz. `YAZMALAR` içindeki `roller`, işi ekrandan daha dar bir role açar; aynı liste `YETKILI_ISLER` ile Görev ve Yetki ekranında yazar.
+- Destek talebinin durum yolu, öncelikleri ve hedef süreleri yalnızca `sunucu/crm/kurallar/destek.mjs` içindedir. Hedefin aşılması kaydedilmez, her okumada hesaplanır. İki kez gönderilebilen formlar `sunucu/crm/veri/bir-kez.mjs` ile korunur.
 - Siparişler haritası `crm/moduller/siparis-haritasi.js`, coğrafya verisi `dunya.js` içindedir; yerleşim eşikleri `crm.css` ile aynı kalmalı.
 - Ekranlar `crm/moduller/`, ortak parçalar `crm/ortak.js`. Metin `el()` ile yazılır, `innerHTML` kullanılmaz. CRM'in güvenlik başlığı satır içi stil ve betiği engeller.
 - Kullanıcı `node tools/crm-kullanici.mjs` ile açılır. CRM kodu `JustAI.exe` içinde yüklenmez.
