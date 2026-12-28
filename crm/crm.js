@@ -90,11 +90,28 @@ function girisGoster(uyari = "") {
 
 /* --- Geçiş ------------------------------------------------------------------ */
 // İki ekran birbirine erir (crm.css, view-transition). Tarayıcı desteklemiyorsa ya da hareket azaltma açıksa doğrudan değişir.
+let suren = null; // süren geçiş
 function gecis(degistir) {
   if (!document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) { degistir(); return; }
-  const g = document.startViewTransition(degistir);
-  for (const s of [g.ready, g.finished]) s.catch(() => {}); // hızlı basışta yarıda kalan geçiş hata sayılmaz
+  // Ekranın açılması animasyona bağlı değildir: tarayıcı yeni kare çizmezse geçiş hiç başlamaz, o zaman ekran doğrudan değişir.
+  let degisti = false;
+  const birKez = () => { if (!degisti) { degisti = true; degistir(); } };
+  let g;
+  try { g = document.startViewTransition(birKez); } catch { birKez(); return; }
+  suren = g;
+  const bekci = setTimeout(() => { if (!degisti) { birKez(); g.skipTransition(); } }, 250);
+  const sinir = setTimeout(() => g.skipTransition(), 1500); // takılan geçiş eski görüntüyü ekranda tutmasın
+  for (const s of [g.ready, g.updateCallbackDone, g.finished]) s.catch(() => {}); // hızlı basışta yarıda kalan geçiş hata sayılmaz
+  g.finished.catch(() => {}).finally(() => { clearTimeout(bekci); clearTimeout(sinir); if (suren === g) suren = null; });
 }
+// Geçişin ilk anında tarayıcı tıklamayı bağlantıya değil sayfanın köküne verir; menüde basılan yer yine o ekranı açar.
+addEventListener("click", (o) => {
+  if (!suren || o.target !== document.documentElement) return;
+  for (const a of kok.querySelectorAll(".yan .menu a")) {
+    const k = a.getBoundingClientRect();
+    if (o.clientX >= k.left && o.clientX <= k.right && o.clientY >= k.top && o.clientY <= k.bottom) { a.click(); return; }
+  }
+});
 
 // Menüdeki seçili kutu, basılan ekrana kayarak gider.
 function menuIsareti(menu) {

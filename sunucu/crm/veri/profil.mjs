@@ -2,6 +2,7 @@
 import { vt } from "../../iletisim.mjs";
 import { TURLER, KAYNAKLAR, kacGunOnce, kayitNo, tutarGorur } from "../kurallar/musteri.mjs";
 import { simdikiAsama } from "../kurallar/siparis.mjs";
+import { GRUPLAR, rfmPuanla } from "../kurallar/rfm.mjs";
 import { siparisTasarimlari, musteriTasarimlari } from "./tasarimlar.mjs";
 import { musteriKampanyalari } from "./kampanyalar.mjs";
 
@@ -47,10 +48,11 @@ export function musteriProfili({ rol, sorgu, simdi = new Date().toISOString() })
     return { ...s, gecerli, ...(tutar ? { tutar: net } : {}), tasarim: siparisTasarimlari(s.no)[0] ?? null, kalemler: parca.map(({ siparis, fiyat, ...x }) => x) };
   });
   ozet.gun = kacGunOnce(ozet.son, simdi);
+  const puan = rfmPuanla(ozet); // hiç geçerli siparişi yoksa null
   if (!tutar) delete ozet.harcama; // tutar yetkisi olmayan role para bilgisi hiç gönderilmez
   return {
     ...bilgi, ornek: sentetik === 1, simdi, tutar, turler: TURLER, kaynaklar: KAYNAKLAR, sehirler: sehirler.all().map((s) => s.sehir), ozet,
     siparisler: alislar, tasarimlari: musteriTasarimlari(no, simdi), teklifler: teklifler(d), temaslar: temaslar(d), mesajlar: mesajlar(d), destek: destek(d), kampanyalar: musteriKampanyalari(d), izinler: izinler(d),
-    rfm: null // puanlar Adım 13'te hesaplanacak; hesaplanana kadar ekran bunu açıkça söyler
+    rfm: puan && { r: puan.r, f: puan.f, ...(tutar ? { m: puan.m } : {}), grup: GRUPLAR[puan.grup].id, ad: GRUPLAR[puan.grup].ad, oneri: GRUPLAR[puan.grup].oneri }
   };
 }

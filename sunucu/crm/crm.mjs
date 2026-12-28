@@ -15,6 +15,7 @@ import * as siparis from "./veri/siparisler.mjs";
 import * as tasarim from "./veri/tasarimlar.mjs";
 import * as destek from "./veri/destek.mjs";
 import * as kampanya from "./veri/kampanyalar.mjs";
+import { rfmHaritasi } from "./veri/rfm.mjs";
 import { OFIS, YETKILI_ISLER } from "./kurallar/siparis.mjs";
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "crm");
@@ -42,6 +43,7 @@ const VERILER = {
   kampanya: { ekran: "kampanyalar", yok: "Bu numarada bir kampanya yok.", getir: kampanya.kampanyaAyrintisi },
   "kampanya-secenek": { ekran: "kampanyalar", getir: kampanya.kampanyaSecenekleri },
   "kampanya-hedef": { ekran: "kampanyalar", getir: kampanya.hedefSayisi },
+  rfm: { ekran: "analitik", getir: rfmHaritasi },
   yetkiler: {
     ekran: "yetki",
     getir: () => ({

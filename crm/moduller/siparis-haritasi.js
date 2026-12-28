@@ -61,7 +61,10 @@ void main() {
 const BOYA = `precision mediump float; uniform vec4 r; varying float a;
 void main() { float k = smoothstep(1., .55, length(gl_PointCoord - .5) * 2.) * a * r.a; gl_FragColor = vec4(r.rgb * k, k); }`;
 
-function noktaCizici() {
+// Kurulum pahalıdır; bir kez yapılır, ekrana her girişte yeniden kullanılır.
+let hazirCizici = null;
+const noktaCizici = () => (hazirCizici?.calisir() ? hazirCizici : (hazirCizici = ciziciKur()));
+function ciziciKur() {
   const tuval = document.createElement("canvas"), g = tuval.getContext("webgl", { premultipliedAlpha: true, antialias: false });
   if (!g) return null;
   const program = g.createProgram();
@@ -82,7 +85,6 @@ function noktaCizici() {
   return {
     tuval,
     calisir: () => !g.isContextLost(),
-    birak: () => g.getExtension("WEBGL_lose_context")?.loseContext(),
     basla(k, { en, boy, yogunluk }) {
       kamera = k;
       const w = Math.round(en * yogunluk), h = Math.round(boy * yogunluk);
@@ -373,7 +375,7 @@ export function siparisHaritasi({ etiket, sehreBas, ucus, acilis = true }) {
 
   /* --- Döngü: yalnızca harita ekrandayken çalışır; ekran kapanınca kendini temizler --- */
   function dongu(an) {
-    if (!tuval.isConnected) { olcer.disconnect(); gozcu.disconnect(); gl?.birak(); cerceve = 0; return; }
+    if (!tuval.isConnected) { olcer.disconnect(); gozcu.disconnect(); cerceve = 0; return; }
     cerceve = requestAnimationFrame(dongu);
     if (gorunur && en && boy) ciz(an); else onceki = an;
   }

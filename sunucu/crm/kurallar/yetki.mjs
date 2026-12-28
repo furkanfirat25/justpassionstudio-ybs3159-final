@@ -17,7 +17,7 @@ export const EKRANLAR = [
   { id: "teklifler", ad: "Teklifler", soru: "Kim ne istiyor, yanıt bekliyor mu?", roller: HERKES },
   { id: "destek", ad: "Mesajlar ve Destek", soru: "Hangi sorun kimin sorumluluğunda?", roller: OFIS },
   { id: "kampanyalar", ad: "Kampanyalar", soru: "Kimlere ulaştık, kaç kişi döndü?", roller: OFIS },
-  { id: "analitik", ad: "Analitik", soru: "Hangi müşteri grubuna ne yapmalıyız?", roller: OFIS, sirada: true },
+  { id: "analitik", ad: "Analitik", soru: "Hangi müşteri grubuna ne yapmalıyız?", roller: OFIS },
   { id: "yetki", ad: "Görev ve Yetki", soru: "Kim neyi görebilir ve değiştirebilir?", roller: ["yonetici"] }
 ];
 

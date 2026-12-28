@@ -1,9 +1,10 @@
 // Kampanyaların tek kural kaynağı: kanal, hedef grup, izin şartı, dönüşüm süresi, atıf, ROI ve form denetimi.
 import { tekSatir } from "./siparis.mjs";
 import { gunu } from "./kpi.mjs";
+import { GRUPLAR } from "./rfm.mjs";
 
 export const KANALLAR = { whatsapp: "WhatsApp", sms: "SMS", eposta: "E-posta" };
-export const HEDEFLER = { hepsi: "Bütün müşteriler", yakin: "Son 90 günde alanlar", uzak: "90 gündür almayanlar", hic: "Hiç almamış olanlar", toplu: "Topluluk, marka ve kurumlar" };
+export const HEDEFLER = { hepsi: "Bütün müşteriler", yakin: "Son 90 günde alanlar", uzak: "90 gündür almayanlar", hic: "Hiç almamış olanlar", toplu: "Topluluk, marka ve kurumlar", ...Object.fromEntries(GRUPLAR.map((g) => [`rfm-${g.id}`, `Müşteri grubu: ${g.ad}`])) }; // rfm- ile başlayanlar Analitik ekranının gruplarıdır
 export const SURELER = [7, 14, 30]; // mesajdan sonra kaç gün içindeki sipariş sayılır
 // Mesaja eklenebilen site fotoğrafları. Dosya yolu yalnızca buradan gelir.
 export const GORSELLER = {

@@ -4,7 +4,7 @@ import { kampanyaTelefonu } from "./kampanya-telefonu.js";
 
 let sira = 0;
 
-export async function kampanyaFormu({ api, acildi }) {
+export async function kampanyaFormu({ api, acildi, hedef = "hepsi" }) {
   const s = await api("kampanya-secenek"), id = `kampanya-form-${++sira}`, anahtar = `${Date.now()}-${Math.random()}`;
   const alanKur = (ad, etiket, girdi, not) => {
     const hata = el("p", { class: "alan__hata", id: `${id}-${ad}-hata`, hidden: true });
@@ -17,7 +17,7 @@ export async function kampanyaFormu({ api, acildi }) {
   const alanlar = {
     ad: formAlani({ etiket: "Kampanyanın adı", ad: "ad", autocomplete: "off", maxlength: 80, placeholder: "Örneğin Kış hoodie'leri", oninput: () => onizle() }),
     kanal: secim("kanal", "Kanal", Object.entries(s.kanallar), "whatsapp", () => { onizle(); say(); }),
-    hedef: secim("hedef", "Kime?", Object.entries(s.hedefler), "hepsi", () => say()),
+    hedef: secim("hedef", "Kime?", Object.entries(s.hedefler), hedef, () => say()),
     mesaj: alanKur("mesaj", "Mesaj", el("textarea", { class: "alan__girdi", rows: 4, maxlength: s.enCokMesaj, placeholder: "Müşterinin okuyacağı metin", oninput: () => onizle() }), kalan),
     gorsel: secim("gorsel", "Fotoğraf", [["", "Fotoğrafsız"], ...s.gorseller.map((g) => [g.id, g.ad])], "", () => onizle()),
     gun: secim("gun", "Kaç gün içindeki sipariş sayılsın?", s.sureler.map((g) => [g, `${g} gün`]), 14, () => {}),

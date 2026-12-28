@@ -173,7 +173,7 @@ ayni("Kanalda en yeni izin kararı geçerlidir", profil(birinci).izinler.map((i)
 const bosProfil = profil(kisi("Yeni Müşteri"));
 bak("Yeni müşterinin profili boştur, rakamı sıfırdır", Object.keys(TABLOLAR).every((a) => !bosProfil[a].length) && !bosProfil.izinler.length && bosProfil.ozet.siparis === 0 && bosProfil.ozet.harcama === 0 && bosProfil.ozet.son === null);
 bak("Müşteri İlişkileri profilde tutar almaz", !/harcama|tutar":\d|fiyat/.test(JSON.stringify(profil(birinci, "musteri_iliskileri"))) && profil(birinci, "musteri_iliskileri").ozet.siparis === 1);
-bak("Hesaplanmamış puan ve memnuniyet uydurulmaz", profil(birinci).rfm === null && !/memnuniyet|csat|nps/i.test(JSON.stringify(profil(birinci))));
+bak("Siparişi olmayana puan, kimseye memnuniyet uydurulmaz", bosProfil.rfm === null && profil(birinci).rfm?.f === 1 && !/memnuniyet|csat|nps/i.test(JSON.stringify(profil(birinci))));
 bak("Olmayan ya da bozuk numara profil açmaz", [99999, "abc", "", `${birinci} OR 1=1`].every((n) => profil(n) === null));
 
 console.log("\nSiparişler ekranı");
@@ -412,6 +412,37 @@ const gizli = (d) => /"(maliyet|satis|roi|roiEngeli)"/.test(JSON.stringify(d));
 bak("Kampanya tutarlarını yalnızca Yönetici görür ve yazar", gizli(kA) && !gizli(kBak(A, kSon, "musteri_iliskileri")) && !gizli(kmp.kampanyaListesi({ rol: "musteri_iliskileri" })) && bir("SELECT maliyet n FROM kampanyalar WHERE id = ?", kAc({}, { rol: "musteri_iliskileri" }).veri.no).n === 0);
 ayni("Baskı Personeli kampanyalara ulaşamaz, Müşteri İlişkileri ulaşır", [await kapilar("atolye", ["kampanyalar", "kampanya?no=1", "kampanya-hedef?kanal=sms&hedef=hepsi"]), await kapilar("atolye", ["kampanya-ac", "kampanya-gonderildi", "kampanya-isaret", "kampanya-sil"], { no: 999999 }), await kapilar("musteri_iliskileri", ["kampanyalar", "kampanya?no=999999"]), await kapilar("musteri_iliskileri", ["kampanya-gonderildi", "kampanya-sil"], { no: 999999 })], ["403,403,403", "403,403,403,403", "200,404", "404,404"]);
 bak("Bozuk istek kampanyaları düşürmez", [kmp.kampanyaAc, kmp.kampanyaGonderildi, kmp.kampanyaIsaret, kmp.kampanyaSil].every((f) => [null, [], { no: {} }, { ad: ["a"], kanal: "__proto__", hedef: "constructor", mesaj: {}, gun: "14" }].every((g) => f(g, YON).durum >= 400)));
+
+console.log("\nMüşteri grupları (RFM)");
+const rk = await import("../sunucu/crm/kurallar/rfm.mjs"), { rfmHaritasi } = await import("../sunucu/crm/veri/rfm.mjs");
+ayni("Yakınlık: daha yeni tarih daha yüksek puan alır, sınır günü yüksek puandadır", [0, 30, 31, 60, 61, 120, 121, 180, 181, 900].map(rk.rPuani), [5, 5, 4, 4, 3, 3, 2, 2, 1, 1]);
+ayni("Sıklık sınırları", [1, 2, 3, 4, 5, 6, 40].map(rk.fPuani), [1, 2, 3, 4, 4, 5, 5]);
+ayni("Tutar sınırları (kuruş)", [0, 99999, 100000, 249999, 250000, 499999, 500000, 1499999, 1500000].map(rk.mPuani), [1, 1, 2, 2, 3, 3, 4, 4, 5]);
+bak("On grup 25 karenin her birini tam bir kez kaplar", rk.GRUPLAR.length === 10 && [1, 2, 3, 4, 5].every((r) => [1, 2, 3, 4, 5].every((f) => rk.GRUPLAR.filter((g) => r >= g.r[0] && r <= g.r[1] && f >= g.f[0] && f <= g.f[1]).length === 1)));
+ayni("Hocanın haritasındaki yerler", [[5, 5], [5, 4], [1, 5], [2, 3], [3, 3], [4, 2], [1, 1], [3, 1], [4, 1], [5, 1], [4, 5]].map(([r, f]) => rk.GRUPLAR[rk.grupSirasi(r, f)].id), ["sampiyon", "sampiyon", "kaybetme", "risk", "ilgi", "potansiyel", "uykuda", "uyumak", "umut", "yeni", "sadik"]);
+const RS = "2019-12-31T12:00:00.000Z", rGun = (n) => new Date(Date.parse(RS) - n * 86400000).toISOString(), rKisi = (ad) => { const no = kisi(ad); yap("UPDATE musteriler SET olusturma = '2018-01-01T09:00:00.000Z' WHERE id = ?", no); return no; };
+const rSip = (musteri, gun, k = {}, s = {}) => { const no = siparis({ musteri, siparis: rGun(gun), ...s }); kalem(no, k); return no; };
+const [ra, rb, rc, rd] = ["RFM A", "RFM B", "RFM C", "RFM D"].map(rKisi);
+for (const g of [200, 150, 100, 10]) rSip(ra, g, { fiyat: 100000 });
+rSip(rb, 40, { adet: 3, fiyat: 100000, iade: 1 }); rSip(rb, 5, {}, { asama: "iptal", iptal: rGun(4) });
+rSip(rc, 5, {}, { asama: "iptal", iptal: rGun(4) });
+for (const g of [300, 250, 200, 15]) rSip(rd, g);
+const rH = (rol = "yonetici") => rfmHaritasi({ rol, simdi: RS }), rBul = (no, h = rH()) => h.kayitlar.find((m) => m.no === no), rGrup = (no, i = -1) => rk.GRUPLAR[[...rBul(no).yol].at(i)]?.id ?? null;
+ayni("Puan geçerli siparişten hesaplanır: iptal sayılmaz, kısmi iade tutardan düşer", (({ r, f, m, siparis: n, harcama }) => [r, f, m, n, harcama])(rBul(rb)), [4, 1, 2, 1, 200000]);
+ayni("Yalnızca iptali olan müşteri puan almaz, ayrı durur", [rBul(rc).yol.at(-1), rBul(rc).r ?? null], ["h", null]);
+ayni("Grup, son siparişe ve sayıya göre bulunur", [rGrup(ra), rGrup(rb)], ["sampiyon", "umut"]);
+bak("Geçmiş ay o günkü siparişlerle hesaplanır", rGrup(rd) === "sampiyon" && rGrup(rd, -2) === "risk", rGrup(rd, -2));
+const rDonus = rH().gruplar.find((g) => g.id === "risk").donus;
+bak("30 günde dönen: 30 gün önce gruptaydı, sonra yeniden aldı", rDonus.payda >= 1 && rDonus.pay >= 1 && rH().gruplar.every((g) => g.donus.pay <= g.donus.payda), JSON.stringify(rDonus));
+bak("Gruplardaki kişi ile puanlı müşteri sayısı eşittir, paylar 100 eder", (({ kareler, kayitlar }) => kareler.at(-1).sayi.reduce((a, x) => a + x, 0) === kayitlar.filter((m) => m.r).length)(rfmHaritasi({ rol: "yonetici" })) && Math.abs(rH().kareler.at(-1).pay.reduce((a, x) => a + x, 0) - 100) < 1);
+yap("UPDATE musteriler SET durum = 'arsiv' WHERE id = ?", rd);
+bak("Arşivdeki müşteri haritaya girmez", !rBul(rd));
+const rP = musteriProfili({ rol: "yonetici", sorgu: new URLSearchParams({ no: ra }), simdi: RS }).rfm;
+ayni("Profil ile harita aynı puanı verir", [rP.r, rP.f, rP.m, rP.grup], [rBul(ra).r, rBul(ra).f, rBul(ra).m, rGrup(ra)]);
+bak("Tutarı görmeyen rol M puanını, payı ve harcamayı almaz", !/"(m|harcama|pay|tutar)":[[\d]/.test(JSON.stringify({ ...rH("musteri_iliskileri"), gruplar: 0 })));
+ayni("Analitiği Baskı Personeli açamaz, ofis açar", [await kapilar("atolye", ["rfm"]), await kapilar("musteri_iliskileri", ["rfm"])], ["403", "200"]);
+yap("INSERT INTO izinler (musteri_id, kanal, durum, zaman) VALUES (?, 'sms', 'verildi', ?)", ra, rGun(50));
+ayni("Kampanya hedefi olarak grup: yalnızca o gruptakiler, izni olan listeye girer", (({ izinli, izinsiz }) => [izinli, izinsiz])(kmp.hedefSayisi({ sorgu: new URLSearchParams({ kanal: "sms", hedef: "rfm-sampiyon" }), simdi: RS })), [1, rH().kareler.at(-1).sayi[2] - 1]);
 
 console.log("\nÖrnek veri");
 const ornek = await import("../database/ornek-veri.mjs");

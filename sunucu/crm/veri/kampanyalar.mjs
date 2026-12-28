@@ -5,6 +5,7 @@ import { gunu } from "../kurallar/kpi.mjs";
 import { kayitNo, tutarGorur } from "../kurallar/musteri.mjs";
 import * as kural from "../kurallar/kampanya.mjs";
 import { birKez } from "./bir-kez.mjs";
+import { gruptakiler } from "./rfm.mjs";
 
 const GECERLI = kural.gecerliSiparis;
 const say = (tur) => `(SELECT count(*) FROM kampanya_olaylari o WHERE o.kampanya_id = k.id AND o.tur = '${tur}' AND o.zaman <= :simdi)`;
@@ -19,7 +20,11 @@ const kisileri = vt.prepare(`SELECT m.id musteri, m.ad, m.sentetik ornek, max(ii
   FROM kampanya_olaylari o JOIN musteriler m ON m.id = o.musteri_id WHERE o.kampanya_id = :no AND o.zaman <= :simdi GROUP BY m.id ORDER BY m.id`);
 const hedefSorgusu = vt.prepare(kural.HEDEF_SORGUSU);
 
-const hedefBul = (kanal, hedef, an) => hedefSorgusu.all(kural.hedefDegerleri(kanal, hedef, an));
+function hedefBul(kanal, hedef, an) {
+  if (!hedef.startsWith("rfm-")) return hedefSorgusu.all(kural.hedefDegerleri(kanal, hedef, an));
+  const grup = gruptakiler(hedef.slice(4), an); // izin şartı aynıdır, yalnızca grubu Analitik belirler
+  return hedefSorgusu.all(kural.hedefDegerleri(kanal, "hepsi", an)).filter((m) => grup.has(m.no));
+}
 const atiflar = (simdi, gecerli = siparisler.all(simdi)) => kural.atfet(ulasilanlar.all(simdi), gecerli);
 
 // alinan: bu kampanyaya yazılan siparişler. Dönen, sipariş değil kişi sayısıdır; iki kez alan bir kez sayılır.

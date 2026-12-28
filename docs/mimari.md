@@ -89,6 +89,8 @@ Destek ekranını Yönetici ile Müşteri İlişkileri kullanır. Sistem müşte
 4. Her kişinin durumu listeden seçilir: yanıt yok, yanıt verdi, ulaşmadı (`kampanya-isaret`). Yanlış işaret aynı yerden düzeltilir; ulaşmayan kişi oranın paydasından çıkar.
 5. Sipariş veren kişi hiçbir yere yazılmaz. `sunucu/crm/kurallar/kampanya.mjs` içindeki `atfet` her okumada siparişi, süresi içindeki son mesaja bağlar.
 
+Hedef grup, Analitik ekranındaki on gruptan biri de olabilir (`rfm-` ile başlayan kimlik). İzin şartı aynıdır.
+
 Kampanyaları Yönetici ile Müşteri İlişkileri kullanır. Maliyet, satış ve ROI yalnızca Yönetici'nin yanıtında bulunur.
 
 ## Giriş ve yetki
@@ -126,3 +128,12 @@ Müşterinin e-postası ve telefonu `atolye` rolüne gönderilmez. Listeler bu i
 - CRM'de değişen ürün fiyatı yalnızca yeni siparişlerde geçerlidir, sitedeki fiyat `website/js/products.js` içinde ayrıca değiştirilir.
 - Haritadaki kıyı çizgileri yaklaşıktır, ölçüm için kullanılmaz.
 - Siteden gelen kayıtlar en fazla 1 yıl saklanır (`sunucu/iletisim.mjs`). Süresi dolan kayıt CRM'den de kaybolur.
+
+## Bir müşterinin grubunun yolu
+
+1. Tarayıcı `GET /api/crm/rfm` ister. Baskı Personeli 403 alır.
+2. `sunucu/crm/veri/rfm.mjs` geçerli siparişleri okur, bugün ve son ay sonları için her müşterinin özetini çıkarır. Puan ve grup `sunucu/crm/kurallar/rfm.mjs` içinden gelir, hiçbiri saklanmaz.
+3. Yanıtta her müşterinin aylık yolu tek satırlık bir dizidir. `crm/moduller/musteri-kabartmasi.js` bununla boncukları gruptan gruba uçurur; WebGL2 kullanır, kütüphane yoktur. WebGL2 yoksa ekran tabloyla çalışır.
+4. "Mesaj hazırla" kampanya formunu o grupla açar; profildeki puan aynı kuraldan hesaplanır ve haritaya bağlanır.
+
+Harcama, satış payı ve M puanı yalnızca Yönetici'nin yanıtında bulunur.

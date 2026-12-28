@@ -142,6 +142,19 @@ Kaynak `kampanya_olaylari` ve `siparisler` tablolarıdır. Hiçbiri saklanmaz, h
 
 Kurallar `sunucu/crm/kurallar/kampanya.mjs` içindedir.
 
+## Analitik ekranındaki rakamlar
+
+Kaynak `siparisler` ve `siparis_kalemleri` tablolarıdır; arşivdeki müşteri girmez. Puan sınırları ve grupların önerileri `docs/rfm-stratejileri.md` içindedir.
+
+| Rakam | Tanım |
+|---|---|
+| R, F, M | Son geçerli siparişten bu yana geçen gün, geçerli sipariş sayısı, net harcama; her biri 1 ile 5 arası puan |
+| Grubun RFM puanı | R ve F, grubun haritadaki puan aralığıdır. M, gruptakilerin bugünkü M puanlarının ortalamasıdır, yalnızca Yönetici görür |
+| Gruptaki müşteri | R ve F puanı grubun alanına düşen kişi |
+| Satış payı | Grubun bugüne kadarki net satışı ÷ haritadaki bütün müşterilerin net satışı. Yalnızca Yönetici görür |
+| 30 günde dönen | 30 gün önce o grupta olup sonra yeniden geçerli sipariş veren kişi ÷ 30 gün önce o grupta olan kişi. Payda sıfırsa "—" yazar |
+| Henüz almadı | Kaydı olan, geçerli siparişi olmayan kişi. Puan almaz |
+
 ## Siparişler ekranındaki rakamlar
 
 Ekran seçilen ayı gösterir. Ay sınırı Türkiye saatidir ve siparişin onaylandığı güne bakar.
@@ -168,6 +181,6 @@ Müşteriler listesiyle aynı kuralı kullanır; iki ekranın aynı sonucu verdi
 | Dolabı | Geçerli siparişlerdeki ürün adedi, iade edilen düşülür |
 | Çözüm süresi | Talebin açılışından çözülmesine geçen süre; açık talepte şu ana kadar geçen süre |
 | Aylık harcama | Yıl grafiğindeki sütun: o ayın geçerli siparişlerinin net tutarı. Tutarı görmeyen rolde net ürün adedi |
-| RFM puanı | Adım 13'te hesaplanır; o zamana kadar "Henüz hesaplanmadı" yazar |
+| RFM puanı | Analitik ekranındaki kuralla hesaplanır, saklanmaz. Geçerli siparişi olmayan puan almaz. M puanını yalnızca Yönetici görür |
 
 Memnuniyet puanı toplanmadığı için hiçbir ekranda gösterilmez.

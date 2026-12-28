@@ -2323,3 +2323,38 @@ KABUL KRİTERLERİ
 - 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
 
 Sonuç notu: Sipariş penceresi baskı masasına dönüştü; tasarım, eni ve yakadan uzaklığı ürünün üstünde görünüyor. Teklif formu dosya alıyor, dosya Teklifler listesinde ve profildeki Dolabı'nda da duruyor. İki ayrı incelemeden sonra ölçünün başladığı yaka dikişi altı kalıpta düzeltildi, açık kumaşta ölçü yazısı koyulaştı, eksik tasarımda soru eklendi, siteden gelen dosyalara toplam sınır kondu. Örnek görseller sitenin galerisinden kesildi, gerçek müşteri dosyası değildir. Santimetreler M beden kalıba göre yaklaşıktır. `tools/crm-kontrol.mjs` yüklemeyi, yer kurallarını, onayı, eşzamanlı değişikliği ve yetkiyi sınıyor.
+
+## İSTEM 29 — Müşteri haritası (RFM grupları)
+
+Parça: CRM, Analitik ekranı (Hafta 11, Adım 13)
+Araç: Claude Code
+Tarih: 28.12.2026
+
+C - CONTEXT / BAĞLAM
+CRM siparişi, müşteriyi ve kampanyayı tutuyor, ama hangi müşteriye ne yapılacağını söylemiyordu. İki taslaktan "Kabartma harita" seçildi; durağan resim yerine canlı ve hareketli olması istendi.
+
+O - OBJECTIVE / AMAÇ
+Her müşterinin R, F ve M puanını geçerli siparişlerden hesapla, on gruba ayır ve gruba basınca ne yapılacağını söyle.
+
+S - STYLE / BİÇİM
+Koyu sahnede gerçek zamanlı 3B kabartma. Bloklar yükselir, müşteriler boncuk olarak yağar, yıl oynatılınca gruptan gruba uçar.
+
+T - TONE / TON
+Kısa ve yol gösteren. Tahmin gibi konuşmaz.
+
+A - AUDIENCE / HEDEF KİTLE
+Yönetici ve Müşteri İlişkileri.
+
+R - RESPONSE / ÇIKTI
+Analitik ekranı, grup kartı, müşteri listesi, puan kuralları, profilde puan, kampanyada grup hedefi, `docs/rfm-stratejileri.md` ve testler.
+
+KABUL KRİTERLERİ
+- Daha yakın tarih daha yüksek R puanı alır; sınır değerleri test edilir.
+- On grup 25 kareyi boşluksuz ve çakışmadan doldurur.
+- Hiç sipariş vermeyen puan almaz, ayrı görünür.
+- M puanı haritaya girmez; profilde ve listede yazar, yalnızca Yönetici görür.
+- Harita bir yapay zekâ tahmini gibi sunulmaz.
+- Hareket azaltma açıkken ve WebGL yokken ekran kullanılabilir kalır.
+- 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
+
+Sonuç notu: Analitik ekranı açıldı. Harita WebGL2 ile kütüphanesiz çizilir; açılışta kurulur, "Yılı oynat" ile müşteriler ay ay gruptan gruba uçar, gruba basınca kamera yaklaşır. Kart grubun önerisini, riskli gruplarda önce aranacak kişi sayısını söyler ve kampanya formunu o grupla açar. Taze göz incelemesinden sonra başlık gösterilen aya bağlandı, telefona grup adlarını taşıyan şerit eklendi, etiketler bloklarına çizgiyle bağlandı. Grubun R, F ve M puanı tabloda, kartta ve harita eksenlerinde yazar. Menüden girince haritanın beyaz kalması giderildi; iki 3B harita bir kez kurulup sonraki girişlerde yeniden kullanılır. Puan eşikleri örnektir. Örnek veride 120 günden uzun süre sessiz kalan hiç kimse geri dönmediği için uzaklaşan grupların "30 günde dönen" oranı sıfırdır.
