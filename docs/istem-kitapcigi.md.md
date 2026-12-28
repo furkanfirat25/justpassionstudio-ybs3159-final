@@ -2253,3 +2253,38 @@ KABUL KRİTERLERİ
 - 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
 
 Sonuç notu: Talep elle ya da siteden gelen mesajdan açılıyor, sorumlusu ve önceliğiyle dört durumdan geçiyor. Örnek veride D-1364 acil kaydı 2 saatlik ilk yanıt hedefini 7 dakika aşmış görünüyor. Açılan talep panelde hemen sayılıyor, çözülünce düşüyor. İki ayrı incelemeden sonra bekleyenler kalan süreye göre sıralandı, telefonda liste grafiğin üstüne alındı, öncelik değişikliği iz bırakır oldu ve yarım kalan çözüm notu korunuyor. Normal ve düşük önceliğin hedefleri varsayımdır, `sunucu/crm/kurallar/destek.mjs` içinden değişir.
+
+## İSTEM 27 — Kampanyalar
+
+Parça: CRM, Adım 12 (kampanya modülü)
+Araç: Claude Code
+Tarih: 28.12.2026
+
+C - CONTEXT / BAĞLAM
+Müşterilerin kanal izinleri ve sipariş geçmişi kayıtlı, ama hangi mesajın kime gittiği ve işe yarayıp yaramadığı görünmüyor. Sekiz taslak arasından yıl kadranı ile telefondaki mesaj birlikte seçildi.
+
+O - OBJECTIVE / AMAÇ
+Altı kurgusal kampanyanın sonuçlarını hesapla ve analiz ekranını kur. İzinli müşteri, ulaşan, ilgilenen ve sipariş veren ayrı ve benzersiz sayılsın. Çalışan yeni kampanya hazırlayabilsin.
+
+S - STYLE / BİÇİM
+Ekran bütün yılı gösteren bir kadranla açılır; her çizgi bir gün, amber çizgiler kampanya günleridir. Bir kampanyaya basınca kadran ona döner, müşterinin gördüğü mesaj telefonda, sonucu yanında belirir.
+
+T - TONE / TON
+Kısa ve açıklayıcı. Oranın payını, paydasını ve neyi kanıtlamadığını söyler.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölye sahibi ve müşteri ilişkileri çalışanı. Maliyet, satış ve ROI yalnızca Yönetici'ye gelir; Baskı Personeli bu ekranı açamaz.
+
+R - RESPONSE / ÇIKTI
+Kampanya ekranı, metrik tarifleri ve izinli ile izinsiz örnekleri doğrulayan test.
+
+KABUL KRİTERLERİ
+- Yalnızca o kanaldaki en yeni izin kararı "verildi" olan müşteri hedef olur; izni gönderim anında yeniden bakılır.
+- Sipariş, seçilen süre içindeki son mesaja yazılır; iki kampanyaya birden sayılmaz. İptal ve tam iade sayılmaz.
+- Dönüşüm oranının payı, paydası ve atıf kuralı ekranda görünür.
+- Maliyet ya da sonuç yoksa ROI "Hesaplanamaz" olur ve nedeni yazar.
+- Gerçek SMS, WhatsApp ya da e-posta gönderilmez.
+- Hareket azaltma açıksa kadran dönmez; bütün bilgi yazıyla da okunur.
+- 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
+
+Sonuç notu: Ekran yıl kadranıyla açılıyor; kampanyaya basınca kadran dönüyor, telefondaki mesaj ve dört sayı yanında geliyor. Altı örnek kampanyada 571 mesaj ulaştı, dönüşüm %0 ile %19,8 arasında; ikisinde ROI bilerek hesaplanamıyor. İki ayrı incelemeden sonra süren kampanya kadranda "%0" yerine "Sürüyor" yazar oldu, yanıt düğmesi geri alınabilen bir seçime döndü, hedef grup ve "az kişi" notu eklendi; alıcısı silinen kampanyanın yeniden gönderilebilmesi ve önceki yılın günlerinin ortalamaya karışması düzeltildi. Örnek siparişler kampanyadan bağımsız üretildiği için oranlar gerçek bir kampanya başarısı değildir. Mesaj metinleri, maliyetler ve 30 kişi sınırı örnektir. `tools/crm-kontrol.mjs` izinli ve izinsiz müşteriyi, çakışan kampanyaları, süre sınırlarını ve rolleri sınıyor.

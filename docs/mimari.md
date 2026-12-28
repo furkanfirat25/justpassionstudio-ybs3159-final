@@ -72,6 +72,16 @@ Sipariş açma, iptal ve iade Yönetici ile Müşteri İlişkileri'nin işidir. 
 
 Destek ekranını Yönetici ile Müşteri İlişkileri kullanır. Sistem müşteriye mesaj göndermez; yanıt telefonla, WhatsApp'tan ya da e-postayla verilir, burada kaydedilir.
 
+## Bir kampanyanın yolu
+
+1. Çalışan formda kanalı, hedef grubu, mesajı ve dönüşüm süresini seçer. `kampanya-hedef` kaç kişinin izinli, kaçının izinsiz olduğunu canlı söyler.
+2. `kampanya-ac` listeyi kurar: yalnızca o kanaldaki en yeni kararı "verildi" olan aktif müşteriler girer. Kampanya "Gönderilmedi" durumunda bekler ve silinebilir.
+3. Sistem mesaj göndermez. Çalışan mesajı kendi telefonundan ya da e-postasından gönderir, sonra "Mesajları gönderdim" der (`kampanya-gonderildi`). Liste o anda yeniden kurulur; arada iznini geri alan çıkar. Dönüşüm süresi bu anda başlar, işaret geri alınmaz.
+4. Her kişinin durumu listeden seçilir: yanıt yok, yanıt verdi, ulaşmadı (`kampanya-isaret`). Yanlış işaret aynı yerden düzeltilir; ulaşmayan kişi oranın paydasından çıkar.
+5. Sipariş veren kişi hiçbir yere yazılmaz. `sunucu/crm/kurallar/kampanya.mjs` içindeki `atfet` her okumada siparişi, süresi içindeki son mesaja bağlar.
+
+Kampanyaları Yönetici ile Müşteri İlişkileri kullanır. Maliyet, satış ve ROI yalnızca Yönetici'nin yanıtında bulunur.
+
 ## Giriş ve yetki
 
 - **Şifre:** Kendisi saklanmaz. scrypt adlı yavaş bir özet işleminden geçer. Her kişiye ayrı tuz (rastgele ek) kullanılır, aynı şifre iki kişide farklı görünür.

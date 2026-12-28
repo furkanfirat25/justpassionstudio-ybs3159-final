@@ -21,6 +21,9 @@ const an = new Date().toISOString(), once = (gun) => new Date(Date.now() - gun *
 eski.prepare("INSERT INTO mesajlar (ad, eposta, konu, mesaj, kvkk_zamani, olusturma) VALUES ('Müşteri A', 'A@ornek.test', 'diger', 'Eski bir mesaj', ?, ?)").run(an, an);
 eski.prepare("INSERT INTO teklifler (ad, eposta, kalip, renk, baski, kvkk_zamani, olusturma) VALUES ('Müşteri A', 'a@ornek.test', 'polo-yaka', 'siyah', 'dtg', ?, ?)").run(an, an);
 eski.prepare("INSERT INTO mesajlar (ad, eposta, konu, mesaj, kvkk_zamani, olusturma) VALUES ('Müşteri Eski', 'eski@ornek.test', 'diger', 'Süresi dolan mesaj', ?, ?)").run(once(400), once(400));
+// Adım 12'den önceki kampanya tablosu: mesajı ve gönderildiği an yazmazdı.
+eski.exec(`CREATE TABLE kampanyalar (id INTEGER PRIMARY KEY AUTOINCREMENT, ad TEXT NOT NULL, kanal TEXT NOT NULL, segment TEXT NOT NULL, baslangic TEXT NOT NULL, bitis TEXT NOT NULL, donusum_gun INTEGER NOT NULL DEFAULT 14, maliyet INTEGER NOT NULL DEFAULT 0, sentetik INTEGER NOT NULL DEFAULT 0);
+  INSERT INTO kampanyalar (id, ad, kanal, segment, baslangic, bitis) VALUES (900, 'Eski kampanya', 'sms', 'hepsi', '2019-01-01T09:00:00.000Z', '2019-01-15T09:00:00.000Z')`);
 eski.close();
 
 const { vt, birlikte, mesajAl } = await import("../sunucu/iletisim.mjs");
@@ -30,6 +33,8 @@ const yap = (sql, ...d) => vt.prepare(sql).run(...d);
 
 console.log("\nEski kayıtlar");
 bak("Eski mesaj ve teklif korunur", bir("SELECT count(*) n FROM mesajlar").n === 1 && bir("SELECT count(*) n FROM teklifler").n === 1);
+bak("Eski kampanya tablosu yeni sütunları alır, kaydı kalır", bir("SELECT ad || coalesce(mesaj, '-') || coalesce(gonderildi, '-') n FROM kampanyalar WHERE id = 900").n === "Eski kampanya--");
+yap("DELETE FROM kampanyalar WHERE id = 900");
 bak("İkisi aynı müşteriye bağlanır", bir("SELECT m.musteri_id = t.musteri_id AS ayni FROM mesajlar m, teklifler t").ayni === 1);
 bak("1 yılı dolan mesaj, müşteri kaydıyla birlikte silinir", bir("SELECT count(*) n FROM musteriler").n === 1);
 
@@ -304,6 +309,64 @@ ayni("Baskı Personeli talepleri göremez, açamaz, ilerletemez", [await kapilar
 ayni("Müşteri İlişkileri talepleri görür ve işler", [await kapilar("musteri_iliskileri", ["destek", "talep-secenek"]), await kapilar("musteri_iliskileri", ["talep-ilerlet", "talep-ata"], { no: 999999 })].join(), "200,200,404,404");
 bak("Bozuk istek sunucuyu düşürmez", [dst.talepAc, dst.talepIlerlet, dst.talepAta, dst.mesajIsaretle].every((f) => [null, [], { konu: "👍👍", oncelik: "acil", musteri: alan, sorumlu }, { no: {}, konu: ["a"], oncelik: ["acil"] }].every((g) => f(g).durum >= 400)));
 
+console.log("\nKampanyalar");
+const kmp = await import("../sunucu/crm/veri/kampanyalar.mjs"), kk = await import("../sunucu/crm/kurallar/kampanya.mjs"), YON = { rol: "yonetici" };
+// Bu bölüm yalnızca kendi kurduğu kişilere bakar: önceki bölümlerin izinleri geri alınır.
+const izinYaz = (no, kanal, karar, zaman) => yap("INSERT INTO izinler (musteri_id, kanal, durum, zaman) VALUES (?, ?, ?, ?)", no, kanal, karar, zaman), sonra = (zaman, gun) => kk.gunSonra(zaman, gun);
+for (const m of vt.prepare("SELECT id FROM musteriler").all()) for (const kanal of Object.keys(kk.KANALLAR)) izinYaz(m.id, kanal, "geri_alindi", once(0.01));
+const izinli = kisi("İzinli Kişi"), izinsiz = kisi("İzinsiz Kişi"), geriAlan = kisi("Geri Alan"), baskaKanal = kisi("Başka Kanal"), arsivli = kisi("Arşivli Kişi");
+for (const no of [izinli, geriAlan, arsivli]) izinYaz(no, "sms", "verildi", once(30));
+izinYaz(geriAlan, "sms", "geri_alindi", once(5)); izinYaz(baskaKanal, "eposta", "verildi", once(30)); yap("UPDATE musteriler SET durum = 'arsiv' WHERE id = ?", arsivli);
+const kForm = { ad: " Deneme  kampanyası ", kanal: "sms", hedef: "hepsi", mesaj: "Yeni tişörtlerin siparişi açıldı.", gun: 14, maliyet: 10000 }, kAc = (ek, kim = YON) => kmp.kampanyaAc({ ...kForm, ...ek }, kim), kBak = (no, simdi, rol = "yonetici") => kmp.kampanyaAyrintisi({ rol, sorgu: new URLSearchParams({ no }), ...(simdi ? { simdi } : {}) });
+const hedefteki = (no, simdi) => kBak(no, simdi).kisiler.map((m) => m.musteri), sayac = (kanal, hedef = "hepsi") => kmp.hedefSayisi({ sorgu: new URLSearchParams({ kanal, hedef }) });
+const kIlk = kAc(), kNo = kIlk.veri.no;
+ayni("İzinli müşteri listeye girer; izinsiz, iznini geri alan, başka kanala izin veren ve arşivli giremez", [kIlk.durum, hedefteki(kNo)], [201, [izinli]]);
+bak("Formdaki kişi sayısı ile kurulan liste aynıdır, izinsizler ayrı sayılır", sayac("sms").izinli === 1 && sayac("sms").izinsiz >= 3 && sayac("sms").izinli === kIlk.veri.hedeflenen && kBak(kNo).izinsiz === sayac("sms").izinsiz);
+bak("Hazırlanan kampanya gönderilmiş sayılmaz, oranı yoktur", kBak(kNo).durum === "hazir" && kBak(kNo).ulasan === 0 && kBak(kNo).oran === null && kmp.kampanyaIsaret({ no: kNo, musteri: izinli, isaret: "yanit" }).durum === 409);
+izinYaz(geriAlan, "sms", "verildi", once(0.005)); izinYaz(izinli, "sms", "geri_alindi", once(0.004));
+const kGitti = kmp.kampanyaGonderildi({ no: kNo });
+ayni("Gönderim anında izin yeniden bakılır: iznini geri alan listeden çıkar", [kGitti.durum, hedefteki(kNo)], [200, [geriAlan]]);
+ayni("Aynı kampanya iki kez gönderilmez, gönderilen silinmez", [kmp.kampanyaGonderildi({ no: kNo }).durum, kmp.kampanyaSil({ no: kNo }).durum], [409, 409]);
+const kIsaret = (isaret, musteri = geriAlan) => { const s = kmp.kampanyaIsaret({ no: kNo, musteri, isaret }), k = kBak(kNo); return [s.durum, k.hedeflenen, k.ulasan, k.ilgilenen]; };
+ayni("Yanıt iki kez işaretlense de bir kez sayılır, yanlış işaret düzelir", [kIsaret("yanit"), kIsaret("yanit"), kIsaret("yok")], [[200, 1, 1, 1], [200, 1, 1, 1], [200, 1, 1, 0]]);
+ayni("Ulaşmayan kişi paydadan çıkar, kampanya yine gönderilmiş kalır", [kIsaret("ulasmadi"), kBak(kNo).oran, kBak(kNo).durum, kmp.kampanyaSil({ no: kNo }).durum, kIsaret("yanit")], [[200, 1, 0, 0], null, "suruyor", 409, [200, 1, 1, 1]]);
+ayni("Listede olmayan müşteri ve bilinmeyen durum işaretlenmez", [kIsaret("yanit", izinli)[0], kIsaret("okudu")[0]], [409, 422]);
+bak("İzni olan kimse yoksa kampanya kurulmaz", kAc({ kanal: "whatsapp" }).durum === 422 && kAc({ kanal: "whatsapp" }).veri.alanlar.hedef.includes("WhatsApp izni olan"));
+ayni("Eksik ve bozuk form alan alan geri döner", Object.keys(kAc({ ad: "a", kanal: "faks", hedef: "x", mesaj: "kısa", gun: 15, gorsel: "yok", maliyet: -1 }).veri.alanlar).sort(), ["ad", "gorsel", "gun", "hedef", "kanal", "maliyet", "mesaj"]);
+const kSayim = () => bir("SELECT count(*) n FROM kampanyalar").n, kSayimOnce = kSayim(), kTek = kAc({ anahtar: "k1" }), kTekrar = kAc({ anahtar: "k1" });
+bak("Aynı form iki kez gelirse tek kampanya açılır, gönderilmeyen silinir", kTek.veri.no === kTekrar.veri.no && kSayim() === kSayimOnce + 1 && kmp.kampanyaSil({ no: kTek.veri.no }).durum === 200 && kSayim() === kSayimOnce);
+
+// Elle kurulan geçmiş: A ve B çakışır, C'nin maliyeti yoktur, D'nin sonucu yoktur.
+const K0 = "2019-03-04T09:00:00.000Z", kSon = "2019-06-01T09:00:00.000Z";
+const kKur = (ad, bas, gun, maliyet, ulasti, ilgi = []) => {
+  const no = Number(yap("INSERT INTO kampanyalar (ad, kanal, segment, baslangic, bitis, donusum_gun, maliyet, mesaj, gonderildi) VALUES (?, 'sms', 'hepsi', ?, ?, ?, ?, 'x', ?)", `Çakışma ${ad}`, bas, sonra(bas, gun), gun, maliyet, bas).lastInsertRowid);
+  for (const m of ulasti) for (const tur of ["hedeflendi", "ulasti"]) yap("INSERT INTO kampanya_olaylari (kampanya_id, musteri_id, tur, zaman) VALUES (?, ?, ?, ?)", no, m, tur, bas);
+  for (const m of ilgi) yap("INSERT INTO kampanya_olaylari (kampanya_id, musteri_id, tur, zaman) VALUES (?, ?, 'etkilesim', ?)", no, m, sonra(bas, 1));
+  return no;
+};
+const [ka, kb, kc, kd] = ["A", "B", "C", "D"].map((h) => kisi(`Kampanya ${h}`)), kSip = (musteri, zaman, ek = {}, k = { fiyat: 50000 }) => { const no = siparis({ musteri, siparis: zaman, ...ek }); kalem(no, k); return no; };
+const A = kKur("A", K0, 14, 20000, [ka, kb, kc, kd], [ka, kb]), B = kKur("B", sonra(K0, 7), 14, 20000, [kb]), C = kKur("C", sonra(K0, 40), 7, 0, [ka]), D = kKur("D", sonra(K0, 60), 7, 20000, [kc]);
+kSip(ka, sonra(K0, 2)); kSip(ka, sonra(K0, 3)); // aynı kişi iki kez
+const kIptal = kSip(kd, sonra(K0, 4)); kSip(kc, sonra(K0, 14.01)); kSip(kc, sonra(K0, -1)); // süreden sonra ve mesajdan önce
+const kCakisan = kSip(kb, sonra(K0, 8)); kSip(ka, sonra(K0, 47));
+const kA = kBak(A, kSon);
+ayni("Ulaşan, ilgilenen ve dönen ayrı ayrı benzersiz kişidir; iki sipariş bir kişi sayılır", [kA.ulasan, kA.ilgilenen, kA.donen, kA.siparis, kA.oran], [4, 2, 2, 3, 50]);
+ayni("Çakışan iki kampanyada sipariş yalnızca son mesaja yazılır", [kA.kisiler.find((m) => m.musteri === kb).siparis, kBak(B, kSon).kisiler[0].siparis], [null, kCakisan]);
+ayni("Mesajdan önceki ve süreden sonraki sipariş sayılmaz, sürenin tam sonu sayılır", [kA.kisiler.find((m) => m.musteri === kc).siparis, kBak(C, kSon).donen], [null, 1]);
+yap("UPDATE siparisler SET asama = 'iptal', iptal_zamani = ? WHERE id = ?", sonra(K0, 5), kIptal);
+ayni("İptal edilen sipariş dönüşümden düşer", [kBak(A, kSon).donen, kBak(A, kSon).oran], [1, 25]);
+ayni("ROI satışa göre hesaplanır; maliyet ya da sonuç yoksa hesaplanamaz ve nedeni yazar", [[A, B, C, D].map((n) => kBak(n, kSon).roi), kBak(C, kSon).roiEngeli, kBak(D, kSon).roiEngeli], [[400, 150, null, null], "Maliyet yazılmamış.", "Kampanyaya yazılan sipariş yok."]);
+ayni("Durum süreden gelir: süre dolmadan sürüyor, dolunca bitti", [kBak(A, sonra(K0, 1)).durum, kBak(A, kSon).durum], ["suruyor", "bitti"]);
+bak("Profil, siparişi doğru kampanyaya bağlar", profil(kb).kampanyalar.find((k) => k.kampanya === B).siparis === kCakisan && profil(kb).kampanyalar.find((k) => k.kampanya === A).tur === "etkilesim");
+// 4 Mart 2019 pazartesi: ilk 3 günde 6 sipariş, önceki 3 günde (pazar dışında 2 gün) 2 sipariş.
+const kGunler = new Map([["2019-02-01", 1], ["2019-03-01", 1], ["2019-03-02", 1], ["2019-03-04", 2], ["2019-03-05", 2], ["2019-03-06", 2], ["2019-03-07", 99]]);
+ayni("Kampanya günleri öncesiyle eşit sayıda gün üzerinden karşılaştırılır, bugün başlayan kampanya ortalamayı kaydırmaz", kk.karsilastir([{ baslangic: K0, gun: 14 }, { baslangic: "2019-03-07T09:00:00.000Z", gun: 14 }], kGunler, "2019-03-07"), { icinde: 2, once: 1 });
+ayni("Önceki yılın kampanya günü \"öncesi\" sayılmaz", kk.karsilastir([{ baslangic: "2019-03-05T09:00:00.000Z", gun: 1 }], kGunler, "2019-03-07", [{ baslangic: K0, gun: 1 }]).once, null);
+const gizli = (d) => /"(maliyet|satis|roi|roiEngeli)"/.test(JSON.stringify(d));
+bak("Kampanya tutarlarını yalnızca Yönetici görür ve yazar", gizli(kA) && !gizli(kBak(A, kSon, "musteri_iliskileri")) && !gizli(kmp.kampanyaListesi({ rol: "musteri_iliskileri" })) && bir("SELECT maliyet n FROM kampanyalar WHERE id = ?", kAc({}, { rol: "musteri_iliskileri" }).veri.no).n === 0);
+ayni("Baskı Personeli kampanyalara ulaşamaz, Müşteri İlişkileri ulaşır", [await kapilar("atolye", ["kampanyalar", "kampanya?no=1", "kampanya-hedef?kanal=sms&hedef=hepsi"]), await kapilar("atolye", ["kampanya-ac", "kampanya-gonderildi", "kampanya-isaret", "kampanya-sil"], { no: 999999 }), await kapilar("musteri_iliskileri", ["kampanyalar", "kampanya?no=999999"]), await kapilar("musteri_iliskileri", ["kampanya-gonderildi", "kampanya-sil"], { no: 999999 })], ["403,403,403", "403,403,403,403", "200,404", "404,404"]);
+bak("Bozuk istek kampanyaları düşürmez", [kmp.kampanyaAc, kmp.kampanyaGonderildi, kmp.kampanyaIsaret, kmp.kampanyaSil].every((f) => [null, [], { no: {} }, { ad: ["a"], kanal: "__proto__", hedef: "constructor", mesaj: {}, gun: "14" }].every((g) => f(g, YON).durum >= 400)));
+
 console.log("\nÖrnek veri");
 const ornek = await import("../database/ornek-veri.mjs");
 const gercek = () => JSON.stringify(["musteriler", "teklifler", "mesajlar", "siparisler"].map((t) => vt.prepare(`SELECT * FROM ${t} WHERE sentetik = 0`).all()));
@@ -317,6 +380,16 @@ const ornekKisi = bir("SELECT id FROM musteriler WHERE sentetik = 1 AND durum = 
 bak("Örnek müşteriye açılan sipariş örnektir ve yenilemede birlikte silinir", bir("SELECT sentetik n FROM siparisler WHERE id = ?", ornekSip.veri.no).n === 1 && ornek.yukle(vt, birlikte) && bir("SELECT count(*) n FROM siparis_gecisleri g JOIN siparisler s ON s.id = g.siparis_id WHERE s.sentetik = 1").n === 0);
 const hedefiAsan = dst.destekListesi({ simdi: "2026-12-29T07:00:00.000Z" }).kayitlar.filter((t) => t.ornek && t.oncelik === "acil" && t.yanitHedefi.asti);
 bak("Örnek veride ilk yanıt hedefini aşan acil kayıt vardır", hedefiAsan.length >= 1, hedefiAsan.length);
+const kOrnek = () => kmp.kampanyaListesi({ rol: "yonetici", simdi: "2026-12-28T12:00:00.000Z" }).kayitlar.filter((k) => k.ornek), altili = kOrnek();
+bak("Altı örnek kampanya vardır, sayıları huni sırasını bozmaz", altili.length === 6 && altili.every((k) => k.hedeflenen >= k.ulasan && k.ulasan >= k.ilgilenen && k.ulasan >= k.donen) && altili.some((k) => k.roi === null) && altili.some((k) => k.roi !== null), altili.map((k) => `${k.ulasan}/${k.ilgilenen}/${k.donen}`).join());
+bak("Örnek mesajların hepsi o gün izni olan kişiye gitmiştir", bir(`SELECT count(*) n FROM kampanya_olaylari o JOIN kampanyalar k ON k.id = o.kampanya_id WHERE k.sentetik = 1 AND o.tur = 'hedeflendi' AND coalesce((SELECT i.durum FROM izinler i WHERE i.musteri_id = o.musteri_id AND i.kanal = k.kanal AND i.zaman <= o.zaman ORDER BY i.zaman DESC, i.id DESC LIMIT 1), 'yok') <> 'verildi'`).n === 0);
+const kOrnege = kAc({ hedef: "yakin" }).veri.no; kmp.kampanyaGonderildi({ no: kOrnege }); const kGiden = kBak(kOrnege).ulasan;
+ornek.yukle(vt, birlikte);
+bak("Alıcıları silinen kampanya gönderilmiş kalır, ikinci kez gönderilemez", kGiden > 0 && kBak(kOrnege).ulasan === 0 && kBak(kOrnege).durum === "suruyor" && kmp.kampanyaGonderildi({ no: kOrnege }).durum === 409 && kmp.kampanyaSil({ no: kOrnege }).durum === 409);
+const kGercekSon = bir("SELECT count(*) n FROM kampanyalar WHERE sentetik = 0").n;
+const kDiger = () => JSON.stringify(["musteriler", "siparisler", "izinler"].map((t) => vt.prepare(`SELECT * FROM ${t}`).all())), kDigerOnce = kDiger();
+ornek.kampanyaYukle(vt, birlikte);
+bak("Yalnızca kampanyaları yenilemek başka kayda dokunmaz, gerçek kampanya kalır", kDiger() === kDigerOnce && JSON.stringify(kOrnek().map(({ no, ...k }) => k)) === JSON.stringify(altili.map(({ no, ...k }) => k)) && bir("SELECT count(*) n FROM kampanyalar WHERE sentetik = 0").n === kGercekSon);
 const p = ornek.profil(vt);
 bak("Yaklaşık 2.500 sipariş", p.siparis >= 2300 && p.siparis <= 2700, p.siparis);
 bak("İptal oranı %3-6", p.iptal >= 0.03 && p.iptal <= 0.06, p.iptal);

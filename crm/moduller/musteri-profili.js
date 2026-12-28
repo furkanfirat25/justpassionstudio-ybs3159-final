@@ -93,7 +93,7 @@ export async function profilCiz({ api, no, baslikYaz }) {
   const ICLER = {
     siparis: siparisIci, teklif: teklifIci, destek: destekIci,
     gorusme: (o) => ({ ad: o.alt, bag: [], orta: el("p", { class: o.k.ozet.length > 120 ? "olay__soz olay__soz--uzun" : "olay__soz" }, o.k.ozet), son: [] }),
-    kampanya: (o) => ({ ad: o.ad, bag: varMi(`siparis-${o.k.siparis}`) ? [git(`siparis-${o.k.siparis}`, `Sipariş ${o.k.siparis}`)] : [], orta: el("p", { class: "olay__soz" }, `${KANAL[o.k.kanal][0]} kampanyası`), son: [el("p", { class: "olay__sayi" }, o.son)] })
+    kampanya: (o) => ({ ad: o.ad, bag: [...(varMi(`siparis-${o.k.siparis}`) ? [git(`siparis-${o.k.siparis}`, `Sipariş ${o.k.siparis}`)] : []), el("a", { href: `#/kampanyalar/${o.k.kampanya}` }, "Kampanyayı aç")], orta: el("p", { class: "olay__soz" }, `${KANAL[o.k.kanal][0]} kampanyası`), son: [el("p", { class: "olay__sayi" }, o.son)] })
   };
 
   function kutuCiz() {

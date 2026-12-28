@@ -1,12 +1,14 @@
 // Örnek (sentetik) veri üreticisi. Gerçek kişi, telefon ya da e-posta içermez.
 // Kullanım: node database/ornek-veri.mjs [--bitis YYYY-AA-GG]   (bitiş günü saat 10.00'a kadar)
+//           node database/ornek-veri.mjs --kampanya                (yalnızca altı örnek kampanyayı yeniler)
 // Aynı tohum ve bitiş günü her zaman aynı veriyi üretir. Yeniden çalışınca yalnızca eski örnek
 // kayıtlar silinir; siteden ya da CRM'den girilen kayıtlara dokunulmaz.
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { HEDEF_SORGUSU, hedefDegerleri, gecerliSiparis, gunSonra } from "../sunucu/crm/kurallar/kampanya.mjs";
 
-export const TOHUM = 3159, DESTEK_TOHUMU = 3169;
+export const TOHUM = 3159, DESTEK_TOHUMU = 3169, KAMPANYA_TOHUMU = 3179;
 export const BASLANGIC = "2026-01-01";
 export const BITIS = "2026-12-29", BITIS_SAATI = 10; // son gün saat 10.00'a kadar yazılır; sunum anındaki işler yarım kalmış görünür
 export const MUSTERI_SAYISI = 800;
@@ -238,6 +240,46 @@ export function uret({ bitis = BITIS, saat = BITIS_SAATI, destekTohumu = DESTEK_
   return { musteriler, imza: createHash("sha256").update(JSON.stringify(musteriler)).digest("hex").slice(0, 16) };
 }
 
+/* --- Kampanyalar ------------------------------------------------------------- */
+// Altı kurgusal kampanya. Sipariş üretmez: müşteriler ve siparişler olduğu gibi kalır, yalnızca kime mesaj gittiği ve kimin ilgilendiği yazılır.
+// Dönüşüm burada seçilmez, ekran onu gerçek kuralla siparişlerden hesaplar. Maliyetler (kuruş) örnektir; ilk bahar mesajının maliyeti bilerek boştur.
+const KAMPANYALAR = [
+  { ad: "Sevgililer Günü çift tişörtleri", kanal: "sms", hedef: "hepsi", gun: "2026-02-02", maliyet: 300000, gorsel: null, mesaj: "14 Şubat için çift tişörtlerinin siparişleri açıldı. İki tişörte iki isim ya da tarih yazdırabilirsin. Renk ve beden seçimi sitede.", yanit: "İsimleri siyah tişörte yazdırabilir miyiz?" },
+  { ad: "Bahar polo yakaları", kanal: "eposta", hedef: "hepsi", gun: "2026-04-06", maliyet: 0, gorsel: "kirlangic-nakis", mesaj: "Polo yakalar bahar için hazır. Göğse küçük bir nakış ya da baskı ekletebilirsin. Beş kumaş rengi var.", yanit: "Nakış için hangi görseli göndermeliyim?" },
+  { ad: "Mezuniyet hoodie'leri", kanal: "whatsapp", hedef: "hepsi", gun: "2026-05-04", maliyet: 950000, gorsel: "astronomi-topluluk", mesaj: "Mezuniyet hoodie'leri için siparişler açıldı. Sınıfın adını ve yılını sırta, isimleri göğse yazabiliriz.", yanit: "24 kişilik sınıfız, isim listesini nasıl gönderelim?" },
+  { ad: "Yaz tişörtleri", kanal: "eposta", hedef: "uzak", gun: "2026-06-22", maliyet: 450000, gorsel: "gelincik-tisort", mesaj: "Bir süredir görüşemedik. Yeni yaz baskıları atölyede, renkleri ve kalıpları sitede görebilirsin.", yanit: "Gelincik baskısının beyazı da var mı?" },
+  { ad: "Okula dönüş", kanal: "sms", hedef: "yakin", gun: "2026-09-01", maliyet: 800000, gorsel: null, mesaj: "Okul dönüyor, kulüp ve sınıf tişörtlerinin siparişleri açıldı. Beden listesini göndermen yeterli.", yanit: "Kulüp logomuz var, teslim kaç gün sürer?" },
+  { ad: "Yılbaşı sweatshirtleri", kanal: "whatsapp", hedef: "hepsi", gun: "2026-12-01", maliyet: 1200000, gorsel: "balikcil-sweatshirt", mesaj: "Merhaba, yılbaşı sweatshirtlerinin siparişleri açıldı. Göğse isim ya da kısa bir yazı işletebilirsin.", yanit: "Üç kişilik aile siparişi verebilir miyiz?" }
+];
+// Kanala göre mesajın ulaşma ve ilgi görme payı. Bu dönemde sipariş veren kişinin ilgilenmiş olma payı daha yüksektir.
+const ULASMA = { sms: 0.97, eposta: 0.93, whatsapp: 0.95 }, ILGILENME = { sms: 0.2, eposta: 0.17, whatsapp: 0.34 }, KAMPANYA_GUNU = 14;
+
+// Veritabanındaki örnek müşterilerle çalışır; birlikte() içinden çağrılır.
+function kampanyalariYaz(vt) {
+  const { r, arasi } = rastgeleKur(KAMPANYA_TOHUMU);
+  vt.exec("DELETE FROM kampanyalar WHERE sentetik = 1");
+  const ornekler = new Set(vt.prepare("SELECT id FROM musteriler WHERE sentetik = 1").all().map((m) => m.id)), hedefler = vt.prepare(HEDEF_SORGUSU);
+  const ilkSiparis = vt.prepare(`SELECT min(siparis_zamani) zaman FROM siparisler WHERE musteri_id = ? AND ${gecerliSiparis} AND siparis_zamani > ? AND siparis_zamani <= ?`);
+  const ekle = vt.prepare("INSERT INTO kampanyalar (ad, kanal, segment, baslangic, bitis, donusum_gun, maliyet, mesaj, gorsel, ornek_yanit, gonderildi, sentetik) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)");
+  const olay = vt.prepare("INSERT INTO kampanya_olaylari (kampanya_id, musteri_id, tur, zaman) VALUES (?, ?, ?, ?)");
+  let ulasan = 0;
+  for (const k of KAMPANYALAR) {
+    const bas = iso(trAn(k.gun, 9.5)), no = Number(ekle.run(k.ad, k.kanal, k.hedef, bas, gunSonra(bas, KAMPANYA_GUNU), KAMPANYA_GUNU, k.maliyet, k.mesaj, k.gorsel, k.yanit, bas).lastInsertRowid);
+    for (const m of hedefler.all(hedefDegerleri(k.kanal, k.hedef, bas))) {
+      if (!m.izinli || !ornekler.has(m.no)) continue;
+      olay.run(no, m.no, "hedeflendi", bas);
+      if (r() >= ULASMA[k.kanal]) continue;
+      const gitti = Date.parse(bas) + Math.floor(arasi(1, 150)) * 60000, alis = ilkSiparis.get(m.no, iso(gitti), gunSonra(iso(gitti), KAMPANYA_GUNU)).zaman;
+      olay.run(no, m.no, "ulasti", iso(gitti));
+      ulasan++;
+      if (r() >= (alis ? 0.8 : ILGILENME[k.kanal])) continue;
+      const sinir = alis ? Date.parse(alis) : Infinity, an = gitti + Math.floor(Math.min(arasi(0.02, 3) * GUN, (sinir - gitti) * arasi(0.2, 0.9)) / 60000) * 60000;
+      olay.run(no, m.no, "etkilesim", iso(an));
+    }
+  }
+  return ulasan;
+}
+
 /* --- Veritabanına yazma ------------------------------------------------------- */
 export function yukle(vt, birlikte, secenek = {}) {
   const urunler = new Map(vt.prepare("SELECT id, liste_fiyati FROM urunler").all().map((u) => [u.id, u.liste_fiyati]));
@@ -291,9 +333,12 @@ export function yukle(vt, birlikte, secenek = {}) {
       for (const x of m.temaslar) temas({ ...x, musteri_id: m.id, kullanici_id: personel[0], zaman: iso(x.zaman), sentetik: 1 });
       for (const x of m.destek) destek({ ...x, musteri_id: m.id, siparis_id: m.siparisler[x.no].id, sorumlu_id: personel[x.sorumlu], acilis: iso(x.acilis), ilk_yanit: z(x.ilk_yanit), cozum: z(x.cozum), sentetik: 1 });
     }
+    kampanyalariYaz(vt);
   });
   return imza;
 }
+
+export const kampanyaYukle = (vt, birlikte) => birlikte(() => kampanyalariYaz(vt));
 
 /* --- Profil: hedef ve gerçekleşen, veritabanından yeniden hesaplanır --------------- */
 export function profil(vt) {
@@ -321,6 +366,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!/^2026-\d\d-\d\d$/.test(bitis ?? "")) { console.error("Bitiş günü 2026 içinde olmalı. Örnek: --bitis 2026-12-28"); process.exit(1); }
   const { vt, birlikte } = await import("../sunucu/iletisim.mjs");
   try {
+    if (process.argv.includes("--kampanya")) { console.log(`Altı örnek kampanya yazıldı, ${kampanyaYukle(vt, birlikte)} mesaj ulaştı sayıldı. Başka hiçbir kayıt değişmedi.`); process.exit(0); }
     console.log(`İmza: ${yukle(vt, birlikte, { bitis })} (tohum ${TOHUM}, ${BASLANGIC} - ${bitis})`);
     console.dir(profil(vt), { depth: 4 });
   } catch (e) {

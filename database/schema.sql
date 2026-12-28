@@ -196,7 +196,7 @@ CREATE INDEX IF NOT EXISTS destek_gecisleri_talep ON destek_gecisleri (talep_id)
 CREATE INDEX IF NOT EXISTS destek_durum ON destek_talepleri (durum, acilis);
 CREATE INDEX IF NOT EXISTS destek_musteri ON destek_talepleri (musteri_id);
 
--- Bir satır bir kampanyadır. donusum_gun: ulaştıktan sonra kaç gün içindeki sipariş kampanyaya yazılır.
+-- Bir satır bir kampanyadır. segment: hedef grubun kimliği (kurallar/kampanya.mjs). donusum_gun: ulaştıktan sonra kaç gün içindeki sipariş kampanyaya yazılır.
 CREATE TABLE IF NOT EXISTS kampanyalar (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   ad           TEXT NOT NULL CHECK (length(ad) BETWEEN 3 AND 80),
@@ -205,12 +205,16 @@ CREATE TABLE IF NOT EXISTS kampanyalar (
   baslangic    TEXT NOT NULL,
   bitis        TEXT NOT NULL,
   donusum_gun  INTEGER NOT NULL DEFAULT 14 CHECK (donusum_gun BETWEEN 1 AND 90),
-  maliyet      INTEGER NOT NULL DEFAULT 0 CHECK (maliyet >= 0), -- kuruş
+  maliyet      INTEGER NOT NULL DEFAULT 0 CHECK (maliyet >= 0), -- kuruş, 0 ise yazılmamıştır
+  mesaj        TEXT CHECK (length(mesaj) <= 300),
+  gorsel       TEXT, -- mesaja eklenen site fotoğrafının kimliği
+  ornek_yanit  TEXT, -- yalnızca örnek kampanyada: telefonda görünen örnek yanıt
+  gonderildi   TEXT, -- "gönderdim" denen an; alıcısı sonradan silinse de kampanya gönderilmiş kalır
   sentetik     INTEGER NOT NULL DEFAULT 0 CHECK (sentetik IN (0, 1)),
   CHECK (bitis >= baslangic)
 );
 
--- Bir satır, bir kampanyada bir müşterinin yaşadığı tek olaydır.
+-- Bir satır, bir kampanyada bir müşterinin yaşadığı tek olaydır. donusum yazılmaz: siparişlerden her okumada hesaplanır (kurallar/kampanya.mjs, atfet).
 CREATE TABLE IF NOT EXISTS kampanya_olaylari (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   kampanya_id  INTEGER NOT NULL REFERENCES kampanyalar (id) ON DELETE CASCADE,

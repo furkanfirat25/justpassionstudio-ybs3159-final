@@ -13,7 +13,8 @@ export const YETKILI_ISLER = [
   { id: "ac", ad: "Sipariş açar, iptal eder, iade alır", roller: OFIS },
   { id: "musteri", ad: "Müşteri ekler, düzenler, arşivler", roller: OFIS },
   { id: "destek", ad: "Destek talebi açar, yanıtlar, çözer", roller: OFIS },
-  { id: "tutar", ad: "Satış tutarlarını görür", roller: ["yonetici"] },
+  { id: "kampanya", ad: "Kampanya açar, gönderildi sayar", roller: OFIS },
+  { id: "tutar", ad: "Satış ve kampanya tutarlarını görür", roller: ["yonetici"] },
   { id: "fiyat", ad: "Ürün fiyatlarını değiştirir", roller: ["yonetici"] }
 ];
 export const EN_COK_KALEM = 30, EN_COK_NOT = 300;

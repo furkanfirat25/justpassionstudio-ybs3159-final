@@ -2,6 +2,7 @@
 import { vt } from "../../iletisim.mjs";
 import { TURLER, KAYNAKLAR, kacGunOnce, kayitNo, tutarGorur } from "../kurallar/musteri.mjs";
 import { simdikiAsama } from "../kurallar/siparis.mjs";
+import { musteriKampanyalari } from "./kampanyalar.mjs";
 
 const tek = (sql) => { const s = vt.prepare(sql); return (d) => s.get(d); };
 const hepsi = (sql) => { const s = vt.prepare(sql); return (d) => s.all(d); };
@@ -17,8 +18,6 @@ const temaslar = hepsi("SELECT id no, tur, ozet, zaman FROM temaslar WHERE muste
 const mesajlar = hepsi("SELECT id no, konu, mesaj, durum, olusturma zaman FROM mesajlar WHERE musteri_id = :no AND olusturma <= :simdi ORDER BY olusturma, id");
 const destek = hepsi(`SELECT id no, siparis_id siparis, konu, oncelik, acilis zaman, CASE WHEN ilk_yanit <= :simdi THEN ilk_yanit END yanit, CASE WHEN cozum <= :simdi THEN cozum END cozum
   FROM destek_talepleri WHERE musteri_id = :no AND acilis <= :simdi ORDER BY acilis, id`);
-const kampanyalar = hepsi(`SELECT o.id no, k.ad, k.kanal, o.tur, o.siparis_id siparis, o.zaman FROM kampanya_olaylari o JOIN kampanyalar k ON k.id = o.kampanya_id
-  WHERE o.musteri_id = :no AND o.zaman <= :simdi ORDER BY o.zaman, o.id`);
 // Kanaldaki en yeni karar geçerlidir.
 const izinler = hepsi(`SELECT i.kanal, i.durum, i.zaman FROM izinler i WHERE i.musteri_id = :no AND i.zaman <= :simdi
   AND i.zaman = (SELECT max(y.zaman) FROM izinler y WHERE y.musteri_id = i.musteri_id AND y.kanal = i.kanal AND y.zaman <= :simdi)`);
@@ -50,7 +49,7 @@ export function musteriProfili({ rol, sorgu, simdi = new Date().toISOString() })
   if (!tutar) delete ozet.harcama; // tutar yetkisi olmayan role para bilgisi hiç gönderilmez
   return {
     ...bilgi, ornek: sentetik === 1, simdi, tutar, turler: TURLER, kaynaklar: KAYNAKLAR, sehirler: sehirler.all().map((s) => s.sehir), ozet,
-    siparisler: alislar, teklifler: teklifler(d), temaslar: temaslar(d), mesajlar: mesajlar(d), destek: destek(d), kampanyalar: kampanyalar(d), izinler: izinler(d),
+    siparisler: alislar, teklifler: teklifler(d), temaslar: temaslar(d), mesajlar: mesajlar(d), destek: destek(d), kampanyalar: musteriKampanyalari(d), izinler: izinler(d),
     rfm: null // puanlar Adım 13'te hesaplanacak; hesaplanana kadar ekran bunu açıkça söyler
   };
 }

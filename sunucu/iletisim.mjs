@@ -28,6 +28,10 @@ for (const t of ["mesajlar", "teklifler"]) {
   const sutunlar = vt.prepare("PRAGMA table_info(siparisler)").all().map((s) => s.name);
   if (sutunlar.length && !sutunlar.includes("tasarim_notu")) vt.exec("ALTER TABLE siparisler ADD COLUMN tasarim_notu TEXT CHECK (length(tasarim_notu) <= 300)");
 }
+{ // Adım 12'den önce kurulmuş veritabanında kampanyanın mesajı yoktur.
+  const sutunlar = vt.prepare("PRAGMA table_info(kampanyalar)").all().map((s) => s.name);
+  if (sutunlar.length) for (const [ad, tanim] of [["mesaj", "TEXT CHECK (length(mesaj) <= 300)"], ["gorsel", "TEXT"], ["ornek_yanit", "TEXT"], ["gonderildi", "TEXT"]]) if (!sutunlar.includes(ad)) vt.exec(`ALTER TABLE kampanyalar ADD COLUMN ${ad} ${tanim}`);
+}
 vt.exec(fs.readFileSync(path.join(KLASOR, "schema.sql"), "utf8"));
 
 // İçindeki yazmalar birlikte kaydedilir ya da hiç kaydedilmez.

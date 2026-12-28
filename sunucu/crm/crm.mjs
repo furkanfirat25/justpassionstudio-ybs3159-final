@@ -13,6 +13,7 @@ import { musteriListesi, musteriKarti, musteriKaydet, musteriArsivle } from "./v
 import { musteriProfili } from "./veri/profil.mjs";
 import * as siparis from "./veri/siparisler.mjs";
 import * as destek from "./veri/destek.mjs";
+import * as kampanya from "./veri/kampanyalar.mjs";
 import { OFIS, YETKILI_ISLER } from "./kurallar/siparis.mjs";
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "crm");
@@ -35,6 +36,10 @@ const VERILER = {
   talep: { ekran: "destek", yok: "Bu numarada bir talep yok.", getir: destek.destekAyrintisi },
   "talep-secenek": { ekran: "destek", getir: destek.destekSecenekleri },
   "talep-siparisleri": { ekran: "destek", getir: destek.musteriSiparisleri },
+  kampanyalar: { ekran: "kampanyalar", getir: kampanya.kampanyaListesi },
+  kampanya: { ekran: "kampanyalar", yok: "Bu numarada bir kampanya yok.", getir: kampanya.kampanyaAyrintisi },
+  "kampanya-secenek": { ekran: "kampanyalar", getir: kampanya.kampanyaSecenekleri },
+  "kampanya-hedef": { ekran: "kampanyalar", getir: kampanya.hedefSayisi },
   yetkiler: {
     ekran: "yetki",
     getir: () => ({
@@ -45,7 +50,7 @@ const VERILER = {
   }
 };
 
-// Veri değiştiren adresler. `yaz`, istekle birlikte işlemi yapan kişinin numarasını alır, { durum, veri } döner.
+// Veri değiştiren adresler. `yaz`, istekle birlikte işlemi yapan kişinin numarasını ve rolünü alır, { durum, veri } döner.
 const YAZMALAR = {
   "musteri-kaydet": { ekran: "musteriler", yaz: musteriKaydet },
   "musteri-arsiv": { ekran: "musteriler", yaz: musteriArsivle },
@@ -59,6 +64,10 @@ const YAZMALAR = {
   "talep-ilerlet": { ekran: "destek", yaz: destek.talepIlerlet },
   "talep-ata": { ekran: "destek", yaz: destek.talepAta },
   "mesaj-isaretle": { ekran: "destek", yaz: destek.mesajIsaretle },
+  "kampanya-ac": { ekran: "kampanyalar", yaz: kampanya.kampanyaAc },
+  "kampanya-gonderildi": { ekran: "kampanyalar", yaz: kampanya.kampanyaGonderildi },
+  "kampanya-isaret": { ekran: "kampanyalar", yaz: kampanya.kampanyaIsaret },
+  "kampanya-sil": { ekran: "kampanyalar", yaz: kampanya.kampanyaSil },
   "urun-fiyat": { ekran: "siparisler", roller: ["yonetici"], yaz: siparis.urunFiyati }
 };
 
@@ -132,7 +141,7 @@ async function api(q, y, ad, araclar) {
   if (yazar && yazma) {
     yazmaDenetle(q, Hata);
     if (!girebilir(k.rol, yazar)) throw new Hata(403, "yetki", "Bu değişikliği yapma yetkin yok.");
-    const { durum, veri } = yazar.yaz(await araclar.govdeOku(q), { kim: k.id });
+    const { durum, veri } = yazar.yaz(await araclar.govdeOku(q), { kim: k.id, rol: k.rol });
     json(y, durum, veri);
     return;
   }

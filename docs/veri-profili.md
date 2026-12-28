@@ -68,6 +68,23 @@ Aralıklar yoğun aylarda kısalır, sakin aylarda uzar. Sonuçta geçerli sipar
 - Teslim tarihi sorusu ve kargo gecikmesi teslimden önce, ürün şikâyeti teslimden sonra açılır.
 - Yanıt ve çözüm yalnızca çalışma saatindedir. Bir şikâyet en geç bir iş günü içinde çözülür. Bu süre ve pazar gününün kapalı olması atölyeden alınan bilgidir.
 
+## Örnek kampanyalar
+
+2026 içinde altı kampanya vardır. Kişiler o günkü izin kaydından seçilir; sipariş uydurulmaz, var olan siparişler atıf kuralıyla kampanyaya yazılır. 28 Aralık 2026 itibarıyla:
+
+| Kampanya | Kanal | İzinli | Ulaşan | İlgilenen | Sipariş veren | Dönüşüm |
+|---|---|---|---|---|---|---|
+| Sevgililer Günü çift tişörtleri, 2 Şubat | SMS | 18 | 17 | 2 | 0 | %0 |
+| Bahar polo yakaları, 6 Nisan | E-posta | 92 | 91 | 25 | 18 | %19,8 |
+| Mezuniyet hoodie'leri, 4 Mayıs | WhatsApp | 111 | 106 | 44 | 21 | %19,8 |
+| Yaz tişörtleri, 22 Haziran | E-posta | 27 | 26 | 5 | 3 | %11,5 |
+| Okula dönüş, 1 Eylül | SMS | 88 | 85 | 26 | 15 | %17,6 |
+| Yılbaşı sweatshirtleri, 1 Aralık | WhatsApp | 260 | 246 | 107 | 33 | %13,4 |
+
+- Sevgililer Günü'nün siparişi, Bahar'ın maliyeti yoktur; ikisi "hesaplanamaz" ROI örneğidir.
+- Örnek siparişler kampanyadan etkilenerek üretilmedi. Oranlar, bu dönemde zaten alan kişileri de içerir; kampanyanın etkisi olarak okunmaz.
+- `node database/ornek-veri.mjs --kampanya` yalnızca bu altı kampanyayı yeniler, başka kayda dokunmaz.
+
 ## Varsayımlar
 
 - Çalışma saati 09.30–19.00 sayıldı. Pazar günü sipariş onaylanmaz.
@@ -75,4 +92,4 @@ Aralıklar yoğun aylarda kısalır, sakin aylarda uzar. Sonuçta geçerli sipar
 - DTG için 60 ₺, nakış için 150 ₺ fark ve haziran sonuna kadar yaklaşık %8 düşük fiyat **örnektir**.
 - Müşteri türü, şehir, kaynak, renk ve beden payları gözleme dayanmaz.
 - Destek taleplerinin sorumluları "Örnek Personel 1" ve "Örnek Personel 2"dir. Hesapları kapalıdır, giriş yapamazlar.
-- Kampanyalar bu adımda üretilmez. İzinler kampanya adımı için hazırdır.
+- Kampanyaların mesajı, maliyeti, iletilememe ve ilgilenme payı **örnektir**.

@@ -118,6 +118,30 @@ Hepsi her açılışta siparişlerden hesaplanır. İptal ve tam iade sayılmaz,
 | İlgi bekliyor | 90 gündür almamış ve 10.000 ₺ ya da üstü harcamış olan. Sınırlar `sunucu/crm/kurallar/musteri.mjs` içindeki `ILGI` değeridir |
 | Açık talebi var | Çözülmemiş destek talebi olan |
 
+## Kampanyalar ekranındaki rakamlar
+
+Kaynak `kampanya_olaylari` ve `siparisler` tablolarıdır. Hiçbiri saklanmaz, her açılışta hesaplanır. Bir kişi her adımda bir kez sayılır.
+
+| Rakam | Tanım |
+|---|---|
+| İzni vardı | Kampanyanın listesine giren kişi. Hedef grupta olmalı, o kanaldaki en yeni izin kararı "verildi" olmalı |
+| İzni yoktu | Hedef grupta olup o kanalda geçerli izni bulunmayan kişi. Bu kişiye yazılmaz |
+| Ulaştı | Mesajın iletildiği kişi. Gerçek kampanyada "gönderdim" denince listedeki herkes ulaşmış sayılır, ulaşmayan elle işaretlenir |
+| İlgilendi | Mesaja yanıt yazan ya da siteye giren kişi |
+| Sipariş verdi | Mesaj ulaştıktan sonra, süre içinde geçerli siparişi onaylanan kişi |
+| Dönüşüm oranı | Sipariş veren kişi ÷ ulaşan kişi. Ulaşan yoksa hesaplanamaz. 30 kişiden azına ulaşan kampanyada "az kişi" yazar ve "en yüksek dönüşüm" sıralamasına girmez |
+| Satışa göre ROI | (Kampanyaya yazılan net satış − maliyet) ÷ maliyet. Kâr değildir. Maliyet ya da sipariş yoksa "Hesaplanamaz" ve nedeni yazar. Yalnızca Yönetici görür |
+| Günde sipariş, kampanya günlerinde | Dönüşüm süresine giren günlerin ortalaması |
+| Günde sipariş, hemen öncesinde | Her kampanyadan önceki eşit sayıda günün ortalaması; başka bir kampanyanın süresine giren gün sayılmaz |
+
+- **Süre:** Kampanya kurulurken 7, 14 ya da 30 gün seçilir. Sürenin tam sonundaki sipariş sayılır.
+- **Atıf:** Sipariş, süresi içinde müşteriye en son ulaşan mesaja yazılır. Bir sipariş iki kampanyaya birden sayılmaz.
+- **Uygun sipariş:** İptal ve tam iade sayılmaz. Sonradan iptal edilen sipariş oranı kendiliğinden düşürür.
+- Günlük ortalamalara pazar ve bitmemiş bugün girmez. Süren kampanyada yalnızca geçen günler ve öncesinden o kadar gün alınır.
+- Oran, mesajdan sonra alanları gösterir. Mesaj gelmeseydi alacak olanlar da içindedir.
+
+Kurallar `sunucu/crm/kurallar/kampanya.mjs` içindedir.
+
 ## Siparişler ekranındaki rakamlar
 
 Ekran seçilen ayı gösterir. Ay sınırı Türkiye saatidir ve siparişin onaylandığı güne bakar.

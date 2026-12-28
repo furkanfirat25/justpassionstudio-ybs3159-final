@@ -10,7 +10,7 @@ export const KANAL = { whatsapp: ["WhatsApp", "sohbet"], eposta: ["E-posta", "ep
 const TEKLIF = { yeni: "Yeni", teklif_verildi: "Teklif verildi", onaylandi: "Onaylandı", iptal: "İptal" };
 const GORUSME = { telefon: ["Telefon görüşmesi", "telefon"], whatsapp: ["WhatsApp yazışması", "sohbet"], eposta: ["E-posta", "eposta"], dukkan: ["Dükkânda görüşme", "dukkan"], not: ["Atölye notu", "tasarim"] };
 const KONU = { siparis: "Sipariş", toplu: "Toplu sipariş", baski: "Baskı", diger: "Diğer" };
-const KAMPANYA = { hedeflendi: "Listeye alındı", ulasti: "Ulaştı", etkilesim: "İlgilendi", donusum: "Siparişe döndü" };
+const KAMPANYA = { ulasti: "Ulaştı", etkilesim: "İlgilendi", donusum: "Sipariş verdi" };
 
 // Çizgideki şeritler ve süzgeç düğmeleri bu sırayla dizilir.
 export const TURLER = { teklif: ["Teklif", "teklifler"], siparis: ["Sipariş", "siparisler"], gorusme: ["Görüşme", "telefon"], destek: ["Destek", "destek"], kampanya: ["Kampanya", "kampanyalar"] };

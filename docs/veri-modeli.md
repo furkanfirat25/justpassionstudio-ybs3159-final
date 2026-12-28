@@ -43,8 +43,8 @@ erDiagram
 | `temaslar` (Interactions) | Bir görüşme ya da not | `id` | musteri_id, kullanici_id | tur, ozet, zaman | yok |
 | `destek_talepleri` (Tickets) | Çözülecek bir sorun | `id` | musteri_id, siparis_id, mesaj_id, sorumlu_id | konu, oncelik, durum, acilis | acik, islemde, cozuldu, kapandi |
 | `destek_gecisleri` | Bir talebin bir duruma geçişi | `id` | talep_id, kullanici_id | durum, zaman | talep durumları |
-| `kampanyalar` (Campaigns) | Bir kampanya | `id` | yok | ad, kanal, segment, baslangic, bitis | tarihinden anlaşılır |
-| `kampanya_olaylari` (CampaignEvents) | Bir müşterinin kampanyadaki bir olayı | `id` | kampanya_id, musteri_id, siparis_id | tur, zaman | hedeflendi, ulasti, etkilesim, donusum |
+| `kampanyalar` (Campaigns) | Bir kampanya | `id` | yok | ad, kanal, segment, baslangic, bitis, donusum_gun, mesaj, gonderildi | hazır, sürüyor, bitti; gönderildiği andan ve bitiş tarihinden hesaplanır |
+| `kampanya_olaylari` (CampaignEvents) | Bir müşterinin kampanyadaki bir olayı | `id` | kampanya_id, musteri_id, siparis_id | tur, zaman | hedeflendi, ulasti, etkilesim. Dönüşüm yazılmaz, siparişten hesaplanır |
 | `izinler` (Consents) | Bir kanal için bir izin kararı | `id` | musteri_id | kanal, durum, zaman | verildi, geri_alindi |
 | `kullanicilar`, `oturumlar` | CRM çalışanı ve açık girişi | id, anahtar_ozeti | kullanici_id | `docs/mimari.md` | aktif 1 ya da 0 |
 
