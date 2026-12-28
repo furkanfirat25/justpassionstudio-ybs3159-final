@@ -26,7 +26,7 @@ Panelde aynı rakamlar şu adlarla durur: geçerli sipariş "Sipariş", AOV "Ort
 Aşağıdaki bölümü test yazar, elle değiştirilmez. PASS geçti, FAIL başarısız oldu, NOT RUN çalıştırılmadı demektir. Parantez içindeki sayı sunucunun yanıt kodudur. Bir isteğin reddedilmesi beklenen sonuçsa reddedilince satır PASS olur.
 
 <!-- sonuc:bas -->
-**40 PASS, 0 FAIL, 3 NOT RUN.** Çalıştırma: 29 Aralık 2026 01:19, Windows, Node 26.15.0. Sınanan sürüm: `e9beebe` (Adım 14), site ve CRM kodunda commit edilmemiş değişiklik yok.
+**48 PASS, 0 FAIL, 2 NOT RUN.** Çalıştırma: 29 Aralık 2026 01:45, Windows, Node 26.15.0. Sınanan sürüm: `b5ac1e0` (Adım 16) ve commit edilmemiş değişiklikler.
 
 ### Hocanın Ekim örneği
 
@@ -83,38 +83,50 @@ Aşağıdaki bölümü test yazar, elle değiştirilmez. PASS geçti, FAIL başa
 |---|---|---|---|---|---|
 | 25 | Veritabanı silinir, yedekten geri konur, sunucu yeniden açılır. Yedek bir önceki adımdaki iadeden önce alındı, bu yüzden rakam 500 TL'ye döner | 3 müşteri, 4 sipariş; 500 TL net satış, 2 geçerli sipariş, 250 TL AOV, 1 alıcı, %100 tekrar | 3 müşteri, 4 sipariş; 500 TL net satış, 2 geçerli sipariş, 250 TL AOV, 1 alıcı, %100 tekrar | SQLite dosya yedeği (VACUUM INTO), yeni sunucu süreci | **PASS** |
 | 26 | Yedekten dönen dosyada bağlantılar sağlam | ok, 0 kopuk bağlantı | ok, 0 kopuk bağlantı | PRAGMA integrity_check, foreign_key_check | **PASS** |
-| 27 | Panelden JSON dışa ve içe aktarma | Aynı kayıtlar geri gelir | Çalıştırılmadı | Bu özellik Adım 15'te yapılacak, henüz yok | **NOT RUN** |
+
+### Bütünleştirme ve JSON yedeği
+
+| No | Adım | Beklenen | Gerçekleşen | Kanıt | Sonuç |
+|---|---|---|---|---|---|
+| 27 | Yeni müşteri açılır, siparişi tamamlanır, profil ve panel birlikte artar | profil 400 TL, liste 400 TL; 900 TL net satış, 3 geçerli sipariş, 300 TL AOV, 2 alıcı, %50 tekrar | profil 400 TL, liste 400 TL; 900 TL net satış, 3 geçerli sipariş, 300 TL AOV, 2 alıcı, %50 tekrar | POST musteri-kaydet, siparis-ekle, siparis-ilerlet; GET profil, musteriler, rakamlar | **PASS** |
+| 28 | Müşteri grupları ve dönüş haritası da yeni alıcıyı sayar | Gruplarda puanı var, Ekim grubu 2 kişi | Gruplarda puanı var, Ekim grubu 2 kişi | GET rfm, kohort | **PASS** |
+| 29 | Sunucu kapanıp açılınca kayıtlar yerinde | profil 400 TL, liste 400 TL | profil 400 TL, liste 400 TL | Yeni sunucu süreci, aynı veritabanı | **PASS** |
+| 30 | JSON yedeği indirilir, şifre ve oturum içermez | 4 müşteri, 5 sipariş, şifre yok | 4 müşteri, 5 sipariş, şifre yok | GET yedek | **PASS** |
+| 31 | Bağlantısı ya da biçimi bozuk yedek reddedilir, kayıt değişmez | 2 isteğin hepsi: geçersiz bilgi (422); profil 400 TL, liste 400 TL | 2 isteğin hepsi: geçersiz bilgi (422); profil 400 TL, liste 400 TL | POST yedek-dene: olmayan müşteriye sipariş, sayı yerine metin | **PASS** |
+| 32 | Yedekten sonra kayıtlar değişir, JSON yedeği geri yüklenir, rakamlar yeniden hesaplanır | önce 1.300 TL net satış; sonra profil 400 TL, liste 400 TL; 900 TL net satış, 3 geçerli sipariş, 300 TL AOV, 2 alıcı, %50 tekrar | önce 1.300 TL net satış; sonra profil 400 TL, liste 400 TL; 900 TL net satış, 3 geçerli sipariş, 300 TL AOV, 2 alıcı, %50 tekrar | Yeni 400 TL'lik sipariş; POST yedek-dene, yedek-yukle | **PASS** |
+| 33 | Geri yüklenen kayıtlar yedekle birebir aynı | Aynı | Aynı | İki JSON yedeğinin karşılaştırması | **PASS** |
+| 34 | Yedeği yalnızca Yönetici indirebilir | 2 isteğin hepsi: yetki yok (403) | 2 isteğin hepsi: yetki yok (403) | GET yedek, iki ayrı rol | **PASS** |
 
 ### Destek ve müşteri izolasyonu
 
 | No | Adım | Beklenen | Gerçekleşen | Kanıt | Sonuç |
 |---|---|---|---|---|---|
-| 28 | Sitedeki iletişim formu CRM'e düşer | kayıt açıldı (201); CRM'de 1 mesaj | kayıt açıldı (201); CRM'de 1 mesaj | POST /api/iletisim, GET mesajlar | **PASS** |
-| 29 | Mesajdan talep açılır, ikinci talep açılmaz | kayıt açıldı (201), duruma uymuyor (409) | kayıt açıldı (201), duruma uymuyor (409) | POST talep-ac | **PASS** |
-| 30 | Talep açık, işlemde, çözüldü sırasıyla ilerler; adım atlanamaz | duruma uymuyor (409), kabul (200), kabul (200) | duruma uymuyor (409), kabul (200), kabul (200) | D-1: talep-ilerlet | **PASS** |
-| 31 | Her profil yalnızca kendi siparişini gösterir | C1: 2, 3; C2: 4; C3: 1 | C1: 2, 3; C2: 4; C3: 1 | GET profil | **PASS** |
-| 32 | Başkasının siparişi bir talebe bağlanamaz | geçersiz bilgi (422) | geçersiz bilgi (422) | C2'ye S-2 bağlanmak istendi | **PASS** |
+| 35 | Sitedeki iletişim formu CRM'e düşer | kayıt açıldı (201); CRM'de 1 mesaj | kayıt açıldı (201); CRM'de 1 mesaj | POST /api/iletisim, GET mesajlar | **PASS** |
+| 36 | Mesajdan talep açılır, ikinci talep açılmaz | kayıt açıldı (201), duruma uymuyor (409) | kayıt açıldı (201), duruma uymuyor (409) | POST talep-ac | **PASS** |
+| 37 | Talep açık, işlemde, çözüldü sırasıyla ilerler; adım atlanamaz | duruma uymuyor (409), kabul (200), kabul (200) | duruma uymuyor (409), kabul (200), kabul (200) | D-1: talep-ilerlet | **PASS** |
+| 38 | Her profil yalnızca kendi siparişini gösterir | C1: 2, 3; C2: 4; C3: 1 | C1: 2, 3; C2: 4; C3: 1 | GET profil | **PASS** |
+| 39 | Başkasının siparişi bir talebe bağlanamaz | geçersiz bilgi (422) | geçersiz bilgi (422) | C2'ye S-2 bağlanmak istendi | **PASS** |
 
 ### Ekranda
 
 | No | Adım | Beklenen | Gerçekleşen | Kanıt | Sonuç |
 |---|---|---|---|---|---|
-| 33 | Formdan giriş yapılır, panelin kartları Ekim rakamlarını yazar | Net satış 500 ₺, Sipariş 2, Ortalama sepet 250 ₺, Aktif müşteri 1 | Net satış 500 ₺, Sipariş 2, Ortalama sepet 250 ₺, Aktif müşteri 1 | Tarayıcı, #/panel; ilk görüntü | **PASS** |
-| 34 | 'Nasıl hesaplandı?' penceresi tekrar alımı payı ve paydasıyla yazar | 1 ÷ 1 = %100 | 1 ÷ 1 = %100 | Tarayıcı, #/panel; ikinci görüntü | **PASS** |
-| 35 | Son 7 gün seçilince boş dönem anlaşılır yazar | 0 ₺ yazar, NaN yok | 0 ₺ yazar, NaN yok | Tarayıcı, dönem seçimi | **PASS** |
-| 36 | Sekiz ekran menüden açılır, hata çıkmaz | 8 ekran, 0 hata | 8 ekran, 0 hata | Tarayıcı, menü bağlantıları | **PASS** |
-| 37 | Müşteri araması süzer | Yalnızca Test C2 | Yalnızca Test C2 | Tarayıcı, #/musteriler | **PASS** |
-| 38 | Yenileyince aynı ekran kalır | Müşteriler | Müşteriler | Tarayıcı, sayfa yenileme | **PASS** |
-| 39 | Sekiz ekran dört genişlikte yana taşmaz | 32 görünüm, 0 taşma | 32 görünüm, 0 taşma | Tarayıcı, 320, 390, 768, 1440 piksel | **PASS** |
-| 40 | Baskı Personeli yalnızca kendi ekranlarını görür, tutar görmez | Siparişler: ₺ yok, Teklifler: ₺ yok | Siparişler: ₺ yok, Teklifler: ₺ yok | Tarayıcı, ikinci oturum, iki ekran da açıldı | **PASS** |
+| 40 | Formdan giriş yapılır, panelin kartları Ekim rakamlarını yazar | Net satış 500 ₺, Sipariş 2, Ortalama sepet 250 ₺, Aktif müşteri 1 | Net satış 500 ₺, Sipariş 2, Ortalama sepet 250 ₺, Aktif müşteri 1 | Tarayıcı, #/panel; ilk görüntü | **PASS** |
+| 41 | 'Nasıl hesaplandı?' penceresi tekrar alımı payı ve paydasıyla yazar | 1 ÷ 1 = %100 | 1 ÷ 1 = %100 | Tarayıcı, #/panel; ikinci görüntü | **PASS** |
+| 42 | Son 7 gün seçilince boş dönem anlaşılır yazar | 0 ₺ yazar, NaN yok | 0 ₺ yazar, NaN yok | Tarayıcı, dönem seçimi | **PASS** |
+| 43 | Sekiz ekran menüden açılır, hata çıkmaz | 8 ekran, 0 hata | 8 ekran, 0 hata | Tarayıcı, menü bağlantıları | **PASS** |
+| 44 | Müşteri araması süzer | Yalnızca Test C2 | Yalnızca Test C2 | Tarayıcı, #/musteriler | **PASS** |
+| 45 | Yenileyince aynı ekran kalır | Müşteriler | Müşteriler | Tarayıcı, sayfa yenileme | **PASS** |
+| 46 | Sekiz ekran dört genişlikte yana taşmaz | 32 görünüm, 0 taşma | 32 görünüm, 0 taşma | Tarayıcı, 320, 390, 768, 1440 piksel | **PASS** |
+| 47 | Baskı Personeli yalnızca kendi ekranlarını görür, tutar görmez | Siparişler: ₺ yok, Teklifler: ₺ yok | Siparişler: ₺ yok, Teklifler: ₺ yok | Tarayıcı, ikinci oturum, iki ekran da açıldı | **PASS** |
 
 ### Otomatik kontroller ve kapsam dışı
 
 | No | Adım | Beklenen | Gerçekleşen | Kanıt | Sonuç |
 |---|---|---|---|---|---|
-| 41 | CRM iş kuralları | 0 FAIL | 0 FAIL | tools/crm-kontrol.mjs, 228 kontrol | **PASS** |
-| 42 | Mesajın Gmail'e düşmesi | E-posta gelir | Çalıştırılmadı | Test sırasında gerçek e-posta gönderilmez; e-posta ayarı bilerek kapalıdır | **NOT RUN** |
-| 43 | Safari, Firefox ve gerçek telefon | Ekranlar açılır | Çalıştırılmadı | Bu bilgisayarda yalnızca Chrome ile denendi; telefon genişliği taklit edildi | **NOT RUN** |
+| 48 | CRM iş kuralları | 0 FAIL | 0 FAIL | tools/crm-kontrol.mjs, 241 kontrol | **PASS** |
+| 49 | Mesajın Gmail'e düşmesi | E-posta gelir | Çalıştırılmadı | Test sırasında gerçek e-posta gönderilmez; e-posta ayarı bilerek kapalıdır | **NOT RUN** |
+| 50 | Safari, Firefox ve gerçek telefon | Ekranlar açılır | Çalıştırılmadı | Bu bilgisayarda yalnızca Chrome ile denendi; telefon genişliği taklit edildi | **NOT RUN** |
 <!-- sonuc:son -->
 
 ## Nasıl çalışır
@@ -133,12 +145,12 @@ node tools/kabul-testi.mjs --yaz    # bu dosyadaki tabloyu ve görüntüyü de y
 ## Çıkan hatalar
 
 - **CRM'de:** Bu testte CRM hatası çıkmadı.
-- **Testin kendisinde:** İlk çalıştırmalarda bazı satırlar başarısız oldu. Üç neden bulundu: müşteri türü yanlış yazılmıştı, mesaj numarası yanlış okunuyordu, menü iki kez sayılıyordu. Üçü testte düzeltildi, CRM kodu değişmedi.
+- **Testin kendisinde:** İlk çalıştırmalarda bazı satırlar başarısız oldu. Dört neden bulundu: müşteri türü yanlış yazılmıştı, mesaj numarası yanlış okunuyordu, menü iki kez sayılıyordu, yeniden açılan sunucunun saati birkaç saniye geride kalıyordu. Dördü testte düzeltildi, CRM kodu değişmedi.
 - **Test hatayı yakalıyor mu:** Projenin geçici bir kopyasında iptal kuralı bilerek bozuldu, iptal edilen sipariş satışa sayıldı. Test 7 satırda FAIL verdi ve Ekim için 500 TL yerine 600 TL buldu.
 
 ## Bilinen sorunlar
 
-- Panelden yedek alma ve geri yükleme düğmesi yok. Yedek dönüşü veritabanı dosyasıyla denendi; JSON aktarımı Adım 15'in işi.
+- Yedek kendiliğinden alınmaz; Yönetici'nin Yedek bölümünden indirmesi gerekir (`docs/yedek.md`).
 - CRM henüz internette yayında değil, atölyenin bilgisayarında çalışır.
 - 3B haritaların ilk açılışı ekran kartına göre yarım saniye ile bir saniye sürebilir. Sonraki girişlerde beklemez.
 - CRM'de değişen ürün fiyatı siteye kendiliğinden geçmez.

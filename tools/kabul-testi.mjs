@@ -195,7 +195,33 @@ try {
     return `${await musteriSay()} müşteri, ${(await oku("siparisler?ay=2026-09")).kayitlar.length + (await oku("siparisler?ay=2026-10")).kayitlar.length} sipariş; ${await panel()}`;
   });
   await sina("F", "Yedekten dönen dosyada bağlantılar sağlam", "ok, 0 kopuk bağlantı", "PRAGMA integrity_check, foreign_key_check", () => { const d = new DatabaseSync(DB, { readOnly: true }), y = `${d.prepare("PRAGMA integrity_check").get().integrity_check}, ${d.prepare("PRAGMA foreign_key_check").all().length} kopuk bağlantı`; d.close(); return y; });
-  calismadi("F", "Panelden JSON dışa ve içe aktarma", "Aynı kayıtlar geri gelir", "Bu özellik Adım 15'te yapılacak, henüz yok");
+
+  const ekimYedegi = await oku("yedek");
+  console.log("\nJ. Bütünleştirme ve JSON yedeği");
+  const kisiRakam = async (kim) => { const p = await oku(`profil?no=${kim}`), l = (await oku("musteriler")).kayitlar.find((m) => m.no === kim); return `profil ${tl(p.ozet.harcama)}, liste ${tl(l.harcama)}`; };
+  let c5, yedek;
+  await sina("J", "Yeni müşteri açılır, siparişi tamamlanır, profil ve panel birlikte artar", "profil 400 TL, liste 400 TL; 900 TL net satış, 3 geçerli sipariş, 300 TL AOV, 2 alıcı, %50 tekrar", "POST musteri-kaydet, siparis-ekle, siparis-ilerlet; GET profil, musteriler, rakamlar", async () => { c5 = await musteriAc("Test C5"); await tamamla(await siparisAc(c5, 40000)); return `${await kisiRakam(c5)}; ${await panel()}`; });
+  await sina("J", "Müşteri grupları ve dönüş haritası da yeni alıcıyı sayar", "Gruplarda puanı var, Ekim grubu 2 kişi", "GET rfm, kohort", async () => `Gruplarda puanı ${/^\d$/.test((await oku("rfm")).kayitlar.find((m) => m.no === c5)?.yol.at(-1) ?? "") ? "var" : "yok"}, Ekim grubu ${(await oku("kohort")).kohortlar.at(-1).uyeler.length} kişi`);
+  await sina("J", "Sunucu kapanıp açılınca kayıtlar yerinde", "profil 400 TL, liste 400 TL", "Yeni sunucu süreci, aynı veritabanı", async () => { await sunucuKapat(); await sunucuAc("2026-10-31T18:00:00.000Z"); return kisiRakam(c5); });
+  await sina("J", "JSON yedeği indirilir, şifre ve oturum içermez", "4 müşteri, 5 sipariş, şifre yok", "GET yedek", async () => { yedek = await oku("yedek"); return `${yedek.sayilar.musteriler} müşteri, ${yedek.sayilar.siparisler} sipariş, ${/sifre|oturum|scrypt/.test(JSON.stringify(yedek)) ? "şifre var" : "şifre yok"}`; });
+  await sina("J", "Bağlantısı ya da biçimi bozuk yedek reddedilir, kayıt değişmez", "2 isteğin hepsi: geçersiz bilgi (422); profil 400 TL, liste 400 TL", "POST yedek-dene: olmayan müşteriye sipariş, sayı yerine metin", async () => {
+    const bag = structuredClone(yedek), bicim = structuredClone(yedek);
+    bag.tablolar.siparisler[0].musteri_id = 9999;
+    bicim.tablolar.siparis_kalemleri[0].adet = "bir";
+    return `${await kodlar([["yedek-dene", { govde: { yedek: bag } }], ["yedek-dene", { govde: { yedek: bicim } }]])}; ${await kisiRakam(c5)}`;
+  });
+  await sina("J", "Yedekten sonra kayıtlar değişir, JSON yedeği geri yüklenir, rakamlar yeniden hesaplanır", "önce 1.300 TL net satış; sonra profil 400 TL, liste 400 TL; 900 TL net satış, 3 geçerli sipariş, 300 TL AOV, 2 alıcı, %50 tekrar", "Yeni 400 TL'lik sipariş; POST yedek-dene, yedek-yukle", async () => {
+    await siparisAc(c5, 40000);
+    const ara = (await panel()).split(",")[0], { imza } = await yaz("yedek-dene", { yedek });
+    await yaz("yedek-yukle", { yedek, imza });
+    return `önce ${ara}; sonra ${await kisiRakam(c5)}; ${await panel()}`;
+  });
+  await sina("J", "Geri yüklenen kayıtlar yedekle birebir aynı", "Aynı", "İki JSON yedeğinin karşılaştırması", async () => (JSON.stringify((await oku("yedek")).tablolar) === JSON.stringify(yedek.tablolar) ? "Aynı" : "Farklı"));
+  await sina("J", "Yedeği yalnızca Yönetici indirebilir", "2 isteğin hepsi: yetki yok (403)", "GET yedek, iki ayrı rol", () => kodlar(["musteri_iliskileri", "atolye"].map((rol) => ["yedek", { rol }])));
+  { // Ekim örneği sonraki adımlar için eski hâline alınır: 3 müşteri, 500 TL.
+    const d = await yaz("yedek-dene", { yedek: ekimYedegi });
+    await yaz("yedek-yukle", { yedek: ekimYedegi, imza: d.imza });
+  }
 
   console.log("\nG. Destek ve müşteri izolasyonu");
   let talep;
@@ -309,7 +335,7 @@ const git = (...k) => execFileSync("git", k, { cwd: KOK, encoding: "utf8" }).tri
 const surum = () => `\`${git("rev-parse", "--short", "HEAD")}\` (${git("log", "-1", "--format=%s").split(/[:(]/)[0].trim()})${git("status", "--porcelain", "--", "sunucu", "crm", "website", "database") ? " ve commit edilmemiş değişiklikler" : ", site ve CRM kodunda commit edilmemiş değişiklik yok"}`;
 const say = (s) => satirlar.filter((x) => x.sonuc === s).length, ozet = `${say("PASS")} PASS, ${say("FAIL")} FAIL, ${say("NOT RUN")} NOT RUN`;
 if (process.argv.includes("--yaz")) {
-  const BOLUM = { A: "Hocanın Ekim örneği", B: "Boş dönem ve filtre", C: "Rol ve oturum", D: "Geçersiz giriş", E: "İptal ve iade", F: "Yedek dönüşü", G: "Destek ve müşteri izolasyonu", H: "Ekranda", I: "Otomatik kontroller ve kapsam dışı", X: "Yarıda kalan" };
+  const BOLUM = { A: "Hocanın Ekim örneği", B: "Boş dönem ve filtre", C: "Rol ve oturum", D: "Geçersiz giriş", E: "İptal ve iade", F: "Yedek dönüşü", J: "Bütünleştirme ve JSON yedeği", G: "Destek ve müşteri izolasyonu", H: "Ekranda", I: "Otomatik kontroller ve kapsam dışı", X: "Yarıda kalan" };
   const dosya = path.join(KOK, "docs/kabul-testi.md"), hucre = (m) => String(m).replaceAll("|", "\\|").replaceAll("\n", " ");
   const tablo = Object.entries(BOLUM).filter(([h]) => satirlar.some((s) => s.grup === h)).map(([h, ad]) => `### ${ad}\n\n| No | Adım | Beklenen | Gerçekleşen | Kanıt | Sonuç |\n|---|---|---|---|---|---|\n${satirlar.filter((s) => s.grup === h).map((s) => `| ${[s.no, s.adim, s.beklenen, s.gercek, s.kanit, `**${s.sonuc}**`].map(hucre).join(" | ")} |`).join("\n")}`).join("\n\n");
   const metin = fs.readFileSync(dosya, "utf8"), yeni = `<!-- sonuc:bas -->\n**${ozet}.** Çalıştırma: ${new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(new Date())}, ${process.platform === "win32" ? "Windows" : process.platform}, Node ${process.versions.node}. Sınanan sürüm: ${surum()}.\n\n${tablo}\n<!-- sonuc:son -->`;

@@ -17,6 +17,8 @@ import * as destek from "./veri/destek.mjs";
 import * as kampanya from "./veri/kampanyalar.mjs";
 import { rfmHaritasi } from "./veri/rfm.mjs";
 import { geriDonus } from "./veri/kohort.mjs";
+import * as yedek from "./veri/yedek.mjs";
+import { EN_COK_YEDEK } from "./kurallar/yedek.mjs";
 import { OFIS, YETKILI_ISLER } from "./kurallar/siparis.mjs";
 
 const KOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "crm");
@@ -46,6 +48,8 @@ const VERILER = {
   "kampanya-hedef": { ekran: "kampanyalar", getir: kampanya.hedefSayisi },
   rfm: { ekran: "analitik", getir: rfmHaritasi },
   kohort: { ekran: "analitik", getir: geriDonus },
+  "yedek-ozet": { ekran: "yetki", getir: yedek.kayitOzeti },
+  yedek: { ekran: "yetki", getir: yedek.yedekAl },
   yetkiler: {
     ekran: "yetki",
     getir: () => ({
@@ -78,7 +82,9 @@ const YAZMALAR = {
   "kampanya-gonderildi": { ekran: "kampanyalar", yaz: kampanya.kampanyaGonderildi },
   "kampanya-isaret": { ekran: "kampanyalar", yaz: kampanya.kampanyaIsaret },
   "kampanya-sil": { ekran: "kampanyalar", yaz: kampanya.kampanyaSil },
-  "urun-fiyat": { ekran: "siparisler", roller: ["yonetici"], yaz: siparis.urunFiyati }
+  "urun-fiyat": { ekran: "siparisler", roller: ["yonetici"], yaz: siparis.urunFiyati },
+  "yedek-dene": { ekran: "yetki", enCok: EN_COK_YEDEK, yaz: yedek.yedekDene },
+  "yedek-yukle": { ekran: "yetki", enCok: EN_COK_YEDEK, yaz: yedek.yedekYukle }
 };
 
 const GUVENLIK = {
@@ -151,7 +157,7 @@ async function api(q, y, ad, araclar) {
   if (yazar && yazma) {
     yazmaDenetle(q, Hata);
     if (!girebilir(k.rol, yazar)) throw new Hata(403, "yetki", "Bu değişikliği yapma yetkin yok.");
-    const { durum, veri } = yazar.yaz(await araclar.govdeOku(q, yazar.dosya ? araclar.EN_COK_DOSYA : undefined), { kim: k.id, rol: k.rol });
+    const { durum, veri } = yazar.yaz(await araclar.govdeOku(q, yazar.enCok ?? (yazar.dosya ? araclar.EN_COK_DOSYA : undefined)), { kim: k.id, rol: k.rol });
     json(y, durum, veri);
     return;
   }

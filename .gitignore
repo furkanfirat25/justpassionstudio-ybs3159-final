@@ -7,3 +7,5 @@ dist/
 
 # Veritabanı kişisel bilgi içerir; depoya yalnızca şema girer
 database/*.db*
+database/yedekler/
+*-yedek-*.json

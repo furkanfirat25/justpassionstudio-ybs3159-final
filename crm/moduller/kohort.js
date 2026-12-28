@@ -73,16 +73,30 @@ export async function kohortCiz({ api }) {
     gor.textContent = k ? (h.pay < n ? `${h.durum === "kismi" ? "Henüz almayan" : "O ay almayan"} ${sayi(n - h.pay)} kişiyi gör` : "Listeyi gör") : `${sayi(n)} kişiyi gör`;
   }
   const oynatYaz = () => { oynat.replaceChildren(oynuyor ? "Durdur" : "Ay ay izle"); oynat.disabled = !oynuyor && kohortlar[satir].hucreler.filter((h) => h.durum !== "gozlenmedi").length < 2; };
-  function dur(listele = false) { if (!oynuyor) return; clearTimeout(oynuyor); oynuyor = 0; oynatYaz(); sehir?.sec(satir, k, false); if (listele) listeCiz(); }
+  function dur(listele = false) { if (!oynuyor) return; clearTimeout(oynuyor); oynuyor = 0; oynatYaz(); izleCiz(); sehir?.sec(satir, k, false); if (listele) listeCiz(); }
+  // İzlerken haritanın boş köşesinde ayın adı ve oranı büyük yazar, altındaki şerit kaçıncı ayda olunduğunu gösterir.
+  const izleAy = el("span", {}), izleOran = el("strong", {}), izleSoz = el("span", {}), izleSerit = el("span", { class: "kohort__serit" }), izlePano = el("div", { class: "kohort__izle", "aria-hidden": "true", hidden: "" }, izleAy, izleOran, izleSoz, izleSerit);
+  function izleCiz() {
+    sahne.classList.toggle("kohort--izle", oynuyor > 0);
+    izlePano.hidden = !oynuyor;
+    for (const [ad, d] of dugmeler) { const [i, j] = ad.split("-").map(Number); d.classList.toggle("kohort__kutu--sonra", oynuyor > 0 && i === satir && j > k); }
+    if (!oynuyor) return;
+    const g = kohortlar[satir], h = g.hucreler[k];
+    izleAy.textContent = uzunAy(h.ay);
+    izleOran.textContent = k ? yuzde(oran(h)) : sayi(h.payda);
+    izleSoz.textContent = k ? `${sayi(h.payda)} kişiden ${sayi(h.pay)} kişi yeniden aldı` : "kişi ilk siparişini verdi";
+    izleSerit.replaceChildren(...g.hucreler.filter((x) => x.durum !== "gozlenmedi").map((_, a) => el("i", { class: a <= k ? "dolu" : null })));
+    if (!sehir) { const d = dugmeler.get(`${satir}-${k}`); harita.scrollTo({ left: d.closest("td").offsetLeft - harita.clientWidth / 2, behavior: azalt.matches ? "auto" : "smooth" }); }
+  }
   function basla() {
     const son = kohortlar[satir].hucreler.findLastIndex((h) => h.durum !== "gozlenmedi");
     const adim = () => {
       if (!kart.isConnected) { oynuyor = 0; return; }
       if (k >= son) { dur(true); return; }
       sec(satir, k + 1, false);
-      oynuyor = setTimeout(adim, 1300);
+      oynuyor = setTimeout(adim, 1500);
     };
-    oynuyor = setTimeout(adim, 1100);
+    oynuyor = setTimeout(adim, 1500);
     sec(satir, 0, false);
     oynatYaz();
   }
@@ -94,7 +108,7 @@ export async function kohortCiz({ api }) {
     d.setAttribute("tabindex", "0");
     d.setAttribute("aria-current", "true");
     govde.forEach((s, n) => s.classList.toggle("kohort__secili", n === i));
-    kartCiz(); oynatYaz();
+    kartCiz(); oynatYaz(); izleCiz();
     sehir?.sec(i, j, oynuyor > 0);
     if (listele) listeCiz();
   }
@@ -118,10 +132,10 @@ export async function kohortCiz({ api }) {
   const ust = () => el("div", { class: "kohort__ust" }, gecis, olcek, el("h2", {}, m1 === null ? "Geri dönüş gelecek ay ölçülür" : m1 ? `Yeni gelenlerin ${yuzdeninEki(m1)} ertesi ay geri geliyor` : "Yeni gelenlerden ertesi ay dönen olmadı"), el("p", {}, "Yüzde: o ay yeniden alanlar ÷ ilk aydaki kişi sayısı. Kutuya bas, kim olduklarını gör."));
   const anahtar = (sinif, ad) => el("span", {}, el("i", { class: sinif }), ad);
   const olcek = el("p", { class: "kohort__olcek" }, el("span", {}, "%0", el("span", { class: "kohort__renkler", "aria-hidden": "true" }, [0, 1, 2, 3, 4, 5, 6].map((b) => el("i", { class: `kohort__kutu--${b}` }))), "%50+"), anahtar("kohort__ornek kohort__ornek--kismi", "kısmi: ay bitmedi"), anahtar("kohort__ornek kohort__gelecek", "gözlenmedi: ay gelmedi"));
-  const etiket = el("p", { class: "kohort__bosluk", "aria-hidden": "true" }, "gözlenmedi"), harita = el("div", { class: "kohort__harita" }, tablo, etiket);
+  const etiket = el("p", { class: "kohort__bosluk", "aria-hidden": "true" }, "gözlenmedi"), harita = el("div", { class: "kohort__harita" }, tablo, etiket, izlePano);
   const sahne = el("section", { class: "sahne kohort", "aria-label": "Geri dönüş haritası" }, ust(), el("p", { class: "kohort__kaydir", "aria-hidden": "true" }, "Sonraki aylar için yana kaydır"), harita, kart);
   const tanim = (ad, metin) => el("div", {}, el("dt", {}, ad), el("dd", {}, metin));
-  const kurallar = el("section", { class: "kohort__kurallar" }, el("h2", {}, "Bu harita nasıl okunur? (Kohort)"), el("dl", {},
+  const kurallar = el("section", { class: "kohort__kurallar" }, el("h2", {}, "Kohort haritası nasıl okunur?"), el("dl", {},
     tanim("Grup", "İlk geçerli siparişini aynı ayda veren kişiler. Tabloda bir satırdır."),
     tanim("M0, M1, M2", "M0 ilk sipariş ayı, M1 ertesi ay, M2 ondan sonraki aydır."),
     tanim("Yüzde", "O ay en az bir kez alan kişi ÷ grubun ilk aydaki kişi sayısı. Örnek: 200 kişiden 76 kişi, %38."),
@@ -140,7 +154,7 @@ export async function kohortCiz({ api }) {
     sehir = sehirKur({
       sahne, alan: harita, azalt: azalt.matches, bozuldu: kapat,
       veri: { boy, ortalama: ortalama.map((h, j) => (j && h.payda ? [yuzde(Math.round(oran(h))), `${sayi(h.pay)}/${sayi(h.payda)}`] : null)),
-        satirlar: kohortlar.map((g) => ({ ad: yillar.size > 1 ? `${kisaAy(g.ay)} ’${g.ay.slice(2, 4)}` : kisaAy(g.ay), kisi: g.uyeler.length, hucreler: g.hucreler.map((h) => (h.durum === "gozlenmedi" ? null : { oran: oran(h), pay: h.pay, kismi: h.durum === "kismi" })) })) },
+        satirlar: kohortlar.map((g) => ({ ad: yillar.size > 1 ? `${kisaAy(g.ay)} ’${g.ay.slice(2, 4)}` : kisaAy(g.ay), kisi: g.uyeler.length, hucreler: g.hucreler.map((h) => (h.durum === "gozlenmedi" ? null : { oran: oran(h), basamak: basamak(h), pay: h.pay, kismi: h.durum === "kismi" })) })) },
       yerles: (kutular) => {
         for (const [ad, d] of dugmeler) { const y = kutular.get(ad); Object.assign(d.style, { left: `${y.sol}px`, top: `${y.ust}px`, width: `${y.en}px`, height: `${y.boy}px`, clipPath: `polygon(${y.kose})` }); }
         const b = kutular.get(`${Math.round(boy * 0.72)}-${Math.round(boy * 0.68)}`);

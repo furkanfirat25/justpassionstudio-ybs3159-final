@@ -80,7 +80,7 @@ const eskiyiSil = [
     AND NOT EXISTS (SELECT 1 FROM mesajlar WHERE musteri_id = musteriler.id)
     AND NOT EXISTS (SELECT 1 FROM destek_talepleri WHERE musteri_id = musteriler.id)`)
 ];
-const suresiDolaniSil = () => eskiyiSil.forEach((s) => s.run(new Date(Date.now() - SAKLAMA_GUNU * 86400000).toISOString()));
+export const suresiDolaniSil = () => eskiyiSil.forEach((s) => s.run(new Date(Date.now() - SAKLAMA_GUNU * 86400000).toISOString()));
 suresiDolaniSil();
 setInterval(suresiDolaniSil, 86400000).unref();
 

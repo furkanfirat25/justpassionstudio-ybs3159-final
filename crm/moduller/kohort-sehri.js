@@ -1,22 +1,27 @@
 // Geri dönüş haritasının 3B şehri: satır ilk sipariş ayı, sütun sonraki aylar, bloğun yüksekliği ve rengi geri dönüş oranı.
 // Kütüphane yok, WebGL2 ile çizilir. Bloklar yükselirken hızlı ışık hesabı kullanılır; durunca ışık yolları üst üste toplanır ve sahne gerçekçi hâline geçer.
 // Tıklama ve klavye, blokların üstüne yerleştirilen gerçek düğmelerdedir (kohort.js); burası yalnızca çizer.
-const SAPMA = 0.15, EGIM = 0.97, UZAK = 40, KENAR = 0.44, KAT = 1.05, TABAN = 0.1; // kamera açıları, uzaklığı; blok yarı eni, yükseklik çarpanı
+const SAPMA = 0.1, EGIM = 0.97, UZAK = 40, KENAR = 0.44, KAT = 1.05, TABAN = 0.1; // kamera açıları, uzaklığı; blok yarı eni, yükseklik çarpanı
 const SOL = 2.8, ON = 2.4, ARKA = 0.4; // tablanın yazılar için ızgaradan taşan payı, birim
 const HARF = 170, TABLA = 130; // bir karenin yazı dokularındaki piksel karşılığı
-const YUKSELME = 1500, KARE = 190, EN_COK_NOKTA = 1.7e6, GENIS = 1.36; // milisaniye, toplanan kare, piksel; blokların ene açılma oranı
+const YUKSELME = 1500, KARE = 190, EN_COK_NOKTA = 1.7e6, EN_GENIS = 1.36; // milisaniye, toplanan kare, piksel; blokların ene en çok açılma oranı
+const BASIK = 0.1; // ay ay izlenirken öteki satırların yüksekliği, kendi boyuna oranı
+// Renk basamakları açıktan koyuya: oran yükseldikçe koyulaşır. crm.css içindeki .kohort__kutu--0 … --6 ile aynı kalmalı.
+const PALET = ["#fbe3bd", "#f8cd90", "#f3b05c", "#e58a34", "#bd4d12", "#8c2b10", "#58140f"], ILK_AY = "#5b4c41";
+const dogrusal = (hex) => `vec3(${[1, 3, 5].map((n) => ((parseInt(hex.slice(n, n + 2), 16) / 255) ** 2.2).toFixed(4)).join(", ")})`;
 const FONT = "'Plus Jakarta Sans', sans-serif";
 
 /* --- Gölgelendirici --- */
 const ORTAK = `#version 300 es
 precision highp float; precision highp int;
-uniform vec2 boyut, orta; uniform float olcek; uniform int G; uniform sampler2D yazi, tabla, bloklar;
+uniform vec2 boyut, orta; uniform float olcek, GENIS; uniform int G; uniform sampler2D yazi, tabla, bloklar;
 out vec4 cikti;
-const float K = ${KENAR}, GENIS = ${GENIS};
+const float K = ${KENAR};
+const vec3 PALET[7] = vec3[7](${PALET.map(dogrusal).join(", ")});
 const float CP = ${Math.cos(EGIM).toFixed(6)}, SP = ${Math.sin(EGIM).toFixed(6)}, CY = ${Math.cos(SAPMA).toFixed(6)}, SY = ${Math.sin(SAPMA).toFixed(6)};
 const vec3 ILERI = vec3(SY * CP, -SP, -CY * CP), SAG = vec3(CY, 0., SY), YUKARI = vec3(SY * SP, CP, -CY * SP);
 const vec3 ISIK = normalize(vec3(-.62, .74, .1)), ISIK_RENGI = vec3(1.5, 1.24, .93);
-// x yükseklik (eksi: gelmemiş ay), y oran, z süren ay, w ilk ay
+// x yükseklik (eksi: gelmemiş ay), y renk basamağı, z süren ay, w ilk ay
 vec4 blok(ivec2 c) { return texelFetch(bloklar, c, 0); }
 void isin(vec2 p, out vec3 o, out vec3 d) { vec2 u = (p - orta) / vec2(olcek * GENIS, olcek); vec3 m = vec3(float(G) * .5, 0., float(G) * .5); o = m - ILERI * ${UZAK}.; d = normalize(ILERI * ${UZAK}. + SAG * u.x + YUKARI * u.y); }
 float kutu(vec3 o, vec3 i, vec3 a, vec3 b, vec3 d, out vec3 n) {
@@ -48,11 +53,6 @@ float vur(vec3 o, vec3 d, out vec3 n, out int id) {
 }
 // Dokunun ekrandaki sıklığı elle verilir; döngü içinde kendiliğinden türev alınamaz.
 vec4 oku(sampler2D d, vec2 u, vec2 en) { return textureGrad(d, u, vec2(.6 / (olcek * GENIS), 0.) / en, vec2(0., .6 / (olcek * SP)) / en); }
-vec3 renk(float v) {
-  vec3 a = vec3(.03, .010, .0035), b = vec3(.17, .036, .005), c = vec3(.38, .092, .009), d = vec3(.93, .47, .115);
-  v = clamp(v / .55, 0., 1.);
-  return v < .4 ? mix(a, b, v / .4) : v < .7 ? mix(b, c, (v - .4) / .3) : mix(c, d, (v - .7) / .3);
-}
 // Yüzeyin rengi, ışıyan yazısı ve pahlı kenarı
 void yuzey(vec3 p, int id, inout vec3 n, out vec3 al, out vec3 yanan) {
   yanan = vec3(0);
@@ -67,8 +67,8 @@ void yuzey(vec3 p, int id, inout vec3 n, out vec3 al, out vec3 yanan) {
     return;
   }
   ivec2 c = ivec2(id % G, id / G); vec4 v = blok(c); vec3 l = vec3(p.x - float(c.x) - .5, p.y, p.z - float(c.y) - .5);
-  al = v.w > .5 ? vec3(.66, .56, .43) : renk(v.y);
-  bool ust = l.y > v.x - .002, koyu = v.w > .5 || v.y > .395;
+  al = (v.w > .5 ? ${dogrusal(ILK_AY)} : PALET[int(v.y + .5)]) * .8;
+  bool ust = l.y > v.x - .002, koyu = v.w < .5 && v.y < 3.5;
   n = normalize(n + .9 * vec3(smoothstep(K - .05, K, abs(l.x)) * sign(l.x), smoothstep(v.x - .05, v.x, l.y), smoothstep(K - .05, K, abs(l.z)) * sign(l.z)));
   if (!ust) { al *= .72 + .28 * smoothstep(0., .4, l.y); return; }
   vec3 yz = koyu ? vec3(.022, .008, .003) : vec3(.95, .88, .76);
@@ -128,20 +128,22 @@ void main() {
 
 // Ekrana: iki hâlin geçişi, seçili bloğun çerçevesi, seçili satırın ışığı
 const SON = `${ORTAK}
-uniform sampler2D hizli, gercek; uniform float gecis, kis; uniform ivec2 secili; uniform int ustte, tur;
+uniform sampler2D hizli, gercek; uniform float gecis, kis; uniform float izle; uniform ivec2 secili; uniform int ustte, tur;
 void main() {
   ivec2 q = ivec2(gl_FragCoord.xy); vec3 c = texelFetch(hizli, q, 0).rgb; vec4 g = texelFetch(gercek, q, 0);
   if (gecis > 0. && g.a > 0.) c = mix(c, g.rgb / g.a, gecis);
-  float cer = 0., isik = 0.;
+  float cer = 0., isik = 0., cizgi = izle > .5 ? .365 : .38;
   for (int i = 0; i < tur; i++) {
     vec3 o, d, n; int id; isin(gl_FragCoord.xy + vec2(float(i % 2), float(i / 2)) * .5 - .25, o, d); vec3 p = o + d * vur(o, d, n, id);
     if (id < 0) { isik += int(floor(p.z)) == secili.y && p.x < 0. && p.x > -3. && c.r > .14 ? 1.3 : kis; continue; }
-    ivec2 k = ivec2(id % G, id / G); isik += k.y == secili.y ? 1.12 : kis;
-    if (n.y > .5) { vec2 e = abs(p.xz - vec2(k) - .5); float m = max(e.x, e.y); if (k == secili) cer += step(.37, m); else if (id == ustte) cer += .5 * step(.41, m); }
+    ivec2 k = ivec2(id % G, id / G); isik += k.y == secili.y ? izle < .5 || k.x == secili.x ? 1.12 : k.x < secili.x ? .85 : kis : kis;
+    if (n.y > .5) { vec2 e = abs(p.xz - vec2(k) - .5); float m = max(e.x, e.y); if (k == secili) cer += step(cizgi, m); else if (id == ustte) cer += .5 * step(.41, m); }
   }
   c = c * isik * .25 * 1.12; c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2));
-  cikti = vec4(mix(c, vec3(1., .97, .9), min(1., cer * .25)), 1.);
+  // Çerçeve açık blokta koyu, koyu blokta açık çizilir.
+  vec3 cerceve = izle > .5 ? vec3(1., .97, .88) : dot(c, vec3(.3, .6, .1)) > .55 ? vec3(.2, .06, .02) : vec3(1., .97, .9);
+  cikti = vec4(mix(c, cerceve, min(1., cer * .25)), 1.);
 }`;
 const KOSE = `#version 300 es
 void main() { gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1., 0., 1.); }`;
@@ -171,15 +173,16 @@ function ciziciAl() {
   return cizici;
 }
 
-// veri: { boy, satirlar: [{ ad, kisi, hucreler: [{ oran, pay, kismi } | null] }], ortalama: [["%32", "195/610"] | null] }
+// veri: { boy, satirlar: [{ ad, kisi, hucreler: [{ oran, basamak, pay, kismi } | null] }], ortalama: [["%32", "195/610"] | null] }
 // yerles(kutular): her bloğun üst yüzünün ekrandaki yeri; anahtar "satır-ay". Dönen nesne: { sec, hazir }. WebGL2 yoksa null döner.
 export function sehirKur({ sahne, alan, veri, yerles, azalt, bozuldu }) {
   const c = ciziciAl();
   if (!c) return null;
   const { tuval, gl, taslaklar, dokular } = c, { boy: G, satirlar } = veri;
-  let secili = [0, 0], ustte = -1, kis = 0.78, kareler = 0, gecis = 0, baslangic = 0, istek = 0, gorunur = true, olcu = null, kurulu = false, bant = 0, bantlar = 1, sonAn = 0, bitti = false;
+  let secili = [0, 0], ustte = -1, kis = 0.78, izle = false, genis = 0, kesir = null, kareler = 0, gecis = 0, baslangic = 0, istek = 0, gorunur = true, olcu = null, kurulu = false, bant = 0, bantlar = 1, sonAn = 0, bitti = false;
   const hedef = new Float32Array(G * G * 4), simdi = new Float32Array(G * G * 4);
-  satirlar.forEach((s, i) => s.hucreler.forEach((h, j) => { hedef.set(!s.kisi ? [0, 0, 0, 0] : h ? [j ? TABAN + h.oran / 100 * KAT : 0.16, h.oran / 100, h.kismi ? 1 : 0, j ? 0 : 1] : [-1, 0, 0, 0], (i * G + j) * 4); }));
+  const boylar = new Float32Array(G * G).fill(1), boyHedefi = new Float32Array(G * G).fill(1); // ay ay izlerken blokların boyuna uygulanan çarpan
+  satirlar.forEach((s, i) => s.hucreler.forEach((h, j) => { hedef.set(!s.kisi ? [0, 0, 0, 0] : h ? [j ? TABAN + h.oran / 100 * KAT : 0.16, h.basamak, h.kismi ? 1 : 0, j ? 0 : 1] : [-1, 0, 0, 0], (i * G + j) * 4); }));
 
   const doku = (ad, sira) => { gl.activeTexture(gl.TEXTURE0 + sira); dokular[ad] ??= gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, dokular[ad]); };
   const ayar = (...cift) => { for (let i = 0; i < cift.length; i += 2) gl.texParameteri(gl.TEXTURE_2D, cift[i], cift[i + 1]); };
@@ -194,31 +197,41 @@ export function sehirKur({ sahne, alan, veri, yerles, azalt, bozuldu }) {
     if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   }
   function yazilar() {
+    if (!genis) return;
     const k = document.createElement("canvas"), y = k.getContext("2d");
     k.width = k.height = G * HARF;
     // Sahne ene açıldığı için yazı dokuda aynı oranda dar yazılır.
-    const yaz = (metin, x, z) => { y.setTransform(1 / GENIS, 0, 0, 1, x, z); y.fillText(metin, 0, 0); };
+    const yaz = (metin, x, z, enCok = 1e4) => { const s = Math.min(1, enCok * genis / y.measureText(metin).width); y.setTransform(s / genis, 0, 0, s, x, z); y.fillText(metin, 0, 0); };
+    // Yüzde işareti küçük yazılır ki dar blokta rakama yer kalsın.
+    const yuzdeYaz = (rakam, x, z, enCok) => {
+      const buyuk = y.font, kucuk = buyuk.replace(/([\d.]+)px/, (_, n) => `${n * 0.6}px`), b = y.measureText(rakam).width;
+      y.font = kucuk;
+      const a = y.measureText("%").width, s = Math.min(1, enCok * genis / (a + b));
+      y.textAlign = "left"; y.setTransform(s / genis, 0, 0, s, x - (a + b) * s / genis / 2, z);
+      y.fillText("%", 0, 0); y.font = buyuk; y.fillText(rakam, a, 0); y.textAlign = "center";
+    };
     y.textAlign = "center"; y.fillStyle = "#fff";
     satirlar.forEach((s, i) => s.hucreler.forEach((h, j) => {
       if (!h || !s.kisi) return;
       const x = (j + 0.5) * HARF, z = (i + 0.5) * HARF;
-      const o = h.kismi ? 0.86 : 1; // kesikli çerçeve yazıya değmesin
-      y.font = `800 ${78 * o}px ${FONT}`; yaz(j ? `%${Math.round(h.oran)}` : s.kisi, x, z - 4);
-      y.font = `700 ${49 * o}px ${FONT}`; yaz(j ? `${h.pay}/${s.kisi}` : "kişi", x, z + 42);
+      const o = h.kismi ? 0.84 : 1, en = 130 * o; // kesikli çerçeve yazıya değmesin
+      // Blok küçükse kişi sayısı okunmaz; yalnızca oran, daha büyük yazılır. Sayı seçilen kutunun kartında durur.
+      y.font = `800 ${(kesir ? 88 : 124) * o}px ${FONT}`; (j ? yuzdeYaz : yaz)(j ? String(Math.round(h.oran)) : s.kisi, x, z + (kesir ? 4 : 36 * o), en);
+      if (kesir) { y.font = `700 ${52 * o}px ${FONT}`; yaz(j ? `${h.pay}/${s.kisi}` : "kişi", x, z + 54 * o, en); }
     }));
     yaziYukle("yazi", k);
     k.width = (G + SOL + 0.4) * TABLA; k.height = (G + ARKA + ON) * TABLA;
     y.fillStyle = "#fff0d8"; y.textAlign = "right";
-    satirlar.forEach((s, i) => { y.font = `700 54px ${FONT}`; yaz(s.ad, (SOL - 0.18) * TABLA, (i + 0.5 + ARKA) * TABLA + 17); });
+    satirlar.forEach((s, i) => { y.font = `700 58px ${FONT}`; yaz(s.ad, (SOL - 0.18) * TABLA, (i + 0.5 + ARKA) * TABLA + 19, 1.42 * TABLA); });
     y.textAlign = "center";
     for (let j = 0; j < G; j++) {
       const x = (j + 0.5 + SOL) * TABLA, z = (G + ARKA) * TABLA;
-      y.fillStyle = "#fff0d8"; y.font = `800 56px ${FONT}`; yaz(`M${j}`, x, z + 68);
-      y.font = `600 40px ${FONT}`; yaz(j ? `+${j} ay` : "ilk ay", x, z + 114);
-      if (veri.ortalama[j]) { y.fillStyle = "#f3ab4b"; y.font = `800 48px ${FONT}`; yaz(veri.ortalama[j][0], x, z + 178); y.font = `600 36px ${FONT}`; yaz(veri.ortalama[j][1], x, z + 218); }
-      else if (j) { y.fillStyle = "#f3ab4b"; y.font = `600 36px ${FONT}`; yaz("ay bitmedi", x, z + 172); }
+      y.fillStyle = "#fff0d8"; y.font = `800 62px ${FONT}`; yaz(`M${j}`, x, z + 68, 120);
+      y.font = `600 44px ${FONT}`; yaz(j ? `+${j} ay` : "ilk ay", x, z + 116, 120);
+      if (veri.ortalama[j]) { y.fillStyle = "#f3ab4b"; y.font = `800 58px ${FONT}`; yaz(veri.ortalama[j][0], x, z + 188, 120); if (kesir) { y.font = `600 38px ${FONT}`; yaz(veri.ortalama[j][1], x, z + 230, 120); } }
+      else if (j) { y.fillStyle = "#f3ab4b"; y.font = `600 36px ${FONT}`; yaz("bitmedi", x, z + 184, 120); }
     }
-    if (veri.ortalama.some(Boolean)) { y.fillStyle = "#f3ab4b"; y.textAlign = "right"; y.font = `700 48px ${FONT}`; yaz("Ortalama", (SOL - 0.18) * TABLA, (G + ARKA) * TABLA + 178); }
+    if (veri.ortalama.some(Boolean)) { y.fillStyle = "#f3ab4b"; y.textAlign = "right"; y.font = `700 54px ${FONT}`; yaz("Ortalama", (SOL - 0.18) * TABLA, (G + ARKA) * TABLA + 188, 1.5 * TABLA); }
     yaziYukle("tabla", k);
   }
 
@@ -227,14 +240,17 @@ export function sehirKur({ sahne, alan, veri, yerles, azalt, bozuldu }) {
   const izdusum = (x, y, z) => {
     const a = x - G / 2, b = z - G / 2, u = a * cos(SAPMA) + b * sin(SAPMA), v = a * sin(SAPMA) * sin(EGIM) + y * cos(EGIM) - b * cos(SAPMA) * sin(EGIM);
     const w = UZAK + a * sin(SAPMA) * cos(EGIM) - y * sin(EGIM) - b * cos(SAPMA) * cos(EGIM);
-    return [GENIS * u * UZAK / w, v * UZAK / w];
+    return [u * UZAK / w, v * UZAK / w];
   };
   function olc() {
     const s = sahne.getBoundingClientRect(), r = alan.getBoundingClientRect(), en = s.width, boyu = Math.min(s.height, r.bottom - s.top + 48);
     if (r.width < 40 || r.height < 40) return false;
     const oran = Math.min(devicePixelRatio, 2, Math.sqrt(EN_COK_NOKTA / (en * boyu))), W = Math.round(en * oran), H = Math.round(boyu * oran);
     const p = [[-SOL + 1.3, 0, 0], [-SOL + 1.3, 0, G + ON - 0.4], [G + 0.2, 0, G + ON - 0.4], [G, 0, 0], [0, 1, 0], [G, 0.8, 0]].map((n) => izdusum(...n)), x = p.map((n) => n[0]), y = p.map((n) => n[1]);
-    const x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), k = Math.min(r.width / (x1 - x0), r.height / (y1 - y0), 90);
+    const y0 = Math.min(...y), y1 = Math.max(...y), dik = Math.min(r.height / (y1 - y0), 90), ham = Math.max(...x) - Math.min(...x);
+    // Bloklar önce yüksekliğe göre büyür, ende yer kalırsa yana açılır.
+    const g = Math.floor(Math.min(EN_GENIS, Math.max(1, r.width / (ham * dik))) * 25) / 25, x0 = g * Math.min(...x), x1 = g * Math.max(...x), k = Math.min(r.width / (x1 - x0), dik), okunur = k >= 50;
+    if (g !== genis || okunur !== kesir) { genis = g; kesir = okunur; yazilar(); }
     const ox = r.left - s.left + r.width / 2 - k * (x0 + x1) / 2, oy = r.top - s.top + r.height / 2 + k * (y0 + y1) / 2;
     const yeni = [W, H, k, ox, oy].map((n) => n.toFixed(2)).join();
     if (olcu?.anahtar === yeni) return false;
@@ -251,7 +267,7 @@ export function sehirKur({ sahne, alan, veri, yerles, azalt, bozuldu }) {
     }
     const kutular = new Map(), dx = r.left - s.left, dy = r.top - s.top;
     satirlar.forEach((satir, i) => satir.hucreler.forEach((h, j) => {
-      const yuk = Math.max(hedef[(i * G + j) * 4], 0), k4 = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => izdusum(j + 0.5 + (a * 2 - 1) * KENAR, yuk, i + 0.5 + (b * 2 - 1) * KENAR)).map(([u, v]) => [ox + u * k - dx, oy - v * k - dy]);
+      const yuk = Math.max(hedef[(i * G + j) * 4], 0), k4 = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => izdusum(j + 0.5 + (a * 2 - 1) * KENAR, yuk, i + 0.5 + (b * 2 - 1) * KENAR)).map(([u, v]) => [ox + u * genis * k - dx, oy - v * k - dy]);
       const sol = Math.min(...k4.map((n) => n[0])), ust = Math.min(...k4.map((n) => n[1]));
       kutular.set(`${i}-${j}`, { sol, ust, en: Math.max(...k4.map((n) => n[0])) - sol, boy: Math.max(...k4.map((n) => n[1])) - ust, kose: k4.map(([a, b]) => `${(a - sol).toFixed(1)}px ${(b - ust).toFixed(1)}px`).join(",") });
     }));
@@ -265,13 +281,13 @@ export function sehirKur({ sahne, alan, veri, yerles, azalt, bozuldu }) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, hedefi);
     gl.viewport(0, 0, olcu.W, olcu.H);
     for (const x of ["yazi", "tabla", "bloklar"]) { doku(x, SIRA[x]); gl.uniform1i(u(x), SIRA[x]); }
-    gl.uniform2f(u("boyut"), olcu.W, olcu.H); gl.uniform2f(u("orta"), olcu.ox, olcu.oy); gl.uniform1f(u("olcek"), olcu.k); gl.uniform1i(u("G"), G); gl.uniform1i(u("tur"), { hizli: 5, gercek: 8, son: 4 }[ad]);
+    gl.uniform2f(u("boyut"), olcu.W, olcu.H); gl.uniform2f(u("orta"), olcu.ox, olcu.oy); gl.uniform1f(u("olcek"), olcu.k); gl.uniform1f(u("GENIS"), genis); gl.uniform1i(u("G"), G); gl.uniform1i(u("tur"), { hizli: 5, gercek: 8, son: 4 }[ad]);
     return u;
   }
   function blokYukle(t) {
     for (let i = 0; i < simdi.length; i += 4) {
       const n = i / 4, z = Math.min(1, Math.max(0, (t - ((n % G) + Math.floor(n / G) * 0.45) * 55) / 620)), y = 1 - (1 - z) ** 3 * (1 - 0.9 * z); // sütun sütun, sonunda yumuşak
-      simdi[i] = hedef[i] > 0 ? Math.max(0.002, hedef[i] * y) : hedef[i];
+      simdi[i] = hedef[i] > 0 ? Math.max(0.002, hedef[i] * y * boylar[n]) : hedef[i];
       simdi[i + 1] = hedef[i + 1]; simdi[i + 2] = hedef[i + 2]; simdi[i + 3] = hedef[i + 3];
     }
     doku("bloklar", SIRA.bloklar);
@@ -283,7 +299,7 @@ export function sehirKur({ sahne, alan, veri, yerles, azalt, bozuldu }) {
     const u = kullan("son", null);
     doku("hizli", SIRA.hizli); gl.uniform1i(u("hizli"), SIRA.hizli);
     doku(kareler % 2 ? "b" : "a", SIRA.gercek); gl.uniform1i(u("gercek"), SIRA.gercek);
-    gl.uniform1f(u("gecis"), kareler ? gecis : 0); gl.uniform1f(u("kis"), kis); gl.uniform2i(u("secili"), secili[1], secili[0]); gl.uniform1i(u("ustte"), ustte);
+    gl.uniform1f(u("gecis"), kareler ? gecis : 0); gl.uniform1f(u("kis"), kis); gl.uniform1f(u("izle"), izle ? 1 : 0); gl.uniform2i(u("secili"), secili[1], secili[0]); gl.uniform1i(u("ustte"), ustte);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // Yavaş ekran kartında kare yatay bantlara bölünür ki sayfa takılmasın.
@@ -300,14 +316,26 @@ export function sehirKur({ sahne, alan, veri, yerles, azalt, bozuldu }) {
     kareler = 0; gecis = 0; bant = 0;
     for (const x of ["aHedef", "bHedef"]) { gl.bindFramebuffer(gl.FRAMEBUFFER, dokular[x]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
   }
+  // İzlenen satır ay ay yükselir, ötekiler alçalır. Süren hareket varsa true döner.
+  function boylariYurut(ara) {
+    let suruyor = false;
+    for (let n = 0; n < boylar.length; n++) {
+      const d = boyHedefi[n] - boylar[n];
+      if (!d) continue;
+      if (azalt || Math.abs(d) < 0.004) boylar[n] = boyHedefi[n]; else boylar[n] += d * Math.min(1, ara / 130);
+      suruyor = true;
+    }
+    return suruyor;
+  }
   const surdur = () => { if (!istek && kurulu && !bitti) istek = requestAnimationFrame(don); };
   function don(an) {
     istek = 0;
     if (!tuval.isConnected || tuval.parentNode !== sahne) { bitti = true; birak(); return; }
     if (gl.isContextLost() || !gorunur || document.hidden) { sonAn = 0; return; }
     baslangic ||= an;
-    const t = azalt ? 1e6 : an - baslangic, hareket = t < YUKSELME + 200, ara = sonAn ? an - sonAn : 16;
+    const t = azalt ? 1e6 : an - baslangic, ara = sonAn ? an - sonAn : 16, kayan = boylariYurut(ara), hareket = t < YUKSELME + 200 || kayan;
     sonAn = an;
+    if (kayan) sifirla();
     if (hareket || !kareler && !bant) { blokYukle(t); hizliCiz(); }
     let degisti = hareket;
     if (!hareket && kareler < KARE) {
@@ -340,8 +368,7 @@ export function sehirKur({ sahne, alan, veri, yerles, azalt, bozuldu }) {
     await Promise.all([c.hazir, document.fonts.load(`800 60px 'Plus Jakarta Sans'`, "%0").catch(() => {})]);
     for (let i = 0; i < 100 && !(tuval.isConnected && tuval.parentNode === sahne); i++) await new Promise((r) => setTimeout(r, 30));
     if (!tuval.isConnected || tuval.parentNode !== sahne) { birak(); return; }
-    yazilar();
-    olcu = null; olc();
+    genis = 0; kesir = null; olcu = null; olc();
     if (!olcu) throw new Error("Sahnenin yeri yok");
     sifirla(); kurulu = true;
     olcer.observe(alan); olcer.observe(sahne); gorucu.observe(tuval);
@@ -351,7 +378,11 @@ export function sehirKur({ sahne, alan, veri, yerles, azalt, bozuldu }) {
   hazir.catch(() => { birak(); bozuldu(); });
   return {
     hazir,
-    sec: (i, j, izleniyor) => { secili = [i, j]; kis = izleniyor ? 0.42 : 0.78; tazele(); },
+    sec: (i, j, izleniyor) => {
+      secili = [i, j]; izle = !!izleniyor; kis = izle ? 0.22 : 0.78;
+      for (let n = 0; n < boyHedefi.length; n++) boyHedefi[n] = !izle ? 1 : Math.floor(n / G) !== i ? BASIK : n % G <= j ? 1 : 0;
+      tazele();
+    },
     uzerinde: (i, j) => { ustte = i < 0 ? -1 : i * G + j; tazele(); }
   };
 }

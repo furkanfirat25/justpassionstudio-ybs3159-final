@@ -499,6 +499,38 @@ bak("İptal oranı %3-6", p.iptal >= 0.03 && p.iptal <= 0.06, p.iptal);
 bak("Örnek müşteride iletişim bilgisi yoktur", bir("SELECT count(*) n FROM musteriler WHERE sentetik = 1 AND (eposta IS NOT NULL OR telefon IS NOT NULL OR ad NOT GLOB 'Müşteri [0-9][0-9][0-9][0-9]')").n === 0);
 bak("Örnek kayıtlarda bağlantılar sağlam", vt.prepare("PRAGMA foreign_key_check").all().length === 0);
 
+console.log("\nYedek alma ve geri yükleme");
+const yed = await import("../sunucu/crm/veri/yedek.mjs");
+const yCalisan = Number(yap("INSERT INTO kullanicilar (ad, eposta, rol, sifre_ozeti, olusturma) VALUES ('Yedek Çalışanı', 'yedek@ornek.test', 'yonetici', 'gizli-ozet', ?)", an).lastInsertRowid);
+yap("INSERT INTO temaslar (musteri_id, tur, ozet, kullanici_id, zaman) VALUES (?, 'not', 'Yedek denemesi', ?, ?)", b.id, yCalisan, an);
+const yMetin = JSON.stringify(yed.yedekAl()), yAc = () => JSON.parse(yMetin), yKayit = () => JSON.stringify(yed.yedekAl().tablolar), yIlk = yKayit();
+bak("Yedekte şifre özeti, çalışan e-postası ve oturum yoktur", !/sifre|gizli-ozet|yedek@ornek|oturum/.test(yMetin));
+bak("Yedek, veritabanındaki bütün tabloları taşır", vt.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map((t) => t.name).filter((t) => !["kullanicilar", "oturumlar"].includes(t)).sort().join() === Object.keys(yAc().tablolar).sort().join());
+const yDene = yed.yedekDene({ yedek: yAc() });
+bak("Deneme hiçbir kaydı değiştirmez, aynı yedeği tanır", yDene.durum === 200 && Object.values(yDene.veri.fark).every((n) => n === 0) && yKayit() === yIlk);
+const ySonra = kisi("Yedekten Sonra"); yap("UPDATE musteriler SET ad = 'Değişti' WHERE id = ?", b.id); const ySay = () => Object.values(yed.yedekAl().sayilar).reduce((a, x) => a + x, 0), yOnceSay = ySay(); yap("DELETE FROM siparisler WHERE id = (SELECT max(id) FROM siparisler)"); const ySilinen = yOnceSay - ySay(); yap("UPDATE urunler SET liste_fiyati = 12345 WHERE id = 'polo-yaka-dtf'");
+bak("Kayıtlar değiştiyse eski denemeyle yükleme yapılmaz", yed.yedekYukle({ yedek: yAc(), imza: yDene.veri.imza }).durum === 409 && satir(ySonra) !== undefined);
+ayni("Karşılaştırma silinecek, geri gelecek ve eski hâline dönecek kayıtları sayar", yed.yedekDene({ yedek: yAc() }).veri.fark, { silinecek: 1, gelecek: ySilinen, donecek: 2 });
+const yDon = yed.yedekYukle({ yedek: yAc(), imza: yed.yedekDene({ yedek: yAc() }).veri.imza });
+bak("Geri yükleyince bütün kayıtlar birebir döner, tasarım dosyaları ve fiyat dahil", yDon.durum === 200 && yKayit() === yIlk);
+bak("Yüklemeden önceki hâlin kopyası alınır", JSON.parse(fs.readFileSync(path.join(klasor, "yedekler", yDon.veri.kopya), "utf8")).tablolar.musteriler.some((m) => m.ad === "Yedekten Sonra"));
+bak("Geri yüklenen kayıtlarda bağlantılar sağlam", vt.prepare("PRAGMA foreign_key_check").all().length === 0);
+// Her bozukluk ayrı denenir: dosya reddedilir ve tek satır bile değişmez.
+const yBoz = { "yedek olmayan dosya": () => ({ a: 1 }), "boş istek": () => null, "başka sürüm": (y) => { y.surum = 2; }, "eksik bölüm": (y) => { delete y.tablolar.siparisler; }, "tanınmayan bölüm": (y) => { y.tablolar.kullanicilar = []; },
+  "kesilmiş liste": (y) => { y.tablolar.musteriler.pop(); }, "eksik alan": (y) => { delete y.tablolar.musteriler[0].ad; }, "tanınmayan alan": (y) => { y.tablolar.musteriler[0]["ad) --"] = 1; }, "metin yerine sayı": (y) => { y.tablolar.musteriler[0].ad = 5; }, "ondalıklı tutar": (y) => { y.tablolar.siparis_kalemleri[0].birim_fiyat = 1.5; },
+  "bozuk tarih": (y) => { y.tablolar.siparisler[0].siparis_zamani = "2026-13-40T00:00:00.000Z"; }, "yinelenen numara": (y) => { y.tablolar.musteriler[1].id = y.tablolar.musteriler[0].id; }, "olmayan müşteriye sipariş": (y) => { y.tablolar.siparisler[0].musteri_id = 99999999; }, "olmayan aşama": (y) => { y.tablolar.siparisler[0].asama = "uydurma"; },
+  "sıfır adet": (y) => { y.tablolar.siparis_kalemleri[0].adet = 0; }, "katalogda olmayan ürün": (y) => { y.tablolar.urunler[0].kalip = "uydurma"; }, "görsel olmayan tasarım": (y) => { y.tablolar.tasarimlar.find((t) => t.icerik).icerik = Buffer.from("<script>").toString("base64"); }, "klasör dışına çıkan ad": (y) => { y.tablolar.tasarimlar.find((t) => t.ornek).ornek = "../../.env"; } };
+const yBozSonuc = Object.entries(yBoz).map(([ad, boz]) => { const y = yAc(), g = boz(y); const yedek = g === undefined ? y : g; return [ad, [yed.yedekDene({ yedek }), yed.yedekYukle({ yedek, imza: yed.yedekDene({ yedek: yAc() }).veri.imza })]]; });
+bak(`${yBozSonuc.length} bozuk dosyanın hepsi yeri söylenerek reddedilir`, yBozSonuc.every(([, s]) => s.every((x) => x.durum === 422 && x.veri.sorunlar.length)), yBozSonuc.filter(([, s]) => s.some((x) => x.durum !== 422)).map(([ad]) => ad).join());
+bak("Bozuk dosyalardan sonra kayıtlar aynıdır", yKayit() === yIlk);
+yap("UPDATE kullanicilar SET ad = 'Başka Biri' WHERE id = ?", yCalisan);
+yed.yedekYukle({ yedek: yAc(), imza: yed.yedekDene({ yedek: yAc() }).veri.imza });
+bak("Aynı numara başka çalışana aitse geçmiş ona yazılmaz", bir("SELECT kullanici_id k FROM temaslar WHERE ozet = 'Yedek denemesi'").k === null);
+const yEski = yAc(); yEski.tablolar.mesajlar[0].olusturma = once(400); yEski.tablolar.mesajlar[0].sentetik = 0;
+const yEskiDene = yed.yedekDene({ yedek: yEski });
+bak("Saklama süresi dolan kayıt yedekten geri gelmez", yEskiDene.durum === 200 && yEskiDene.veri.dosyada.ayiklanan >= 1, JSON.stringify(yEskiDene.veri).slice(0, 300));
+ayni("Yedeği yalnızca Yönetici indirir ve yükler", [await kapilar("musteri_iliskileri", ["yedek", "yedek-ozet"]), await kapilar("musteri_iliskileri", ["yedek-dene", "yedek-yukle"], {}), await kapilar("atolye", ["yedek"]), await kapilar("", ["yedek"])], ["403,403", "403,403", "403", "401"]);
+
 vt.close();
 fs.rmSync(klasor, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 console.log(hata ? `\n${hata} kontrol başarısız.` : "\nBütün kontroller geçti.");

@@ -17,7 +17,7 @@ let acik = null;   // açık ekranın istekleri; ekran değişince iptal edilir
 
 /* --- Sunucu ----------------------------------------------------------------- */
 class ApiHatasi extends Error {
-  constructor(durum, mesaj, alanlar) { super(mesaj); this.durum = durum; this.alanlar = alanlar; } // alanlar: formda düzeltilecek yerler
+  constructor(durum, mesaj, alanlar, ek) { super(mesaj); this.durum = durum; this.alanlar = alanlar; this.ek = ek; } // alanlar: formda düzeltilecek yerler
 }
 
 async function api(yol, { govde, signal } = {}) {
@@ -31,7 +31,7 @@ async function api(yol, { govde, signal } = {}) {
     throw new ApiHatasi(0, "Sunucuya ulaşılamadı. Atölye bilgisayarında sunucunun açık olduğundan emin ol.");
   }
   const veri = await yanit.json().catch(() => null);
-  if (!yanit.ok || !veri) throw new ApiHatasi(yanit.status, veri?.mesaj || "Beklenmeyen bir sorun oldu. Yeniden dene.", veri?.alanlar);
+  if (!yanit.ok || !veri) throw new ApiHatasi(yanit.status, veri?.mesaj || "Beklenmeyen bir sorun oldu. Yeniden dene.", veri?.alanlar, veri);
   return veri;
 }
 

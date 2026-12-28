@@ -2391,7 +2391,7 @@ KABUL KRİTERLERİ
 - İptal ve tam iade gruba da dönüşe de girmez.
 - 320, 390, 768, 1024 ve 1440 pikselde taşma olmaz.
 
-Sonuç notu: Geri dönüş görünümü `#/analitik/kohort` adresinde açıldı. "Ay ay izle" düğmesi seçilen grubu ilk aydan bugüne oynatır. Taze göz incelemesinden sonra "dönmeyen" sözü "o ay almayan" oldu, çünkü o kişi sonraki ay geri gelmiş olabilir; hiç dönmeyenler ayrı sekmeye alındı. Tanımlar ve renk anahtarı haritanın yanına taşındı. Örnek veride biten ayların M1 ortalaması %32'dir (195/610). İlk hâl düz tabloydu ve amatör bulundu; iki taslaktan "3B şehir" seçildi ve harita kütüphanesiz WebGL2 ile yeniden çizildi. Tablet ve telefonda sayılar okunsun diye tablo kaldı. Örnek veride sıfır dönüşlü ay bulunmadığı için %0 yalnızca testte sınandı.
+Sonuç notu: Geri dönüş görünümü `#/analitik/kohort` adresinde açıldı. "Ay ay izle" düğmesi seçilen grubu ilk aydan bugüne oynatır. Taze göz incelemesinden sonra "dönmeyen" sözü "o ay almayan" oldu, çünkü o kişi sonraki ay geri gelmiş olabilir; hiç dönmeyenler ayrı sekmeye alındı. Tanımlar ve renk anahtarı haritanın yanına taşındı. Örnek veride biten ayların M1 ortalaması %32'dir (195/610). İlk hâl düz tabloydu ve amatör bulundu; iki taslaktan "3B şehir" seçildi ve harita kütüphanesiz WebGL2 ile yeniden çizildi. Tablet ve telefonda sayılar okunsun diye tablo kaldı. Örnek veride sıfır dönüşlü ay bulunmadığı için %0 yalnızca testte sınandı. 29 Aralık düzeltmesi: renk ölçeği ters çevrildi, oran yükseldikçe kutu koyulaşır. Haritadaki yazılar büyüdü; dar ekranda blokta yalnızca oran yazar, kişi sayısı kartta kalır. Ay ay izlerken öteki satırlar alçalıp kararır, ayın adı ve oranı büyük bir panoda görünür.
 
 ## İSTEM 31 — Uçtan uca kabul testi
 
@@ -2424,3 +2424,37 @@ KABUL KRİTERLERİ
 - Kural bozulunca test başarısız olur.
 
 Sonuç notu: 43 kontrolün 40'ı geçti, hiçbiri başarısız olmadı, 3'ü çalıştırılmadı. Çalıştırılmayanlar: JSON aktarımı (Adım 15'te yapılacak), gerçek e-posta gönderimi, Safari, Firefox ve gerçek telefon. CRM kodunda düzeltme gerekmedi. İptal kuralı bir kopyada bilerek bozulunca test 7 satırda başarısız oldu. Yedek dönüşü veritabanı dosyasıyla denendi, panelde yedek düğmesi henüz yoktur.
+
+## İSTEM 32 — Bütünleştirme, yedek alma ve geri yükleme
+
+Parça: CRM, Görev ve Yetki ekranında Yedek bölümü (Hafta 11, Adım 15)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Site ve CRM ortak SQLite veritabanını kullanıyor, kayıtlar yenileyince kalıyor. Ama bilgisayar bozulursa ya da yanlış kayıt silinirse panelden geri dönecek bir yol yoktu.
+
+O - OBJECTIVE / AMAÇ
+Müşteri, sipariş, destek ve analitiği ortak veride doğrula. Bütün kayıtları JSON olarak indir, geri yüklerken şema ve ilişkileri denetle, türetilen değerleri yeniden hesapla.
+
+S - STYLE / BİÇİM
+İki büyük alan: Yedek al, Yedekten dön. Dosya seçilince şu anki kayıtlarla yan yana karşılaştırma.
+
+T - TONE / TON
+Sakin ve açık. Neyin değişeceğini onaydan önce söyler.
+
+A - AUDIENCE / HEDEF KİTLE
+Yalnızca Yönetici.
+
+R - RESPONSE / ÇIKTI
+Yedek bölümü, `docs/yedek.md` ve şu senaryonun sonucu: yeni müşteri, tamamlanmış sipariş, profil ve panel, yeniden açma, JSON geri yükleme.
+
+KABUL KRİTERLERİ
+- Geri yüklenen kayıtlar yedekle birebir aynıdır.
+- Bozuk dosya yeri söylenerek reddedilir, tek kayıt bile değişmez.
+- Yedekte şifre, oturum ve anahtar yoktur.
+- Geri yüklemeden önce şu anki kayıtların kopyası alınır.
+- Yönetici dışındaki roller 403 alır.
+- 320, 390, 768 ve 1440 pikselde taşma olmaz.
+
+Sonuç notu: Yedek bölümü `#/yetki/yedek` adresinde açıldı; menüdeki sekiz ekran değişmedi. 801 müşterili örnek veri 3,4 MB tuttu ve bir saniyeden kısa sürede geri yüklendi. 18 bozuk dosyanın hepsi reddedildi. Taze göz incelemesinden sonra silinecek ve eski hâline dönecek kayıt sayısı onaydan önce yazıldı, "Önceki kayıtlara dön" düğmesi eklendi. Seçilen dosya önce gerçekten yüklenip geri alınarak denenir, ekrandaki karşılaştırma bu denemenin sonucudur. Adım 16'nın "çalıştırılmadı" yazan yedek satırı gerçek sonuçla değişti.

@@ -126,6 +126,7 @@ Müşterinin e-postası ve telefonu `atolye` rolüne gönderilmez. Listeler bu i
 - Sunucu varsayılan olarak yalnızca kendi bilgisayarından açılır. Telefondan girmek için `HOST=0.0.0.0` ile ağa açmak gerekir. Bağlantı o zaman şifresizdir, bu yüzden yalnızca güvenilen ağda denenmelidir.
 - Teklif ve mesaj listeleri en yeni 2.000 kaydı gösterir; fazlası varsa toplam ayrıca yazar.
 - CRM'de değişen ürün fiyatı yalnızca yeni siparişlerde geçerlidir, sitedeki fiyat `website/js/products.js` içinde ayrıca değiştirilir.
+- Yedek kendiliğinden alınmaz, Yönetici indirir. Tablo sütunu değişirse eski yedek dosyası yeni sürümde açılmaz.
 - Haritadaki kıyı çizgileri yaklaşıktır, ölçüm için kullanılmaz.
 - Siteden gelen kayıtlar en fazla 1 yıl saklanır (`sunucu/iletisim.mjs`). Süresi dolan kayıt CRM'den de kaybolur.
 

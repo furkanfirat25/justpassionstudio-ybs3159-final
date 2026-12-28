@@ -16,7 +16,8 @@ export const YETKILI_ISLER = [
   { id: "destek", ad: "Destek talebi açar, yanıtlar, çözer", roller: OFIS },
   { id: "kampanya", ad: "Kampanya açar, gönderildi sayar", roller: OFIS },
   { id: "tutar", ad: "Satış ve kampanya tutarlarını görür", roller: ["yonetici"] },
-  { id: "fiyat", ad: "Ürün fiyatlarını değiştirir", roller: ["yonetici"] }
+  { id: "fiyat", ad: "Ürün fiyatlarını değiştirir", roller: ["yonetici"] },
+  { id: "yedek", ad: "Yedek indirir, geri yükler", roller: ["yonetici"] }
 ];
 export const EN_COK_KALEM = 30, EN_COK_NOT = 300;
 

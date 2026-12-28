@@ -30,6 +30,7 @@ Bandırma'daki tişört ve sweatshirt baskı/nakış atölyesinin yedi sayfalık
 - Kullanıcı `node tools/crm-kullanici.mjs` ile açılır. CRM kodu `JustAI.exe` içinde yüklenmez.
 - `tools/site-kontrol.mjs` yalnızca `website/` klasörünü sınar, CRM'i görmez. CRM'in veri kuralları için `node tools/crm-kontrol.mjs` çalıştır.
 - Hocanın Ekim örneği `node tools/kabul-testi.mjs` ile çalışan sunucuda ve tarayıcıda sınanır; `--yaz`, `docs/kabul-testi.md` içindeki tabloyu ve iki görüntüyü yeniler. Tablo elle değiştirilmez.
+- Yedek (`#/yetki/yedek`) kuralları yalnızca `sunucu/crm/kurallar/yedek.mjs` içindedir, anlatımı `docs/yedek.md`. Yeni tablo eklenince `TABLOLAR` listesine de girer, bağlandığı tablodan sonra. Çalışan hesabı ve oturum yedeğe yazılmaz. Yedek dosyası müşteri bilgisi taşır, depoya girmez.
 - Örnek veri `node database/ornek-veri.mjs` ile yüklenir; yalnızca `sentetik = 1` kayıtları yeniler. Varsayım değişince `docs/veri-profili.md` de değişir, ardından `node tools/veri-denetimi.mjs` çalıştırılır.
 - Rakamların tanımı `docs/kpi-sozlugu.md`, tablolar ve aşamalar `docs/veri-modeli.md`, görünüş `docs/crm-tasarim-sistemi.md` içindedir; hesap ya da şema değişince belgesi de değişir.
 
