@@ -26,7 +26,7 @@ Panelde aynı rakamlar şu adlarla durur: geçerli sipariş "Sipariş", AOV "Ort
 Aşağıdaki bölümü test yazar, elle değiştirilmez. PASS geçti, FAIL başarısız oldu, NOT RUN çalıştırılmadı demektir. Parantez içindeki sayı sunucunun yanıt kodudur. Bir isteğin reddedilmesi beklenen sonuçsa reddedilince satır PASS olur.
 
 <!-- sonuc:bas -->
-**48 PASS, 0 FAIL, 2 NOT RUN.** Çalıştırma: 29 Aralık 2026 01:45, Windows, Node 26.15.0. Sınanan sürüm: `b5ac1e0` (Adım 16) ve commit edilmemiş değişiklikler.
+**48 PASS, 0 FAIL, 2 NOT RUN.** Çalıştırma: 29 Aralık 2026 02:28, Windows, Node 26.15.0. Sınanan sürüm: `4d42137` (Adım 15), site ve CRM kodunda commit edilmemiş değişiklik yok.
 
 ### Hocanın Ekim örneği
 
