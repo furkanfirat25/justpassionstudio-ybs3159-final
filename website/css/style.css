@@ -447,7 +447,7 @@ strong {
   text-decoration: none;
 }
 
-/* Logo: tek dosya (logo-white.png), krem zeminde Espresso'ya çeviren filtreyle.
+/* Logo: tek dosya (logo-white-560.webp; aslı logo-white.png), krem zeminde Espresso'ya çeviren filtreyle.
    Yalnızca yükseklik verilir, genişlik orandan hesaplanır (esneme olmaz). */
 .brand__logo {
   flex: none;
@@ -1777,6 +1777,7 @@ a:hover {
 /* — Carousel noktaları (dar ekran) — */
 .rail-dots {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: var(--space-half);
@@ -4250,6 +4251,29 @@ body.drawer-open .site-header--overlay {
   }
 }
 
+/* Tarayıcının yazı boyutu büyütülünce üç öğe tek satıra sığmaz. "em" okurun yazı
+   boyutuyla ölçer: önce Just AI düğmesi menüye bırakılır, sonra "Menü" yazısı gizlenir. */
+@media (max-width: 17em) {
+  .js .btn.site-header__ai {
+    display: none;
+  }
+
+  .js .site-header__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand toggle";
+  }
+}
+
+@media (max-width: 13em) {
+  .js .nav-toggle-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* JavaScript yokken dar ekranda yer kalmaz; sayfaya footer'dan gidilir. */
 @media (max-width: 599.98px) {
   html:not(.js) .btn.site-header__ai {
@@ -4500,7 +4524,7 @@ textarea.ai-metin {
 
 /* Baskı türü: ad solda, ne işe yaradığı sağda; dar ekranda alt alta iner. */
 .ai-tarz {
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
   align-items: center;
   column-gap: var(--space-2);
   min-block-size: 52px;
@@ -4590,6 +4614,7 @@ textarea.ai-metin {
 
 .ai-sekmeler {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-half);
 }
 
@@ -6232,5 +6257,34 @@ html:not(.js) .ai-kontrol {
   .product-card:hover .product-card__media img,
   .product-card:hover .product-card__arrow {
     transform: none;
+  }
+}
+
+/* Yazı boyutu iki katına çıkarılmış telefon: tek sütun içerik ekrana sığar. */
+@media (max-width: 13em) {
+  .secki__duzen,
+  .secki__sutun,
+  .ai-onizleme,
+  .ai-masa,
+  .galeri-son__ic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail-section {
+    overflow-x: clip;
+  }
+
+  .secki__baslik {
+    font-size: 1.75rem;
+  }
+
+  .volume-card__amount,
+  .galeri-son .btn,
+  .ai-btn--buyuk {
+    white-space: normal;
+  }
+
+  .rail-footer .ai-btn--buyuk {
+    inline-size: 100%;
   }
 }

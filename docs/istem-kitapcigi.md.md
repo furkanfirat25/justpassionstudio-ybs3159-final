@@ -2491,3 +2491,34 @@ KABUL KRİTERLERİ
 - Uzun müşteri adı 320, 390, 768, 1024 ve 1440 pikselde sayfayı taşırmaz.
 
 Sonuç notu: Teklif penceresi `#/teklifler/1005` adresinde açılır. Müşteriler ekranındaki "İlgi bekliyor" süzgeci "Aramaya değer" oldu, RFM grubunun adı aynı kaldı. Profildeki teklif numarası da müşterinin gördüğü numarayla eşitlendi (T-5 yerine T-1005). Kampanya sonucundaki bitişik yazı, haritada bloğun üstüne binen başlık, profildeki mavi bağlantı ve uzun adın taşması düzeltildi. README sekiz ekranı ve örnek veri adımını anlatır.
+
+## İSTEM 02-R1 — Header güncellemesi: hafif logo ve büyütülmüş yazıda düzen
+
+Parça: Web sitesi / Front-end (ortak header, yedi sayfa) ve CRM üst çubuğu
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+İstem 02 ve 03 ile kurulan header çalışıyor. İncelemede iki eksik çıktı: logo dosyası her sayfada 1,1 MB iniyor ve telefonda tarayıcının yazı boyutu büyütülünce Just AI düğmesi logonun üstüne biniyor.
+
+O - OBJECTIVE / AMAÇ
+Logoyu yeniden çizmeden ve oranını bozmadan küçük bir kopyayla değiştir. Sekme simgesini de küçült. Yazı boyutu büyüyünce header öğeleri üst üste binmesin.
+
+S - STYLE / BİÇİM
+Görünüş bugünküyle aynı kalır. Kırılımlar piksel yerine okurun yazı boyutuna göre çalışır.
+
+T - TONE / TON
+Sakin; ziyaretçi değişikliği fark etmez, yalnızca sayfa daha çabuk açılır.
+
+A - AUDIENCE / HEDEF KİTLE
+Telefondan ve yavaş bağlantıdan giren ziyaretçiler, yazıyı büyüterek okuyanlar.
+
+R - RESPONSE / ÇIKTI
+Logonun 560 piksellik WebP kopyası, 48 ve 180 piksellik simgeler, güncellenen yedi sayfa ve CRM.
+
+KABUL KRİTERLERİ
+- Logo dosyası 20 KB'ın altındadır, çizimi ve oranı aynıdır.
+- Yazı %150 ve %200 büyütüldüğünde logo örtülmez, sayfa yana taşmaz.
+- Yedi sayfanın header'ı birebir aynıdır.
+
+Sonuç notu: Logo 1.102 KB'tan 13 KB'a, sekme simgesi 169 KB'tan 2 KB'a indi. Aslı `logo-white.png` olarak duruyor. Büyük yazıda Just AI düğmesi header'dan çekilir, menünün içindeki aynı düğmeden açılır.
