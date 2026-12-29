@@ -3348,10 +3348,11 @@ Bütün sayfalarda çalışan pencere, CRM'de Mesajlar ve Destek kaydı, güncel
 
 KABUL KRİTERLERİ
 - Ad, e-posta ve aydınlatma onayı olmadan kayıt yapılmaz; telefon isteğe bağlıdır.
-- Kayıt CRM'e "WhatsApp'tan yazacak" notu ve M- numarasıyla düşer; numara WhatsApp mesajında hazır yazar.
-- Bilgi vermenin isteğe bağlı olduğu yazar, iki yol da düğmedir; geçen ya da pencereyi kapatan kişiye aynı sekmede ikinci kez sorulmaz.
+- Kayıt CRM'e "WhatsApp penceresinden geldi" notu ve M- numarasıyla düşer; numara WhatsApp mesajında hazır yazar.
+- Bilgi vermenin isteğe bağlı olduğu yazar, iki yol da düğmedir.
+- Bağlantı kimseyi siteden çıkarmaz: pencere her basışta açılır, WhatsApp yalnızca penceredeki düğmeyle açılır. Bilgisini bırakan kişiye form yerine kayıt numarası gösterilir.
 - Yazılan telefon yeni müşterinin kaydına geçer; var olan müşterinin bilgisi değişmez.
 - Sunucuya ulaşılamazsa WhatsApp'a geçiş engellenmez.
 - 320, 390, 768 ve 1440 pikselde taşma yoktur.
 
-Sonuç notu: Pencere sekiz sayfada, iletişim formunun adresiyle çalışıyor; yeni tablo açılmadı. Gerçek tarayıcıda kayıt, boş gönderim, bilgi vermeden geçiş ve sunucuya ulaşılamama durumları denendi. WhatsApp'taki yazışma ve numarayı rehberinden yazan müşteri CRM'e düşmez; bunun için Meta'nın WhatsApp Business bağlantısı gerekir.
+Sonuç notu: Pencere sekiz sayfada, iletişim formunun adresiyle çalışıyor; yeni tablo açılmadı. Gerçek tarayıcıda kayıt, boş gönderim, bilgi vermeden geçiş ve sunucuya ulaşılamama durumları denendi. İlk sürüm, pencereyi bir kez kapatan kişiyi sonraki basışta doğrudan WhatsApp'a gönderiyordu; canlıda görülünce düzeltildi. WhatsApp'taki yazışma ve numarayı rehberinden yazan müşteri CRM'e düşmez; bunun için Meta'nın WhatsApp Business bağlantısı gerekir.

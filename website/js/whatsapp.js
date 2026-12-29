@@ -7,12 +7,12 @@
   // Kaydı zaten alınmış ya da alınamamış formların bağlantıları doğrudan açılır.
   const DOGRUDAN = "[data-yedek], [data-dosya], .asistan-talep a, .kayip__not a, .wp-pencere a";
 
-  // Bir kez dolduran ya da geçen kişiye aynı sekmede yeniden sorulmaz.
+  // Bağlantı kimseyi siteden çıkarmaz: pencere her basışta açılır, WhatsApp yalnızca penceredeki düğmeyle açılır.
+  // Bilgisini bırakan kişiye aynı sekmede form yerine kayıt numarası gösterilir, ikinci kayıt açılmaz.
   const ANAHTAR = "jps-whatsapp";
-  let soruldu = false;
-  try { soruldu = Boolean(sessionStorage.getItem(ANAHTAR)); } catch { /* depolama kapalı */ }
-  // Kapatan kişi de WhatsApp'a ulaşabilsin diye bağlantı bundan sonra doğrudan açılır.
-  const sorma = () => { soruldu = true; try { sessionStorage.setItem(ANAHTAR, "1"); } catch { /* saklanmaz */ } };
+  let kayitNo = "";
+  try { kayitNo = /^M-\d+$/.exec(sessionStorage.getItem(ANAHTAR))?.[0] ?? ""; } catch { /* depolama kapalı */ }
+  const noYaz = (no) => { kayitNo = no; try { sessionStorage.setItem(ANAHTAR, no); } catch { /* saklanmaz */ } };
 
   const el = (etiket, ozellik = {}, ...cocuk) => {
     const e = document.createElement(etiket);
@@ -41,7 +41,7 @@
       el("input", { name: ad, "aria-describedby": `wp-${ad}-hata`, ...ozellik }), el("small", { id: `wp-${ad}-hata`, "data-hata": ad }));
     const kapat = () => pencere.close();
     const sorun = el("p", { class: "asistan-talep__sorun", role: "alert" });
-    const kaydet = el("button", { class: "btn", type: "submit" }, "Kaydet ve WhatsApp'a geç");
+    const kaydet = el("button", { class: "btn", type: "submit" }, "Bilgilerimi kaydet");
     const gec = el("a", { class: "btn btn--outline", "data-gec": true, href: wp(), target: "_blank", rel: "noopener", onclick: kapat }, "Bilgi vermeden geç");
     const form = el("form", { class: "asistan-talep wp-form", novalidate: true },
       alan("ad", "Ad soyad", { autocomplete: "name", maxlength: 80, required: true }),
@@ -55,8 +55,8 @@
       sorun, el("div", { class: "wp-form__son" }, kaydet, gec));
     const govde = el("div", { class: "wp-pencere__govde" },
       el("h2", { id: "wp-baslik", tabindex: "-1" }, "WhatsApp'a geçmeden"),
-      el("p", {}, "İstersen adını ve e\u2060-\u2060postanı bırak, konuşma yarım kalırsa sana ulaşalım. Bırakmadan da geçebilirsin."), form);
-    const pencere = el("dialog", { class: "wp-pencere", "aria-labelledby": "wp-baslik", onclose: () => { sorma(); pencere.remove(); } },
+      el("p", {}, "İstersen adını ve e\u2060-\u2060postanı bırak, konuşma yarım kalırsa sana ulaşalım. Bırakmadan da yazabilirsin."), form);
+    const pencere = el("dialog", { class: "wp-pencere", "aria-labelledby": "wp-baslik", onclose: () => pencere.remove() },
       el("button", { class: "wp-pencere__kapat", type: "button", "aria-label": "Kapat", onclick: kapat }, "×"), govde);
     pencere.addEventListener("click", (o) => { if (o.target === pencere && ![...form.elements].some((a) => a.type !== "checkbox" && a.value)) kapat(); }); // yazılan bilgi yanlış dokunuşla silinmez
 
@@ -80,40 +80,39 @@
       kaydet.textContent = "Kaydediliyor";
       try {
         const tel = d.telefon.value.trim(), sayfa = document.title.split(/ [—|] /)[0].replace("JustPassionStudio", "Ana Sayfa");
-        const not = [`WhatsApp'tan yazacak. Geldiği sayfa: ${sayfa}`, tel && `Telefon: ${tel}`, metin && `\nHazır mesajı:\n${metin}`].filter(Boolean).join("\n");
+        const not = [`WhatsApp penceresinden geldi. Sayfa: ${sayfa}`, tel && `Telefon: ${tel}`, metin && `\nHazır mesajı:\n${metin}`].filter(Boolean).join("\n");
         const y = await fetch("/api/iletisim", {
           method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
           body: JSON.stringify({ ad: d.ad.value, eposta: d.eposta.value, telefon: d.telefon.value, konu: "diger", mesaj: [...not].slice(0, 1450).join(""), kvkk: d.kvkk.checked, web_sitesi: d.web_sitesi.value, anahtar })
         });
         const v = await y.json().catch(() => null);
-        if (y.status === 201 && v?.no) { tamam(v.no); return; }
+        if (y.status === 201 && v?.no) { noYaz(v.no); tamam(v.no); return; }
         if (v?.hatalar) { for (const [ad, h] of Object.entries(v.hatalar)) if (KURALLAR[ad]) goster(ad, h); form.querySelector("[aria-invalid]")?.focus(); }
         else sorun.textContent = "Bilgilerin şu an kaydedilemedi. WhatsApp'a yine de geçebilirsin.";
       } catch { sorun.textContent = "Bağlantı kurulamadı, bilgilerin kaydedilmedi. WhatsApp'a yine de geçebilirsin."; }
       kaydet.removeAttribute("aria-disabled");
-      kaydet.textContent = "Kaydet ve WhatsApp'a geç";
-      if (sorun.textContent) gec.textContent = "WhatsApp'a geç";
+      kaydet.textContent = "Bilgilerimi kaydet";
+      if (sorun.textContent) gec.textContent = "WhatsApp'ı aç";
     });
 
     function tamam(no) {
       const baslik = el("h2", { id: "wp-baslik", tabindex: "-1" }, "Kaydın alındı");
       govde.replaceChildren(baslik, el("p", {}, "Kayıt numaran", el("strong", { class: "wp-pencere__no" }, no)),
-        el("p", {}, "WhatsApp'ta mesajın hazır, göndermen yeterli. WhatsApp açılmadıysa düğmeye bas."),
+        el("p", {}, "Sana e\u2060-\u2060postayla da ulaşabiliriz. WhatsApp'tan yazmak istersen mesajın hazır, göndermen yeterli."),
         el("a", { class: "btn", href: wp(no), target: "_blank", rel: "noopener", onclick: kapat }, "WhatsApp'ı aç"));
       baslik.focus();
-      const sekme = window.open(wp(no), "_blank"); // tarayıcı engellerse düğme kalır
-      if (sekme) sekme.opener = null;
     }
 
     document.body.append(pencere);
     pencere.showModal();
+    if (kayitNo) { tamam(kayitNo); return; }
     // Telefonda klavye hemen açılıp düğmeleri örtmesin.
     (matchMedia("(pointer: coarse)").matches ? govde.querySelector("h2") : d.ad).focus();
   }
 
   document.addEventListener("click", (o) => {
     const bag = o.target.closest?.('a[href^="https://wa.me/"]');
-    if (!bag || soruldu || o.defaultPrevented || o.ctrlKey || o.metaKey || o.shiftKey || bag.matches(DOGRUDAN)) return;
+    if (!bag || o.defaultPrevented || o.ctrlKey || o.metaKey || o.shiftKey || bag.matches(DOGRUDAN)) return;
     o.preventDefault();
     pencereAc(bag);
   });
