@@ -94,8 +94,8 @@
           <source media="(max-width: 767px)" srcset="assets/images/hero-mobile.webp" width="1080" height="1920">
           <img class="hero-image" src="assets/images/hero-desktop.webp" alt="JustPassionStudio atölye tezgâhında koyu espresso pamuk sweatshirt üzerinde DTF baskı, transfer filmi ve renk kartelaları" width="1920" height="1080" loading="eager" fetchpriority="high" decoding="async">
         </picture>
-        <!-- V01: kademeli iyileştirme. Oynatma kararı script.js'tedir: yalnızca ≥768px ve hareket azaltma kapalıyken oynar; dosya yoksa ya da hata verirse gizlenir, fotoğraf kalır. -->
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/images/hero-desktop.webp" aria-hidden="true" width="1280" height="720">
+        <!-- V01: kademeli iyileştirme. Oynatma kararı script.js'tedir: yalnızca ≥768px ve hareket azaltma kapalıyken oynar; dosya yoksa ya da hata verirse gizlenir, fotoğraf kalır. preload="none" ve postersiz: telefonda hiçbir şey indirilmez. -->
+        <video class="hero-video" muted loop playsinline preload="none" aria-hidden="true" width="1280" height="720">
           <source src="assets/video/hero-atelier.mp4" type="video/mp4">
         </video>
         <div class="hero-scrim" aria-hidden="true"></div>

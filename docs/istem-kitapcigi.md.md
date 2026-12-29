@@ -2522,3 +2522,34 @@ KABUL KRİTERLERİ
 - Yedi sayfanın header'ı birebir aynıdır.
 
 Sonuç notu: Logo 1.102 KB'tan 13 KB'a, sekme simgesi 169 KB'tan 2 KB'a indi. Aslı `logo-white.png` olarak duruyor. Büyük yazıda Just AI düğmesi header'dan çekilir, menünün içindeki aynı düğmeden açılır.
+
+## İSTEM 04-R2 — Hero güncellemesi: telefonda gereksiz indirme yok
+
+Parça: Web sitesi / Front-end (`website/index.html`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Hero telefonda videoyu göstermiyor. Buna rağmen tarayıcı, `script.js` karar vermeden önce videonun başını ve masaüstü fotoğrafını indiriyor; bu yaklaşık 580 KB boş indirme demek.
+
+O - OBJECTIVE / AMAÇ
+Telefonda ve hareket azaltma açıkken video dosyasından hiç bayt inmesin. Masaüstünde video bugünkü gibi oynasın.
+
+S - STYLE / BİÇİM
+Görünüş, metin ve duraklat düğmesi değişmez.
+
+T - TONE / TON
+Sessiz; ziyaretçi yalnızca sayfanın daha çabuk açıldığını görür.
+
+A - AUDIENCE / HEDEF KİTLE
+Telefondan ve sınırlı internet paketiyle giren ziyaretçiler.
+
+R - RESPONSE / ÇIKTI
+Güncellenen video etiketi ve ağ kaydıyla doğrulama.
+
+KABUL KRİTERLERİ
+- 390 pikselde video ve masaüstü fotoğrafı istenmez.
+- 1440 pikselde video oynar, duraklat düğmesi görünür.
+- JavaScript kapalıyken fotoğraf görünür.
+
+Sonuç notu: 390 pikselde yalnızca 208 KB'lık mobil fotoğraf iniyor. 1440 pikselde video ve duraklat düğmesi eskisi gibi çalışıyor. Aynı turda İstem 02-R1'in %200 yazı ölçütü ana sayfa ve Just AI'da da tamamlandı.

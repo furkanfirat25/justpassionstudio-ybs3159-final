@@ -2225,6 +2225,7 @@ a:hover {
 /* Üst satır: solda alt başlık, sağda oklar. */
 .lookbook-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -4674,6 +4675,7 @@ html:not(.js) .ai-kontrol {
 
 .ai-olcek {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1);
 }
@@ -6268,10 +6270,6 @@ html:not(.js) .ai-kontrol {
   .ai-masa,
   .galeri-son__ic {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .rail-section {
-    overflow-x: clip;
   }
 
   .secki__baslik {
