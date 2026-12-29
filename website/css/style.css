@@ -4904,6 +4904,8 @@ html:not(.js) .ai-kontrol {
 
 .ai-mockup__bos {
   display: grid;
+  inline-size: 100%;
+  max-inline-size: none; /* telefonda yazı gizlenince (font-size: 0) ch sınırı kutuyu şeride çevirir */
   place-items: center;
   block-size: 100%;
   padding: var(--space-1);
@@ -5147,6 +5149,7 @@ html:not(.js) .ai-kontrol {
 }
 
 /* API anahtarı penceresi (yalnızca .exe ve yerel sunucu) */
+[data-teklif-yolu="whatsapp"] .ai-teklif-formu,
 [data-anahtar="yok"] .ai-anahtar-ac {
   display: none;
 }

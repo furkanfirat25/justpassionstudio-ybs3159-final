@@ -2711,3 +2711,35 @@ KABUL KRİTERLERİ
 - Kartlar JavaScript kapalıyken de okunur.
 
 Sonuç notu: Kayma telefonda 0,55'ten 0,001'e, masaüstünde 0,39'dan 0,03'e indi. İlk açılışta inen veri 2,7 MB'tan yaklaşık 0,4 MB'a düştü (yerel ölçüm). Ölçüler hâlâ örnek değerdir ve sayfada böyle yazar; atölyenin gerçek ölçüleri gelince tablo değişecek.
+
+## İSTEM 10-R1 — Just AI güncellemesi: tasarım teklif formuna taşınır, telefonda baskı alanı doğru görünür
+
+Parça: Web sitesi / Front-end ve sunucu (`website/tasarla.html`, `website/js/tasarla.js`, `website/js/tasarim-tasi.js`, `website/js/teklif.js`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Just AI'da tasarımını bitiren müşteri WhatsApp'a gidiyor, PNG'yi elle ekliyor; talep CRM'e düşmüyor. Telefonda boş baskı alanı ince bir şeride dönüyor. Anahtar girilmemiş bilgisayarda sayfa, API anahtarı isteyen pencereyle açılıyor.
+
+O - OBJECTIVE / AMAÇ
+Tasarım, kalıp, renk, baskı türü ve yer bilgisi tek düğmeyle teklif formuna geçsin; müşteri yalnızca adedini yazsın. WhatsApp ikinci yol olarak kalsın.
+
+S - STYLE / BİÇİM
+Prova masasının düzeni değişmez. Taşıma tarayıcının içinde olur, dosya sunucuya ancak form gönderilince gider.
+
+T - TONE / TON
+Yol gösteren: düğmenin ne yapacağı altında yazar.
+
+A - AUDIENCE / HEDEF KİTLE
+Tasarımını hazırlayıp fiyat öğrenmek isteyen, dosyayla uğraşmak istemeyen müşteri.
+
+R - RESPONSE / ÇIKTI
+"Bu tasarımla teklif al" düğmesi, forma eklenen tasarım, düzeltilen baskı alanı, 280 piksellik kalıp görselleri.
+
+KABUL KRİTERLERİ
+- Tasarım formdaki ürünün üstünde görünür ve talep T numarasıyla CRM'e tasarımıyla birlikte düşer.
+- 390 pikselde baskı çerçevesi alanın tam enindedir.
+- Anahtar penceresi kendiliğinden açılmaz, düğmesiyle açılır.
+- JustAI.exe içinde form kapalı olduğu için yalnızca WhatsApp düğmesi görünür.
+
+Sonuç notu: Örnek modda çizilen bir tasarım hoodie seçimiyle forma geçti ve talep tasarım dosyasıyla kaydoldu. 8 MB'tan büyük tasarım taşınmadan önce küçültülür. Anahtar reddedilirse hata mesajının söylediği "API anahtarını değiştir" düğmesi artık görünür. `JustAI.exe` yeniden paketlenmelidir.

@@ -26,6 +26,7 @@
   <script src="js/just-ai-ornek.js" defer></script>
   <script src="js/just-ai-gorsel.js" defer></script>
   <script src="js/urun-tonu.js" defer></script>
+  <script src="js/tasarim-tasi.js" defer></script>
   <script src="js/tasarla.js" defer></script>
 </head>
 <!-- data-waves-bg: tam sayfa dalgalı arka planı açar (js/waves-bg.js, style.css §4b). -->
@@ -101,8 +102,9 @@
     <!-- STÜDYO · Davranış js/tasarla.js'te, sunucu yokken çizen örnek mod js/just-ai-ornek.js'tedir. -->
     <!-- data-anahtar: sayfa kendi bilgisayarında açıldıysa sunucu "iste" ya da "var" yapar; anahtar düğmeleri görünür. -->
     <!-- data-gorsel: Cloudflare bağlıysa sunucu "acik" yapar; tasarım SVG yerine gerçek görsel olarak gelir. -->
+    <!-- data-teklif-yolu: JustAI.exe içinde sunucu "whatsapp" yapar; orada form kapalıdır. -->
     <!-- data-just-ai: API anahtarı varsa sunucu bu değeri "canli" yapar; notlar ve düzeltme kutusu buna göre görünür. -->
-    <section class="ai-studyo" aria-label="Tasarım stüdyosu" data-just-ai="ornek" data-gorsel="yok" data-anahtar="yok">
+    <section class="ai-studyo" aria-label="Tasarım stüdyosu" data-just-ai="ornek" data-gorsel="yok" data-anahtar="yok" data-teklif-yolu="form">
       <div class="container ai-studyo__grid">
         <form class="waves-surface ai-form" data-tasarla novalidate>
           <!-- 01 · Fikir ve çizim düğmesi -->
@@ -144,12 +146,12 @@
           <fieldset class="ai-alan">
             <legend class="ai-alan__baslik"><span class="ai-adim__no">03</span> Kalıbını seç</legend>
             <div class="ai-urunler">
-                <label class="ai-urun"><input type="radio" name="urun" value="regular-tisort" checked><img src="assets/images/rail/regular-tisort-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Regular Tişört</span></label>
-                <label class="ai-urun"><input type="radio" name="urun" value="oversize-tisort"><img src="assets/images/rail/oversize-tisort-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Oversize Tişört</span></label>
-                <label class="ai-urun"><input type="radio" name="urun" value="polo-yaka"><img src="assets/images/rail/polo-yaka-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Polo Yaka</span></label>
-                <label class="ai-urun"><input type="radio" name="urun" value="bisiklet-yaka-sweatshirt"><img src="assets/images/rail/sweatshirt-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Bisiklet Yaka Sweatshirt</span></label>
-                <label class="ai-urun"><input type="radio" name="urun" value="kapusonlu-hoodie"><img src="assets/images/rail/hoodie-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Kapüşonlu Hoodie</span></label>
-                <label class="ai-urun"><input type="radio" name="urun" value="fermuarli-hoodie"><img src="assets/images/rail/fermuarli-hoodie-on-bos.webp" width="1040" height="1560" alt="" decoding="async"><span>Fermuarlı Hoodie</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="regular-tisort" checked><img src="assets/images/rail/regular-tisort-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Regular Tişört</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="oversize-tisort"><img src="assets/images/rail/oversize-tisort-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Oversize Tişört</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="polo-yaka"><img src="assets/images/rail/polo-yaka-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Polo Yaka</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="bisiklet-yaka-sweatshirt"><img src="assets/images/rail/sweatshirt-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Bisiklet Yaka Sweatshirt</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="kapusonlu-hoodie"><img src="assets/images/rail/hoodie-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Kapüşonlu Hoodie</span></label>
+                <label class="ai-urun"><input type="radio" name="urun" value="fermuarli-hoodie"><img src="assets/images/rail/fermuarli-hoodie-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Fermuarlı Hoodie</span></label>
             </div>
           </fieldset>
 
@@ -224,6 +226,7 @@
 
           <div class="waves-surface ai-sonuc" data-sonuc hidden>
             <p class="ai-sonuc__ornek" data-ornek-notu hidden></p>
+            <button class="ai-cip" type="button" data-anahtar-ac data-anahtar-yenile hidden>API anahtarını değiştir</button>
             <h2 class="ai-sonuc__ad" data-tasarim-adi>Tasarım</h2>
             <p class="ai-sonuc__slogan" data-slogan></p>
             <p data-tasarim-aciklama></p>
@@ -250,11 +253,12 @@
 
             <p class="ai-form__not">Teklife yazılacak: <strong data-teklif-ozeti></strong> Başka bir yüz için üstteki sekmeyi değiştir.</p>
             <div class="ai-eylemler">
-              <a class="btn" href="https://wa.me/905524373925" target="_blank" rel="noopener" data-teklif>Bu tasarımla teklif al</a>
+              <a class="btn ai-teklif-formu" href="teklif.html" data-teklif-formu>Bu tasarımla teklif al</a>
               <button class="btn btn--outline" type="button" data-indir-png>PNG indir</button>
               <button class="btn btn--outline" type="button" data-indir-svg>SVG indir</button>
+              <a class="btn btn--outline" href="https://wa.me/905524373925" target="_blank" rel="noopener" data-teklif>WhatsApp'tan sor</a>
             </div>
-            <p class="ai-form__not">“Teklif al” düğmesi tasarımı PNG olarak indirir ve WhatsApp'ı hazır mesajla açar. İnen dosyayı mesaja ekleyip gönder.</p>
+            <p class="ai-form__not"><span class="ai-teklif-formu">“Teklif al” seçimlerini ve tasarımını forma taşır, sen adedini yazarsın. </span>WhatsApp düğmesi tasarımı PNG olarak indirir ve hazır mesajı açar; inen dosyayı mesaja ekle.</p>
           </div>
         </div>
       </div>

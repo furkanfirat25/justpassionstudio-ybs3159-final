@@ -464,7 +464,8 @@ function dosyaGonder(q, y, yol) {
     const html = (d.veri ?? fs.readFileSync(d.dosya)).toString("utf8")
       .replace('data-just-ai="ornek"', `data-just-ai="${anahtar() ? "canli" : "ornek"}"`)
       .replace('data-gorsel="yok"', `data-gorsel="${gorselAcik() ? "acik" : "yok"}"`)
-      .replace('data-anahtar="yok"', `data-anahtar="${ekran}"`);
+      .replace('data-anahtar="yok"', `data-anahtar="${ekran}"`)
+      .replace('data-teklif-yolu="form"', `data-teklif-yolu="${EXE ? "whatsapp" : "form"}"`);
     y.writeHead(200, { ...basliklar, "Cache-Control": "no-store" });
     y.end(q.method === "HEAD" ? undefined : html);
     return;

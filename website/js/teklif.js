@@ -68,8 +68,9 @@
   }
   // Çekmeceden yeni gelindiyse adresteki seçim, geri dönüldüyse saklanan seçim geçerlidir.
   const adres = new URLSearchParams(location.search);
+  const justAi = adres.get("tasarim") === "just-ai"; // tasarla.html'den hazır tasarımla gelindi
   const donus = ["back_forward", "reload"].includes(performance.getEntriesByType("navigation")[0]?.type);
-  uygula((!adres.has("kalip") || donus) && oku() || { kalip: adres.get("kalip"), renk: adres.get("renk"), adetler: { [adres.get("beden")]: "1" } });
+  uygula((!adres.has("kalip") || donus) && oku() || { kalip: adres.get("kalip"), renk: adres.get("renk"), baski: adres.get("baski"), adetler: { [adres.get("beden")]: "1" } });
 
   const gun = (fark) => new Date(Date.now() + fark * 86400000).toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
   alan.teslim.min = gun(1);
@@ -90,7 +91,23 @@
     tasarim = null;
     alan.tasarim.value = "";
     bul("dosya-kaldir").hidden = true;
+    bul("dosya-adi").hidden = true;
     baskiyiCiz();
+  }
+  // Just AI'dan gelen tasarım dosya seçilmiş gibi eklenir; açıklama boşsa yüzü ve yeri de yazılır.
+  async function justAiTasarimi() {
+    const bu = ++okunan;
+    try {
+      const k = await TasarimTasi.al();
+      if (!k) throw new Error();
+      const d = await dosyayiOku(new File([k.blob], k.ad, { type: k.blob.type }));
+      if (bu !== okunan) return;
+      tasarim = d;
+      bul("dosya-adi").textContent = `Just AI tasarımın eklendi: ${k.ad}`;
+      bul("dosya-adi").hidden = bul("dosya-kaldir").hidden = false;
+      if (!alan.aciklama.value.trim()) alan.aciklama.value = k.not;
+      baskiyiCiz();
+    } catch { if (bu === okunan) goster("tasarim", "Just AI tasarımın taşınamadı. Orada PNG indirip buraya ekleyebilirsin."); }
   }
   async function dosyayiOku(f) {
     if (!/^image\/(png|jpeg|webp)$/.test(f.type)) throw new Error("PNG, JPG ya da WebP bir görsel seç.");
@@ -107,6 +124,7 @@
     tasarim = null; // yeni dosya okunana dek eskisi gönderilmez
     baskiyiCiz();
     goster("tasarim", "");
+    bul("dosya-adi").hidden = true;
     if (!f) { dosyayiKaldir(); return; }
     try {
       const d = await dosyayiOku(f);
@@ -116,7 +134,7 @@
       baskiyiCiz();
     } catch (e) { if (bu === okunan) { dosyayiKaldir(); goster("tasarim", e.message); } }
   }
-  bul("dosya-kaldir").addEventListener("click", () => { dosyayiKaldir(); goster("tasarim", ""); alan.tasarim.focus(); });
+  bul("dosya-kaldir").addEventListener("click", () => { dosyayiKaldir(); TasarimTasi.sil(); goster("tasarim", ""); alan.tasarim.focus(); });
 
   /* --- Özet --------------------------------------------------------------- */
   const urun = () => PRODUCTS.find((u) => u.id === alan.kalip.value);
@@ -243,6 +261,7 @@
         bul("dosya").hidden = Boolean(tasarim);
         bul("dosya-notu").textContent = tasarim ? "Tasarım dosyan da talebinle birlikte ulaştı." : "Logon ya da çizimin varsa WhatsApp'tan gönder. Kayıt numaran mesajda hazır yazar.";
         sessionStorage.removeItem(ANAHTAR);
+        if (justAi) { TasarimTasi.sil(); history.replaceState(null, "", "teklif.html"); }
         form.hidden = true;
         onay.hidden = false;
         onay.focus();
@@ -283,4 +302,5 @@
     ozetle();
   });
   sakla();
+  if (justAi) okuma = justAiTasarimi();
 })();

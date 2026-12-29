@@ -25,6 +25,7 @@
   <script src="js/waves-bg.js" defer></script>
   <script src="js/products.js" defer></script>
   <script src="js/urun-tonu.js" defer></script>
+  <script src="js/tasarim-tasi.js" defer></script>
   <script src="js/teklif.js" defer></script>
 </head>
 <!-- data-waves-bg: tam sayfa dalgalı arka planı açar (js/waves-bg.js, style.css §4b). -->
@@ -140,6 +141,7 @@
                   <input class="ai-metin" id="tasarim" name="tasarim" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="tasarim-not tasarim-hata">
                   <button class="btn btn--outline teklif-dosya__kaldir" type="button" data-dosya-kaldir hidden>Kaldır</button>
                 </div>
+                <p class="ai-form__not teklif-not" role="status" data-dosya-adi hidden></p>
                 <p class="ai-form__not teklif-not" id="tasarim-not">PNG, JPG ya da WebP, en çok 8 MB. Özetteki üründe görünür, kesin yerini birlikte belirleriz. Başka türde bir dosyan varsa talepten sonra WhatsApp'tan gönder.</p>
                 <p class="iletisim-form__hata" id="tasarim-hata" role="status" data-hata="tasarim"></p>
               </div>

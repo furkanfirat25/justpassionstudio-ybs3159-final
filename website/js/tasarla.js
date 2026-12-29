@@ -448,7 +448,7 @@
     sinir: "Bir saatlik yapay zekâ hakkın doldu.",
     servis: "Çizim servisi yanıt veremedi. Biraz sonra yeniden deneyebilirsin.",
     bozuk: "Yapay zekânın çizimi yarım kaldı. Yeniden deneyebilirsin.",
-    anahtar: "Google, API anahtarını kabul etmedi. “API anahtarını değiştir” ile yenile."
+    anahtar: "Google, API anahtarını kabul etmedi. “API anahtarını değiştir” düğmesiyle yenile."
   };
 
   function yedekCiz(istek, onceki) {
@@ -622,6 +622,7 @@
     ornekNotu.hidden = !s.ornek && !s.gorselNeden;
     ornekNotu.textContent = s.gorselNeden ? s.gorselNeden + " Bu tasarım görsel yerine çizgiyle hazırlandı." : s.ornek ? (s.kayitli && s.neden === "ornek" ? "" : NEDENLER[s.neden] + " ") + (s.kayitli ? s.kayitli + " Ekrandaki senin fikrin değil, kayıtlı bir örnek tasarım." : "Bu tasarım yapay zekâyla değil, hazır motiflerle çizildi.") : "";
     if (s.ornek && s.eksik.length) ornekNotu.textContent += " Çizime giremeyenler: " + s.eksik.join(", ") + ".";
+    bul("anahtar-yenile").hidden = s.neden !== "anahtar" || studyo.getAttribute("data-anahtar") === "yok";
     pngHazirla(s);
     gorunum.hidden = false;
     sonuc.hidden = false;
@@ -709,6 +710,24 @@
   // Bağlantı WhatsApp'ı yeni sekmede açarken dosya da iner.
   bul("teklif").addEventListener("click", pngIndir);
 
+  // Teklif formuna geçerken tasarım da taşınır (tasarim-tasi.js). Taşınamazsa form yine açılır,
+  // müşteri dosyayı orada ekleyebilsin diye PNG iner.
+  bul("teklif-formu").addEventListener("click", function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || !gecmis[secili]) return;
+    e.preventDefault();
+    var bag = bul("teklif-formu"), s = gecmis[secili], ad = dosyaAdi("png").replace(/\.png$/, "");
+    if (bag.getAttribute("aria-disabled") === "true") return;
+    bag.setAttribute("aria-disabled", "true");
+    var not = "Just AI tasarımı: " + s.ad + ". " + YUZLER[yuz] + ", " + yerTarifi() + ", ölçek %" + Math.round(yer().s) + ".";
+    pngHazirla(s).then(function (b) {
+      if (!b) throw new Error("PNG yok");
+      return window.TasarimTasi.koy(b, ad, not).catch(function () { indir(b, ad + ".png"); throw new Error("taşınamadı"); });
+    }).then(function () { return "&tasarim=just-ai"; }, function () { return ""; }).then(function (ek) {
+      bag.removeAttribute("aria-disabled");
+      window.location.href = bag.href + ek;
+    });
+  });
+
   function teklifBagi() {
     var s = gecmis[secili];
     if (!s) return;
@@ -724,6 +743,7 @@
       "\nFikrim: " + s.fikir +
       "\nTasarım dosyasını bu mesaja ekliyorum. Teklif alabilir miyim?";
     bul("teklif").href = WHATSAPP + "?text=" + encodeURIComponent(metin);
+    bul("teklif-formu").href = "teklif.html?" + new URLSearchParams({ kalip: urunId(), renk: kumasId(), baski: baskiId() });
   }
 
   /* -----------------------------------------------------------------------
@@ -778,7 +798,6 @@
     sil.addEventListener("click", function () { gonder({ sil: true }); });
     bul("anahtar-kapat").addEventListener("click", function () { pencere.close(); });
     document.querySelectorAll("[data-anahtar-ac]").forEach(function (b) { b.addEventListener("click", ac); });
-    if (ilk === "iste") ac();
   })();
 
   /* --- Olaylar --- */
