@@ -1,0 +1,10 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "deploy": {
+    "startCommand": "node --no-warnings sunucu/just-ai.mjs",
+    "requiredMountPath": "/veri",
+    "healthcheckPath": "/404.html",
+    "healthcheckTimeout": 60,
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

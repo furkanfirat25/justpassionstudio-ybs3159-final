@@ -37,6 +37,10 @@ Sonra `http://localhost:5518/tasarla.html` adresini aç.
 
 Sitenin her sayfasında sağ altta duran sohbet penceresi. Müşterinin kumaş, pamuk oranı, beden, baskı ve çalışma saati sorularını `sunucu/atolye-bilgisi.json` dosyasındaki bilgiyle yanıtlar; ürünü fotoğrafı ve pamuk çubuğuyla gösterir. Fiyat, teslim süresi ve bilmediği konularda uydurmaz, WhatsApp ve telefon düğmeleriyle personele yönlendirir. Müşteri isterse mesajı formla CRM'e düşer. Gemini anahtarı yoksa ya da servis yanıt vermezse aynı bilgi dosyasından hazır yanıt verir.
 
+## Canlı yayın
+
+Site ve CRM, Railway üzerinde tek sunucu ve kalıcı diskle yayınlanır; `main` dalına gönderilen değişiklik kendiliğinden canlıya geçer. Adımlar: [docs/canli-yayin.md](docs/canli-yayin.md)
+
 ## İletişim formu
 
 `iletisim.html` sayfasındaki mesaj `POST /api/iletisim` adresine gider. Sunucu bilgileri denetler, `database/justpassion.db` dosyasındaki `mesajlar` tablosuna yazar ve kayıt numarası verir. `.env` dosyasında `GMAIL_ADRES` ve `GMAIL_UYGULAMA_SIFRESI` varsa mesaj atölyenin Gmail kutusuna da düşer; "Yanıtla" denince yanıt müşteriye gider.

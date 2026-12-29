@@ -3251,3 +3251,37 @@ KABUL KRİTERLERİ
 - 390 ve 1440 pikselde taşma yoktur.
 
 Sonuç notu: İlk yanıtlar "kampanya planı yap" gibi geneldi; talimat, hangi gruba ne yapılacağını isteyecek biçimde değişti. Bağımsız bir göz 30 ve 90 günlük rakamın ikisine de "Bugün" yazıldığını ve toplu mesajda izin şartının anılmadığını buldu, ikisi de düzeltildi. Büyüme payları (%5 ve %10) örnek kabuldür. `crm-kontrol` içine altı kural eklendi.
+
+## İSTEM 37 — Canlı yayın: site, CRM ve e-posta bildirimi
+
+Parça: Yayın (`railway.json`, `package.json`, `sunucu/ilk-kurulum.mjs`, `sunucu/iletisim.mjs`, `docs/canli-yayin.md`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Site ve CRM yalnızca atölyenin bilgisayarında çalışıyor. Sayfa yayınlayan servisler veritabanını kalıcı tutmadığı için proje oraya olduğu gibi konamıyor.
+
+O - OBJECTIVE / AMAÇ
+Site ve CRM kısa sürede canlıya çıksın; formlar CRM'e ve e-postaya düşsün, sonraki değişiklikler kolayca yayınlansın.
+
+S - STYLE / BİÇİM
+Tek sunucu, kalıcı disk, ek paket yok; ayarlar barındırma panelindeki değişkenlerden okunur.
+
+T - TONE / TON
+Kurulum anlatımı kısa ve teknik bilgisi olmayan birinin izleyebileceği açıklıkta.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölyenin sahibi ve sitenin ziyaretçileri.
+
+R - RESPONSE / ÇIKTI
+Yayına hazır kod, ilk yöneticiyi açan kurulum adımı, HTTPS üzerinden e-posta bildirimi ve `docs/canli-yayin.md`.
+
+KABUL KRİTERLERİ
+- Kalıcı disk yoksa sunucu açılmaz, kayıt sessizce kaybolmaz.
+- Yeniden yayında müşteri kayıtları durur.
+- Form hem CRM'e hem e-postaya düşer; "Yanıtla" müşteriye gider.
+- Saatlik gönderim sınırı her ziyaretçi için ayrı sayılır.
+- Anahtar ve şifre kodda ya da depoda yoktur.
+- KVKK metni barındıran ve e-posta ileten servisleri söyler.
+
+Sonuç notu: Canlı koşulları bilgisayarda taklit edilerek denendi: disksiz açılış durdu, ilk yönetici giriş yaptı, form CRM'e ve sahte e-posta servisine ulaştı, sunucu yeniden açılınca kayıtlar durdu. Gerçek Railway ve Resend hesabıyla deneme, hesaplar açılınca yapılacak.

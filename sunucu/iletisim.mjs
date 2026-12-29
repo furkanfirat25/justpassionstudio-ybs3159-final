@@ -1,6 +1,7 @@
 // İletişim formu: mesajı denetler, veritabanına yazar, atölyenin e-postasına haber verir.
 // Veritabanı Node'un içindeki SQLite'tır; paket gerekmez. Dosya depoya girmez (.gitignore).
 // E-posta için .env dosyasında GMAIL_ADRES ve GMAIL_UYGULAMA_SIFRESI gerekir. Yoksa mesaj yalnızca kaydedilir.
+// Canlı yayında barındırma Gmail'in kapısını (SMTP) kapattığı için RESEND_API_KEY ve BILDIRIM_EPOSTA kullanılır.
 import fs from "node:fs";
 import path from "node:path";
 import tls from "node:tls";
@@ -12,6 +13,8 @@ const KLASOR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "da
 const SMTP = process.env.SMTP_SUNUCU || "smtp.gmail.com:465";
 const GMAIL = (process.env.GMAIL_ADRES || "").trim();
 const SIFRE = (process.env.GMAIL_UYGULAMA_SIFRESI || "").replace(/\s/g, ""); // Google boşluklu gösterir
+const RESEND = (process.env.RESEND_API_KEY || "").trim();
+const ALICI = (process.env.BILDIRIM_EPOSTA || GMAIL).trim();
 const SAATLIK_MESAJ = 8; // kişi başı; formun doldurulup boğulmasını önler
 
 export const KONULAR = { siparis: "Tek ya da birkaç ürün", toplu: "Toplu sipariş", baski: "Baskı ve nakış", diger: "Başka bir konu" };
@@ -75,7 +78,8 @@ const epostaDurumu = {
   mesajlar: vt.prepare("UPDATE mesajlar SET eposta_durumu = ? WHERE id = ?"),
   teklifler: vt.prepare("UPDATE teklifler SET eposta_durumu = ? WHERE id = ?")
 };
-export const epostaAcik = !!(GMAIL && SIFRE);
+const resendAcik = !!(RESEND && ALICI);
+export const epostaAcik = resendAcik || !!(GMAIL && SIFRE);
 
 // KVKK metnindeki söz (iletisim.html, teklif.html): mesaj ve teklif talebi en fazla 1 yıl saklanır. Açılışta ve günde bir denetlenir.
 const SAKLAMA_GUNU = 365;
@@ -155,10 +159,24 @@ const mesajYaz = birKez((govde, { kim: ip }) => {
 export async function haberVer(tablo, id, no, konu, metin, yanitAdresi) {
   let durum = "gonderilemedi";
   try {
-    await gmailGonder(konu, metin, yanitAdresi);
+    await (resendAcik ? resendGonder : gmailGonder)(konu, metin, yanitAdresi);
     durum = "gonderildi";
   } catch (e) { console.error(`E-posta gönderilemedi (${no}): ${e.message || e.code}`); }
   epostaDurumu[tablo].run(durum, id);
+}
+
+// Atölyeye HTTPS üzerinden e-posta. Alan adı doğrulanmadan Resend yalnızca hesabın kendi adresine gönderir; bildirim zaten oraya gider.
+async function resendGonder(konu, metin, yanitAdresi) {
+  const y = await fetch(process.env.RESEND_ADRES || "https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${RESEND}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: (process.env.EPOSTA_GONDEREN || "").trim() || "JustPassionStudio <onboarding@resend.dev>", to: [ALICI], subject: konu, text: metin,
+      ...(/^[\x21-\x7e]+$/.test(yanitAdresi) ? { reply_to: yanitAdresi } : {})
+    }),
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!y.ok) throw new Error(y.status === 401 ? "Resend anahtarı yanlış" : y.status === 403 ? "BILDIRIM_EPOSTA, Resend hesabının adresiyle aynı olmalı" : `Resend ${y.status} yanıtı verdi`);
 }
 
 // Türkçe konu satırı RFC 2047'ye göre 39 baytlık parçalar hâlinde kodlanır.

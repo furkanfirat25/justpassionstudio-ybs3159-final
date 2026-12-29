@@ -22,6 +22,13 @@ const DEPO = EXE ? "" : path.join(path.dirname(fileURLToPath(import.meta.url)), 
 const KOK = path.join(DEPO, "website");
 if (!EXE) try { process.loadEnvFile(path.join(DEPO, ".env")); } catch { /* .env isteğe bağlı */ }
 
+// Canlı yayın (Railway): dışarıya açılır, veritabanı yeniden yayında silinmeyen diske yazılır. Anlatımı docs/canli-yayin.md.
+const YAYINDA = !EXE && !!process.env.RAILWAY_ENVIRONMENT_NAME;
+if (YAYINDA) {
+  process.env.HOST ||= "0.0.0.0";
+  if (process.env.RAILWAY_VOLUME_MOUNT_PATH) process.env.VERITABANI ||= path.join(process.env.RAILWAY_VOLUME_MOUNT_PATH, "justpassion.db");
+  else if (!process.env.VERITABANI) { console.error("Kalıcı disk bağlı değil: kayıtlar silineceği için sunucu açılmadı. Railway'de /veri yoluna bir Volume ekle."); process.exit(1); }
+}
 const PORT = EXE ? 0 : Number(process.env.PORT) || 5518; // .exe boş bir port seçer
 const HOST = EXE ? "127.0.0.1" : process.env.HOST || "127.0.0.1";
 const YEREL = HOST === "127.0.0.1" || HOST === "localhost";
@@ -609,7 +616,8 @@ const sunucu = http.createServer(async (q, y) => {
         json(y, 200, await anahtarKaydet(govde));
         return;
       }
-      const ip = q.socket.remoteAddress;
+      // Canlıda bağlantı Railway'in kapısından gelir; ziyaretçinin adresini kapı bu başlığa yazar, ziyaretçi değiştiremez.
+      const ip = (YAYINDA && q.headers["x-real-ip"]) || q.socket.remoteAddress;
       if (yol === "/api/asistan") { json(y, 200, await asistanaSor(govde, ip)); return; }
       if (yol === "/api/iletisim" || yol === "/api/teklif") {
         // .exe müşterinin bilgisayarında çalışır; oraya kaydedilen bilgi atölyeye ulaşmaz.
@@ -637,6 +645,7 @@ sunucu.listen(PORT, HOST, () => {
   if (EXE) { pencereAc(adres.replace("localhost", "127.0.0.1")); return; }
   import("./iletisim.mjs").catch((e) => console.error(`Veritabanı açılamadı: ${e.message}`)); // süresi dolan mesajları da siler
   console.log(`JustPassionStudio: ${adres}`);
+  if (YAYINDA) import("./ilk-kurulum.mjs").then((k) => k.ilkKurulum()).then((n) => n.forEach((s) => console.log(s))).catch((e) => console.error(`İlk kurulum yapılamadı: ${e.message}`));
   import("./crm/crm.mjs").then((crm) => console.log(crm.acilisNotu(sunucu.address().port))).catch((e) => console.error(`CRM açılamadı: ${e.message}`));
   console.log(anahtar() ? `Just AI açık (${MODELLER[0]}${gorselAcik() ? " + FLUX.2 klein" : ", görsel üretimi bağlı değil: SVG çizer"})` : "API anahtarı yok: sayfa anahtarı sorar, girilmezse örnek mod çalışır.");
 });
