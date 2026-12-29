@@ -144,6 +144,13 @@ try {
         for (const m of new Set((y.metin.match(YASAK) || []).map((x) => x.toLocaleLowerCase("tr")))) ekle(hatalar, sayfa, `Yasak ifade: "${m}"`);
         if (/gramaj/i.test(y.metin)) ekle(bilgiler, sayfa, '"gramaj" geçiyor (İstem 09 bu sayfada istemiyor, İstem 07-08 metinlerinde var)');
         for (const m of new Set(y.metin.match(/\[[^\]\n]*eklenecek[^\]\n]*\]/gi) || [])) ekle(bilgiler, sayfa, `Yer tutucu: ${m}`);
+        // Ürün kartları HTML'dedir; bilgisi products.js ile aynı kalmalı.
+        const fark = await calistir(`(() => { const s = []; if (!window.UrunVerisi || !document.querySelector("[data-product-grid]")) return s;
+          const k = [...document.querySelectorAll("[data-product-grid] > li")], u = UrunVerisi.PRODUCTS; if (k.length !== u.length) s.push("kart sayısı " + k.length + ", ürün sayısı " + u.length);
+          u.forEach((p) => { const e = k.find((x) => x.dataset.urun === p.id); if (!e) { s.push(p.name + " kartı yok"); return; }
+            if (e.dataset.category !== p.category) s.push(p.name + " kategorisi"); if (e.querySelector("img").alt !== p.alt) s.push(p.name + " görsel açıklaması");
+            for (const a of ["name", "summary", "price", "print"]) if (e.querySelector(".product-card__" + a).textContent !== p[a]) s.push(p.name + " " + a); }); return s; })()`);
+        fark.forEach((m) => ekle(hatalar, sayfa, `Kart products.js ile farklı: ${m}`));
         kimlikler[sayfa] = y.kimlikler; baglar[sayfa] = y.baglar;
       }
       if (foto && FOTO_GENISLIKLERI.includes(g)) {

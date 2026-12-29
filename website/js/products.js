@@ -2,7 +2,7 @@
    JustPassionStudio — Ürünler sayfası (products.js · İstem 09)
    -------------------------------------------------------------------------
    urunler.html'de yüklenir; teklif.html yalnızca ürün verisini okur. Dış kütüphane yok.
-     1. Kalıp verisi ve kartlar — ürün bilgisinin TEK kaynağı PRODUCTS dizisidir
+     1. Kalıp verisi — urunler.html'deki kartlar bu dizinin aynısıdır, site-kontrol farkı söyler
      2. Kategori filtresi
      3. Sağdan kayan kalıp detay çekmecesi
      4. Sekmeli ölçü rehberi
@@ -12,7 +12,7 @@
   "use strict";
 
   /* -----------------------------------------------------------------------
-     1. VERİ VE KARTLAR
+     1. VERİ
      image: assets/images/rail/ içindeki ürün fotoğrafı · color: fotoğraftaki
      renk, çekmecede baştan seçili gelir · minSize: kalıbın en küçük bedeni.
      ----------------------------------------------------------------------- */
@@ -122,50 +122,6 @@
     return node;
   }
 
-  function createCard(product, index) {
-    var item = element("li", "product-item");
-    item.setAttribute("data-category", product.category);
-
-    var card = element("article", "product-card");
-
-    var media = element("div", "product-card__media");
-    var image = element("img");
-    // İlk satır açılışta görünür; diğerleri yaklaşınca yüklenir.
-    if (index > 1) image.loading = "lazy";
-    image.decoding = "async";
-    image.width = 1040;
-    image.height = 1560;
-    image.alt = product.alt;
-    image.src = product.image;
-    media.appendChild(image);
-
-    var body = element("div", "product-card__body");
-    body.appendChild(element("h3", "product-card__name", product.name));
-    body.appendChild(element("p", "product-card__summary", product.summary));
-    body.appendChild(element("p", "product-card__price", product.price));
-
-    var foot = element("div", "product-card__foot");
-    foot.appendChild(element("p", "product-card__print", product.print));
-
-    // Düğmenin ::after katmanı bütün kartı kaplar: kartın her yeri tıklanır,
-    // klavyede ise kart başına tek durak kalır.
-    var button = element("button", "product-card__btn", "İncele ");
-    button.type = "button";
-    button.setAttribute("aria-haspopup", "dialog");
-    button.appendChild(element("span", "sr-only", product.name));
-    var arrow = element("span", "product-card__arrow", "→");
-    arrow.setAttribute("aria-hidden", "true");
-    button.appendChild(arrow);
-    button.addEventListener("click", function () { openDrawer(product, button); });
-    foot.appendChild(button);
-
-    card.appendChild(media);
-    card.appendChild(body);
-    card.appendChild(foot);
-    item.appendChild(card);
-    return item;
-  }
-
   /* -----------------------------------------------------------------------
      2. KATEGORİ FİLTRESİ
      ----------------------------------------------------------------------- */
@@ -174,8 +130,13 @@
     var status = document.querySelector("[data-product-status]");
     if (!grid) return;
 
-    var items = PRODUCTS.map(createCard);
-    items.forEach(function (item) { grid.appendChild(item); });
+    // Kartlar HTML'dedir; burada yalnızca "İncele" düğmeleri çekmeceye bağlanır.
+    var items = Array.prototype.slice.call(grid.children);
+    items.forEach(function (item) {
+      var product = PRODUCTS.filter(function (p) { return p.id === item.getAttribute("data-urun"); })[0];
+      var button = item.querySelector("[data-kart]");
+      button.addEventListener("click", function () { openDrawer(product, button); });
+    });
     if (!filters) return;
 
     var buttons = Array.prototype.slice.call(filters.querySelectorAll("[data-filter]"));
@@ -223,6 +184,8 @@
   function updateSelection() {
     part("color-name").textContent = selection.color.name;
     part("size-name").textContent = selection.size;
+    part("ton").setAttribute("values", UrunTonu.matris(selection.product.id, selection.color.id, selection.color.hex, "on"));
+    part("photo").alt = selection.color.name + " " + selection.product.name + ", önden görünüm";
     part("cta").href = "teklif.html?" + new URLSearchParams({
       kalip: selection.product.id,
       renk: selection.color.id,
@@ -256,8 +219,7 @@
 
     part("title").textContent = product.name;
     part("summary").textContent = product.summary;
-    part("photo").src = product.image;
-    part("photo").alt = product.alt;
+    part("photo").src = UrunTonu.adres(product.id, "on"); // seçilen renge boyanır
     part("text").textContent = product.text;
     part("print").textContent = product.print;
     part("price").textContent = product.price;

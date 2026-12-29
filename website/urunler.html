@@ -23,6 +23,7 @@
   <script src="js/script.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/waves-bg.js" defer></script>
+  <script src="js/urun-tonu.js" defer></script>
   <script src="js/products.js" defer></script>
 </head>
 <!-- data-waves-bg: tam sayfa dalgalı arka planı açar (js/waves-bg.js, style.css §4b). -->
@@ -93,7 +94,7 @@
       <div class="container products-hero__inner">
         <p class="eyebrow">KOLEKSİYON</p>
         <h1 class="products-hero__title" id="sayfa-basligi">Kumaşıyla konuşan <em>kalıplar.</em></h1>
-        <p class="products-hero__lead">Özenle seçilmiş %100 pamuklu kalıp koleksiyonu. Her parça baskı ve nakışta formunu koruyacak şekilde seçildi.</p>
+        <p class="products-hero__lead">Özenle seçilmiş pamuklu altı kalıp. Her parça baskı ve nakışta formunu koruyacak şekilde seçildi.</p>
         <div class="product-filters" role="group" aria-label="Kalıpları kategoriye göre filtrele" aria-controls="kalip-listesi" data-product-filters hidden>
           <button class="product-filter" type="button" data-filter="tumu" aria-pressed="true">Tümü</button>
           <button class="product-filter" type="button" data-filter="tisort" aria-pressed="false">Tişörtler</button>
@@ -102,15 +103,100 @@
       </div>
     </section>
 
-    <!-- KATALOG (İstem 09) · Kartları js/products.js içindeki PRODUCTS dizisi üretir; ad, fiyat ve görsel orada değişir. -->
+    <!-- KATALOG (İstem 09) · Kartlar HTML'dedir: sayfa açılırken zıplamaz, JavaScript'siz de okunur. Ad, özet, baskı ve fiyat js/products.js içindeki PRODUCTS ile aynı olmalıdır; tools/site-kontrol.mjs farkı söyler. -->
     <section class="products-catalog" id="kaliplar" aria-labelledby="kaliplar-baslik">
       <div class="container">
         <h2 class="sr-only" id="kaliplar-baslik">Kalıplar</h2>
         <p class="sr-only" role="status" data-product-status></p>
-        <ul class="product-grid" id="kalip-listesi" role="list" data-product-grid></ul>
+        <ul class="product-grid" id="kalip-listesi" role="list" data-product-grid>
+          <li class="product-item" data-category="tisort" data-urun="regular-tisort">
+            <article class="product-card">
+              <div class="product-card__media"><img src="assets/images/rail/regular-tisort-on-520.webp" srcset="assets/images/rail/regular-tisort-on-520.webp 520w, assets/images/rail/regular-tisort-on.webp 1040w" sizes="(min-width: 960px) 240px, 40vw" width="1040" height="1560" decoding="async" alt="Krem regular tişört, önden görünüm; sol göğüste küçük nakış amblem"></div>
+              <div class="product-card__body">
+                <h3 class="product-card__name">Regular Tişört</h3>
+                <p class="product-card__summary">%100 Penye Pamuk · Klasik Kesim</p>
+                <p class="product-card__price">520 ₺'den başlayan</p>
+              </div>
+              <div class="product-card__foot">
+                <p class="product-card__print">DTG · DTF · Nakış uyumlu</p>
+                <button class="product-card__btn" type="button" aria-haspopup="dialog" data-kart>İncele <span class="sr-only">Regular Tişört</span><span class="product-card__arrow" aria-hidden="true">→</span></button>
+              </div>
+            </article>
+          </li>
+          <li class="product-item" data-category="tisort" data-urun="oversize-tisort">
+            <article class="product-card">
+              <div class="product-card__media"><img src="assets/images/rail/oversize-tisort-on-520.webp" srcset="assets/images/rail/oversize-tisort-on-520.webp 520w, assets/images/rail/oversize-tisort-on.webp 1040w" sizes="(min-width: 960px) 240px, 40vw" width="1040" height="1560" decoding="async" alt="Koyu renk oversize tişört, önden görünüm; düşük omuz ve geniş kol"></div>
+              <div class="product-card__body">
+                <h3 class="product-card__name">Oversize Tişört</h3>
+                <p class="product-card__summary">%100 Pamuk · Rahat Geniş Kesim</p>
+                <p class="product-card__price">590 ₺'den başlayan</p>
+              </div>
+              <div class="product-card__foot">
+                <p class="product-card__print">DTG · DTF · Nakış uyumlu</p>
+                <button class="product-card__btn" type="button" aria-haspopup="dialog" data-kart>İncele <span class="sr-only">Oversize Tişört</span><span class="product-card__arrow" aria-hidden="true">→</span></button>
+              </div>
+            </article>
+          </li>
+          <li class="product-item" data-category="tisort" data-urun="polo-yaka">
+            <article class="product-card">
+              <div class="product-card__media"><img src="assets/images/rail/polo-yaka-on-520.webp" srcset="assets/images/rail/polo-yaka-on-520.webp 520w, assets/images/rail/polo-yaka-on.webp 1040w" sizes="(min-width: 960px) 240px, 40vw" width="1040" height="1560" loading="lazy" decoding="async" alt="Krem polo yaka tişört, önden görünüm; düğmeli yaka ve pike doku"></div>
+              <div class="product-card__body">
+                <h3 class="product-card__name">Polo Yaka</h3>
+                <p class="product-card__summary">Pike Pamuk · Klasik Yaka</p>
+                <p class="product-card__price">690 ₺'den başlayan</p>
+              </div>
+              <div class="product-card__foot">
+                <p class="product-card__print">En ideal: Özel Nakış · DTF</p>
+                <button class="product-card__btn" type="button" aria-haspopup="dialog" data-kart>İncele <span class="sr-only">Polo Yaka</span><span class="product-card__arrow" aria-hidden="true">→</span></button>
+              </div>
+            </article>
+          </li>
+          <li class="product-item" data-category="sweatshirt" data-urun="bisiklet-yaka-sweatshirt">
+            <article class="product-card">
+              <div class="product-card__media"><img src="assets/images/rail/sweatshirt-on-520.webp" srcset="assets/images/rail/sweatshirt-on-520.webp 520w, assets/images/rail/sweatshirt-on.webp 1040w" sizes="(min-width: 960px) 240px, 40vw" width="1040" height="1560" loading="lazy" decoding="async" alt="Espresso kahve bisiklet yaka sweatshirt, önden görünüm"></div>
+              <div class="product-card__body">
+                <h3 class="product-card__name">Bisiklet Yaka Sweatshirt</h3>
+                <p class="product-card__summary">3 İplik Şardonlu · Tok Doku</p>
+                <p class="product-card__price">980 ₺'den başlayan</p>
+              </div>
+              <div class="product-card__foot">
+                <p class="product-card__print">DTG · DTF · Nakış uyumlu</p>
+                <button class="product-card__btn" type="button" aria-haspopup="dialog" data-kart>İncele <span class="sr-only">Bisiklet Yaka Sweatshirt</span><span class="product-card__arrow" aria-hidden="true">→</span></button>
+              </div>
+            </article>
+          </li>
+          <li class="product-item" data-category="sweatshirt" data-urun="kapusonlu-hoodie">
+            <article class="product-card">
+              <div class="product-card__media"><img src="assets/images/rail/hoodie-on-520.webp" srcset="assets/images/rail/hoodie-on-520.webp 520w, assets/images/rail/hoodie-on.webp 1040w" sizes="(min-width: 960px) 240px, 40vw" width="1040" height="1560" loading="lazy" decoding="async" alt="Açık renk kapüşonlu hoodie, önden görünüm; göğüste çizgisel baskı ve kanguru cep"></div>
+              <div class="product-card__body">
+                <h3 class="product-card__name">Kapüşonlu Hoodie</h3>
+                <p class="product-card__summary">Çift Kat Kapüşon · Tok Doku</p>
+                <p class="product-card__price">1.190 ₺'den başlayan</p>
+              </div>
+              <div class="product-card__foot">
+                <p class="product-card__print">DTG · DTF · Nakış uyumlu</p>
+                <button class="product-card__btn" type="button" aria-haspopup="dialog" data-kart>İncele <span class="sr-only">Kapüşonlu Hoodie</span><span class="product-card__arrow" aria-hidden="true">→</span></button>
+              </div>
+            </article>
+          </li>
+          <li class="product-item" data-category="sweatshirt" data-urun="fermuarli-hoodie">
+            <article class="product-card">
+              <div class="product-card__media"><img src="assets/images/rail/fermuarli-hoodie-on-520.webp" srcset="assets/images/rail/fermuarli-hoodie-on-520.webp 520w, assets/images/rail/fermuarli-hoodie-on.webp 1040w" sizes="(min-width: 960px) 240px, 40vw" width="1040" height="1560" loading="lazy" decoding="async" alt="Antrasit fermuarlı hoodie, önden görünüm; boydan metal fermuar ve iki yan cep"></div>
+              <div class="product-card__body">
+                <h3 class="product-card__name">Fermuarlı Hoodie</h3>
+                <p class="product-card__summary">Metal Fermuar · 3 İplik</p>
+                <p class="product-card__price">1.290 ₺'den başlayan</p>
+              </div>
+              <div class="product-card__foot">
+                <p class="product-card__print">En ideal: Özel Nakış · DTF</p>
+                <button class="product-card__btn" type="button" aria-haspopup="dialog" data-kart>İncele <span class="sr-only">Fermuarlı Hoodie</span><span class="product-card__arrow" aria-hidden="true">→</span></button>
+              </div>
+            </article>
+          </li>
+        </ul>
         <noscript>
           <div class="waves-surface products-noscript">
-            <p>Regular Tişört, Oversize Tişört, Polo Yaka, Bisiklet Yaka Sweatshirt, Kapüşonlu Hoodie ve Fermuarlı Hoodie kalıplarının ayrıntıları JavaScript açıkken görünür. Dilersen doğrudan <a href="teklif.html">teklif sayfasına</a> geçebilirsin.</p>
+            <p>Renk ve beden seçimi JavaScript açıkken çalışır. Dilersen doğrudan <a href="teklif.html">teklif sayfasına</a> geçebilirsin.</p>
           </div>
         </noscript>
       </div>
@@ -137,7 +223,7 @@
               <article class="volume-card volume-card--featured">
                 <h3 class="volume-card__amount">10–49 Adet</h3>
                 <p class="volume-card__audience">Ekip &amp; Butik Marka</p>
-                <p class="volume-card__text">Yaratıcı ekipler, topluluklar ve bağımsız markalar için optimize edilmiş kademeli adet ve kalıp avantajı.</p>
+                <p class="volume-card__text">Ekipler, topluluklar ve bağımsız markalar için. Bedenleri karışık yazabilir, baskının yerini üretimden önce görürsün.</p>
                 <p class="volume-card__tag"><span aria-hidden="true">•</span> Dijital Yerleşim Onayı</p>
               </article>
             </li>
@@ -145,7 +231,7 @@
               <article class="volume-card">
                 <h3 class="volume-card__amount">50+ Adet</h3>
                 <p class="volume-card__audience">Kurumsal &amp; Toplu Üretim</p>
-                <p class="volume-card__text">Üniversite kulüpleri, şirketler ve büyük projeler için özel atölye fiyatlandırması ve öncelikli üretim planlaması.</p>
+                <p class="volume-card__text">Üniversite kulüpleri ve şirketler için. Fiyat adede göre hesaplanır, üretime numuneden sonra geçilir.</p>
                 <p class="volume-card__tag"><span aria-hidden="true">•</span> Numune Kontrolü</p>
               </article>
             </li>
@@ -173,14 +259,14 @@
 
           <div class="size-panel" id="olcu-tisort">
             <div class="size-table-wrap" role="region" aria-label="Tişört kalıpları ölçü tablosu" tabindex="0">
-              <table class="size-table">
+              <table class="size-table" role="table">
                 <caption>Tişört kalıpları</caption>
-                <thead>
-                  <tr><th scope="col">Ölçü</th><th scope="col">XS</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th><th scope="col">2XL</th><th scope="col">3XL</th></tr>
+                <thead role="rowgroup">
+                  <tr role="row"><th scope="col" role="columnheader">Beden</th><th scope="col" role="columnheader">XS</th><th scope="col" role="columnheader">S</th><th scope="col" role="columnheader">M</th><th scope="col" role="columnheader">L</th><th scope="col" role="columnheader">XL</th><th scope="col" role="columnheader">2XL</th><th scope="col" role="columnheader">3XL</th></tr>
                 </thead>
-                <tbody>
-                  <tr><th scope="row">Göğüs / En (cm)</th><td>47</td><td>50</td><td>53</td><td>56</td><td>59</td><td>62</td><td>65</td></tr>
-                  <tr><th scope="row">Boy (cm)</th><td>67</td><td>70</td><td>72</td><td>74</td><td>76</td><td>78</td><td>80</td></tr>
+                <tbody role="rowgroup">
+                  <tr role="row"><th scope="row" role="rowheader">En (cm)</th><td role="cell">47</td><td role="cell">50</td><td role="cell">53</td><td role="cell">56</td><td role="cell">59</td><td role="cell">62</td><td role="cell">65</td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">Boy (cm)</th><td role="cell">67</td><td role="cell">70</td><td role="cell">72</td><td role="cell">74</td><td role="cell">76</td><td role="cell">78</td><td role="cell">80</td></tr>
                 </tbody>
               </table>
             </div>
@@ -198,14 +284,14 @@
 
           <div class="size-panel" id="olcu-sweatshirt">
             <div class="size-table-wrap" role="region" aria-label="Sweatshirt ve hoodie ölçü tablosu" tabindex="0">
-              <table class="size-table">
+              <table class="size-table" role="table">
                 <caption>Sweatshirt &amp; Hoodie</caption>
-                <thead>
-                  <tr><th scope="col">Ölçü</th><th scope="col">XS</th><th scope="col">S</th><th scope="col">M</th><th scope="col">L</th><th scope="col">XL</th><th scope="col">2XL</th><th scope="col">3XL</th></tr>
+                <thead role="rowgroup">
+                  <tr role="row"><th scope="col" role="columnheader">Beden</th><th scope="col" role="columnheader">XS</th><th scope="col" role="columnheader">S</th><th scope="col" role="columnheader">M</th><th scope="col" role="columnheader">L</th><th scope="col" role="columnheader">XL</th><th scope="col" role="columnheader">2XL</th><th scope="col" role="columnheader">3XL</th></tr>
                 </thead>
-                <tbody>
-                  <tr><th scope="row">Göğüs / En (cm)</th><td>50</td><td>53</td><td>56</td><td>59</td><td>62</td><td>65</td><td>68</td></tr>
-                  <tr><th scope="row">Boy (cm)</th><td>64</td><td>67</td><td>69</td><td>71</td><td>73</td><td>75</td><td>77</td></tr>
+                <tbody role="rowgroup">
+                  <tr role="row"><th scope="row" role="rowheader">En (cm)</th><td role="cell">50</td><td role="cell">53</td><td role="cell">56</td><td role="cell">59</td><td role="cell">62</td><td role="cell">65</td><td role="cell">68</td></tr>
+                  <tr role="row"><th scope="row" role="rowheader">Boy (cm)</th><td role="cell">64</td><td role="cell">67</td><td role="cell">69</td><td role="cell">71</td><td role="cell">73</td><td role="cell">75</td><td role="cell">77</td></tr>
                 </tbody>
               </table>
             </div>
@@ -221,7 +307,7 @@
             </figure>
           </div>
 
-          <p class="size-guide__note"><em>Öneri: En sevdiğiniz kalıbı düz bir zemine serip ölçerek karşılaştırabilirsiniz. Oversize kalıplarda kendi bedeninizi tercih edebilirsiniz.</em></p>
+          <p class="size-guide__note"><em>En sevdiğin tişörtü düz bir zemine ser, ölç ve tabloyla karşılaştır. Oversize kalıpta kendi bedenini seçebilirsin. Ölçüler örnektir, kesin ölçüyü siparişten önce yazarız.</em></p>
         </div>
 
         <!-- KAPANIŞ ÇAĞRISI -->
@@ -312,7 +398,8 @@
     <div class="product-drawer__body" data-drawer-body>
       <h2 class="product-drawer__title" id="kalip-detay-baslik" data-drawer-title></h2>
       <p class="product-drawer__summary" data-drawer-summary></p>
-      <img class="product-drawer__photo" width="1040" height="1560" alt="" data-drawer-photo>
+      <svg class="ai-ton" width="0" height="0" aria-hidden="true" focusable="false"><filter id="kalip-tonu" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" data-drawer-ton/></filter></svg>
+      <div class="product-drawer__photo"><img width="1040" height="1560" alt="" data-drawer-photo></div>
       <p class="product-drawer__text" data-drawer-text></p>
       <fieldset class="drawer-options">
         <legend>Renk: <span data-drawer-color-name></span></legend>

@@ -3866,6 +3866,51 @@ a:hover {
   }
 }
 
+/* Telefonda tablo dikilir: her beden bir satır olur, yana kaydırmak gerekmez.
+   Satırlar sütun gibi yan yana durur; tablo anlamı HTML'deki rollerle korunur. */
+@media (max-width: 599.98px) {
+  .size-table {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  .size-table :is(thead, tbody) {
+    display: contents;
+  }
+
+  .size-table tr {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .size-table tbody tr {
+    border-block-start: 0;
+  }
+
+  .size-table tr > :is(th, td) {
+    display: block;
+    padding: 11px var(--space-1);
+    font-size: var(--text-nav);
+    line-height: 1.4;
+  }
+
+  .size-table tr > * + * {
+    border-block-start: var(--border-width) solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  .size-table tr > th:first-child {
+    position: static;
+    inline-size: auto;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
+/* Düğme yalnızca JavaScript çalışırken bir şey açar. */
+html:not(.js) .product-card__btn {
+  display: none;
+}
+
 /* Telefonda filtreler ve sekmeler tek satıra sığsın; dokunma yüksekliği 44px kalır. */
 @media (max-width: 599.98px) {
   .product-filters {
@@ -4006,12 +4051,18 @@ body.drawer-open .site-header--overlay {
 }
 
 .product-drawer__photo {
-  inline-size: 100%;
-  aspect-ratio: 10 / 11; /* kol ve etek uçları kesilmez */
   margin-block-start: 20px;
-  object-fit: cover;
+  overflow: hidden;
   border-radius: 16px;
   background-color: var(--color-sand);
+}
+
+/* Boş kalıp fotoğrafı js/urun-tonu.js ile seçilen renge döner; zemin boyanmaz. */
+.product-drawer__photo img {
+  inline-size: 100%;
+  aspect-ratio: 10 / 11; /* kol ve etek uçları kesilmez */
+  object-fit: cover;
+  filter: url(#kalip-tonu);
 }
 
 .product-drawer__text {

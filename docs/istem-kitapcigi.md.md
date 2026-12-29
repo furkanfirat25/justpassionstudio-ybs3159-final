@@ -2679,3 +2679,35 @@ KABUL KRİTERLERİ
 - Hakkımızda metninde "%100 pamuklu", "solmaz", "sökülmez" geçmez.
 
 Sonuç notu: Dalga artık sayfa yüklendikten sonra kuruluyor ve ekran kartını beklerken sayfayı bırakıyor. İlk ziyarette önceki sürümde 2,9–5,4 saniye ölçülen kilitlenme, iki sayfada en çok 0,7 saniyeye indi. Çizim saniyede 30 kareyle sınırlandı.
+
+## İSTEM 09-R1 — Ürünler güncellemesi: zıplamayan kartlar, telefonda okunan ölçüler, renge dönen fotoğraf
+
+Parça: Web sitesi / Front-end (`website/urunler.html`, `website/js/products.js`, `tools/site-kontrol.mjs`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Kartlar JavaScript ile sonradan geldiği için sayfa açılırken içerik aşağı kayıyor. Telefonda ölçü tablosu M'de kesiliyor. Kalıp penceresinde renk seçilince fotoğraf değişmiyor. Toplu sipariş metni ne sunulduğunu söylemiyor.
+
+O - OBJECTIVE / AMAÇ
+Sayfa açılırken hiçbir şey yer değiştirmesin. Bütün bedenler telefonda tek bakışta okunsun. Seçilen renk fotoğrafta görünsün.
+
+S - STYLE / BİÇİM
+İstem 09'un koyu cam kartları, çekmecesi ve ölçü şeması kalır. Renk, teklif sayfasındaki aynı boyama yöntemiyle verilir.
+
+T - TONE / TON
+Açık ve somut; "optimize edilmiş avantaj" gibi boş ifade yok.
+
+A - AUDIENCE / HEDEF KİTLE
+Kalıp ve beden seçen müşteri, toplu sipariş soran kulüp ya da şirket.
+
+R - RESPONSE / ÇIKTI
+HTML'de duran altı kart, telefonda dikey ölçü tablosu, renge dönen çekmece fotoğrafı, 520 piksellik kart görselleri.
+
+KABUL KRİTERLERİ
+- Sayfa kayması (CLS) masaüstü ve telefonda 0,1'in altındadır.
+- XS'den 3XL'a bütün ölçüler 320 pikselde yana kaydırmadan okunur.
+- Kart bilgisi `products.js` ile aynıdır, farkı otomatik kontrol söyler.
+- Kartlar JavaScript kapalıyken de okunur.
+
+Sonuç notu: Kayma telefonda 0,55'ten 0,001'e, masaüstünde 0,39'dan 0,03'e indi. İlk açılışta inen veri 2,7 MB'tan yaklaşık 0,4 MB'a düştü (yerel ölçüm). Ölçüler hâlâ örnek değerdir ve sayfada böyle yazar; atölyenin gerçek ölçüleri gelince tablo değişecek.
