@@ -2647,3 +2647,35 @@ KABUL KRİTERLERİ
 - 390 pikselde yükseklik en az dörtte bir azalır, 320 pikselde taşma olmaz.
 
 Sonuç notu: Telefonda sayfa altı 1.677 pikselden 1.228 piksele indi. Pinterest, Kumaş & Bakım Rehberi ve İade & Teslimat Koşulları, içerikleri hazır olana kadar kaldırıldı. Gizlilik ve KVKK tek bağlantı oldu, iletişim sayfasındaki aydınlatma metnini açar.
+
+## İSTEM 08-R2 — Hakkımızda güncellemesi: takılmayan dalga ve dayanağı olan cümleler
+
+Parça: Web sitesi / Front-end (`website/js/waves-bg.js`, `website/hakkimizda.html`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Dalgalı zemin ilk ziyarette ekran kartı programını derlerken sayfayı birkaç saniye kilitliyor; o sırada kaydırma ve tıklama çalışmıyor. Hakkımızda metninde ise ürün verisiyle çelişen "%100 pamuklu" ve kanıtı olmayan "solmaz, sökülmez" gibi iddialar var.
+
+O - OBJECTIVE / AMAÇ
+Dalga aynı görünüşle açılsın, ama sayfayı bekletmesin. Kesin iddiaların yerine tekniğin ne yaptığını anlatan cümleler yaz.
+
+S - STYLE / BİÇİM
+İstem 08-R1'in renkleri, hareketi ve hareket azaltma kuralı aynı kalır.
+
+T - TONE / TON
+Ölçülü; söz vermek yerine açıklar.
+
+A - AUDIENCE / HEDEF KİTLE
+Siteyi ilk kez açan ziyaretçi ve baskı tekniklerini karşılaştıran müşteri.
+
+R - RESPONSE / ÇIKTI
+Beklemeden kurulan dalga, beş düzeltilmiş cümle.
+
+KABUL KRİTERLERİ
+- Dalga kurulurken sayfayı kilitleyen tek bir uzun bekleme kalmaz.
+- Dalga hazır olana kadar aynı tonlarda degrade görünür.
+- Ekran dışında ve sekme gizliyken çizim durur.
+- Hakkımızda metninde "%100 pamuklu", "solmaz", "sökülmez" geçmez.
+
+Sonuç notu: Dalga artık sayfa yüklendikten sonra kuruluyor ve ekran kartını beklerken sayfayı bırakıyor. İlk ziyarette önceki sürümde 2,9–5,4 saniye ölçülen kilitlenme, iki sayfada en çok 0,7 saniyeye indi. Çizim saniyede 30 kareyle sınırlandı.

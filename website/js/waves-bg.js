@@ -273,6 +273,7 @@ void main() {
 
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var gl = null;
+  var hazir = false;   // program derlendi, canvas çizilebilir
   var sceneLocation = null;
   var frame = 0;       // bekleyen requestAnimationFrame; 0 = döngü durdu
   var lastTime = 0;
@@ -286,15 +287,21 @@ void main() {
     return shader;
   }
 
-  // Programı kurar; başarısızsa false döner ve CSS degradesi görünür.
-  function setup() {
+  // Derlemeyi başlatır. Sonuç hemen sorulursa tarayıcı, ekran kartı bitirene dek sayfayı
+  // kilitler (ilk ziyarette saniyeler sürebilir); bu yüzden start() bitmesini bekler.
+  function derle() {
     gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false });
-    if (!gl) return false;
+    if (!gl) return null;
 
     var program = gl.createProgram();
     gl.attachShader(program, compile(gl.VERTEX_SHADER, VERTEX));
     gl.attachShader(program, compile(gl.FRAGMENT_SHADER, FRAGMENT));
     gl.linkProgram(program);
+    return program;
+  }
+
+  // Derlenen programı kurar; başarısızsa false döner ve CSS degradesi görünür.
+  function kur(program) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
     gl.useProgram(program);
 
@@ -319,7 +326,7 @@ void main() {
   }
 
   function resize() {
-    if (!gl) return;
+    if (!hazir) return;
     var area = Math.max(1, canvas.clientWidth * canvas.clientHeight);
     var ratio = Math.min(window.devicePixelRatio || 1, MAX_DPR, Math.sqrt(MAX_PIXELS / area));
     var width = Math.max(1, Math.round(canvas.clientWidth * ratio));
@@ -332,16 +339,17 @@ void main() {
   }
 
   function tick(now) {
+    frame = window.requestAnimationFrame(tick);
+    if (now - lastTime < 30) return; // dalga ağır akar; saniyede 30 kare yeter, ekran kartı dinlenir
     // Uzun bir takılmadan sonra dalga sıçramasın diye adım 0,1 sn ile sınırlıdır.
     seconds += Math.min((now - lastTime) / 1000, 0.1);
     lastTime = now;
     draw();
-    frame = window.requestAnimationFrame(tick);
   }
 
   // Döngü yalnızca görünürken ve hareket serbestken çalışır.
   function update() {
-    var run = Boolean(gl) && !document.hidden && gorunur && !reducedMotion.matches;
+    var run = hazir && !document.hidden && gorunur && !reducedMotion.matches;
     if (run && !frame) {
       lastTime = window.performance.now();
       frame = window.requestAnimationFrame(tick);
@@ -351,33 +359,49 @@ void main() {
     }
   }
 
+  // Dalga hazır olana dek canvas gizlidir, yerinde CSS degradesi görünür.
   function start() {
-    canvas.hidden = !setup();
-    if (canvas.hidden) {
-      gl = null;
-    } else {
+    canvas.hidden = true;
+    hazir = false;
+    var program = derle();
+    if (!program) return;
+    var baglam = gl;
+    var uzanti = gl.getExtension("KHR_parallel_shader_compile");
+
+    (function bekle() {
+      if (gl !== baglam) return; // bağlam bu arada düştü
+      if (uzanti && !gl.getProgramParameter(program, uzanti.COMPLETION_STATUS_KHR)) {
+        window.setTimeout(bekle, 60);
+        return;
+      }
+      if (!kur(program)) { gl = null; return; }
+      hazir = true;
+      canvas.hidden = false;
       canvas.width = canvas.height = 0; // ilk resize() mutlaka çizsin
       resize();
-    }
-    update();
+      update();
+    })();
   }
 
   // Ekran kartı bağlamı düşerse degradeye dönülür, geri gelince yeniden kurulur.
   canvas.addEventListener("webglcontextlost", function (event) {
     event.preventDefault();
     gl = null;
+    hazir = false;
     canvas.hidden = true;
     update();
   });
   canvas.addEventListener("webglcontextrestored", start);
 
-  start();
+  // Yazı ve görseller önce gelsin: dalga, sayfa yüklendikten sonra kurulur.
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start, { once: true });
 
   if (kap === bolum && "IntersectionObserver" in window) {
     new IntersectionObserver(function (girisler) {
       gorunur = girisler[girisler.length - 1].isIntersecting;
       update();
-    }, { rootMargin: "100px" }).observe(bolum);
+    }, { rootMargin: "0px" }).observe(bolum);
   }
 
   document.addEventListener("visibilitychange", update);
