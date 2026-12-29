@@ -151,6 +151,12 @@ try {
             if (e.dataset.category !== p.category) s.push(p.name + " kategorisi"); if (e.querySelector("img").alt !== p.alt) s.push(p.name + " görsel açıklaması");
             for (const a of ["name", "summary", "price", "print"]) if (e.querySelector(".product-card__" + a).textContent !== p[a]) s.push(p.name + " " + a); }); return s; })()`);
         fark.forEach((m) => ekle(hatalar, sayfa, `Kart products.js ile farklı: ${m}`));
+        // Teklif formunun kalıp, renk ve bedenleri de HTML'dedir.
+        const formFarki = await calistir(`(() => { const f = document.querySelector("[data-teklif-form]"); if (!f || !window.UrunVerisi) return [];
+          const oku = (ad) => [...f.querySelectorAll('[name="' + ad + '"]')].map((g) => g.value + "=" + g.closest("label").lastElementChild.textContent + (ad === "renk" ? "=" + g.nextElementSibling.style.getPropertyValue("--kumas").trim() : "")).join();
+          const v = UrunVerisi, s = []; if (oku("kalip") !== v.PRODUCTS.map((u) => u.id + "=" + u.name).join()) s.push("kalıplar"); if (oku("renk") !== v.COLORS.map((r) => r.id + "=" + r.name + "=" + r.hex).join()) s.push("renkler");
+          if ([...f.querySelectorAll('[name^="adet-"]')].map((g) => g.name.slice(5)).join() !== v.SIZES.join()) s.push("bedenler"); return s; })()`);
+        formFarki.forEach((m) => ekle(hatalar, sayfa, `Teklif formu products.js ile farklı: ${m}`));
         kimlikler[sayfa] = y.kimlikler; baglar[sayfa] = y.baglar;
       }
       if (foto && FOTO_GENISLIKLERI.includes(g)) {

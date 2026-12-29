@@ -1,6 +1,7 @@
 // Teklif formu: talebi denetler, veritabanına yazar, atölyenin e-postasına haber verir.
 // Veritabanı, e-posta ve kişi başı sınır iletişim formuyla ortaktır (iletisim.mjs).
 import { vt, birlikte, musteriNo, kisiDenetle, sinirda, hakYaz, epostaAcik, haberVer } from "./iletisim.mjs";
+import { birKez } from "./crm/veri/bir-kez.mjs";
 import { gorselCoz, tasarimYaz, yerVar } from "./gorsel.mjs";
 
 // Kimlikler website/js/products.js ile aynıdır.
@@ -45,7 +46,9 @@ function denetle(g) {
   return { v, h };
 }
 
-export function teklifAl(govde, ip) {
+// Yanıtı yolda kaybolan talep yeniden gönderilirse ikinci kez kaydedilmez, ilk numara döner.
+export const teklifAl = (govde, ip) => teklifYaz(govde, { kim: ip });
+const teklifYaz = birKez((govde, { kim: ip }) => {
   if (govde?.web_sitesi) return { durum: 400, veri: { kod: "gecersiz", mesaj: "Talep gönderilemedi. Bize WhatsApp'tan yazabilirsin." } };
   if (sinirda(ip)) return { durum: 429, veri: { kod: "sinir", mesaj: "Kısa sürede çok talep geldi. Bir saat sonra yeniden dene ya da WhatsApp'tan yaz." } };
   const { v, h } = denetle(govde);
@@ -75,4 +78,4 @@ export function teklifAl(govde, ip) {
     ].join("\n"), v.eposta);
   }
   return { durum: 201, veri: { kod: "kaydedildi", no } };
-}
+});

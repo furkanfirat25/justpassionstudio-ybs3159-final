@@ -2836,3 +2836,35 @@ KABUL KRİTERLERİ
 - Tek emojilik ad, 500 yerine "Adını yaz" uyarısı alır.
 
 Sonuç notu: Koruma, CRM'deki formların kullandığı `bir-kez.mjs` ile aynıdır. Adres kuralı teklif formunda, CRM girişinde ve müşteri formunda da birlikte güncellendi.
+
+## İSTEM 14-R1 — Teklif formu güncellemesi: hazır tasarım, büyük adetler ve sabit yerleşim
+
+Parça: Web sitesi / Form ve sunucu (`website/teklif.html`, `website/js/teklif.js`, `sunucu/teklif.mjs`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Bir bedene 1000 yazılınca form sessizce 100 kaydediyor; toplu siparişte fiyat yanlış hesaplanıyor. Telefonda kalıp ve beden kutuları sonradan geldiği için sayfa açılırken aşağı kayıyor. Yanıtı kaybolan talep ikinci kez kaydoluyor. Just AI ve galeriden gelen seçim ile tasarım karşılanmıyor.
+
+O - OBJECTIVE / AMAÇ
+Yazılan adet değişmeden kalsın ya da nedeni hemen söylensin. Form ilk açılışta yerinde dursun. Gelen baskı türü ve tasarım seçili gelsin.
+
+S - STYLE / BİÇİM
+İstem 14'ün beş adımı, özet kartı ve metinleri değişmez.
+
+T - TONE / TON
+Açık ve sakin: sınırı ve çıkış yolunu aynı cümlede söyler.
+
+A - AUDIENCE / HEDEF KİTLE
+Tek ürün isteyen müşteri ile toplu sipariş veren kulüp ve işletmeler.
+
+R - RESPONSE / ÇIKTI
+HTML'de hazır duran seçenekler, adet uyarısı, tek kayıt koruması, güncel KVKK cümlesi, yeni otomatik kontrol.
+
+KABUL KRİTERLERİ
+- 1000 yazılınca adet kesilmez, uyarı hemen görünür ve talep gönderilmez.
+- 390 pikselde açılıştaki yer değiştirme (CLS) 0,1'in altındadır.
+- Aynı talep iki kez gelirse tek T numarası oluşur.
+- Formdaki kalıp, renk ve bedenler products.js'ten saparsa site-kontrol hata verir.
+
+Sonuç notu: 1000 adet yazılınca uyarı hemen çıkıyor ve sayı olduğu gibi duruyor. Açılıştaki yer değiştirme 390 pikselde 0,000, 1440 pikselde 0,001 ölçüldü. Aynı anahtarla iki kez gönderilen talep tek numara döndürdü. Kart fotoğrafları 1040 yerine 280 piksellik kopyadan geliyor.

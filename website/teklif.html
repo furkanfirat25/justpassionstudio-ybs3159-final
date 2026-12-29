@@ -98,7 +98,7 @@
       </div>
     </section>
 
-    <!-- FORM VE ÖZET (İstem 14) · Davranış js/teklif.js'te, kayıt sunucu/teklif.mjs'tedir. Kalıp, renk ve bedenler js/products.js'ten yazılır. -->
+    <!-- FORM VE ÖZET (İstem 14) · Davranış js/teklif.js'te, kayıt sunucu/teklif.mjs'tedir. Kalıp, renk ve bedenler js/products.js ile aynı kalmalı; site-kontrol karşılaştırır. -->
     <section class="iletisim" aria-label="Teklif formu">
       <div class="container iletisim__duzen">
         <!-- data-form: JustAI.exe içinde sunucu "kapali" yapar; form yerine kısa not görünür. -->
@@ -109,18 +109,39 @@
 
             <fieldset class="ai-alan iletisim-form__genis">
               <legend class="ai-alan__baslik"><span class="ai-adim__no">1</span> Kalıbını seç</legend>
-              <div class="ai-urunler" data-kaliplar></div>
+              <div class="ai-urunler" data-kaliplar>
+                <label class="ai-urun"><input type="radio" name="kalip" value="regular-tisort" checked><img src="assets/images/rail/regular-tisort-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Regular Tişört</span></label>
+                <label class="ai-urun"><input type="radio" name="kalip" value="oversize-tisort"><img src="assets/images/rail/oversize-tisort-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Oversize Tişört</span></label>
+                <label class="ai-urun"><input type="radio" name="kalip" value="polo-yaka"><img src="assets/images/rail/polo-yaka-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Polo Yaka</span></label>
+                <label class="ai-urun"><input type="radio" name="kalip" value="bisiklet-yaka-sweatshirt"><img src="assets/images/rail/sweatshirt-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Bisiklet Yaka Sweatshirt</span></label>
+                <label class="ai-urun"><input type="radio" name="kalip" value="kapusonlu-hoodie"><img src="assets/images/rail/hoodie-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Kapüşonlu Hoodie</span></label>
+                <label class="ai-urun"><input type="radio" name="kalip" value="fermuarli-hoodie"><img src="assets/images/rail/fermuarli-hoodie-on-bos-280.webp" width="280" height="420" alt="" decoding="async"><span>Fermuarlı Hoodie</span></label>
+              </div>
             </fieldset>
 
             <fieldset class="ai-alan iletisim-form__genis">
               <legend class="ai-alan__baslik"><span class="ai-adim__no">2</span> Rengini seç</legend>
-              <div class="ai-renkler" data-renkler></div>
+              <div class="ai-renkler" data-renkler>
+                <label class="ai-renk"><input type="radio" name="renk" value="beyaz"><span class="ai-renk__ornek" style="--kumas: #FAF9F6"></span><span>Beyaz</span></label>
+                <label class="ai-renk"><input type="radio" name="renk" value="kemik-krem" checked><span class="ai-renk__ornek" style="--kumas: #F4ECDF"></span><span>Kemik Krem</span></label>
+                <label class="ai-renk"><input type="radio" name="renk" value="espresso-kahve"><span class="ai-renk__ornek" style="--kumas: #3B2618"></span><span>Espresso Kahve</span></label>
+                <label class="ai-renk"><input type="radio" name="renk" value="antrasit"><span class="ai-renk__ornek" style="--kumas: #2F3134"></span><span>Antrasit</span></label>
+                <label class="ai-renk"><input type="radio" name="renk" value="siyah"><span class="ai-renk__ornek" style="--kumas: #17181A"></span><span>Siyah</span></label>
+              </div>
             </fieldset>
 
             <fieldset class="ai-alan iletisim-form__genis">
               <legend class="ai-alan__baslik"><span class="ai-adim__no">3</span> Kaç adet, hangi bedenden?</legend>
               <p class="ai-alan__yardim" id="adet-not">Tek adet de olur. Beden ölçüleri <a href="urunler.html#olcu-rehberi">ölçü rehberinde</a>.</p>
-              <div class="teklif-bedenler" data-bedenler></div>
+              <div class="teklif-bedenler" data-bedenler>
+                <label class="teklif-beden"><span>XS</span><input class="ai-metin" type="text" inputmode="numeric" maxlength="5" placeholder="0" autocomplete="off" name="adet-XS" aria-label="XS beden adedi" aria-describedby="adet-not bedenler-hata"></label>
+                <label class="teklif-beden"><span>S</span><input class="ai-metin" type="text" inputmode="numeric" maxlength="5" placeholder="0" autocomplete="off" name="adet-S" aria-label="S beden adedi" aria-describedby="adet-not bedenler-hata"></label>
+                <label class="teklif-beden"><span>M</span><input class="ai-metin" type="text" inputmode="numeric" maxlength="5" placeholder="0" autocomplete="off" name="adet-M" aria-label="M beden adedi" aria-describedby="adet-not bedenler-hata"></label>
+                <label class="teklif-beden"><span>L</span><input class="ai-metin" type="text" inputmode="numeric" maxlength="5" placeholder="0" autocomplete="off" name="adet-L" aria-label="L beden adedi" aria-describedby="adet-not bedenler-hata"></label>
+                <label class="teklif-beden"><span>XL</span><input class="ai-metin" type="text" inputmode="numeric" maxlength="5" placeholder="0" autocomplete="off" name="adet-XL" aria-label="XL beden adedi" aria-describedby="adet-not bedenler-hata"></label>
+                <label class="teklif-beden"><span>2XL</span><input class="ai-metin" type="text" inputmode="numeric" maxlength="5" placeholder="0" autocomplete="off" name="adet-2XL" aria-label="2XL beden adedi" aria-describedby="adet-not bedenler-hata"></label>
+                <label class="teklif-beden"><span>3XL</span><input class="ai-metin" type="text" inputmode="numeric" maxlength="5" placeholder="0" autocomplete="off" name="adet-3XL" aria-label="3XL beden adedi" aria-describedby="adet-not bedenler-hata"></label>
+              </div>
               <p class="teklif-toplam">Toplam <strong data-toplam>0</strong> adet</p>
               <p class="ai-form__not" role="status" data-beden-notu></p>
               <p class="iletisim-form__hata" id="bedenler-hata" data-hata="bedenler"></p>
@@ -190,7 +211,7 @@
                 <summary>KVKK aydınlatma metni</summary>
                 <div class="flow">
                   <p><strong>Veri sorumlusu:</strong> JustPassionStudio, Bandırma / Balıkesir.</p>
-                  <p><strong>Ne alıyoruz:</strong> Bu formla, elektronik ortamda adını, e-posta adresini, yazdıysan telefonunu, ürün seçimlerini, açıklamanı ve eklediysen tasarım dosyanı. Gönderim zamanını da kaydediyoruz.</p>
+                  <p><strong>Ne alıyoruz:</strong> Bu formla, elektronik ortamda adını, e-posta adresini, yazdıysan telefonunu, ürün seçimlerini, açıklamanı ve eklediysen ya da Just AI'dan getirdiysen tasarım dosyanı. Gönderim zamanını da kaydediyoruz.</p>
                   <p><strong>Neden:</strong> Yalnızca teklifini hazırlayıp sana ulaşmak için. Dayanağı, sipariş öncesi görüşme ve meşru menfaattir (KVKK madde 5/2-c ve 5/2-f).</p>
                   <p><strong>Nereye gidiyor:</strong> Atölyenin kayıt sistemine ve Gmail kutusuna. Google'ın sunucuları yurt dışında olabilir. Yasal zorunluluk dışında başka kimseyle paylaşmıyoruz.</p>
                   <p><strong>Ne kadar saklıyoruz:</strong> En fazla 1 yıl. Süresi dolan talebi siliyoruz. Sipariş verirsen fatura kayıtları yasal süresi boyunca saklanır.</p>
