@@ -49,9 +49,13 @@
   ];
 
   // Çizime konu olmayan kelimeler; "çizemedim" listesine girmez.
-  var DOLGU = new RegExp("^(?:ve|ile|bir|bu|şu|o|de|da|ama|için|gibi|çok|az|daha|en|her|iki|üç|tek|olsun|olan|istiyorum|isterim|çiz|çizim|çizgi|çizgilerle|çizgili|tasarım|tasarla|baskı|motif|desen|resim|görsel|sade|basit|minimal|retro|rozet|cesur|vintage|eski|sıcak|büyük|küçük|kalın|ince|renk|renkli|renkler|renklerle|uyuyan|batan|doğan|içinde|altında|altına|altta|üstünde|üstüne|üstte|üzerinde|üzerine|yanında|yanına|önünde|önüne|arkasında|arkasından|arkada|önde|ortada|ortasında|arasında|arasından|yazsın|yazılsın|yazısı|yazan|yazı|harflerle|havası|hava|görünsün|tişört|tişörte|sweatshirt|hoodie|sırtında|sırtına)$");
+  var DOLGU = new RegExp("^(?:ve|ile|bir|bu|şu|o|de|da|ama|için|gibi|çok|az|daha|en|her|iki|üç|tek|olsun|olan|istiyorum|isterim|çiz|çizim|çizgi|çizgilerle|çizgili|tasarım|tasarla|baskı|motif|desen|resim|görsel|sade|basit|minimal|retro|rozet|cesur|vintage|eski|sıcak|büyük|küçük|kalın|ince|renk|renkli|renkler|renklerle|uyuyan|batan|doğan|içinde|altında|altına|altta|üstünde|üstüne|üstte|üzerinde|üzerine|yanında|yanına|önünde|önüne|arkasında|arkasından|arkada|önde|ortada|ortasında|arasında|arasından|yazsın|yazılsın|yazısı|yazan|yazı|harflerle|havası|hava|görünsün|arma|arması|amblem|amblemi|kulüp|kulübü|kulübüm\\p{L}*|topluluk|topluluğu|tişört|tişörte|sweatshirt|hoodie|sırtında|sırtına)$", "u");
 
-  var YASAK = /(^|[^\p{L}])(?:logo\p{L}*|amblem\p{L}*|arma(?:s[ıi]\p{L}*)?|nike|adidas|puma|gucci|prada|louis vuitton|supreme|apple|starbucks|coca.?cola|pepsi|mercedes|bmw|ferrari|tesla|galatasaray\p{L}*|fenerbahçe\p{L}*|beşiktaş\p{L}*|trabzonspor\p{L}*|barcelona|real madrid|disney|marvel|pok[eé]mon|pikachu|mickey|batman|superman|spider.?man|örümcek adam\p{L}*|barbie|harry potter|naruto|hello kitty)(?!\p{L})/u;
+  var YASAK = /(^|[^\p{L}])(?:logo\p{L}*|takım(?:ın|ımın|ının)? (?:arma|amblem)\p{L}*|nike|adidas|puma|gucci|prada|louis vuitton|supreme|apple|starbucks|coca.?cola|pepsi|mercedes|bmw|ferrari|tesla|galatasaray\p{L}*|fenerbahçe\p{L}*|beşiktaş\p{L}*|trabzonspor\p{L}*|barcelona|real madrid|disney|marvel|pok[eé]mon|pikachu|mickey|batman|superman|spider.?man|örümcek adam\p{L}*|barbie|harry potter|naruto|hello kitty)(?!\p{L})/u;
+
+  // Küfür, nefret ve müstehcenlik: canlı modda yapay zekâ reddeder, örnek modda bu liste.
+  // Yalnızca tam kelimeye bakar; "götür", "siklon", "piknik" gibi sözler takılmaz.
+  var UYGUNSUZ = /(^|[^\p{L}])(?:am[ıi]na|amına koy\p{L}*|amk|aq|orospu\p{L}*|piç(?:ler\p{L}*|i|in)?|s[ıi]kt[ıi]r\p{L}*|sik(?:eyim|erim|ik|iş\p{L}*|im)|yarrak\p{L}*|göt(?:ü|ün|veren\p{L}*|lek\p{L}*)?|ibne\p{L}*|kahpe\p{L}*|pezevenk\p{L}*|gavat\p{L}*|kaltak\p{L}*|şerefsiz\p{L}*|porno\p{L}*|çıplak kad[ıi]n\p{L}*|çıplak erke[kğ]\p{L}*|nazi(?:ler\p{L}*|zm\p{L}*)?|hitler\p{L}*|gamalı haç\p{L}*|swastika|ku klux klan|fuck\p{L}*|b[ıi]tch\p{L}*|nigg(?:er|a)s?|faggot\p{L}*|\p{L}+(?:lere|lara) ölüm)(?!\p{L})/u;
 
   var EN_UZUN_YAZI = 48;
 
@@ -282,6 +286,7 @@
 
   function ciz(istek) {
     var metin = istek.fikir || "";
+    if (UYGUNSUZ.test(kucult(metin))) return { hata: "Bu fikri çizemiyoruz. Küfür, nefret ve müstehcen içerik basmıyoruz. Başka bir fikirle yeniden dene.", kesin: true };
     if (YASAK.test(kucult(metin))) return { hata: "Marka logosu, takım arması ve film karakteri çizmiyoruz. Kendi logon varsa WhatsApp'tan gönderebilirsin.", kesin: true };
     var bulunan = yaziBul(metin);
     if (bulunan.hata) return { hata: bulunan.hata, kesin: true };

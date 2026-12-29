@@ -2773,3 +2773,34 @@ KABUL KRİTERLERİ
 - Ok düğmesiyle geçince karenin adı ve sırası okunur.
 
 Sonuç notu: Pencerede "Bu kalıpla teklif al", sayfa sonunda "Teklif al" formu açar. WhatsApp yolu teklif formunda ve iletişim sayfasında duruyor.
+
+## İSTEM 12-R1 — Just AI kuralları güncellemesi: uygunsuz içerik süzgeci ve kulüp arması
+
+Parça: Web sitesi / Yapay zekâ kuralları (`website/js/just-ai-ornek.js`, `sunucu/just-ai.mjs`, `docs/just-ai-istemler.md`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Anahtar yokken ya da ücretsiz hak dolunca çalışan örnek mod yalnızca marka adlarını tanıyor; küfür ve nefret sözü baskıya yazı olarak giriyor. Aynı kural "arma" sözünü tümüyle yasakladığı için "dağcılık kulübümüze arma" isteği de geri çevriliyor.
+
+O - OBJECTIVE / AMAÇ
+Örnek mod küfür, nefret ve müstehcen sözleri kibarca reddetsin. Kişinin kendi kulübü için istediği özgün arma çizilebilsin; takım arması ve marka logosu yasak kalsın.
+
+S - STYLE / BİÇİM
+Süzgeç tam kelimeye bakar, benzer yazılan masum sözlere takılmaz. Ücretli hizmet eklenmez.
+
+T - TONE / TON
+Ret cümlesi suçlamaz, ne yapılacağını söyler.
+
+A - AUDIENCE / HEDEF KİTLE
+Just AI'da fikir yazan ziyaretçi; öğrenci kulüpleri ve topluluklar.
+
+R - RESPONSE / ÇIKTI
+Örnek modun süzgeci, iki sistem talimatının güncel hâli ve belgedeki kopyaları.
+
+KABUL KRİTERLERİ
+- Küfürlü ve nefret içeren fikirler tasarım üretmez, nedeni ekranda yazar.
+- "Dağcılık kulübümüze arma" çizilir, "Galatasaray arması" çizilmez.
+- Sunucudaki talimatla belgedeki kopya aynıdır.
+
+Sonuç notu: Süzgeç on yedi cümleyle denendi. Canlı moddaki talimat da aynı kuralı söyler; canlı model bu turda yeni cümleyle denenmedi, çünkü denemeler anahtarsız sunucuda yapıldı.
