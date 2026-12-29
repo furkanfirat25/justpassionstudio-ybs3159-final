@@ -3086,3 +3086,34 @@ KABUL KRİTERLERİ
 - Yazı tipi 3 saniyede gelmezse metin yedekle görünür, sayfa boş kalmaz.
 
 Sonuç notu: Düzeltmeden önce geçişlerin birinde başlık 0,2 saniye Georgia ile dört satır ölçüldü. Yavaşlatılmış bağlantıda kare kare bakıldı: başlık yazı tipi gelene kadar boş, geldiği anda doğru görünüyor.
+
+## İSTEM 08-R3 — Hakkımızda güncellemesi: kapanış cümlesinin yazı tipi
+
+Parça: Web sitesi / Front-end (`website/hakkimizda.html`, `website/css/style.css`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Sayfanın kapanış cümlesi eğik ve ince yazılıyor; öbür başlıkların yanında zayıf duruyor. Uzun çizgi de satırın sonunda tek başına kalıyor.
+
+O - OBJECTIVE / AMAÇ
+Kapanış cümlesi sayfanın başlıkları kadar güçlü ve kolay okunur olsun.
+
+S - STYLE / BİÇİM
+Dik ve kalın Fraunces; ikinci cümle altında küçük bir imza satırıdır.
+
+T - TONE / TON
+Sözler aynı kalır, yalnızca uzun çizgi kalkar.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölyeyi tanımak isteyen ziyaretçi.
+
+R - RESPONSE / ÇIKTI
+İki satırlı kapanış alıntısı.
+
+KABUL KRİTERLERİ
+- Cümle eğik yazılmaz.
+- Satır sonunda tek kalan çizgi ya da sözcük yoktur.
+- 390 ve 1440 pikselde taşma yoktur.
+
+Sonuç notu: Cümle 32 pikselden 40 piksele çıktı, telefonda 26 piksel. Atölye satırı gövde yazı tipiyle altına alındı.
