@@ -2993,3 +2993,34 @@ KABUL KRİTERLERİ
 - Just AI ana sayfada açılış bölümünden ve üst menüden ulaşılır kalır.
 
 Sonuç notu: Düğme yazısı ana sayfanın açılışındaki düğmeyle aynı tutuldu.
+
+## İSTEM 06-R2 — Fotoğraf şeridi güncellemesi: fareyle tutup kaydırma
+
+Parça: Web sitesi / Front-end (`website/js/main.js`, `website/css/style.css`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Ana sayfadaki "Galeriden seçtiklerimiz" şeridi telefonda parmakla kayıyor ama bilgisayarda yalnızca ok düğmeleriyle ilerliyor. Fareyle çekmeye çalışan kişi fotoğrafı sürüklüyor.
+
+O - OBJECTIVE / AMAÇ
+Şerit fareyle tutulup yana çekilince de kaysın.
+
+S - STYLE / BİÇİM
+Hareket doğal olsun: hızlı çekince ilerler, bırakınca bir kartın başına yumuşakça oturur.
+
+T - TONE / TON
+Yeni metin yok; imleç el işaretine dönerek ne yapılacağını gösterir.
+
+A - AUDIENCE / HEDEF KİTLE
+Siteyi bilgisayardan gezen ziyaretçi.
+
+R - RESPONSE / ÇIKTI
+Fareyle çekme davranışı.
+
+KABUL KRİTERLERİ
+- Sola çekince sonraki, sağa çekince önceki fotoğraf gelir ve kart hizalı durur.
+- Ok düğmeleri, klavye ve telefonda parmakla kaydırma eskisi gibi çalışır.
+- Hareket azaltma açıksa şerit kaymadan yerine oturur.
+
+Sonuç notu: Yavaş, hızlı ve sona kadar çekme gerçek fare olaylarıyla denendi; şerit her seferinde kart hizasında durdu. Dokunmatikte tarayıcının kendi kaydırması olduğu gibi bırakıldı.

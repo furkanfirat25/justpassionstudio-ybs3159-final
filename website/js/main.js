@@ -117,6 +117,58 @@
   }
   window.addEventListener("resize", settleSoon, { passive: true });
 
+  // Fareyle tutup yana çekme. Dokunmatikte ve kalemde tarayıcının kendi kaydırması çalışır.
+  // Çekerken kart hizası kapanır; bırakınca çekiş hızına göre en yakın karta oturur.
+  var tutus = null;
+
+  function birak() {
+    if (!tutus) return;
+    var t = tutus;
+    tutus = null;
+    if (!t.cekildi) return;
+    var hiz = performance.now() - t.zaman < 80 ? t.hiz : 0; // durup bırakılırsa savrulmaz
+    var size = step();
+    var to = Math.max(0, Math.min(Math.round((track.scrollLeft - hiz * 260) / size) * size, maxScroll()));
+    target = to;
+    updateButtons();
+    track.scrollTo({ left: to, behavior: reducedMotion.matches ? "auto" : "smooth" });
+    var hizala = function () {
+      if (tutus) return;
+      track.classList.remove("is-cekiliyor");
+      settle();
+    };
+    if (Math.abs(track.scrollLeft - to) < 2) hizala();
+    else window.setTimeout(hizala, 700);
+  }
+
+  track.addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    tutus = { x: e.clientX, sol: track.scrollLeft, sonX: e.clientX, zaman: performance.now(), hiz: 0, cekildi: false, id: e.pointerId };
+    if (track.classList.contains("is-cekiliyor")) track.scrollTo({ left: track.scrollLeft, behavior: "auto" }); // süren kayma durur
+  });
+
+  track.addEventListener("pointermove", function (e) {
+    if (!tutus || e.pointerId !== tutus.id) return;
+    var fark = e.clientX - tutus.x;
+    if (!tutus.cekildi) {
+      if (Math.abs(fark) < 5) return;
+      tutus.cekildi = true;
+      target = null;
+      track.setPointerCapture(e.pointerId);
+      track.classList.add("is-cekiliyor");
+    }
+    var simdi = performance.now();
+    if (simdi > tutus.zaman) tutus.hiz = (e.clientX - tutus.sonX) / (simdi - tutus.zaman);
+    tutus.sonX = e.clientX;
+    tutus.zaman = simdi;
+    track.scrollLeft = tutus.sol - fark;
+  });
+
+  track.addEventListener("pointerup", birak);
+  track.addEventListener("pointercancel", birak);
+  window.addEventListener("pointerup", birak); // düğme şeridin dışında bırakılırsa
+  track.addEventListener("dragstart", function (e) { e.preventDefault(); }); // fotoğraf sürüklenmesin
+
   controls.hidden = false; // düğmeler yalnızca JavaScript çalışırken görünür
   updateButtons();
 

@@ -2301,6 +2301,19 @@ a:hover {
   display: none;
 }
 
+/* Fareyle tutup çekilebilir (main.js). */
+@media (hover: hover) and (pointer: fine) {
+  .lookbook-track {
+    cursor: grab;
+  }
+}
+
+.lookbook-track.is-cekiliyor {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
 /* Halka, şeridin kırpma sınırında kaybolmasın diye içeri çizilir. */
 .lookbook-track:focus-visible {
   outline-offset: calc(var(--space-half) * -1);
