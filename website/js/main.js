@@ -199,12 +199,6 @@
     // Ctrl/Cmd/Shift ile yeni sekmede açma tarayıcıya bırakılır.
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
-    // Adresi henüz olmayan yer tutucu: sayfa beklenmedik biçimde başa atlamasın.
-    if (link.hasAttribute("data-placeholder")) {
-      event.preventDefault();
-      return;
-    }
-
     var behavior = reducedMotion.matches ? "auto" : "smooth";
     var id = link.getAttribute("href").slice(1);
 

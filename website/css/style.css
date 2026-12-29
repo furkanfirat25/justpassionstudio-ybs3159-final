@@ -2748,6 +2748,28 @@ a:hover {
   gap: var(--space-6) var(--grid-gap);
 }
 
+/* Telefon: iki bağlantı listesi yan yana durur, sayfa altı kısalır. "em" sayesinde
+   yazısını büyüten okurda yeniden tek sütun olur. */
+@media (min-width: 20em) and (max-width: 599.98px) {
+  .site-footer--full {
+    padding-block-start: var(--space-6);
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-3);
+  }
+
+  .footer-brand,
+  .footer-contact {
+    grid-column: 1 / -1;
+  }
+
+  .footer-legal {
+    margin-block-start: var(--space-4);
+  }
+}
+
 @media (min-width: 600px) {
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

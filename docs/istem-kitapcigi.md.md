@@ -2616,3 +2616,34 @@ KABUL KRİTERLERİ
 - Kola ya da bileğe nakış gösterilmez.
 
 Sonuç notu: Gelincik, dağcılık, pelikan, astronomi, zeytin ve kırlangıç işleri şeride girdi. Eski altı fotoğraf klasörde duruyor, hiçbir sayfa kullanmıyor.
+
+## İSTEM 07-R1 — Sayfa altı güncellemesi: çalışan bağlantılar ve kısa telefon düzeni
+
+Parça: Web sitesi / Front-end (ortak footer, yedi sayfa)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Sayfa altında Pinterest, Kumaş & Bakım Rehberi, Gizlilik Politikası ve İade & Teslimat Koşulları bağlantıları tıklanınca hiçbir şey yapmıyor. Telefonda bölüm iki ekran boyu tutuyor; Ürünler, Galeri ve Teklif Al bağlantısı ise yok.
+
+O - OBJECTIVE / AMAÇ
+Her bağlantı bir yere gitsin. Listede sitenin gerçek sayfaları dursun. Telefonda bölüm kısalsın.
+
+S - STYLE / BİÇİM
+İstem 07'nin koyu espresso zemini, dört sütunu ve Yukarı Çık düğmesi kalır.
+
+T - TONE / TON
+Sade; olmayan bir şeyi varmış gibi göstermez.
+
+A - AUDIENCE / HEDEF KİTLE
+Aradığını sayfanın sonunda arayan ziyaretçi ve gizlilik bilgisini okumak isteyen müşteri.
+
+R - RESPONSE / ÇIKTI
+Yedi sayfada aynı footer, telefonda iki sütunlu bağlantı listesi.
+
+KABUL KRİTERLERİ
+- Hiçbir sayfada boş `#` bağlantısı kalmaz.
+- Yedi footer, etkin sayfa işareti dışında aynıdır.
+- 390 pikselde yükseklik en az dörtte bir azalır, 320 pikselde taşma olmaz.
+
+Sonuç notu: Telefonda sayfa altı 1.677 pikselden 1.228 piksele indi. Pinterest, Kumaş & Bakım Rehberi ve İade & Teslimat Koşulları, içerikleri hazır olana kadar kaldırıldı. Gizlilik ve KVKK tek bağlantı oldu, iletişim sayfasındaki aydınlatma metnini açar.
