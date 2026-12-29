@@ -2900,3 +2900,35 @@ KABUL KRİTERLERİ
 - Bilinmeyen bilgi uydurulmaz: açık adres, alan adı ve paylaşım görseli yazılmaz.
 
 Sonuç notu: Stil dosyası 158 KB yerine 35 KB iniyor; değişmeyen dosya ikinci açılışta yeniden inmiyor (304). Yedi sayfa ve 404 sayfası 390 ve 1440 pikselde açıldı, güvenlik kuralına takılan dosya çıkmadı. Bağımsız bir göz `/eski.php` gibi adreslerde sayfanın açılmadığını buldu, düzeltildi. Alan adı alınınca paylaşım görseli (og:image), canonical ve site haritası eklenecek. `JustAI.exe` yeniden paketlenmelidir.
+
+## İSTEM 14-R2 — Teklif formu güncellemesi: tasarımı olmayan Just AI ile hazırlar
+
+Parça: Web sitesi / Front-end (`website/teklif.html`, `website/js/teklif.js`, `website/css/style.css`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Doğrudan "Teklif Al"a dokunan ziyaretçi Just AI'ı hiç görmemiş olabilir. Tasarım alanı yalnızca dosya istiyor; tasarımı olmayan kişi burada ne yapacağını bilmiyor.
+
+O - OBJECTIVE / AMAÇ
+Tasarım alanının yanında küçük bir Just AI düğmesi olsun. Kişi tasarımını orada hazırlayıp forma geri dönsün, seçtikleri kaybolmasın.
+
+S - STYLE / BİÇİM
+Düğme sitedeki öbür Just AI düğmeleriyle aynı görünür, yalnızca daha küçüktür. Formun düzeni değişmez.
+
+T - TONE / TON
+Kısa soru ve cevap: "Henüz yok mu? Just AI ile tasarla".
+
+A - AUDIENCE / HEDEF KİTLE
+Aklında fikri olan ama elinde çizimi olmayan müşteri.
+
+R - RESPONSE / ÇIKTI
+Tasarım etiketinin yanındaki düğme ve seçimlerin gidiş dönüşte taşınması.
+
+KABUL KRİTERLERİ
+- Düğme seçilen kalıp ve rengi Just AI'da seçili açar.
+- Just AI'dan dönünce tasarım eklenmiştir, daha önce yazılan adetler durur.
+- Tasarım eklenince öneri kaybolur, kaldırılınca geri gelir.
+- 390 ve 1440 pikselde taşma yoktur.
+
+Sonuç notu: Siyah polo yaka ve 12 adetle iki genişlikte gidiş dönüş denendi; kalıp, renk, adet ve tasarım yerinde kaldı. Açıklama ve kişi bilgisi gizlilik gereği tarayıcıda saklanmadığı için taşınmaz.

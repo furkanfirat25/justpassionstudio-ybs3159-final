@@ -6076,6 +6076,38 @@ html:not(.js) .ai-kontrol {
   margin-block-start: var(--space-1);
 }
 
+/* Etiket solda, Just AI önerisi sağda; dar ekranda öneri alta iner. */
+.teklif-dosya__ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-half) var(--space-2);
+  margin-block-end: var(--space-1);
+}
+
+.teklif-dosya__ust .iletisim-form__etiket {
+  margin-block-end: 0;
+}
+
+.teklif-dosya__ai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-half) 12px;
+  font-size: var(--text-small);
+}
+
+.teklif-dosya__ai[hidden] {
+  display: none;
+}
+
+.teklif-dosya__ai .btn {
+  min-block-size: var(--touch-min);
+  padding: var(--space-half) 14px;
+  font-size: var(--text-small);
+}
+
 .teklif-dosya__satir {
   display: flex;
   flex-wrap: wrap;

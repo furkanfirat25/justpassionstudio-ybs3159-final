@@ -45,7 +45,7 @@
   const adres = new URLSearchParams(location.search);
   const justAi = adres.get("tasarim") === "just-ai"; // tasarla.html'den hazır tasarımla gelindi
   const donus = ["back_forward", "reload"].includes(performance.getEntriesByType("navigation")[0]?.type);
-  uygula((!adres.has("kalip") || donus) && oku() || { kalip: adres.get("kalip"), renk: adres.get("renk"), baski: adres.get("baski"), adetler: { [adres.get("beden")]: "1" } });
+  uygula((!adres.has("kalip") || donus) && oku() || { kalip: adres.get("kalip"), renk: adres.get("renk"), baski: adres.get("baski"), adetler: justAi ? oku()?.adetler : { [adres.get("beden")]: "1" } }); // Just AI'dan dönünce yazılan adetler durur
 
   const gun = (fark) => new Date(Date.now() + fark * 86400000).toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
   alan.teslim.min = gun(1);
@@ -56,6 +56,7 @@
   const baskiFoto = bul("ozet-baski-foto"), EN_COK_BAYT = 8 * 1024 * 1024; // sunucu/gorsel.mjs ile aynı
   function baskiyiCiz() {
     baskiFoto.hidden = !tasarim;
+    bul("ai-oneri").hidden = Boolean(tasarim); // tasarımı olana önerilmez
     if (!tasarim) { baskiFoto.removeAttribute("src"); return; }
     const oran = tasarim.boy / tasarim.en, y = UrunTonu.baski(alan.kalip.value, "on", UrunTonu.ilkYer(alan.kalip.value, "on", oran), oran);
     if (baskiFoto.getAttribute("src") !== tasarim.adres) baskiFoto.src = tasarim.adres;
@@ -141,6 +142,8 @@
     baskiyiCiz();
     bul("ton").setAttribute("values", UrunTonu.matris(u.id, r.id, r.hex, "on"));
     bul("ozet-ad").textContent = u.name;
+    // Tasarımı olmayan, seçtiği kalıp ve renkle Just AI'a geçer; "Siz önerin" orada olmadığı için taşınmaz.
+    bul("ai-git").href = `tasarla.html?${new URLSearchParams({ urun: u.id, kumas: r.id, ...(alan.baski.value === "oner" ? {} : { baski: alan.baski.value }) })}`;
     const fiyat = `${u.price} fiyatla`;
     bul("ozet-fiyat").textContent = fiyat;
     bul("kisa-fiyat").textContent = fiyat;
