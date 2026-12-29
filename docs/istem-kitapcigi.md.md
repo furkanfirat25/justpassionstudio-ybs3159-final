@@ -2932,3 +2932,33 @@ KABUL KRİTERLERİ
 - 390 ve 1440 pikselde taşma yoktur.
 
 Sonuç notu: Siyah polo yaka ve 12 adetle iki genişlikte gidiş dönüş denendi; kalıp, renk, adet ve tasarım yerinde kaldı. Açıklama ve kişi bilgisi gizlilik gereği tarayıcıda saklanmadığı için taşınmaz.
+
+## İSTEM 02-R2 — Header güncellemesi: iki düğmenin altındaki çizgi kalktı
+
+Parça: Web sitesi / Front-end (`website/css/style.css`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+"Just AI ile Tasarla" ve "Teklif Al" düğmelerine basınca açılan sayfada düğmenin altında bir çizgi beliriyor. Çizgi düğmenin parçası gibi değil, hata gibi duruyor.
+
+O - OBJECTIVE / AMAÇ
+Düğmeler her sayfada aynı görünsün.
+
+S - STYLE / BİÇİM
+Menüdeki yazılı bağlantıların çizgisi kalır, yalnızca iki düğmeninki kalkar.
+
+T - TONE / TON
+Yeni metin yok.
+
+A - AUDIENCE / HEDEF KİTLE
+Sitede sayfalar arasında gezen herkes.
+
+R - RESPONSE / ÇIKTI
+Çizgisiz iki düğme.
+
+KABUL KRİTERLERİ
+- tasarla.html ve teklif.html sayfalarında düğmelerin altında çizgi yoktur.
+- Açık sayfa bilgisi ekran okuyucu için `aria-current` ile durur.
+
+Sonuç notu: Telefon menüsündeki Just AI düğmesinin çizgisi de aynı nedenle kaldırıldı.

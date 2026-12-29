@@ -544,16 +544,6 @@ strong {
   transform: translateY(1px);
 }
 
-/* teklif.html'deyken CTA, menüdeki aktif link gibi alt çizgi taşır. */
-.btn.site-header__cta[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: calc(var(--space-half) * -2);
-  block-size: 2px;
-  background-color: var(--text-accent);
-}
-
 /* 361–389px (ör. 375px telefon): logo ile CTA çakışmasın diye CTA biraz daralır. */
 @media (min-width: 360.02px) and (max-width: 389.98px) {
   .site-header .site-header__cta {
@@ -4299,13 +4289,6 @@ body.drawer-open .site-header--overlay {
   border-radius: var(--radius-md);
   font-size: var(--text-nav);
   line-height: 1.4;
-}
-
-.btn.site-header__ai[aria-current="page"],
-.btn.mobile-nav__ai[aria-current="page"] {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
 }
 
 .site-header__ai-ek {
