@@ -57,7 +57,8 @@
     bul("renk").style.backgroundColor = kumas[1];
     bul("sira").textContent = (sira + 1) + " / " + kareler.length;
     bul("tasarla").href = "tasarla.html?" + new URLSearchParams({ urun: kare.dataset.urun, kumas: kare.dataset.kumas, baski: kare.dataset.baski });
-    bul("teklif").href = "https://wa.me/905524373925?text=" + encodeURIComponent("Merhaba, galerideki \"" + ad + "\" karesine benzer bir iş için teklif almak istiyorum (" + bilgi + ").");
+    bul("teklif").href = "teklif.html?" + new URLSearchParams({ kalip: kare.dataset.urun, renk: kare.dataset.kumas, baski: kare.dataset.baski });
+    if (pencere.open) bul("duyuru").textContent = ad + ", " + bilgi + ", " + (sira + 1) + " / " + kareler.length;
 
     // Yazı ve dikiş çizgisi her karede baştan oynar.
     pencere.classList.remove("is-giris");

@@ -2743,3 +2743,33 @@ KABUL KRİTERLERİ
 - JustAI.exe içinde form kapalı olduğu için yalnızca WhatsApp düğmesi görünür.
 
 Sonuç notu: Örnek modda çizilen bir tasarım hoodie seçimiyle forma geçti ve talep tasarım dosyasıyla kaydoldu. 8 MB'tan büyük tasarım taşınmadan önce küçültülür. Anahtar reddedilirse hata mesajının söylediği "API anahtarını değiştir" düğmesi artık görünür. `JustAI.exe` yeniden paketlenmelidir.
+
+## İSTEM 11-R1 — Galeri güncellemesi: beğenilen kare teklif formuna seçili gider
+
+Parça: Web sitesi / Front-end (`website/galeri.html`, `website/js/galeri.js`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Galeride bir kareyi beğenen müşteri "teklif iste" deyince WhatsApp'a gidiyor; kalıp, renk ve baskı seçimi formda boş kalıyor, talep CRM'e düşmüyor. Büyük görselde ileri geri geçince ekran okuyucu yeni karenin adını söylemiyor.
+
+O - OBJECTIVE / AMAÇ
+Karedeki kalıp, kumaş rengi ve baskı türü teklif formuna seçili gitsin. Geçişler sesli okunsun.
+
+S - STYLE / BİÇİM
+İstem 11'in üç seçkisi, büyük görsel penceresi ve düğme görünüşü değişmez.
+
+T - TONE / TON
+Kısa ve davet eden.
+
+A - AUDIENCE / HEDEF KİTLE
+Bir örneği beğenip benzerini isteyen müşteri; siteyi ekran okuyucuyla gezen ziyaretçi.
+
+R - RESPONSE / ÇIKTI
+Güncellenen iki düğme ve gizli duyuru satırı.
+
+KABUL KRİTERLERİ
+- Dokuz karenin her birinde bağlantı doğru kalıp, renk ve baskıyı taşır.
+- Ok düğmesiyle geçince karenin adı ve sırası okunur.
+
+Sonuç notu: Pencerede "Bu kalıpla teklif al", sayfa sonunda "Teklif al" formu açar. WhatsApp yolu teklif formunda ve iletişim sayfasında duruyor.
