@@ -34,13 +34,14 @@
   var ASPECT = VB_W / VB_H;
   var HOOK_TOP = 14;          /* askı kancasının tepe noktası (viewBox birimi) */
   var RAIL_R = 4.6;
-  var REST = -70;             /* rayda dinlenirken yan açı (derece) */
+  var REST = -34;             /* rayda dinlenirken yan açı (derece) */
   var PERSPECTIVE = 1100;
   var GAP = 0.035;
   var MAX_H = 420;
   var MIN_WIDE_H = 200;       /* bunun altına düşerse carousel moduna geçilir */
   var CAROUSEL_H = 360;
-  var SIDE_W = 0.4;           /* yan dururken kapladığı genişlik oranı */
+  var SIDE_W = 0.7;           /* yan dururken kapladığı genişlik oranı */
+  var ONDE = 3;               /* kimse seçmemişken öne dönük duran kalıp */
   var BOTTOM = 0.88;          /* görsellerin alt %12'si boş (şeffaf) */
   var SVG_NS = "http://www.w3.org/2000/svg";
   var UID = "rail" + Math.random().toString(36).slice(2, 7);
@@ -149,6 +150,7 @@
   stage.setAttribute("role", "group");
   stage.setAttribute("aria-label", "Kıyafet askısı: " + items.map(function (it) { return it.name; }).join(", "));
   stage.setAttribute("aria-roledescription", "kıyafet askısı");
+  stage.setAttribute("aria-description", "Sağ ve sol ok tuşlarıyla kalıplar arasında gez, Enter ile yakından gör.");
   stage.appendChild(buildDefs());
 
   var bar = el("div", "rail-bar", { "aria-hidden": "true" });
@@ -230,7 +232,8 @@
   }
 
   function frontIndex() {
-    return size.carousel ? (active === null ? carouselIndex : active) : active;
+    if (active !== null) return active;
+    return size.carousel ? carouselIndex : Math.min(ONDE, count - 1);
   }
 
   function layout() {

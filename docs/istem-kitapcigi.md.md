@@ -2553,3 +2553,35 @@ KABUL KRİTERLERİ
 - JavaScript kapalıyken fotoğraf görünür.
 
 Sonuç notu: 390 pikselde yalnızca 208 KB'lık mobil fotoğraf iniyor. 1440 pikselde video ve duraklat düğmesi eskisi gibi çalışıyor. Aynı turda İstem 02-R1'in %200 yazı ölçütü ana sayfa ve Just AI'da da tamamlandı.
+
+## İSTEM 05-R1 — Askı güncellemesi: kalıplar öne dönük, bilgiler ürün verisiyle aynı
+
+Parça: Web sitesi / Front-end (`website/index.html`, `website/js/rail-gallery.js`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Ana sayfadaki askıda altı kalıp yandan duruyor, ince şerit gibi görünüyor. Polo ve fermuarlı hoodie için XS yazıyor, oysa ikisi S'den başlıyor. Kalıp adları da Ürünler sayfasından farklı.
+
+O - OBJECTIVE / AMAÇ
+Askıyı ilk bakışta altı ürün görünecek kadar aç. Beden aralığını ve adları `products.js` ile aynı yaz.
+
+S - STYLE / BİÇİM
+İstem 05'in ahşap askısı, krom kancası ve yay hareketi kalır. Yalnızca dinlenme açısı ve kapladığı yer değişir; bir kalıp hep öne dönük durur.
+
+T - TONE / TON
+Kısa ve yol gösteren: ne yapılacağı tek cümleyle yazar.
+
+A - AUDIENCE / HEDEF KİTLE
+Siteyi ilk kez açan, hangi kalıpların olduğunu bir bakışta görmek isteyen ziyaretçi.
+
+R - RESPONSE / ÇIKTI
+Güncellenen askı, düzeltilen metinler, klavye için ekran okuyucu açıklaması.
+
+KABUL KRİTERLERİ
+- 1440 pikselde altı kalıbın hepsi tanınır ve askı genişliğini doldurur.
+- Polo ve fermuarlı hoodie S – 3XL yazar.
+- Kalıp adları Ürünler sayfasıyla birebir aynıdır.
+- Hareket azaltma modunda düzen aynı kalır.
+
+Sonuç notu: Dinlenme açısı 70 dereceden 34 dereceye indi, bisiklet yaka sweatshirt öne dönük başlar. Askının altındaki yazı nasıl bakılacağını söyler. Telefonda alttaki noktalar koyulaştı.
