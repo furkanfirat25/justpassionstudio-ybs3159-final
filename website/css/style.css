@@ -2643,6 +2643,17 @@ a:hover {
   text-wrap: balance;
 }
 
+/* Başlığın ikinci satırı, Just AI sayfasını açar. */
+.journey__ai {
+  display: block;
+  inline-size: fit-content;
+  padding-block: 3px;
+  color: var(--color-amber);
+  font-size: 0.76em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
 .journey__yazi {
   grid-column: 1 / -1;
   color: color-mix(in srgb, var(--color-ivory) 84%, var(--color-ink));
@@ -2710,6 +2721,8 @@ a:hover {
 }
 
 .process-cta {
+  --cta-boy: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); /* 18 → 22px; yazı ve düğme birlikte büyür */
+
   display: grid;
   justify-items: center;
   gap: var(--space-3);
@@ -2718,12 +2731,15 @@ a:hover {
 }
 
 .process-cta__text {
-  max-inline-size: 52ch;
+  max-inline-size: 46ch;
+  font-size: var(--cta-boy);
   text-wrap: balance;
 }
 
-.process-cta__btn {
-  padding-inline: var(--space-4);
+.btn.process-cta__btn {
+  min-block-size: 3em;
+  padding-inline: 2em;
+  font-size: var(--cta-boy);
   border-color: var(--color-ink);
   background-color: var(--color-ink);
   color: var(--color-ivory);

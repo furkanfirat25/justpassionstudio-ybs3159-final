@@ -3024,3 +3024,35 @@ KABUL KRİTERLERİ
 - Hareket azaltma açıksa şerit kaymadan yerine oturur.
 
 Sonuç notu: Yavaş, hızlı ve sona kadar çekme gerçek fare olaylarıyla denendi; şerit her seferinde kart hizasında durdu. Dokunmatikte tarayıcının kendi kaydırması olduğu gibi bırakıldı.
+
+## İSTEM 07-R2 — Süreç bölümü güncellemesi: Just AI seçeneği ve büyüyen Hakkımızda çağrısı
+
+Parça: Web sitesi / Front-end (`website/index.html`, `website/css/style.css`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Üç adımın ikincisi yalnızca "Tasarımını Paylaş" diyor; çizimi olmayan kişi Just AI'ı burada görmüyor. Altındaki Hakkımızda çağrısının yazısı ve düğmesi bölümün yanında küçük kalıyor.
+
+O - OBJECTIVE / AMAÇ
+İkinci adım Just AI'ı da göstersin ve oraya götürsün. Hakkımızda yazısı ve düğmesi aynı oranda büyüsün.
+
+S - STYLE / BİÇİM
+Kart düzeni değişmez; yeni satır başlığın ikinci satırıdır.
+
+T - TONE / TON
+Kısa ve davet eden.
+
+A - AUDIENCE / HEDEF KİTLE
+Fikri olan ama çizimi olmayan ziyaretçi; atölyeyi tanımak isteyen müşteri.
+
+R - RESPONSE / ÇIKTI
+"veya Just AI ile Tasarla" bağlantısı, büyüyen yazı ve düğme.
+
+KABUL KRİTERLERİ
+- Bağlantı tasarla.html sayfasını açar.
+- Üç kartın başlıkları masaüstünde aynı hizada kalır.
+- Yazı ve düğme telefonda 18, geniş ekranda 22 pikselle birlikte büyür.
+- 320 pikselde taşma yoktur.
+
+Sonuç notu: Yazı 16 pikselden 22 piksele çıktı; düğmenin yüksekliği, iç boşluğu ve yazısı aynı oranda büyüdü.
