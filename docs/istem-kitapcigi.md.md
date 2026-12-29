@@ -2962,3 +2962,34 @@ KABUL KRİTERLERİ
 - Açık sayfa bilgisi ekran okuyucu için `aria-current` ile durur.
 
 Sonuç notu: Telefon menüsündeki Just AI düğmesinin çizgisi de aynı nedenle kaldırıldı.
+
+## İSTEM 05-R2 — Askı güncellemesi: temsilî tasarım notu ve ürünlere giden düğme
+
+Parça: Web sitesi / Front-end (`website/index.html`, `website/css/style.css`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Askıdaki kıyafetlerin üstünde örnek amblemler var; ziyaretçi bunları satılan hazır desen sanabilir. Kalıpların altındaki düğme ise ürünlere değil Just AI'a götürüyor, bölümün konusuyla uyuşmuyor.
+
+O - OBJECTIVE / AMAÇ
+Örneklerin temsilî olduğu açıkça yazsın, düğme kalıpların sayfasına götürsün.
+
+S - STYLE / BİÇİM
+Not okunaklı ve sakindir, askının hemen altında durur.
+
+T - TONE / TON
+Dürüst ve kısa.
+
+A - AUDIENCE / HEDEF KİTLE
+Kalıplara ilk kez bakan ziyaretçi.
+
+R - RESPONSE / ÇIKTI
+Tek cümlelik not ve "Ürünleri İncele" düğmesi.
+
+KABUL KRİTERLERİ
+- Not telefonda ve masaüstünde okunur.
+- Düğme urunler.html sayfasını açar.
+- Just AI ana sayfada açılış bölümünden ve üst menüden ulaşılır kalır.
+
+Sonuç notu: Düğme yazısı ana sayfanın açılışındaki düğmeyle aynı tutuldu.

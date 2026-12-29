@@ -1822,6 +1822,19 @@ a:hover {
   text-align: center;
 }
 
+.rail-temsili {
+  max-inline-size: 46ch;
+  font-weight: var(--weight-semibold);
+  text-wrap: balance;
+}
+
+.btn.rail-urunler {
+  min-block-size: 56px;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: 1.0625rem; /* 17px */
+}
+
 .rail-caption {
   min-block-size: 5.5rem;
   max-inline-size: 46ch;
@@ -6377,7 +6390,7 @@ html:not(.js) .ai-kontrol {
     white-space: normal;
   }
 
-  .rail-footer .ai-btn--buyuk {
+  .rail-footer .btn {
     inline-size: 100%;
   }
 }
