@@ -7413,6 +7413,38 @@ html:not(.js) .ai-kontrol {
   color: var(--action-text);
 }
 
+/* KVKK metni (js/kvkk.js): başlık durur, metin kayar. */
+.kvkk-pencere {
+  inline-size: min(42rem, 100vw - 2 * var(--gutter));
+  overflow: hidden;
+}
+
+.kvkk-pencere[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.kvkk-pencere h2 {
+  padding: var(--space-3) var(--space-8) var(--space-2) var(--space-3);
+  border-block-end: var(--border-width) solid var(--border-subtle);
+}
+
+.kvkk-pencere__metin {
+  min-block-size: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.kvkk-pencere__metin:focus-visible {
+  outline-offset: -3px;
+}
+
+.kvkk-pencere__metin a {
+  color: var(--color-terracotta);
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wp-pencere[open] {
     animation: none;

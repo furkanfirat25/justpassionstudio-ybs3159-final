@@ -132,6 +132,7 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `docs/prompts/` | Bütün istemlerin listesi ve iki asistanın CO-STAR istemi |
 | `website/iletisim.html`, `website/js/iletisim.js` | İletişim sayfası ve form |
 | `website/js/whatsapp.js` | WhatsApp'tan önce açılan bilgi penceresi |
+| `website/js/kvkk.js` | KVKK metnini bulunulan sayfada açan pencere |
 | `website/404.html` | Olmayan adreste 404 koduyla açılan sayfa |
 | `website/teklif.html`, `website/js/teklif.js`, `sunucu/teklif.mjs` | Teklif sayfası, form ve kaydı |
 | `sunucu/iletisim.mjs`, `database/schema.sql` | Mesaj kaydı, e-posta bildirimi ve veritabanı şeması |

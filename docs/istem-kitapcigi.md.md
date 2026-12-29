@@ -3353,6 +3353,7 @@ KABUL KRİTERLERİ
 - Bağlantı kimseyi siteden çıkarmaz: pencere her basışta açılır, WhatsApp yalnızca penceredeki düğmeyle açılır. Bilgisini bırakan kişiye form yerine kayıt numarası gösterilir.
 - Yazılan telefon yeni müşterinin kaydına geçer; var olan müşterinin bilgisi değişmez.
 - Sunucuya ulaşılamazsa WhatsApp'a geçiş engellenmez.
+- KVKK aydınlatma metni, alt bilgideki bağlantı dahil her yerde bulunulan sayfada pencere olarak açılır.
 - 320, 390, 768 ve 1440 pikselde taşma yoktur.
 
 Sonuç notu: Pencere sekiz sayfada, iletişim formunun adresiyle çalışıyor; yeni tablo açılmadı. Gerçek tarayıcıda kayıt, boş gönderim, bilgi vermeden geçiş ve sunucuya ulaşılamama durumları denendi. İlk sürüm, pencereyi bir kez kapatan kişiyi sonraki basışta doğrudan WhatsApp'a gönderiyordu; canlıda görülünce düzeltildi. WhatsApp'taki yazışma ve numarayı rehberinden yazan müşteri CRM'e düşmez; bunun için Meta'nın WhatsApp Business bağlantısı gerekir.
