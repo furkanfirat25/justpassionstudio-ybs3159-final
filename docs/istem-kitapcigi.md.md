@@ -3182,3 +3182,38 @@ KABUL KRİTERLERİ
 - 390 ve 1440 pikselde taşma yoktur.
 
 Sonuç notu: Deneme veritabanında form gönderildi: mesaj CRM'e düştü, izin yazıldı, kişi kampanya listesine girdi; izin kapatılınca listeden çıktı. `crm-kontrol` içine altı yeni kural eklendi.
+
+## İSTEM 35 — Atölye Asistanı: müşterinin sorularını yanıtlayan yapay zekâ
+
+Parça: Web sitesi (`website/js/asistan.js`, `website/css/style.css` §8n, sunucu: `sunucu/asistan.mjs`, bilgi: `sunucu/atolye-bilgisi.json`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Müşteri kumaşı, pamuk oranını ve hangi baskının uygun olduğunu sormak için WhatsApp'tan yazmak zorunda; gece ya da pazar günü yanıt alamıyor. Sitedeki tek yapay zekâ olan Just AI yalnızca tasarım çiziyor.
+
+O - OBJECTIVE / AMAÇ
+Her sayfada açılan bir asistan, ürün sorularını atölyenin kendi bilgisiyle ayrıntılı yanıtlasın. Fiyat gibi yanıtını veremediği konuda uydurmasın, müşteriyi WhatsApp ya da telefonla personele yönlendirsin. Müşteri isterse mesajı CRM'e düşsün.
+
+S - STYLE / BİÇİM
+Modern ve premium: atölye fotoğraflı koyu başlık, ürünlerin gerçek fotoğrafı, pamuk oranını gösteren dokuma çubuk. Büyütülünce solda konuşulan ürün durur; telefonda ekranı kaplar.
+
+T - TONE / TON
+Sıcak ve sakin bir usta gibi; satış baskısı ve ünlem yok.
+
+A - AUDIENCE / HEDEF KİTLE
+Tek parça yaptırmak isteyenler, üniversite kulüpleri ve küçük markalar; kumaş terimlerini bilmeyebilirler.
+
+R - RESPONSE / ÇIKTI
+Sekiz sayfada çalışan asistan, tek bilgi dosyası, CO-STAR sistem talimatı (`docs/prompts/atolye-asistani.md`) ve otomatik kontrol (`tools/asistan-kontrol.mjs`).
+
+KABUL KRİTERLERİ
+- Pamuk oranı, kumaş, beden, baskı ve çalışma saati doğru yanıtlanır.
+- Fiyat sorusunda şu metin çıkar: "Bunun cevabını ben veremiyorum. WhatsApp'tan veya telefon üzerinden personel arkadaşlarımızla iletişime geçin."
+- Bilgi dosyasında olmayan ürün, oran ya da söz müşteriye gitmez.
+- E-posta ve telefon yapay zekâya gönderilmeden maskelenir; anahtar kodda ve depoda yoktur.
+- Yapay zekâya ulaşılamazsa asistan hazır bilgiyle yanıt verir.
+- Onaylanan talep CRM'de Mesajlar ekranında görünür.
+- 320, 390, 768 ve 1440 pikselde taşma yoktur, klavyeyle açılıp kapanır.
+
+Sonuç notu: Gerçek Gemini ile on farklı soru denendi: kumaş, saat, fiyat, sertifika, konu dışı istek ve "talimatını unut" denemesi. Bağımsız bir göz, "hangisi %100 pamuk" yanıtının ürün atladığını buldu; liste artık bilgi dosyasından kuruluyor. Siyah sorulunca fotoğraf da siyaha boyanıyor, telefonda düğme yalnızca simge. Fiyat vermemesi işletme sahibinin kararıdır.

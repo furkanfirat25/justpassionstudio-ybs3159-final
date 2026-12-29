@@ -15,6 +15,7 @@ import { createHash } from "node:crypto";
 import sea from "node:sea";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { konusmaOku, talimat, SEMA as SEMA_ASISTAN, istem, yanitDenetle, hazirYanit, listeYaniti, EN_COK_SORU } from "./asistan.mjs";
 
 const EXE = sea.isSea();
 const DEPO = EXE ? "" : path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -88,6 +89,7 @@ const EN_COK_FIKIR = 400;
 const EN_COK_SVG = 60000;
 const EN_COK_GOVDE = 600000; // düzeltmede önceki görselin küçük kopyası da gelir
 const EN_COK_DOSYA = 11500000; // 8 MB'lık tasarım dosyası, metne çevrilince üçte bir büyür
+const SAATLIK_SORU = 60; // Atölye Asistanı'na kişi başı soru
 const SAATLIK_HAK = 30; // kişi başı; ücretsiz kotayı tek kişinin bitirmesini önler
 
 /* --- Dil modeline verilen görev ------------------------------------------ */
@@ -252,12 +254,17 @@ async function yanitiOku(gelen, gecerli) {
   } catch { return null; }
 }
 
-async function geminiyeSor({ sistem, sema, metin, dusunme, gecerli }) {
+async function geminiyeSor({ sistem, sema, metin, dusunme, gecerli, sure = MODEL_SURESI, hizli = false }) {
   let yanit = null, hataMetni = "", sureDoldu = false;
   // Yoğunluk ve yarım kalan yanıt çoğu zaman geçicidir: ilk model üç kez, yedekler birer kez denenir.
+  // Sohbette (hizli) beklenmez: yoğun modelin yerine hemen öteki denenir, toplam süre de sınırlıdır.
   let sonuc = null, sonSorun = 0;
-  for (const [sira, model] of [MODELLER[0], MODELLER[0], ...MODELLER].entries()) {
-    if (sira === 1 || sira === 2) {
+  const basladi = Date.now(), yedek = MODELLER.at(-1);
+  for (const [sira, model] of (hizli ? [MODELLER[0], yedek, MODELLER[0], yedek] : [MODELLER[0], MODELLER[0], ...MODELLER]).entries()) {
+    if (hizli) {
+      if (Date.now() - basladi > sure * 1.5) break;
+      if (sira === 2 && sonSorun === 503) await new Promise((r) => setTimeout(r, 1000));
+    } else if (sira === 1 || sira === 2) {
       if (sonSorun !== 503 && sonSorun !== "bozuk") continue;
       if (sonSorun === 503) await new Promise((r) => setTimeout(r, sira * 2000));
     }
@@ -267,7 +274,7 @@ async function geminiyeSor({ sistem, sema, metin, dusunme, gecerli }) {
       gelen = await fetch(`${GEMINI}/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": anahtar() },
-        signal: AbortSignal.timeout(MODEL_SURESI),
+        signal: AbortSignal.timeout(sure),
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: sistem }] },
           contents: [{ role: "user", parts: [{ text: metin }] }],
@@ -412,13 +419,36 @@ async function ciz(govde) {
   }
 }
 
+/* --- Atölye Asistanı ------------------------------------------------------- */
+// Kuralları asistan.mjs'te, bildikleri atolye-bilgisi.json'dadır. Aynı ilk soru yeniden gelirse kota harcanmaz.
+const BILGI = JSON.parse(EXE ? sea.getAsset("atolye-bilgisi.json", "utf8") : fs.readFileSync(path.join(DEPO, "sunucu", "atolye-bilgisi.json"), "utf8"));
+const TALIMAT = talimat(BILGI), sorulanlar = new Map();
+async function asistanaSor(govde, ip) {
+  const k = konusmaOku(govde);
+  if (!k) throw new Hata(422, "eksik", `Sorunu yaz; en çok ${EN_COK_SORU} karakter olabilir.`);
+  const ayni = k.gecmis.length ? "" : k.soru.toLocaleLowerCase("tr");
+  if (ayni && sorulanlar.has(ayni)) return sorulanlar.get(ayni);
+  const liste = listeYaniti(k, BILGI);
+  if (liste) return liste;
+  if (!anahtar()) return hazirYanit(k, BILGI);
+  hakDus(`asistan ${ip}`, SAATLIK_SORU, "Bir saatte çok soru geldi. Biraz sonra yeniden yaz ya da WhatsApp'tan ulaş.");
+  try {
+    const sonuc = await geminiyeSor({ sistem: TALIMAT, sema: SEMA_ASISTAN, metin: istem(k), dusunme: "low", sure: 8000, hizli: true, gecerli: (s) => yanitDenetle(s, BILGI, k.soru) });
+    if (ayni) { if (sorulanlar.size >= 200) sorulanlar.delete(sorulanlar.keys().next().value); sorulanlar.set(ayni, sonuc); }
+    return sonuc;
+  } catch (e) {
+    if (!(e instanceof Hata)) throw e;
+    return hazirYanit(k, BILGI); // kota, yoğunluk ya da internet: müşteri yanıtsız kalmaz
+  }
+}
+
 /* --- Kişi başı sınır (bellekte tutulur, sunucu kapanınca sıfırlanır) ------ */
 const kullanim = new Map();
-function hakDus(ip) {
+function hakDus(ip, enCok = SAATLIK_HAK, soz = "Bir saatlik çizim hakkın doldu. Daha sonra devam edebilirsin.") {
   const simdi = Date.now();
   for (const [k, z] of kullanim) if (z.every((t) => simdi - t > 3600000)) kullanim.delete(k);
   const zamanlar = (kullanim.get(ip) ?? []).filter((t) => simdi - t < 3600000);
-  if (zamanlar.length >= SAATLIK_HAK) throw new Hata(429, "sinir", "Bir saatlik çizim hakkın doldu. Daha sonra devam edebilirsin.");
+  if (zamanlar.length >= enCok) throw new Hata(429, "sinir", soz);
   kullanim.set(ip, [...zamanlar, simdi]);
 }
 const hakIade = (ip) => kullanim.get(ip)?.pop(); // çizilemeyen istek haktan düşmez
@@ -564,10 +594,10 @@ const sunucu = http.createServer(async (q, y) => {
     if (/^\/(?:api\/)?crm(?:\/|$)/.test(yol)) {
       // CRM atölyenin bilgisayarında çalışır; müşteriye verilen .exe içinde yoktur.
       if (EXE) { y.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Sayfa bulunamadı"); return; }
-      await (await import("./crm/crm.mjs")).crmIstegi(q, y, yol, { YEREL, TUR, Hata, json, govdeOku, EN_COK_DOSYA });
+      await (await import("./crm/crm.mjs")).crmIstegi(q, y, yol, { YEREL, TUR, Hata, json, govdeOku, EN_COK_DOSYA, geminiyeSor: anahtar() ? geminiyeSor : null });
       return;
     }
-    if (["/api/tasarim", "/api/anahtar", "/api/iletisim", "/api/teklif"].includes(yol)) {
+    if (["/api/tasarim", "/api/anahtar", "/api/iletisim", "/api/teklif", "/api/asistan"].includes(yol)) {
       if (q.method !== "POST") throw new Hata(405, "gecersiz", "Bu adres yalnızca POST kabul eder.");
       // Başka sitelerin ziyaretçi üzerinden kotayı harcamasını engeller.
       if (!/^application\/json/i.test(q.headers["content-type"] || "")) throw new Hata(415, "gecersiz", "JSON bekleniyor.");
@@ -580,6 +610,7 @@ const sunucu = http.createServer(async (q, y) => {
         return;
       }
       const ip = q.socket.remoteAddress;
+      if (yol === "/api/asistan") { json(y, 200, await asistanaSor(govde, ip)); return; }
       if (yol === "/api/iletisim" || yol === "/api/teklif") {
         // .exe müşterinin bilgisayarında çalışır; oraya kaydedilen bilgi atölyeye ulaşmaz.
         if (EXE) throw new Hata(503, "kapali", "Bu pencereden gönderim yapılamıyor. Yazdıkların duruyor.");

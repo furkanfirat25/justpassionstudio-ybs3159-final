@@ -19,18 +19,23 @@ const kod = hepsi.filter((d) => /\.(html|css|js)$/.test(d));
 const metin = kod.map((d) => fs.readFileSync(path.join(SITE, d), "utf8")).join("\n");
 const secilen = hepsi.filter((d) => kod.includes(d) || /\.(webp|svg)$/.test(d) || (/\.(png|jpe?g|mp4)$/.test(d) && metin.includes(path.posix.basename(d))));
 
-// 2. Anahtar pakete sızmasın: bilinen anahtar biçimi görülürse dur.
-const kaynak = fs.readFileSync(path.join(DEPO, "sunucu", "just-ai.mjs"), "utf8");
+// 2. Tek dosyalık pakette başka modül yüklenemez; Atölye Asistanı'nın kodu sunucu dosyasının içine yerleştirilir.
+const oku = (ad) => fs.readFileSync(path.join(DEPO, "sunucu", ad), "utf8");
+const asistan = oku("asistan.mjs"), adlar = [...asistan.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]);
+const kaynak = oku("just-ai.mjs").replace(/^import \{([^}]+)\} from "\.\/asistan\.mjs";/m, (_, alinan) => `const {${alinan.replace(/ as /g, ": ")}} = (() => {\n${asistan.replace(/^export /gm, "")}\nreturn { ${adlar.join(", ")} };\n})();`);
+if (/from "\.\//.test(kaynak)) { console.error("Sunucu dosyasında paketlenemeyen bir import var."); process.exit(1); }
+// Anahtar pakete sızmasın: bilinen anahtar biçimi görülürse dur.
 if (/AIza[\w-]{30,}|AQ\.[\w-]{30,}/.test(metin + kaynak)) { console.error("Kodda API anahtarı var; paketleme durduruldu."); process.exit(1); }
 
 // 3. Tek dosya üret.
 fs.mkdirSync(path.dirname(CIKTI), { recursive: true });
 const gecici = fs.mkdtempSync(path.join(os.tmpdir(), "just-ai-paket-"));
 try {
-  const ayar = path.join(gecici, "sea.json");
+  const ayar = path.join(gecici, "sea.json"), ana = path.join(gecici, "just-ai.mjs");
+  fs.writeFileSync(ana, kaynak);
   fs.writeFileSync(ayar, JSON.stringify({
-    main: path.join(DEPO, "sunucu", "just-ai.mjs"), mainFormat: "module", output: CIKTI,
-    disableExperimentalSEAWarning: true, assets: Object.fromEntries(secilen.map((d) => [d, path.join(SITE, d)]))
+    main: ana, mainFormat: "module", output: CIKTI,
+    disableExperimentalSEAWarning: true, assets: { ...Object.fromEntries(secilen.map((d) => [d, path.join(SITE, d)])), "atolye-bilgisi.json": path.join(DEPO, "sunucu", "atolye-bilgisi.json") }
   }));
   execFileSync(process.execPath, ["--build-sea", ayar], { stdio: "inherit" });
 } finally { fs.rmSync(gecici, { recursive: true, force: true }); }

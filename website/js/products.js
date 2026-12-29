@@ -381,5 +381,13 @@
 
   initCatalog();
   initDrawer();
+
+  // urunler.html#regular-tisort: Atölye Asistanı'nın ürün kartı o kalıbın çekmecesini açar.
+  function openFromHash() {
+    var card = grid && grid.querySelector('[data-urun="' + CSS.escape(location.hash.slice(1)) + '"] button');
+    if (card) card.click();
+  }
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
   initSizeGuide();
 })();

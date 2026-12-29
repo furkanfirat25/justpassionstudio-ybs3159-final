@@ -31,6 +31,12 @@ node sunucu/just-ai.mjs
 
 Sonra `http://localhost:5518/tasarla.html` adresini aç.
 
+## Atölye Asistanı
+
+![Atölye Asistanı: fiyat sorusunda personele yönlendirme](docs/atolye-asistani-ekran.webp)
+
+Sitenin her sayfasında sağ altta duran sohbet penceresi. Müşterinin kumaş, pamuk oranı, beden, baskı ve çalışma saati sorularını `sunucu/atolye-bilgisi.json` dosyasındaki bilgiyle yanıtlar; ürünü fotoğrafı ve pamuk çubuğuyla gösterir. Fiyat, teslim süresi ve bilmediği konularda uydurmaz, WhatsApp ve telefon düğmeleriyle personele yönlendirir. Müşteri isterse mesajı formla CRM'e düşer. Gemini anahtarı yoksa ya da servis yanıt vermezse aynı bilgi dosyasından hazır yanıt verir.
+
 ## İletişim formu
 
 `iletisim.html` sayfasındaki mesaj `POST /api/iletisim` adresine gider. Sunucu bilgileri denetler, `database/justpassion.db` dosyasındaki `mesajlar` tablosuna yazar ve kayıt numarası verir. `.env` dosyasında `GMAIL_ADRES` ve `GMAIL_UYGULAMA_SIFRESI` varsa mesaj atölyenin Gmail kutusuna da düşer; "Yanıtla" denince yanıt müşteriye gider.
@@ -110,6 +116,7 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `website/js/just-ai-gorsel.js` | Zemin silme, yazı ekleme, yerleştirme |
 | `website/js/just-ai-ornek.js` | İnternetsiz çalışan örnek mod |
 | `sunucu/just-ai.mjs` | Gemini ve Cloudflare bağlantısı, sistem talimatları, anahtar ve uygulama penceresi |
+| `website/js/asistan.js`, `sunucu/asistan.mjs`, `sunucu/atolye-bilgisi.json` | Atölye Asistanı: ekranı, kuralları ve bilgi kaynağı |
 | `website/iletisim.html`, `website/js/iletisim.js` | İletişim sayfası ve form |
 | `website/404.html` | Olmayan adreste 404 koduyla açılan sayfa |
 | `website/teklif.html`, `website/js/teklif.js`, `sunucu/teklif.mjs` | Teklif sayfası, form ve kaydı |

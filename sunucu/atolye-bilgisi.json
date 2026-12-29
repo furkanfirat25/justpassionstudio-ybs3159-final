@@ -1,0 +1,47 @@
+{
+  "aciklama": "Atölye Asistanı'nın tek bilgi kaynağı. Sitede yayımlanan bilgilerden oluşur; fiyat bilerek yoktur. Değişince `node tools/asistan-kontrol.mjs` çalıştır.",
+  "isletme": {
+    "ad": "JustPassionStudio",
+    "is": "Bandırma'da tişört ve sweatshirt baskı ve nakış atölyesi. Tek adetten toplu siparişe kadar üretir.",
+    "konum": "Bandırma / Balıkesir",
+    "gonderim": "Tüm Türkiye'ye kargo; Bandırma'daki atölyeden teslim alınabilir.",
+    "calisma_saatleri": "Pazartesi – Cumartesi 09.30 – 19.00. Pazar kapalı.",
+    "whatsapp": "+90 552 437 39 25",
+    "eposta": "justpassionstudio.ban@gmail.com",
+    "instagram": "@justpassionstudio"
+  },
+  "renkler": ["Beyaz", "Kemik Krem", "Espresso Kahve", "Antrasit", "Siyah"],
+  "urunler": [
+    { "id": "regular-tisort", "ad": "Regular Tişört", "pamuk": 100, "polyester": 0, "kumas": "Penye pamuk", "kalip": "Klasik kesim; omza tam oturur, gövdede ne dar ne bol durur.", "bedenler": "XS – 3XL", "baski": "DTG, DTF ve özel nakış", "one_cikan": "Sık örgülü yaka ribanası esnemeden toparlanır, düzenli yıkamada formunu korur.", "olcu": "tisort" },
+    { "id": "oversize-tisort", "ad": "Oversize Tişört", "pamuk": 100, "polyester": 0, "kumas": "Pamuk", "kalip": "Rahat geniş kesim; düşük omuz, dökümlü duruş.", "bedenler": "XS – 3XL", "baski": "DTG, DTF ve özel nakış", "one_cikan": "Yaka ribanası yerinde kalır, yıkandıkça kesimini kaybetmez. Kendi bedenini seçebilirsin.", "olcu": "tisort" },
+    { "id": "polo-yaka", "ad": "Polo Yaka", "pamuk": 95, "polyester": 5, "kumas": "Pike pamuk", "kalip": "Klasik düğmeli yaka, gövdede düzgün durur.", "bedenler": "S – 3XL", "baski": "En ideali özel nakış ve DTF; DTG de yapılır", "one_cikan": "Düğmeli yakası gün boyu şeklini korur, kol ribanaları esnemeden toparlanır.", "olcu": "tisort" },
+    { "id": "bisiklet-yaka-sweatshirt", "ad": "Bisiklet Yaka Sweatshirt", "pamuk": 100, "polyester": 0, "kumas": "3 iplik, şardonlu, tok dokulu pamuk", "kalip": "Dengeli kesim; tek başına da katmanlı da giyilir.", "bedenler": "XS – 3XL", "baski": "DTG, DTF ve özel nakış", "one_cikan": "Yaka, manşet ve etek ribanaları sık örülüdür, yıkama sonrası gevşemeden toparlanır.", "olcu": "sweatshirt" },
+    { "id": "kapusonlu-hoodie", "ad": "Kapüşonlu Hoodie", "pamuk": 100, "polyester": 0, "kumas": "Tok dokulu pamuk", "kalip": "Çift kat kapüşon ve kanguru cep.", "bedenler": "XS – 3XL", "baski": "DTG, DTF ve özel nakış", "one_cikan": "Kapüşonu dik durur, cebi gövdeye düz oturur, manşet ve etek ribanaları formunu korur.", "olcu": "sweatshirt" },
+    { "id": "fermuarli-hoodie", "ad": "Fermuarlı Hoodie", "pamuk": 100, "polyester": 0, "kumas": "3 iplik pamuk", "kalip": "Boydan metal fermuar, iki yan cep; üst üste giyimde rahat.", "bedenler": "S – 3XL", "baski": "En ideali özel nakış ve DTF; DTG de yapılır", "one_cikan": "Ribanalı manşet ve eteği düzenli yıkamada esnemeden toparlanır.", "olcu": "sweatshirt" }
+  ],
+  "kumas_terimleri": {
+    "%100 pamuk": "Kumaşta karışım yoktur, tamamı pamuk lifidir. Nefes alır, teri emer, tene yumuşak gelir. DTG mürekkebi pamuk lifine işler.",
+    "%95 pamuk, %5 polyester": "Kumaşın neredeyse tamamı pamuktur; az miktardaki polyester kumaşın şeklini korumasına yardım eder.",
+    "penye": "Kısa lifleri taranıp ayıklanmış pamuk ipliğidir; yüzeyi daha pürüzsüz olur.",
+    "pike": "Küçük kabartmalı dokusu olan örgüdür; polo yakaların klasik kumaşıdır.",
+    "3 iplik": "Üç iplikle örülen, tişört kumaşından daha tok sweatshirt kumaşıdır.",
+    "şardonlu": "Kumaşın iç yüzü taranıp yumuşatılmıştır; daha sıcak tutar.",
+    "ribana": "Yaka, manşet ve etekteki esnek örgü banttır."
+  },
+  "olculer_cm": {
+    "not": "Örnek ölçülerdir; kesin ölçü siparişten önce yazılır. En, göğüs hizasında düz serilmiş ürünün genişliğidir.",
+    "tisort": { "en": { "XS": 47, "S": 50, "M": 53, "L": 56, "XL": 59, "2XL": 62, "3XL": 65 }, "boy": { "XS": 67, "S": 70, "M": 72, "L": 74, "XL": 76, "2XL": 78, "3XL": 80 } },
+    "sweatshirt": { "en": { "XS": 50, "S": 53, "M": 56, "L": 59, "XL": 62, "2XL": 65, "3XL": 68 }, "boy": { "XS": 64, "S": 67, "M": 69, "L": 71, "XL": 73, "2XL": 75, "3XL": 77 } }
+  },
+  "baski": {
+    "DTG": "Su bazlı mürekkep doğrudan pamuk liflerine işlenir. Katman hissi yoktur, nefes alır. Çok renkli illüstrasyon, fotoğraf ve yumuşak geçişler için uygundur.",
+    "DTF": "Tasarım transfer filmine basılır, ısı presiyle kumaşa sabitlenir. İnce, esnek, mat yüzey. Net yazı, koyu zeminde canlı renk ve karmaşık detay için uygundur. Yıkamaya güçlü tutunur.",
+    "Özel nakış": "Tasarım iplikle kumaşa işlenir; kabartmalı ve tok durur. Göğüs logosu, kulüp arması, monogram ve polo yaka için uygundur. Üç yöntem içinde yıkamaya en dayanıklısıdır. Kol ve bileğe nakış yapılmaz."
+  },
+  "siparis": {
+    "en_az": "Minimum adet sınırı yok, tek parça da yapılır.",
+    "10–49 adet": "Ekipler ve küçük markalar. Bedenler karışık yazılabilir, baskının yeri üretimden önce gösterilir.",
+    "50 ve üstü": "Üniversite kulüpleri ve şirketler. Üretime numuneden sonra geçilir.",
+    "nasil": "Teklif Al sayfasındaki form doldurulur ya da WhatsApp'tan yazılır. Tasarımı olmayan, Just AI ile Tasarla sayfasında fikrini yazıp ücretsiz çizdirebilir."
+  }
+}
