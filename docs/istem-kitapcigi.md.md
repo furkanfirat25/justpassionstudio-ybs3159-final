@@ -2458,3 +2458,36 @@ KABUL KRİTERLERİ
 - 320, 390, 768 ve 1440 pikselde taşma olmaz.
 
 Sonuç notu: Yedek bölümü `#/yetki/yedek` adresinde açıldı; menüdeki sekiz ekran değişmedi. 801 müşterili örnek veri 3,4 MB tuttu ve bir saniyeden kısa sürede geri yüklendi. 18 bozuk dosyanın hepsi reddedildi. Taze göz incelemesinden sonra silinecek ve eski hâline dönecek kayıt sayısı onaydan önce yazıldı, "Önceki kayıtlara dön" düğmesi eklendi. Seçilen dosya önce gerçekten yüklenip geri alınarak denenir, ekrandaki karşılaştırma bu denemenin sonucudur. Adım 16'nın "çalıştırılmadı" yazan yedek satırı gerçek sonuçla değişti.
+
+## İSTEM 33 — Teklif yanıtı ve sunum öncesi düzeltmeler
+
+Parça: CRM, Teklifler ekranı ve küçük ekran düzeltmeleri
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+CRM'in 17 adımı bitti. Beş ayrı inceleme hata aradı; çökme, bilgi sızması ya da yanlış rakam çıkmadı. Ama siteden gelen teklifin durumu panelden değişmiyor, teklif siparişe bağlanmıyordu.
+
+O - OBJECTIVE / AMAÇ
+İncelemenin ilk dokuz bulgusunu düzelt. Teklif baştan sona izlensin: siteden geldi, teklif verildi, siparişe döndü ya da iptal oldu.
+
+S - STYLE / BİÇİM
+Sipariş ve talep pencereleriyle aynı kalıp. Sıradaki iş altta sabit durur.
+
+T - TONE / TON
+Sakin, kısa, ne yapılacağını söyleyen.
+
+A - AUDIENCE / HEDEF KİTLE
+Yönetici ve Müşteri İlişkileri. Baskı Personeli yalnızca okur.
+
+R - RESPONSE / ÇIKTI
+Teklif penceresi, "Siparişe çevir" formu, veri kontrolleri, güncel README ve belgeler.
+
+KABUL KRİTERLERİ
+- Müşterinin "Ne basalım?" yanıtı ve beden dağılımı görünür.
+- Teklif verilince panelde bekleyen iş azalır.
+- Bir teklif yalnızca bir kez, kendi müşterisine sipariş olur; tasarımı da siparişe geçer.
+- Aynı ad iki ekranda iki ayrı şey anlatmaz.
+- Uzun müşteri adı 320, 390, 768, 1024 ve 1440 pikselde sayfayı taşırmaz.
+
+Sonuç notu: Teklif penceresi `#/teklifler/1005` adresinde açılır. Müşteriler ekranındaki "İlgi bekliyor" süzgeci "Aramaya değer" oldu, RFM grubunun adı aynı kaldı. Profildeki teklif numarası da müşterinin gördüğü numarayla eşitlendi (T-5 yerine T-1005). Kampanya sonucundaki bitişik yazı, haritada bloğun üstüne binen başlık, profildeki mavi bağlantı ve uzun adın taşması düzeltildi. README sekiz ekranı ve örnek veri adımını anlatır.

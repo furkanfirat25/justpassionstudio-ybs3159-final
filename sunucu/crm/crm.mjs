@@ -7,6 +7,7 @@ import { ROLLER, EKRANLAR, acabilir, ekranlari } from "./kurallar/yetki.mjs";
 import * as giris from "./kurallar/giris.mjs";
 import * as kisi from "./veri/kullanicilar.mjs";
 import { teklifListesi, mesajListesi } from "./veri/kayitlar.mjs";
+import { teklifAyrintisi, teklifIlerlet } from "./veri/teklifler.mjs";
 import { bugunYapilacaklar } from "./veri/panel.mjs";
 import { panelRakamlari } from "./veri/rakamlar.mjs";
 import { musteriListesi, musteriKarti, musteriKaydet, musteriArsivle } from "./veri/musteriler.mjs";
@@ -37,6 +38,7 @@ const VERILER = {
   "siparis-secenek": { ekran: "siparisler", roller: OFIS, getir: () => siparis.siparisSecenekleri() },
   "urun-fiyatlari": { ekran: "siparisler", roller: ["yonetici"], getir: siparis.urunFiyatlari },
   teklifler: { ekran: "teklifler", getir: teklifListesi },
+  teklif: { ekran: "teklifler", yok: "Bu numarada bir teklif yok.", getir: teklifAyrintisi },
   mesajlar: { ekran: "destek", getir: mesajListesi },
   destek: { ekran: "destek", getir: destek.destekListesi },
   talep: { ekran: "destek", yok: "Bu numarada bir talep yok.", getir: destek.destekAyrintisi },
@@ -74,6 +76,7 @@ const YAZMALAR = {
   "tasarim-onay": { ekran: "siparisler", yaz: tasarim.tasarimOnayi },
   "siparis-iptal": { ekran: "siparisler", roller: OFIS, yaz: siparis.siparisIptal },
   "siparis-iade": { ekran: "siparisler", roller: OFIS, yaz: siparis.siparisIade },
+  "teklif-ilerlet": { ekran: "teklifler", roller: OFIS, yaz: teklifIlerlet },
   "talep-ac": { ekran: "destek", yaz: destek.talepAc },
   "talep-ilerlet": { ekran: "destek", yaz: destek.talepIlerlet },
   "talep-ata": { ekran: "destek", yaz: destek.talepAta },

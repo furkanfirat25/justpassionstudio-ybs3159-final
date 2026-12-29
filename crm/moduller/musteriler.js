@@ -11,7 +11,7 @@ export const kayitSayfasi = true; // #/musteriler/5617 müşterinin profilini a�
 
 const GRUPLAR = {
   tum: { ad: "Tüm müşteriler", uyar: () => true },
-  ilgi: { ad: "İlgi bekliyor", uyar: (m) => m.ilgi },
+  ilgi: { ad: "Aramaya değer", uyar: (m) => m.ilgi },
   son30: { ad: "Son 30 günde aldı", uyar: (m) => m.gun !== null && m.gun < 30 },
   uzun: { ad: "90 gündür almadı", uyar: (m) => m.gun !== null && m.gun >= 90 },
   hic: { ad: "Hiç almadı", uyar: (m) => m.gun === null },
@@ -107,7 +107,7 @@ export async function ciz({ api, kayit, baslikYaz }) {
   // Harita üstte durur; aranan ve süzülen kişiler parlak kalır, diğerleri soluklaşır. Açık mı kapalı mı olduğu bu tarayıcıda hatırlanır.
   function haritaCiz(hepsi) {
     const ilgi = temel().filter((m) => m.ilgi).length;
-    haritaBaslik.textContent = ilgi ? `${sayi(ilgi)} müşteri ilgi bekliyor` : "İlgi bekleyen müşteri yok";
+    haritaBaslik.textContent = ilgi ? `${sayi(ilgi)} müşteri aramaya değer` : "Şu an aranacak müşteri yok";
     haritaDugmesi.setAttribute("aria-expanded", String(d.harita));
     haritaSozu.textContent = d.harita ? "Haritayı kapat" : "Haritayı aç";
     haritaGovde.classList.toggle("harita__govde--acik", d.harita && !haritaBekliyor);

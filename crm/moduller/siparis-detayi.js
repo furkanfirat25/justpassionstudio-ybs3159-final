@@ -168,7 +168,7 @@ export function siparisDetayi({ api, no, ilkMesaj = "", degisti, kapandi }) {
   function ciz() {
     alt = el("div", { class: "sip-eylem" }, eylemler());
     masa ??= baskiMasasi({ yap, durum: (m) => { durum.textContent = m; }, ac: (yeni) => { p.close(); location.hash = `#/siparisler/${yeni}`; } });
-    p.querySelector(".sip-detay__kisi").replaceChildren(s.musteri ? el("a", { href: `#/musteriler/${s.musteri}` }, s.ad, simge("ileri")) : s.ad, el("span", {}, asamaAdi(s)), ...(s.ornek ? [] : [el("span", {}, "Gerçek kayıt")]));
+    p.querySelector(".sip-detay__kisi").replaceChildren(s.musteri ? el("a", { href: `#/musteriler/${s.musteri}` }, el("b", {}, s.ad), simge("ileri")) : s.ad, s.teklif ? el("a", { href: `#/teklifler/${s.teklif}` }, `Teklif T-${s.teklif}`) : "", el("span", {}, asamaAdi(s)), ...(s.ornek ? [] : [el("span", {}, "Gerçek kayıt")]));
     const { sahne, kart, beden, digerleri } = masa.ciz(s);
     govde.replaceChildren(sahne, el("div", { class: "masa__yan" }, ...[kart, tasarim(), beden, digerleri, el("section", { "aria-label": "Aşamalar" }, asamalar()), kalemler(), ...hesap()].filter(Boolean),
       el("div", { class: "masa__alt" }, durum, alt)));

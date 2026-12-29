@@ -163,7 +163,7 @@ const doldur = (ad) => {
 };
 const birinci = doldur("Yalıtım Bir"), ikinci = doldur("Yalıtım İki");
 const TABLOLAR = { siparisler: "siparisler", teklifler: "teklifler", temaslar: "temaslar", mesajlar: "mesajlar", destek: "destek_talepleri", kampanyalar: "kampanya_olaylari" };
-const baskasinin = (no) => Object.entries(TABLOLAR).flatMap(([alan, tablo]) => profil(no)[alan].filter((k) => bir(`SELECT musteri_id m FROM ${tablo} WHERE id = ?`, k.no).m !== no).map((k) => `${alan} ${k.no}`));
+const baskasinin = (no) => Object.entries(TABLOLAR).flatMap(([alan, tablo]) => profil(no)[alan].filter((k) => bir(`SELECT musteri_id m FROM ${tablo} WHERE id = ?`, alan === "teklifler" ? k.no - 1000 : k.no).m !== no).map((k) => `${alan} ${k.no}`));
 bak("Yalıtım: iki profilde de yalnızca kendi kayıtları vardır", !baskasinin(birinci).length && !baskasinin(ikinci).length && !JSON.stringify(profil(birinci)).includes("Yalıtım İki") && !JSON.stringify(profil(ikinci)).includes("Yalıtım Bir"), [...baskasinin(birinci), ...baskasinin(ikinci)].join());
 ayni("Profil altı tür kaydın hepsini getirir", Object.keys(TABLOLAR).map((a) => profil(birinci)[a].length), [2, 1, 1, 1, 1, 1]);
 const { son: sonAlis, gun: sonGun, ...rakamlar } = profil(birinci).ozet;
@@ -312,8 +312,37 @@ ayni("Baskı Personeli form seçeneklerini, fiyatları ve müşterileri okuyamaz
 ayni("Müşteri İlişkileri iptal ve iade eder, fiyat değiştiremez", await kapilar("musteri_iliskileri", ["siparis-iptal", "siparis-iade", "urun-fiyat"], { no: 999999 }), "404,404,403");
 bak("Olmayan sipariş açılmaz ve değişmez", ayrinti(999999) === null && [sip.siparisIlerlet, sip.siparisGeri, sip.siparisNotu, sip.siparisIptal, sip.siparisIade].every((f) => f({ no: 999999 }).durum === 404 && f(null).durum === 404));
 
+console.log("\nTeklifin durumu ve siparişe dönmesi");
+const { bugunYapilacaklar } = await import("../sunucu/crm/veri/panel.mjs"), tkl = await import("../sunucu/crm/veri/teklifler.mjs");
+{
+  const teklifBak = (no, rol = "yonetici") => tkl.teklifAyrintisi({ rol, sorgu: new URLSearchParams({ no }) });
+  const tYeni = (ek) => Number(teklifAl({ ...teklif, eposta: "siparise@ornek.test", bedenler: { L: 1, M: 2 }, aciklama: "Sırta logo, telefonum 0500 000 00 00", ...ek }, "teklif-durum").veri.no.slice(2));
+  const tk1 = tYeni({ tasarim: dosya }), tk2 = tYeni(), tGec = (no, durum, yeni) => tkl.teklifIlerlet({ no, durum, yeni }).durum, bekleyen = () => bugunYapilacaklar().isler.find((i) => i.id === "teklif").sayi;
+  ayni("Ayrıntıda açıklama ve küçükten büyüğe beden dağılımı görünür", [teklifBak(tk1).aciklama, ...teklifBak(tk1).bedenler.map((b) => `${b.beden}${b.adet}`)].join(), "Sırta logo, telefonum 0500 000 00 00,M2,L1");
+  bak("Baskı Personeli'ne açıklama, e-posta, telefon ve tutar gitmez", ["aciklama", "eposta", "telefon", "musteri", "liste"].every((a) => !(a in teklifBak(tk1, "atolye"))) && teklifBak(tk1, "atolye").bedenler.length === 2);
+  const tFiyat = bir("SELECT liste_fiyati f FROM urunler WHERE kalip = 'regular-tisort' AND baski = 'dtf'").f, tMusteri = teklifBak(tk1).musteri;
+  ayni("Liste fiyatıyla tutar, adet ile katalog fiyatının çarpımıdır", teklifBak(tk1).liste, 3 * tFiyat);
+  const tOner = teklifBak(tYeni({ baski: "oner" }));
+  ayni("Baskı türünü bize bırakan teklifte her türün tutarı ayrı görünür", [tOner.liste, tOner.secenekler.length, tOner.secenekler.find((s) => s.baski === "dtf").tutar].join(), `,3,${3 * tFiyat}`);
+  ayni("Teklif listesinde bedenler küçükten büyüğe yazar", (await import("../sunucu/crm/veri/kayitlar.mjs")).teklifListesi({ rol: "atolye" }).kayitlar.find((k) => k.no === `T-${tk1}`).bedenler, "M 2, L 1");
+  const tSiparis = (no, ek) => sip.siparisEkle({ teklif: no, musteri: tMusteri, teslimat: "dukkan", toplam: 3 * tFiyat, kalemler: teklifBak(no).bedenler.map((b) => ({ urun: "regular-tisort-dtf", renk: "siyah", ...b })), ...ek });
+  ayni("Yanıt verilmemiş teklif siparişe çevrilmez, atlanan durum kabul edilmez", [tSiparis(tk1).durum, tGec(tk1, "yeni", "onaylandi"), tGec(tk1, "yeni", "yok")].join(), "409,409,409");
+  const tOnce = bekleyen();
+  bak("Teklif verilince panelde bekleyen iş bir azalır", tGec(tk1, "yeni", "teklif_verildi") === 200 && bekleyen() === tOnce - 1);
+  ayni("Eski ekrandan gelen değişiklik reddedilir", tGec(tk1, "yeni", "iptal"), 409);
+  ayni("Teklif başka müşteriye sipariş olmaz", tSiparis(tk1, { musteri: b.id }).durum, 422);
+  const tSon = tSiparis(tk1), tSipNo = tSon.veri.no;
+  ayni("Siparişe çevrilen teklif onaylanır ve ikisi birbirine bağlanır", [tSon.durum, teklifBak(tk1).durum, teklifBak(tk1).siparis === tSipNo, ayrinti(tSipNo).teklif === tk1].join(), "201,onaylandi,true,true");
+  ayni("Aynı teklif ikinci kez siparişe dönmez, durumu elle değişmez", [tSiparis(tk1).durum, tGec(tk1, "onaylandi", "iptal"), teklifBak(tk1).gecilir.length].join(), "409,409,0");
+  ayni("Teklifin tasarımı yeniden yüklenmeden siparişe konur", tas.tasarimYerlestir({ no: tSipNo, yuz: "on", yer: "sol-gogus", en: 8, ust: 5, tasarim: teklifBak(tk1).tasarim.no, surum: null }).durum, 201);
+  ayni("Vazgeçilen teklif iptal olur, yeniden açılınca yine yanıt bekler", [tGec(tk2, "yeni", "iptal"), tSiparis(tk2).durum, tGec(tk2, "iptal", "yeni"), teklifBak(tk2).durum].join(), "200,409,200,yeni");
+  bak("Profildeki teklif numarası müşterinin gördüğü numaradır", profil(tMusteri).teklifler.some((t) => t.no === tk1) && profil(tMusteri).siparisler[0].teklif === tk1);
+  ayni("Baskı Personeli teklifi okur, durumunu değiştiremez", [await kapilar("atolye", [`teklif?no=${tk2}`]), await kapilar("atolye", ["teklif-ilerlet"], { no: tk2 }), await kapilar("musteri_iliskileri", ["teklif-ilerlet"], { no: 999999 })].join(), "200,403,404");
+  bak("Olmayan ya da bozuk numaralı teklif açılmaz", [999999, 5, "x", ""].every((n) => teklifBak(n) === null) && tkl.teklifIlerlet(null).durum === 404);
+}
+
 console.log("\nDestek talepleri");
-const dst = await import("../sunucu/crm/veri/destek.mjs"), dk = await import("../sunucu/crm/kurallar/destek.mjs"), { bugunYapilacaklar } = await import("../sunucu/crm/veri/panel.mjs");
+const dst = await import("../sunucu/crm/veri/destek.mjs"), dk = await import("../sunucu/crm/kurallar/destek.mjs");
 const talepBak = (no, simdi) => dst.destekAyrintisi({ sorgu: new URLSearchParams({ no }), ...(simdi ? { simdi } : {}) }), sorumlu = Number(yap("INSERT INTO kullanicilar (ad, eposta, rol, sifre_ozeti, olusturma) VALUES ('Destek Deneme', 'destek@ornek.test', 'musteri_iliskileri', 'x', ?)", an).lastInsertRowid);
 const talepAc = (ek) => dst.talepAc({ musteri: alan, konu: "Yanlış ürün geldi", oncelik: "acil", sorumlu, ...ek }, kimle), gec = (no, yeni, ek) => dst.talepIlerlet({ no, durum: talepBak(no).durum, yeni, ...ek }, kimle);
 ayni("Acil ilk yanıt hedefi 2 saattir, çözüm hedefi ayrıdır", [dk.HEDEF.acil.yanit, dk.HEDEF.acil.cozum].join(), "2,9.5");

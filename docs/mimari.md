@@ -9,7 +9,7 @@ flowchart LR
   S["Sunucu<br>sunucu/just-ai.mjs, port 5518"] --> F["Form kayıtları<br>teklif.mjs, iletisim.mjs"]
   S --> K["CRM kapısı<br>sunucu/crm/crm.mjs"]
   F -->|yazar| V[("SQLite<br>database/justpassion.db")]
-  K -->|okur| V
+  K -->|okur ve yazar| V
 ```
 
 ## Parçalar
@@ -30,6 +30,11 @@ flowchart LR
 2. Sunucu bilgileri denetler, `teklifler` ve `teklif_bedenleri` tablolarına yazar, müşteriye T-1001 gibi bir numara verir.
 3. Çalışan CRM'de Teklifler ekranını açar. Tarayıcı `/api/crm/teklifler` adresini ister.
 4. Sunucu oturumu ve rolü denetler, en yeni kaydı en üstte gönderir.
+5. Satıra basınca `GET /api/crm/teklif?no=1005` ile ayrıntı gelir: ürün, bedenler, tasarım, müşterinin açıklaması ve iletişim bilgisi. Açıklamaya müşteri telefonunu da yazabildiği için Baskı Personeli'ne açıklama gönderilmez.
+6. Çalışan fiyatı müşteriye kendisi iletir, sonra "Fiyatı ilettim" der (`teklif-ilerlet`). Panelde bekleyen teklif sayısı o anda azalır. Vazgeçilen teklif iptal edilir ve gerekirse yeniden açılır.
+7. Müşteri kabul edince "Siparişe çevir" formu müşteri, ürün, beden, not ve tasarımla dolu açılır. `siparis-ekle` siparişi ve teklifin "onaylandı" durumunu tek işlemde yazar. Bir teklif ikinci kez siparişe dönmez.
+
+Durum yolu yalnızca `sunucu/crm/kurallar/teklif.mjs` içindedir. Durumu Yönetici ve Müşteri İlişkileri değiştirir.
 
 Mesaj da aynı yolu `iletisim.html`, `mesajlar` tablosu ve M-1001 numarasıyla izler.
 

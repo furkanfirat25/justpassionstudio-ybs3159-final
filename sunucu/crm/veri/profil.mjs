@@ -2,6 +2,7 @@
 import { vt } from "../../iletisim.mjs";
 import { TURLER, KAYNAKLAR, kacGunOnce, kayitNo, tutarGorur } from "../kurallar/musteri.mjs";
 import { simdikiAsama } from "../kurallar/siparis.mjs";
+import { NO_BASI } from "../kurallar/teklif.mjs";
 import { GRUPLAR, rfmPuanla } from "../kurallar/rfm.mjs";
 import { siparisTasarimlari, musteriTasarimlari } from "./tasarimlar.mjs";
 import { musteriKampanyalari } from "./kampanyalar.mjs";
@@ -10,11 +11,11 @@ const tek = (sql) => { const s = vt.prepare(sql); return (d) => s.get(d); };
 const hepsi = (sql) => { const s = vt.prepare(sql); return (d) => s.all(d); };
 
 const kisi = tek("SELECT id no, ad, tur, sehir, kaynak, durum, sentetik, olusturma kayit, eposta, telefon FROM musteriler WHERE id = :no AND olusturma <= :simdi");
-const siparisler = hepsi(`SELECT id no, teklif_id teklif, teslimat, ${simdikiAsama("")} asama, siparis_zamani zaman, iif(teslim_zamani > :simdi, NULL, teslim_zamani) teslim, iptal_zamani iptal FROM siparisler WHERE musteri_id = :no AND siparis_zamani <= :simdi ORDER BY siparis_zamani, id`);
+const siparisler = hepsi(`SELECT id no, teklif_id + ${NO_BASI} teklif, teslimat, ${simdikiAsama("")} asama, siparis_zamani zaman, iif(teslim_zamani > :simdi, NULL, teslim_zamani) teslim, iptal_zamani iptal FROM siparisler WHERE musteri_id = :no AND siparis_zamani <= :simdi ORDER BY siparis_zamani, id`);
 const kalemler = hepsi(`SELECT k.siparis_id siparis, u.kalip, u.baski, k.renk, k.beden, k.adet, k.iade_adet iade, k.birim_fiyat fiyat
   FROM siparis_kalemleri k JOIN siparisler s ON s.id = k.siparis_id JOIN urunler u ON u.id = k.urun_id
   WHERE s.musteri_id = :no AND s.siparis_zamani <= :simdi ORDER BY k.adet * k.birim_fiyat DESC, k.id`);
-const teklifler = hepsi(`SELECT t.id no, t.kalip, t.renk, t.baski, t.durum, t.olusturma zaman, (SELECT sum(b.adet) FROM teklif_bedenleri b WHERE b.teklif_id = t.id) adet
+const teklifler = hepsi(`SELECT t.id + ${NO_BASI} no, t.kalip, t.renk, t.baski, t.durum, t.olusturma zaman, (SELECT sum(b.adet) FROM teklif_bedenleri b WHERE b.teklif_id = t.id) adet
   FROM teklifler t WHERE t.musteri_id = :no AND t.olusturma <= :simdi ORDER BY t.olusturma, t.id`);
 const temaslar = hepsi("SELECT id no, tur, ozet, zaman FROM temaslar WHERE musteri_id = :no AND zaman <= :simdi ORDER BY zaman, id");
 const mesajlar = hepsi("SELECT id no, konu, mesaj, durum, olusturma zaman FROM mesajlar WHERE musteri_id = :no AND olusturma <= :simdi ORDER BY olusturma, id");

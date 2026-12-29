@@ -25,11 +25,11 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Ölçü kutusu | Rakam, adı ve önceki döneme göre değişimi. Aynı zamanda büyük grafiğin düğmesidir; seçilenin altı amber çizilir, dolu amber yalnızca iş kartınındır. Formül "Nasıl hesaplandı?" penceresindedir |
 | Dönem seçimi | Yan yana dört seçenek; seçili olan amberdir. Altında tarihler açıkça yazar |
 | Sekmeler | Genel bakış, Ürünler, Müşteriler, Destek. Seçilenin altı terrakota çizilir, sol ve sağ okla gezilir. Seçim dönem değişince korunur |
-| Müşteri grupları | Koyu alanda altı sayılı sekme; seçilen krem olur ve alttaki sayfayla birleşir. "İlgi bekliyor" sayısı amberdir |
+| Müşteri grupları | Koyu alanda altı sayılı sekme; seçilen krem olur ve alttaki sayfayla birleşir. "Aramaya değer" sayısı amberdir |
 | Müşteri görünümleri | Liste ve Kartlar aynı süzülmüş kayıtları gösterir. Listede seçilen satır koyulaşıp sağdaki karta akar |
 | Müşteri kartı | Koyu yüzey: ad, harcama, sipariş, son sipariş, yılın sipariş ritmi, son siparişler, iletişim. 1200 pikselin altında sağdan açılan penceredir |
 | Sipariş ritmi | Her blok bir sipariş, her sütun bir ay. Kayıttan önceki aylar taralıdır |
-| Müşteri haritası | Koyu alanda, müşteri gruplarının üstünde durur; ekrana her girişte yumuşakça açılır, noktalar soldan sağa belirir. Yuvarlak oklu düğmeyle kapanır; hareket azaltma açıksa canlandırma olmaz. Her nokta bir müşteri, amber olanlar ilgi bekleyenlerdir. Süzgeç uymayanı soluklaştırır, noktaya basınca kişi listede ve kartta açılır. Aynı bilgi listede yazıyla okunur |
+| Müşteri haritası | Koyu alanda, müşteri gruplarının üstünde durur; ekrana her girişte yumuşakça açılır, noktalar soldan sağa belirir. Yuvarlak oklu düğmeyle kapanır; hareket azaltma açıksa canlandırma olmaz. Her nokta bir müşteri, amber olanlar aramaya değer müşterilerdir. Süzgeç uymayanı soluklaştırır, noktaya basınca kişi listede ve kartta açılır. Aynı bilgi listede yazıyla okunur |
 | Müşteri profili | Sıra değişmez: ad ve üç rakam, yaşam çizgisi, Dolabı, Olaylar. Başlıktaki "Müşteriler" listeye döner, liste bırakıldığı gibi açılır |
 | Yaşam çizgisi | "2026 yılı, ay ay" başlığıyla durur. Üstte yılı anlatan tek cümle, altında aylık sütunlar: her blok bir sipariş, çizgili blok teslim edilmemiş olan. Aynı aylara hizalı satırlarda teklif, iptal ve iade, görüşme, destek ve kampanya simgeleri; kaydı olmayan tür çizilmez. Seçilen ay açık bantla vurgulanır, ayrıntısı alttaki krem kutuda açılır. Ok tuşlarıyla gezilir, telefonda kaydırmadan sığar |
 | Dolabı | Amberin açık tonunda tek kart. Her simge müşterinin aldığı bir parçadır ve kumaşın kendi rengindedir. 60 parçadan sonra bedenlere ayrılır, her hücrede adet yazar. İptal ve iade edilen parça girmez |
@@ -39,6 +39,7 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Sipariş ayrıntısı | Sağdan açılan pencere, telefonda tam ekran. Sıra değişmez: aşama çizgisi, tasarım notu, kalemler, tutar, altta sıradaki iş ile iptal ya da iade |
 | Hedef çizimi | Her çubuk bir talep, boyu hedef sürenin kullanılan payı. Noktalı çizgi hedeftir; üstündeki kızıl alana giren hedefi aşmıştır ve numarası yazar. Bekleyen talep amber ve halkalıdır. Çubuğa basınca talep açılır, aynı bilgi listede yazıyla durur |
 | Talep penceresi | Sipariş ayrıntısıyla aynı kalıp. Sıra değişmez: sorun, durum çizgisi, iki hedef, sorumlu ve öncelik, altta sıradaki iş |
+| Teklif penceresi | Talep penceresiyle aynı kalıp. Sıra değişmez: ürün, bedenler ve tasarım, müşteri, notu, durum çizgisi, bilgiler, altta sabit duran sıradaki iş |
 | Baskı masası | Sipariş açılınca koyu sahnede ürün gerçek kumaş renginde durur, tasarım basılacağı yerdedir; amber çizgiler enini ve yakadan uzaklığını yazar. Ön ve arka küçük resimlerle değişir. Sağda dosya, yeri, müşteri onayı, altta sıradaki iş durur |
 | Yıl kadranı | Her çizgi bir gün, boyu o günkü sipariş; amber olanlar kampanyanın dönüşüm süresidir. Çevresinde kampanyanın adı ve dönüşüm oranı yazar, ibre bugünü gösterir. Ada ya da çizgilere basınca kadran büyür, sola kayar ve o kampanyayı mesajın yanına çevirir. Dar ekranda adlar yalnızca listede durur |
 | Kampanya mesajı | Telefon çizimi müşterinin göreceği mesajdır, yanında izinli, ulaşan, ilgilenen ve sipariş veren sayıları ile oranın payı ve paydası durur. Altında "Bu sonuç nasıl hesaplandı?" atıf kuralını ve ROI'yi yazar |

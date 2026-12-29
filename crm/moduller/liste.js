@@ -1,4 +1,4 @@
-// Teklifler ile Mesajlar ve Destek ekranlarının ortak listesi: durum sekmeleri, arama ve sayfalı tablo. Salt okunurdur.
+// Teklifler ile Mesajlar ve Destek ekranlarının ortak listesi: durum sekmeleri, arama ve sayfalı tablo.
 import { el, simge, bosDurum, sayi, kucuk } from "../ortak.js";
 
 const SAYFA = 12;

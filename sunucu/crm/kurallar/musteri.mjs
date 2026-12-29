@@ -1,4 +1,4 @@
-// Müşteri kurallarının tek kaynağı: seçenekler, form denetimi ve "ilgi bekliyor" tanımı.
+// Müşteri kurallarının tek kaynağı: seçenekler, form denetimi ve "aramaya değer" tanımı.
 export const TURLER = { birey: "Bireysel", topluluk: "Topluluk", marka: "Marka", kurum: "Kurum" };
 export const KAYNAKLAR = { site: "Site", instagram: "Instagram", tavsiye: "Tavsiye", dukkan: "Dükkân" };
 

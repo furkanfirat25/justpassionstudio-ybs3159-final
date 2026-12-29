@@ -8,13 +8,16 @@ import { dosyaOku, DOSYA_TURU } from "./baski-masasi.js";
 let sira = 0;
 const kapat = (p) => el("button", { class: "sip-kapat", type: "button", "aria-label": "Kapat", onclick: () => p.close() }, simge("iptal"));
 
-export async function siparisFormu({ api, eklendi }) {
+// teklif verilirse form onun müşterisi, ürünü, bedenleri ve tasarımıyla dolu açılır; sipariş o teklife bağlanır.
+export async function siparisFormu({ api, eklendi, teklif = null }) {
   let secenek = await api("siparis-secenek");
   const adlar = secenek.kisiler.map((k) => k.ad), etiketi = (k) => (adlar.indexOf(k.ad) === adlar.lastIndexOf(k.ad) ? k.ad : `${k.ad} (K-${k.no})`); // aynı addaki iki müşteri numarasıyla ayrılır
   const kisiler = new Map(secenek.kisiler.map((k) => [etiketi(k), k]));
   const urunBul = (k) => secenek.urunler.find((u) => u.kalip === k.kalip && u.baski === k.baski);
   const kaliplar = [...new Set(secenek.urunler.map((u) => u.kalip))], bedenler = (kalip) => secenek.bedenler.filter((b) => b !== "XS" || !secenek.xsYok.includes(kalip));
-  const kalemler = [{ kalip: kaliplar[0], baski: secenek.urunler[0].baski, renk: "siyah", beden: "M", adet: 1 }];
+  const teklifUrunleri = teklif && secenek.urunler.filter((u) => u.kalip === teklif.kalip), teklifBaskisi = teklifUrunleri?.find((u) => u.baski === teklif.baski) ?? teklifUrunleri?.[0];
+  if (teklif && !teklifBaskisi) throw new Error("Bu ürün artık satılmıyor. Müşteriye başka bir ürün öner.");
+  const kalemler = teklif ? teklif.bedenler.map((b) => ({ kalip: teklif.kalip, baski: teklifBaskisi.baski, renk: teklif.renk, ...b })) : [{ kalip: kaliplar[0], baski: secenek.urunler[0].baski, renk: "siyah", beden: "M", adet: 1 }];
 
   const liste = `sip-kisiler-${++sira}`, id = `sip-form-${sira}`;
   const secimAlani = (etiket, secenekler, degisince) => {
@@ -37,6 +40,15 @@ export async function siparisFormu({ api, eklendi }) {
     try { if (alanlar.dosya.girdi.files[0]) await dosyaOku(alanlar.dosya.girdi.files[0]); } catch (e) { alanlar.dosya.girdi.value = ""; alanlar.dosya.hataYaz(e.message); }
   } });
   alanlar.sehir.kok.hidden = true;
+  const kisiNo = () => teklif?.musteri ?? kisiler.get(alanlar.musteri.girdi.value.trim())?.no ?? 0;
+  if (teklif) {
+    alanlar.musteri.girdi.value = teklif.ad;
+    alanlar.musteri.girdi.readOnly = true;
+    const not = (teklif.aciklama ?? "").replace(/\s+/g, " ").trim(), sehir = secenek.kisiler.find((k) => k.no === teklif.musteri)?.sehir;
+    alanlar.tasarim.girdi.value = not.length > 300 ? `${not.slice(0, 299)}…` : not;
+    if (SEHIRLER[sehir]) alanlar.sehir.girdi.value = sehir;
+    if (teklif.tasarim) alanlar.dosya.kok.replaceChildren(el("b", {}, "Tasarım dosyası"), el("p", {}, `${teklif.tasarim.dosya}, siparişe eklenecek`));
+  }
 
   const anahtar = `${Date.now()}-${Math.random()}`;
   const satirlar = el("ul", { class: "sip-satirlar" }), uyari = el("div", { class: "kayit__uyari" }), adet = el("span", {}), tutar = el("strong", {});
@@ -82,7 +94,8 @@ export async function siparisFormu({ api, eklendi }) {
 
   const gonder = el("button", { class: "dugme dugme--dolu" }, "Siparişi onayla");
   const p = el("dialog", { class: "sip-form", "aria-labelledby": `${id}-baslik`, onclose: () => p.remove() });
-  const form = el("form", { novalidate: true }, el("header", {}, el("h2", { id: `${id}-baslik` }, "Yeni sipariş"), kapat(p)), uyari,
+  const form = el("form", { novalidate: true }, el("header", {}, el("h2", { id: `${id}-baslik` }, teklif ? `T-${teklif.no} siparişe çevriliyor` : "Yeni sipariş"), kapat(p)), uyari,
+    teklif?.baski === "oner" ? el("p", { class: "sip-form__not" }, "Müşteri baskı türünü bize bıraktı. Satırlarda doğru türü seç, fiyat ona göre değişir.") : null,
     el("div", { class: "sip-form__ust" }, alanlar.musteri.kok, alanlar.teslimat.kok, alanlar.sehir.kok, alanlar.tasarim.kok, alanlar.dosya.kok), el("datalist", { id: liste }, [...kisiler.keys()].map((ad) => el("option", { value: ad }))),
     satirlar,
     el("button", { class: "dugme dugme--yazi sip-ekle", type: "button", onclick: () => { kalemler.push({ ...kalemler.at(-1), adet: 1 }); satirlariCiz(); satirlar.lastChild.querySelector("select").focus(); } }, simge("arti"), "Ürün ekle"),
@@ -96,7 +109,7 @@ export async function siparisFormu({ api, eklendi }) {
     uyari.replaceChildren();
     let no = 0, dosyaHatasi = "";
     try {
-      ({ no } = await api("siparis-ekle", { anahtar, musteri: kisiler.get(alanlar.musteri.girdi.value.trim())?.no ?? 0, teslimat: alanlar.teslimat.girdi.value, sehir: alanlar.sehir.girdi.value, tasarim: alanlar.tasarim.girdi.value, toplam: toplam(), kalemler: kalemler.map(({ renk, beden, adet: n, ...k }) => ({ urun: urunBul(k).id, renk, beden, adet: n })) }));
+      ({ no } = await api("siparis-ekle", { anahtar, teklif: teklif?.no ?? null, musteri: kisiNo(), teslimat: alanlar.teslimat.girdi.value, sehir: alanlar.sehir.girdi.value, tasarim: alanlar.tasarim.girdi.value, toplam: toplam(), kalemler: kalemler.map(({ renk, beden, adet: n, ...k }) => ({ urun: urunBul(k).id, renk, beden, adet: n })) }));
     } catch (e) {
       for (const [ad, a] of Object.entries(alanlar)) a.hataYaz(e.alanlar?.[ad] ?? "");
       [...satirlar.children].forEach((s, i) => s.hataYaz(e.alanlar?.[`kalem-${i}`] ?? ""));
@@ -105,10 +118,12 @@ export async function siparisFormu({ api, eklendi }) {
       if (e.durum === 409) try { secenek = await api("siparis-secenek"); satirlariCiz(); } catch { /* yeni fiyat bir sonraki denemede alınır */ }
     }
     // Sipariş açıldıktan sonra tasarımı yüklenir. Yüklenemezse sipariş durur, baskı masası dosyayı yeniden ister.
-    const f = alanlar.dosya.girdi.files[0];
-    if (no && f) try {
-      const d = await dosyaOku(f), l = kalemler.map((k) => yerler(k.kalip, "on")).reduce((a, b) => a.filter((y) => b.includes(y)));
-      await api("tasarim-yukle", { no, yuz: "on", ...ilkYer(kalemler[0].kalip, "on", d, l[0]), surum: null, anahtar: `${anahtar}-tasarim`, dosya: { ad: d.ad, veri: d.veri } });
+    const f = alanlar.dosya.girdi.files[0], hazir = teklif?.tasarim;
+    if (no && (f || hazir)) try {
+      const d = hazir ?? await dosyaOku(f), l = kalemler.map((k) => yerler(k.kalip, "on")).reduce((a, b) => a.filter((y) => b.includes(y)));
+      const yer = { no, yuz: "on", ...ilkYer(kalemler[0].kalip, "on", d, l[0]), surum: null };
+      if (hazir) await api("tasarim-yerlestir", { ...yer, tasarim: hazir.no });
+      else await api("tasarim-yukle", { ...yer, anahtar: `${anahtar}-tasarim`, dosya: { ad: d.ad, veri: d.veri } });
     } catch (e) { dosyaHatasi = `Sipariş açıldı, tasarım yüklenemedi: ${e.message}`; }
     gonder.removeAttribute("aria-disabled");
     if (no) { p.close(); await eklendi(no, dosyaHatasi); }
@@ -117,7 +132,7 @@ export async function siparisFormu({ api, eklendi }) {
   satirlariCiz();
   document.body.append(p);
   p.showModal();
-  alanlar.musteri.girdi.focus();
+  (teklif ? alanlar.teslimat : alanlar.musteri).girdi.focus();
 }
 
 // Yalnızca yönetici açar. Eski siparişlerin fiyatı kendi kaleminde durduğu için değişmez.

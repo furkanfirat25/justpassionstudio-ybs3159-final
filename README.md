@@ -43,13 +43,25 @@ SQLite seçildi, çünkü Node'un içinde hazır gelir: hesap, ücret ve ek pake
 
 ## CRM paneli
 
-CRM (müşteri ilişkileri yönetimi) atölyenin iç panelidir. Siteyle aynı sunucuda ve aynı veritabanında çalışır: sitede gönderilen teklif ya da mesaj, panel yenilenince görünür. Giriş, yetki, Yönetici Paneli (bekleyen işler, rakamlar ve grafikler), Müşteriler (arama, süzme, harita, ekleme, düzenleme, arşiv, CSV), müşteri profili (yaşam çizgisi, alınan ürünler, olaylar), Teklifler ve Mesajlar listeleri çalışır; diğer ekranlar ne geleceğini söyleyen boş durum gösterir.
+CRM (müşteri ilişkileri yönetimi) atölyenin iç panelidir. Siteyle aynı sunucuda ve aynı veritabanında çalışır: sitede gönderilen teklif ya da mesaj, panel yenilenince görünür. Sekiz ekranın hepsi çalışır:
+
+| Ekran | Ne yapılır? |
+|---|---|
+| Yönetici Paneli | Bekleyen işler, dönem seçimi, rakamlar ve grafikler |
+| Müşteriler | Arama, süzme, harita, ekleme, düzenleme, arşiv, CSV; müşterinin bütün geçmişini gösteren profil |
+| Siparişler | Aylık liste ve harita, yeni sipariş, aşama ilerletme, iptal, iade, tasarımın ürün üstündeki yeri |
+| Teklifler | Müşterinin açıklaması ve bedenleri, teklif verildi ya da iptal işareti, siparişe çevirme |
+| Mesajlar ve Destek | Siteden gelen mesajlar, destek talepleri, yanıt ve çözüm hedefleri |
+| Kampanyalar | İzinli hedef liste, sonuç, dönüşüm oranı ve ROI |
+| Analitik | RFM müşteri grupları ve geri dönüş (kohort) haritası |
+| Görev ve Yetki | Kim neyi görür ve değiştirir; JSON yedek alma ve geri yükleme |
 
 Windows'ta ilk kurulum (Node 22.13 veya üstü):
 
 1. Depo klasöründe PowerShell aç ve ilk kullanıcıyı kur: `node tools/crm-kullanici.mjs`. E-posta, ad, rol ve şifreyi sorar. Şifre en az 10 karakterdir, yazarken yıldız olarak görünür. İlk kullanıcı için rol olarak 1 (Yönetici) seç.
-2. Sunucuyu başlat: `node sunucu/just-ai.mjs`
-3. `http://localhost:5518/crm/` adresini aç ve giriş yap.
+2. İstersen örnek veriyi yükle: `node database/ornek-veri.mjs`. Yaklaşık 800 müşterilik uydurma kayıt gelir, ekranlar dolu açılır. Komut yeniden çalışınca yalnızca örnek kayıtlar yenilenir, gerçek kayıtlara dokunulmaz.
+3. Sunucuyu başlat: `node sunucu/just-ai.mjs`
+4. `http://localhost:5518/crm/` adresini aç ve giriş yap.
 
 Şifre unutulursa aynı komutu aynı e-postayla çalıştır, yenilemeyi önerir. Depoda hazır hesap ya da şifre yoktur. Panel `JustAI.exe` içinde bulunmaz. Parçaların nasıl bağlandığı [docs/mimari.md](docs/mimari.md) dosyasındadır.
 
@@ -107,6 +119,9 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `docs/veri-profili.md`, `database/ornek-veri.mjs` | Örnek verinin hedefi ve sonucu, üreticisi |
 | `tools/veri-denetimi.mjs` | Örnek veriyi 16 kontrolle denetler, yalnızca okur |
 | `tools/crm-kontrol.mjs` | Veri kurallarını geçici veritabanında sınar |
+| `docs/kabul-testi.md`, `tools/kabul-testi.mjs` | Uçtan uca kabul testi ve PASS/FAIL tablosu |
+| `docs/rfm-stratejileri.md`, `docs/yedek.md` | Müşteri gruplarının önerileri, yedek alma ve geri yükleme |
+| `docs/crm-istemler.md`, `docs/istem-kitapcigi.md.md` | CRM'in ve projenin istemleri |
 | `docs/mimari.md` | Site, sunucu, veritabanı ve CRM'in bağlantısı |
 | `tools/exe-paketle.mjs` | `.exe` paketleyici |
 | `docs/just-ai-istemler.md` | CO-STAR istemleri |

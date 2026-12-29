@@ -3,7 +3,9 @@
 import { vt, birlikte } from "../../iletisim.mjs";
 import { RENKLER, BEDENLER, XS_YOK } from "../../teklif.mjs";
 import { birKez } from "./bir-kez.mjs";
+import { teklifBul, teklifOnayla } from "./teklifler.mjs";
 import { siparisTasarimlari, musteriTasarimlari } from "./tasarimlar.mjs";
+import { NO_BASI, cevrilir } from "../kurallar/teklif.mjs";
 import { gunu, sinirlar } from "../kurallar/kpi.mjs";
 import { kayitNo, tutarGorur } from "../kurallar/musteri.mjs";
 import { SUREN, OFIS, siradaki, oncekiAsama, EN_COK_NOT, simdikiAsama, iptalOlur, iadeOlur, siparisDenetle, tekSatir } from "../kurallar/siparis.mjs";
@@ -18,7 +20,7 @@ const liste = vt.prepare(`SELECT s.id no, s.musteri_id musteri, m.ad, s.teslimat
   WHERE s.siparis_zamani <= :simdi AND ((s.siparis_zamani >= :bas AND s.siparis_zamani < :bit) OR ${simdikiAsama("s.")} IN (${SURENLER}))
   GROUP BY s.id ORDER BY s.siparis_zamani DESC, s.id DESC`);
 const ilkSiparis = vt.prepare("SELECT min(siparis_zamani) z FROM siparisler WHERE siparis_zamani <= :simdi");
-const biri = vt.prepare(`SELECT s.id no, s.musteri_id musteri, m.ad, s.teslimat, s.sehir, s.kargo_firmasi firma, s.takip_no takip, s.tasarim_notu tasarim, ${simdikiAsama("s.")} asama, s.siparis_zamani zaman, iif(s.teslim_zamani > :simdi, NULL, s.teslim_zamani) teslim, s.iptal_zamani iptal, s.sentetik ornek
+const biri = vt.prepare(`SELECT s.id no, s.musteri_id musteri, m.ad, s.teslimat, s.sehir, s.kargo_firmasi firma, s.takip_no takip, s.teklif_id + ${NO_BASI} teklif, s.tasarim_notu tasarim, ${simdikiAsama("s.")} asama, s.siparis_zamani zaman, iif(s.teslim_zamani > :simdi, NULL, s.teslim_zamani) teslim, s.iptal_zamani iptal, s.sentetik ornek
   FROM siparisler s JOIN musteriler m ON m.id = s.musteri_id WHERE s.id = :no AND s.siparis_zamani <= :simdi`);
 const kalemleri = vt.prepare(`SELECT k.id no, u.kalip, u.baski, k.renk, k.beden, k.adet, k.iade_adet iade, k.birim_fiyat fiyat, u.liste_fiyati liste
   FROM siparis_kalemleri k JOIN urunler u ON u.id = k.urun_id WHERE k.siparis_id = ? ORDER BY k.id`);
@@ -65,7 +67,7 @@ export const urunFiyatlari = () => ({ urunler: urunler.all() });
 
 /* --- Yazma: { durum, veri } döner --- */
 const musteriBul = vt.prepare("SELECT id, durum, sentetik FROM musteriler WHERE id = ?");
-const ekle = vt.prepare("INSERT INTO siparisler (musteri_id, teslimat, sehir, tasarim_notu, asama, siparis_zamani, sentetik) VALUES (:musteri, :teslimat, :sehir, :tasarim, 'onaylandi', :an, :sentetik)");
+const ekle = vt.prepare("INSERT INTO siparisler (musteri_id, teklif_id, teslimat, sehir, tasarim_notu, asama, siparis_zamani, sentetik) VALUES (:musteri, :teklif, :teslimat, :sehir, :tasarim, 'onaylandi', :an, :sentetik)");
 const kalemEkle = vt.prepare("INSERT INTO siparis_kalemleri (siparis_id, urun_id, renk, beden, adet, birim_fiyat) VALUES (:no, :urun, :renk, :beden, :adet, :fiyat)");
 const gecisYaz = vt.prepare("INSERT INTO siparis_gecisleri (siparis_id, asama, adet, kullanici_id, zaman) VALUES (:no, :asama, :adet, :kim, :an)");
 const asamaYaz = vt.prepare("UPDATE siparisler SET asama = :asama, kargo_firmasi = :firma, takip_no = :takip, teslim_zamani = :teslim, iptal_zamani = :iptal WHERE id = :no");
@@ -86,14 +88,22 @@ function siparisKaydet(govde, { kim } = {}) {
     const { v, h } = siparisDenetle(govde, katalog), m = musteriBul.get(kayitNo(govde?.musteri));
     if (!m) h.musteri = "Müşteriyi listeden seç.";
     else if (m.durum === "arsiv") h.musteri = "Bu müşteri arşivde. Önce Müşteriler ekranından geri al.";
+    const teklif = govde?.teklif == null ? null : teklifBul(govde.teklif);
+    if (govde?.teklif != null) {
+      if (!teklif) return ret(404, "Bu teklif bulunamadı. Listeyi yenileyip yeniden dene.");
+      if (teklif.siparis) return ret(409, `Bu teklif zaten siparişe döndü: ${teklif.siparis}.`);
+      if (!cevrilir(teklif)) return ret(409, "Önce teklifi verdiğini işaretle, sonra siparişe çevir.");
+      if (m && teklif.musteri !== m.id) h.musteri = "Bu teklif başka bir müşterinin.";
+    }
     if (Object.keys(h).length) return ret(422, "Bazı alanları düzeltmen gerekiyor.", h);
     // Pencere açıkken fiyat değiştiyse kullanıcı görmediği bir tutarı onaylamış olmaz.
     if (v.kalemler.reduce((t, k) => t + k.adet * k.fiyat, 0) !== govde.toplam) return ret(409, "Ürün fiyatları bu pencere açıkken değişti. Yeni tutarı gör ve yeniden onayla.");
     const an = new Date().toISOString();
     // Örnek müşterinin siparişi de örnektir; örnek veri yenilenince birlikte silinir.
-    const no = Number(ekle.run({ musteri: m.id, teslimat: v.teslimat, sehir: v.sehir, tasarim: v.tasarim, an, sentetik: m.sentetik }).lastInsertRowid);
+    const no = Number(ekle.run({ musteri: m.id, teklif: teklif && teklif.no - NO_BASI, teslimat: v.teslimat, sehir: v.sehir, tasarim: v.tasarim, an, sentetik: m.sentetik }).lastInsertRowid);
     for (const k of v.kalemler) kalemEkle.run({ no, ...k });
     gecisYaz.run({ no, asama: "onaylandi", adet: null, kim: kisi(kim), an });
+    if (teklif) teklifOnayla(teklif.no); // sipariş ile teklifin durumu birlikte yazılır
     return { durum: 201, veri: { no } };
   });
 }

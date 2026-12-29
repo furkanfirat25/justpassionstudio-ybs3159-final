@@ -319,8 +319,10 @@ export function musteriKabartmasi({ veri, sec, kartEni, bozuldu }) {
       d.style.transform = `matrix3d(${[...sutun(u), ...sutun(v), 0, 0, 1, 0, ...sutun(o)].map((q) => q.toFixed(7)).join()})`;
     }
     const e = (azalt.matches ? 1 : kis((t - 2) * 1.5)) * (odak >= 0 ? 0 : 1);
+    const ilk = kutular.findIndex((b) => b.id === "kaybetme"), kose = kutular[ilk], sirt = Math.min(...[kose.x, kose.x + kose.en].map((x) => yansit(c, [x, h[ilk], kose.z + kose.derin])[1]));
     for (const { e: s, x, z, baslik } of eksenler) {
       let [px, py] = yansit(c, [x, 0, z]);
+      if (baslik && z > 0) py = Math.min(py, sirt - 14); // sipariş sayısı başlığı, arkasındaki bloğun üstüne binmez
       if (baslik) { px = Math.max(px, s.offsetWidth / 2 + (dar() ? 10 : 30)); if (dar() && z < 0) py += 10; } // başlık kenardan taşmaz, telefonda sayılara değmez
       s.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(-50%, -50%)`; s.style.opacity = e;
     }

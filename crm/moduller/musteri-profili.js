@@ -74,7 +74,7 @@ export async function profilCiz({ api, no, baslikYaz }) {
   function teklifIci(o) {
     const t = o.k, s = o.siparis, gun = s ? gunFarki(t.zaman, s.zaman) : 0;
     return {
-      ad: `Teklif T-${t.no}`, bag: s ? [git(`siparis-${s.no}`, `Sipariş ${s.no}`)] : [],
+      ad: `Teklif T-${t.no}`, bag: [...(s ? [git(`siparis-${s.no}`, `Sipariş ${s.no}`)] : []), el("a", { class: "olay__bagli", href: `#/teklifler/${t.no}` }, "Teklifi aç")],
       orta: el("ul", { class: "olay__kalemler" }, el("li", {}, boya(el("span", { class: "olay__kumas", "aria-hidden": "true" }), t.renk), el("div", {}, el("strong", {}, KALIP[t.kalip] ?? "Kalıp seçilmedi"), el("span", {}, `${BASKI[t.baski]}, ${kumasAdi(t.renk)}`), t.adet ? el("span", {}, `${sayi(t.adet)} adet istedi`) : null))),
       son: [el("p", { class: "olay__sayi" }, o.son), s ? el("p", {}, gun ? `${gun} gün içinde siparişe döndü` : "Aynı gün siparişe döndü") : null]
     };
@@ -176,7 +176,7 @@ export async function profilCiz({ api, no, baslikYaz }) {
         return el("li", {}, simge(isim), el("strong", {}, ad), el("span", {}, el("b", { class: verildi ? "izinler__var" : null }, verildi ? simge("tik") : null, verildi ? "İzin var" : i ? "İzni geri aldı" : "İzin yok"), adresYok ? (kanal === "eposta" ? "E-posta kayıtlı değil" : "Numara kayıtlı değil") : i ? tamTarih(i.zaman) : "Kaydı bulunmuyor"));
       }))),
       el("section", {}, el("h2", {}, "RFM puanı"), p.rfm ? el("p", { class: "rfm__puan" }, ...[["R", p.rfm.r], ["F", p.rfm.f], ["M", p.rfm.m]].filter(([, n]) => n).map(([ad, n]) => el("b", {}, `${ad}${n}`))) : null,
-        p.rfm ? el("p", {}, el("a", { href: `#/analitik/${p.rfm.grup}` }, p.rfm.ad), `. ${p.rfm.oneri}`) : el("p", {}, "Geçerli siparişi yok, puan almaz.")),
+        p.rfm ? el("p", {}, el("a", { class: "rfm__bag", href: `#/analitik/${p.rfm.grup}` }, p.rfm.ad), `. ${p.rfm.oneri}`) : el("p", {}, "Geçerli siparişi yok, puan almaz.")),
       el("section", {}, el("h2", {}, "Kayıt"), el("dl", {}, [["Kayıt no", `K-${p.no}`], ["Kaynak", p.kaynaklar[p.kaynak]], ["Kayıt tarihi", tamTarih(p.kayit)], ["Durum", p.durum === "aktif" ? "Aktif" : "Arşivde"]].map(([ad, deger]) => el("div", {}, el("dt", {}, ad), el("dd", {}, deger))))));
   }
 
