@@ -258,7 +258,7 @@ CREATE TABLE IF NOT EXISTS kampanya_olaylari (
   UNIQUE (kampanya_id, musteri_id, tur)
 );
 
--- Bir satır bir izin kararıdır. Kanaldaki en yeni satır geçerlidir. Formdaki KVKK onayı buraya yazılmaz.
+-- Bir satır bir izin kararıdır. Kanaldaki en yeni satır geçerlidir. Formdaki KVKK onayı buraya yazılmaz, ayrı duran kampanya onayı yazılır.
 CREATE TABLE IF NOT EXISTS izinler (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   musteri_id  INTEGER NOT NULL REFERENCES musteriler (id) ON DELETE CASCADE,

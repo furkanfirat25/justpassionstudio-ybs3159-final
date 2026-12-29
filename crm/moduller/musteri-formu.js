@@ -76,23 +76,32 @@ export function musteriFormu({ m: satir, kart, veri, sehirler, kaydet }) {
   return p;
 }
 
-export function arsivOnayi({ m, tutar, arsivle }) {
+function onayPenceresi({ baslik, metin, ozet = null, dugme, is }) {
   const p = pencere("kayit kayit--onay", "onay-baslik"), uyari = el("div", { class: "kayit__uyari" });
   const evet = el("button", {
     class: "dugme dugme--dolu", type: "button",
     onclick: async () => {
       if (evet.getAttribute("aria-disabled")) return;
       evet.setAttribute("aria-disabled", "true");
-      try { await arsivle(); p.close(); } catch (e) { uyari.replaceChildren(hataBildirimi(e.message)); evet.removeAttribute("aria-disabled"); }
+      try { await is(); p.close(); } catch (e) { uyari.replaceChildren(hataBildirimi(e.message)); evet.removeAttribute("aria-disabled"); }
     }
-  }, "Arşivle");
+  }, dugme);
   p.append(el("div", { class: "kayit__form" },
-    el("h2", { id: "onay-baslik" }, `${m.ad} arşivlensin mi?`),
-    el("p", {}, "Aktif listeden kalkar. Geçmiş siparişleri silinmez, satış rakamları değişmez."),
-    el("dl", { class: "kayit__ozet" },
-      el("div", {}, el("dt", {}, "Korunan sipariş"), el("dd", {}, sayi(m.siparis))),
-      tutar ? el("div", {}, el("dt", {}, "Korunan harcama"), el("dd", {}, lira(m.harcama))) : null),
+    el("h2", { id: "onay-baslik" }, baslik),
+    el("p", {}, metin),
+    ozet,
     uyari,
     el("div", { class: "kayit__alt" }, el("button", { class: "dugme dugme--cizgi", type: "button", autofocus: true, onclick: () => p.close() }, "Vazgeç"), evet)));
   ac(p);
 }
+
+export const arsivOnayi = ({ m, tutar, arsivle }) => onayPenceresi({
+  baslik: `${m.ad} arşivlensin mi?`, metin: "Aktif listeden kalkar. Geçmiş siparişleri silinmez, satış rakamları değişmez.", dugme: "Arşivle", is: arsivle,
+  ozet: el("dl", { class: "kayit__ozet" },
+    el("div", {}, el("dt", {}, "Korunan sipariş"), el("dd", {}, sayi(m.siparis))),
+    tutar ? el("div", {}, el("dt", {}, "Korunan harcama"), el("dd", {}, lira(m.harcama))) : null)
+});
+
+export const izinOnayi = ({ ad, kanal, kapat }) => onayPenceresi({
+  baslik: `${kanal} izni kapatılsın mı?`, metin: `${ad} bundan sonra bu kanaldaki kampanyaların listesine girmez. İzni buradan yeniden açamazsın, müşterinin sitedeki formda yeniden onay vermesi gerekir.`, dugme: "İzni kapat", is: kapat
+});

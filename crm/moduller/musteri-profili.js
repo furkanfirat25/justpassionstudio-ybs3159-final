@@ -1,7 +1,7 @@
 // 360° müşteri profili (#/musteriler/5617): kim, ne kadar aldı, ne yaşadı, ne giyiyor. Rakamlar sunucudan hazır gelir.
 import { el, simge, rozet, bosDurum, bildirimAlani, sayi, lira, gunOnce } from "../ortak.js";
 import { kimdir, ilkHarf } from "./musteri-karti.js";
-import { musteriFormu, arsivOnayi } from "./musteri-formu.js";
+import { musteriFormu, arsivOnayi, izinOnayi } from "./musteri-formu.js";
 import { yasamCizgisi, yilinOzeti } from "./yasam-cizgisi.js";
 import { dolap } from "./dolap.js";
 import { olaylar, TURLER, KALIP, BASKI, BEDENLER, ASAMA, KANAL, gunAy, tamTarih, saatli, gunSaat, saat, gunu, yili, gunFarki, sure, kumasAdi, boya } from "./profil-olaylari.js";
@@ -173,7 +173,8 @@ export async function profilCiz({ api, no, baslikYaz }) {
     return el("aside", { class: "yanlar", "aria-label": "İzinler ve kayıt bilgisi" },
       el("section", {}, el("h2", {}, "İletişim izni"), el("ul", { class: "izinler" }, Object.entries(KANAL).map(([kanal, [ad, isim]]) => {
         const i = p.izinler.find((x) => x.kanal === kanal), verildi = i?.durum === "verildi", adresYok = verildi && !p.ornek && !(kanal === "eposta" ? p.eposta : p.telefon);
-        return el("li", {}, simge(isim), el("strong", {}, ad), el("span", {}, el("b", { class: verildi ? "izinler__var" : null }, verildi ? simge("tik") : null, verildi ? "İzin var" : i ? "İzni geri aldı" : "İzin yok"), adresYok ? (kanal === "eposta" ? "E-posta kayıtlı değil" : "Numara kayıtlı değil") : i ? tamTarih(i.zaman) : "Kaydı bulunmuyor"));
+        return el("li", {}, simge(isim), el("strong", {}, ad), el("span", {}, el("b", { class: verildi ? "izinler__var" : null }, verildi ? simge("tik") : null, verildi ? "İzin var" : i ? "İzni geri aldı" : "İzin yok"), adresYok ? (kanal === "eposta" ? "E-posta kayıtlı değil" : "Numara kayıtlı değil") : i ? tamTarih(i.zaman) : "Kaydı bulunmuyor"),
+          verildi ? el("button", { class: "dugme dugme--yazi izinler__kapat", type: "button", "aria-label": `${ad} iznini kapat`, onclick: () => izinKapat(kanal, ad) }, "İzni kapat") : null);
       }))),
       el("section", {}, el("h2", {}, "RFM puanı"), p.rfm ? el("p", { class: "rfm__puan" }, ...[["R", p.rfm.r], ["F", p.rfm.f], ["M", p.rfm.m]].filter(([, n]) => n).map(([ad, n]) => el("b", {}, `${ad}${n}`))) : null,
         p.rfm ? el("p", {}, el("a", { class: "rfm__bag", href: `#/analitik/${p.rfm.grup}` }, p.rfm.ad), `. ${p.rfm.oneri}`) : el("p", {}, "Geçerli siparişi yok, puan almaz.")),
@@ -200,6 +201,8 @@ export async function profilCiz({ api, no, baslikYaz }) {
   const arsivYaz = async (arsiv) => { await api("musteri-arsiv", { no: p.no, arsiv }); await yenileyipSoyle(() => (arsiv ? `${p.ad} arşivlendi.` : `${p.ad} yeniden aktif listede.`), arsiv ? geriAl : null); kok.querySelector('[data-is="arsivle"]')?.focus({ preventScroll: true }); };
   const geriAl = () => arsivYaz(false).catch((e) => { if (e.name !== "AbortError") bildirim.goster(e.message); });
   const arsivle = () => (p.durum === "arsiv" ? geriAl() : arsivOnayi({ m: { ad: p.ad, siparis: p.ozet.siparis, harcama: p.ozet.harcama }, tutar: p.tutar, arsivle: () => arsivYaz(true) }));
+
+  const izinKapat = (kanal, ad) => izinOnayi({ ad: p.ad, kanal: ad, kapat: async () => { await api("izin-geri", { no: p.no, kanal }); await yenileyipSoyle(() => `${p.ad}: ${ad} izni kapatıldı.`); } });
 
   // Profil en çok işe yarayan olayla açılır: çözülmemiş talep, süren sipariş, son geçerli sipariş; hiçbiri yoksa son olay.
   const ilkOlay = () => {

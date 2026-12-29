@@ -46,6 +46,22 @@ const b = bir("SELECT * FROM musteriler WHERE eposta = 'b@ornek.test'");
 bak("Aynı e-posta tek müşteri olur, adı değişmez", b?.ad === "Müşteri B" && bir("SELECT count(*) n FROM musteriler").n === 2);
 bak("Siteden gelen kayıt sentetik değildir", b?.sentetik === 0 && b?.kaynak === "site");
 bak("KVKK onayı kampanya izni yaratmaz", bir("SELECT count(*) n FROM izinler").n === 0);
+{
+  const { izinGeriAl } = await import("../sunucu/crm/veri/musteriler.mjs"), { hedefSayisi } = await import("../sunucu/crm/veri/kampanyalar.mjs");
+  const form = { ad: "Onay Veren", eposta: "onay@ornek.test", konu: "diger", mesaj: "Kampanyaları almak istiyorum.", kvkk: true }, dur = () => new Promise((tamam) => setTimeout(tamam, 5));
+  const listede = () => hedefSayisi({ sorgu: new URLSearchParams({ kanal: "eposta", hedef: "hepsi" }) }).izinli, kayitlar = () => vt.prepare("SELECT kanal || '-' || durum d FROM izinler ORDER BY id").all().map((x) => x.d).join();
+  const gonder = async (ek) => { const y = mesajAl({ ...form, ...ek }, "izin-denemesi"); await dur(); return y.durum; };
+  await gonder({ kampanya: "evet" });
+  const no = bir("SELECT id FROM musteriler WHERE eposta = 'onay@ornek.test'").id, once0 = listede();
+  bak("Kampanya kutusu boşsa ya da değeri bozuksa izin yazılmaz, form yine gider", kayitlar() === "" && once0 === 0);
+  bak("İşaretlenen kutu e-posta izni yazar, kişi kampanya listesine girer", await gonder({ kampanya: true }) === 201 && kayitlar() === "eposta-verildi" && listede() === 1);
+  bak("İkinci onay izni çoğaltmaz, boş bırakmak izni kaldırmaz", await gonder({ kampanya: true }) === 201 && await gonder({}) === 201 && kayitlar() === "eposta-verildi" && listede() === 1);
+  const geri = [izinGeriAl({ no, kanal: "eposta" }).durum]; await dur();
+  bak("CRM'den kapatılan izin kişiyi listeden çıkarır, ikinci kez kapatılmaz", [...geri, izinGeriAl({ no, kanal: "eposta" }).durum, izinGeriAl({ no, kanal: "toString" }).durum, izinGeriAl({ no: 999999, kanal: "eposta" }).durum, izinGeriAl(null).durum].join() === "200,409,422,404,422" && listede() === 0);
+  bak("Teklif formundaki onay da izin yazar", teklifAl({ ...teklif, eposta: "onay@ornek.test", kampanya: true }, "izin-teklifi").durum === 201 && kayitlar() === "eposta-verildi,eposta-geri_alindi,eposta-verildi" && listede() === 1);
+  yap("DELETE FROM mesajlar WHERE musteri_id = ?", no); yap("DELETE FROM teklifler WHERE musteri_id = ?", no); yap("DELETE FROM musteriler WHERE id = ?", no);
+  bak("Müşteri kaydı silinince izinleri de silinir", bir("SELECT count(*) n FROM izinler").n === 0);
+}
 
 console.log("\nTablo kuralları");
 bak("Katalogda 18 ürün var", bir("SELECT count(*) n FROM urunler").n === 18);
@@ -306,7 +322,7 @@ bak("Teklif listesinde tasarım görünür, dosyanın içi listeye girmez", (awa
 
 const kapilar = async (rol, adlar, govde) => (await Promise.all(adlar.map((ad) => kapi(rol, ad, govde)))).join();
 ayni("Oturumsuz istek 401 alır", await kapilar("", ["siparisler", "siparis-secenek", "tasarim-dosya?no=1"]), "401,401,401");
-ayni("Baskı Personeli sipariş açamaz, iptal ve iade edemez, fiyat değiştiremez", await kapilar("atolye", ["siparis-ekle", "siparis-iptal", "siparis-iade", "urun-fiyat", "musteri-kaydet"], { no: 999999 }), "403,403,403,403,403");
+ayni("Baskı Personeli sipariş açamaz, iptal ve iade edemez, fiyat değiştiremez, izin kapatamaz", await kapilar("atolye", ["siparis-ekle", "siparis-iptal", "siparis-iade", "urun-fiyat", "musteri-kaydet", "izin-geri"], { no: 999999 }), "403,403,403,403,403,403");
 ayni("Baskı Personeli aşama ilerletir, geri alır, not yazar", await kapilar("atolye", ["siparis-ilerlet", "siparis-geri", "siparis-not"], { no: 999999 }), "404,404,404");
 ayni("Baskı Personeli form seçeneklerini, fiyatları ve müşterileri okuyamaz", await kapilar("atolye", ["siparis-secenek", "urun-fiyatlari", "musteriler", "rakamlar", "siparisler"]), "403,403,403,403,200");
 ayni("Müşteri İlişkileri iptal ve iade eder, fiyat değiştiremez", await kapilar("musteri_iliskileri", ["siparis-iptal", "siparis-iade", "urun-fiyat"], { no: 999999 }), "404,404,403");

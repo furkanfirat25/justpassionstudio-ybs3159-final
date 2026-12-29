@@ -3149,3 +3149,36 @@ KABUL KRİTERLERİ
 - Yazılar koyu düz zemindedir ve rahat okunur.
 
 Sonuç notu: İlk denemede yazı fotoğrafın üstündeydi; bağımsız bir göz karartmanın eskizdeki ölçü ve renkleri kapattığını buldu, fotoğraf ile yazı ayrıldı. Başlık "Özgün fikirler" yerine "Logo ve arma" oldu. Fotoğraflar sitedeki temsilî görsellerden seçildi, yeni görsel üretilmedi; üstünde kuruluş yılı yazan görsel kullanılmadı.
+
+## İSTEM 13-R2 — İletişim formu güncellemesi: kampanya onayı CRM iznine bağlanır
+
+Parça: Web sitesi ve CRM (`website/iletisim.html`, `website/teklif.html`, `sunucu/iletisim.mjs`, `sunucu/teklif.mjs`, `sunucu/crm/veri/musteriler.mjs`, `crm/moduller/musteri-profili.js`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+İletişim ve teklif formlarından gelen kayıtlar CRM'e düşüyor, ama formlarda kampanya onayı yok. Kampanya listesine yalnızca izin veren kişi girdiği için siteden gelen gerçek müşteriye hiç kampanya hazırlanamıyor.
+
+O - OBJECTIVE / AMAÇ
+Ziyaretçi kampanya tekliflerini almayı isterse formda onaylasın. Onay CRM'deki izin kaydına yazılsın, kişi e-posta kampanyalarının listesine girsin ve vazgeçerse izni kapatılabilsin.
+
+S - STYLE / BİÇİM
+KVKK onayının altında ayrı bir kutu; aynı kutu iletişim ve teklif formunda.
+
+T - TONE / TON
+Açık ve zorlamayan; kutu işaretsiz gelir ve isteğe bağlı olduğu yazar.
+
+A - AUDIENCE / HEDEF KİTLE
+Siteden yazan ziyaretçi ve izinleri izleyen atölye çalışanı.
+
+R - RESPONSE / ÇIKTI
+İki formda kampanya onayı kutusu, güncel aydınlatma metni, müşteri profilinde "İzni kapat" düğmesi.
+
+KABUL KRİTERLERİ
+- Kutu işaretsiz gelir, boş bırakılınca form yine gönderilir.
+- KVKK onayı kampanya izni sayılmaz.
+- Onay veren kişi e-posta kampanyasının listesine girer, izni kapatılınca çıkar.
+- Baskı Personeli izin kapatamaz; izin CRM'den açılamaz.
+- 390 ve 1440 pikselde taşma yoktur.
+
+Sonuç notu: Deneme veritabanında form gönderildi: mesaj CRM'e düştü, izin yazıldı, kişi kampanya listesine girdi; izin kapatılınca listeden çıktı. `crm-kontrol` içine altı yeni kural eklendi.

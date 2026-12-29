@@ -107,6 +107,8 @@ Satış anındaki fiyat 580 ₺'dir. Bir ürün iade edildiği için net tutar (
 
 Teklif ya da mesaj gönderen kişi e-postasıyla `musteriler` tablosunda aranır, yoksa eklenir. Kayıt varsa adı ve telefonu değiştirilmez, çünkü formu dolduran başkasının e-postasını yazmış olabilir. Formdaki KVKK onayı `izinler` tablosuna yazılmaz.
 
+Kampanya onayı ayrı ve isteğe bağlı bir kutudur. İşaretlenirse e-posta kanalına "verildi" satırı yazılır; zaten izni olan kişiye ikinci satır açılmaz. Kutuyu boş bırakmak ret sayılmaz, eski izin durur. Müşteri vazgeçerse çalışan profilden izni kapatır (`izin-geri`), "geri_alindi" satırı eklenir. İzin CRM'den açılamaz. E-posta adresinin gerçekten o kişiye ait olduğu doğrulanmaz.
+
 Teklif ve mesaj 1 yıl sonra silinir. Hiç sipariş vermemiş kişinin müşteri kaydı da son talebiyle birlikte silinir. Teklif silinse de ondan doğan sipariş kalır.
 
 ## Varsayım

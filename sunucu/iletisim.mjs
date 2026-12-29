@@ -52,6 +52,16 @@ export function musteriNo({ ad, eposta, telefon = null }, an) {
   const e = eposta.toLowerCase();
   return musteriBul.get(e)?.id ?? Number(musteriEkle.run(ad, e, telefon || null, an).lastInsertRowid);
 }
+// Kampanya onayı ayrı kutudur, işaretlenmese de form gider. İşaretlenen onay e-posta kanalına izin olarak yazılır.
+// Boş bırakmak ret sayılmaz: önceden verilmiş izin durur, geri almak CRM'deki müşteri profilindedir.
+const sonIzin = vt.prepare("SELECT durum FROM izinler WHERE musteri_id = ? AND kanal = 'eposta' ORDER BY zaman DESC, id DESC LIMIT 1");
+const izinEkle = vt.prepare("INSERT INTO izinler (musteri_id, kanal, durum, zaman) VALUES (?, 'eposta', 'verildi', ?)");
+export function kampanyaIzni(musteri, verildi, an) {
+  if (verildi && sonIzin.get(musteri)?.durum !== "verildi") izinEkle.run(musteri, an);
+  return musteri;
+}
+export const izinSatiri = (v) => `Kampanya e-postası: ${v.kampanya ? "onay verdi" : "onay vermedi"}`;
+
 // CRM'den önce gelen kayıtlar da bağlanır.
 birlikte(() => {
   for (const [t, telefon] of [["teklifler", "telefon"], ["mesajlar", "NULL"]]) {
@@ -89,9 +99,9 @@ const gelenler = new Map(); // ip → son bir saatteki mesaj zamanları
 
 const tekSatir = (d) => (typeof d === "string" ? d.replace(/\s+/g, " ").trim() : "");
 
-// İki formda da bulunan alanlar: ad, e-posta ve aydınlatma metni onayı.
+// İki formda da bulunan alanlar: ad, e-posta, aydınlatma metni onayı ve isteğe bağlı kampanya onayı.
 export function kisiDenetle(g) {
-  const v = { ad: tekSatir(g?.ad), eposta: tekSatir(g?.eposta) };
+  const v = { ad: tekSatir(g?.ad), eposta: tekSatir(g?.eposta), kampanya: g?.kampanya === true };
   const h = {};
   if ([...v.ad].length < 2) h.ad = "Adını yaz.";
   else if (v.ad.length > 80) h.ad = "Ad en fazla 80 karakter olabilir.";
@@ -134,10 +144,10 @@ const mesajYaz = birKez((govde, { kim: ip }) => {
   if (sinirda(ip)) return { durum: 429, veri: { kod: "sinir", mesaj: "Kısa sürede çok mesaj geldi. Bir saat sonra yeniden dene ya da WhatsApp'tan yaz." } };
 
   const an = new Date().toISOString();
-  const id = birlikte(() => Number(ekle.run(v.ad, v.eposta, v.konu, v.mesaj, epostaAcik ? "bekliyor" : "kapali", an, an, musteriNo(v, an)).lastInsertRowid));
+  const id = birlikte(() => Number(ekle.run(v.ad, v.eposta, v.konu, v.mesaj, epostaAcik ? "bekliyor" : "kapali", an, an, kampanyaIzni(musteriNo(v, an), v.kampanya, an)).lastInsertRowid));
   hakYaz(ip);
   const no = `M-${1000 + id}`;
-  if (epostaAcik) haberVer("mesajlar", id, no, `${no} · ${KONULAR[v.konu]} · ${v.ad}`, `${v.mesaj}\n\n${v.ad}\n${v.eposta}\nKonu: ${KONULAR[v.konu]}\nKayıt: ${no}`, v.eposta);
+  if (epostaAcik) haberVer("mesajlar", id, no, `${no} · ${KONULAR[v.konu]} · ${v.ad}`, `${v.mesaj}\n\n${v.ad}\n${v.eposta}\nKonu: ${KONULAR[v.konu]}\n${izinSatiri(v)}\nKayıt: ${no}`, v.eposta);
   return { durum: 201, veri: { kod: "kaydedildi", no } };
 });
 

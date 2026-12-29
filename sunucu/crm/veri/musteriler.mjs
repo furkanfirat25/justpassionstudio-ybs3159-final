@@ -4,6 +4,7 @@ import { vt } from "../../iletisim.mjs";
 import { gunu } from "../kurallar/kpi.mjs";
 import { TURLER, KAYNAKLAR, ILGI, kacGunOnce, ilgiBekler, musteriDenetle, kayitNo as no, tutarGorur } from "../kurallar/musteri.mjs";
 import { simdikiAsama } from "../kurallar/siparis.mjs";
+import { KANALLAR } from "../kurallar/kampanya.mjs";
 
 const GECERLI = "asama NOT IN ('iptal', 'iade') AND siparis_zamani <= :simdi";
 const kisiler = vt.prepare(`SELECT m.id no, m.ad, m.tur, m.sehir, m.kaynak, m.durum, m.sentetik, m.olusturma kayit,
@@ -24,6 +25,8 @@ const epostaSahibi = vt.prepare("SELECT id FROM musteriler WHERE eposta = ? AND 
 const ekle = vt.prepare("INSERT INTO musteriler (ad, tur, sehir, kaynak, eposta, telefon, olusturma) VALUES (:ad, :tur, :sehir, :kaynak, :eposta, :telefon, :an)");
 const duzenle = vt.prepare("UPDATE musteriler SET ad = :ad, tur = :tur, sehir = :sehir, kaynak = :kaynak, eposta = :eposta, telefon = :telefon WHERE id = :no");
 const durumYaz = vt.prepare("UPDATE musteriler SET durum = ? WHERE id = ?");
+const sonIzin = vt.prepare("SELECT durum FROM izinler WHERE musteri_id = ? AND kanal = ? ORDER BY zaman DESC, id DESC LIMIT 1");
+const izinGeriYaz = vt.prepare("INSERT INTO izinler (musteri_id, kanal, durum, zaman) VALUES (?, ?, 'geri_alindi', ?)");
 
 // Sayılar her istekte siparişlerden hesaplanır. İptal ve iade sayılmaz; tanımlar docs/kpi-sozlugu.md içindedir.
 export function musteriListesi({ rol, simdi = new Date().toISOString() }) {
@@ -79,4 +82,14 @@ export function musteriArsivle(govde) {
   if (typeof govde?.arsiv !== "boolean") return { durum: 422, veri: { mesaj: "İşlem anlaşılmadı. Yeniden dene." } };
   const kayitNo = no(govde.no);
   return durumYaz.run(govde.arsiv ? "arsiv" : "aktif", kayitNo).changes ? { durum: 200, veri: { no: kayitNo } } : BULUNAMADI;
+}
+
+// Müşteri vazgeçtiğini söyleyince çalışan iznini kapatır. İzni yalnızca müşteri verir (site formu), bu yüzden buradan açılmaz.
+export function izinGeriAl(govde) {
+  const kayitNo = no(govde?.no), kanal = govde?.kanal;
+  if (typeof kanal !== "string" || !Object.hasOwn(KANALLAR, kanal)) return { durum: 422, veri: { mesaj: "İşlem anlaşılmadı. Yeniden dene." } };
+  if (!kisi.get(kayitNo)) return BULUNAMADI;
+  if (sonIzin.get(kayitNo, kanal)?.durum !== "verildi") return { durum: 409, veri: { mesaj: `Bu müşterinin açık bir ${KANALLAR[kanal]} izni yok. Sayfayı yenile.` } };
+  izinGeriYaz.run(kayitNo, kanal, new Date().toISOString());
+  return { durum: 200, veri: { no: kayitNo } };
 }

@@ -88,6 +88,8 @@ Destek ekranını Yönetici ile Müşteri İlişkileri kullanır. Sistem müşte
 
 ## Bir kampanyanın yolu
 
+İzin, sitedeki iletişim ve teklif formlarındaki isteğe bağlı kutudan gelir (`kampanyaIzni`, `sunucu/iletisim.mjs`). Geri almak müşteri profilindeki "İzni kapat" düğmesiyledir (`izin-geri`).
+
 1. Çalışan formda kanalı, hedef grubu, mesajı ve dönüşüm süresini seçer. `kampanya-hedef` kaç kişinin izinli, kaçının izinsiz olduğunu canlı söyler.
 2. `kampanya-ac` listeyi kurar: yalnızca o kanaldaki en yeni kararı "verildi" olan aktif müşteriler girer. Kampanya "Gönderilmedi" durumunda bekler ve silinebilir.
 3. Sistem mesaj göndermez. Çalışan mesajı kendi telefonundan ya da e-postasından gönderir, sonra "Mesajları gönderdim" der (`kampanya-gonderildi`). Liste o anda yeniden kurulur; arada iznini geri alan çıkar. Dönüşüm süresi bu anda başlar, işaret geri alınmaz.

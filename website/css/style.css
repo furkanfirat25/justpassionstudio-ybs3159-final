@@ -6048,6 +6048,18 @@ html:not(.js) .ai-kontrol {
   accent-color: var(--color-terracotta);
 }
 
+/* İki satıra inen onayda kutu ilk satırla hizalanır. */
+.iletisim-form__onay--istege {
+  align-items: flex-start;
+  padding-block: 10px;
+}
+
+.iletisim-form__onay small {
+  color: color-mix(in srgb, var(--text-main) 74%, var(--color-ivory));
+  font-size: var(--text-nav);
+  white-space: nowrap;
+}
+
 .iletisim-kvkk summary {
   display: inline-flex;
   align-items: center;

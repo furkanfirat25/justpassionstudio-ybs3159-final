@@ -234,7 +234,7 @@
           teslim: alan.teslim.value, aciklama: alan.aciklama.value,
           ad: alan.ad.value, eposta: alan.eposta.value, telefon: alan.telefon.value,
           ...(tasarim ? { tasarim: { ad: tasarim.ad, veri: tasarim.adres.slice(tasarim.adres.indexOf(",") + 1) } } : {}),
-          anahtar, kvkk: alan.kvkk.checked, web_sitesi: alan.web_sitesi.value
+          anahtar, kvkk: alan.kvkk.checked, kampanya: alan.kampanya.checked, web_sitesi: alan.web_sitesi.value
         }),
         signal: AbortSignal.timeout(tasarim ? 90000 : 15000)
       });

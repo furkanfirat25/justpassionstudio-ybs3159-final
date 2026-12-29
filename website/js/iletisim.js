@@ -59,7 +59,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ad: alan.ad.value, eposta: alan.eposta.value, konu: alan.konu.value, mesaj: alan.mesaj.value,
-          anahtar, kvkk: alan.kvkk.checked, web_sitesi: alan.web_sitesi.value
+          anahtar, kvkk: alan.kvkk.checked, kampanya: alan.kampanya.checked, web_sitesi: alan.web_sitesi.value
         }),
         signal: AbortSignal.timeout(15000)
       });

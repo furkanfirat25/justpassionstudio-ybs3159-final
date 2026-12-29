@@ -1048,7 +1048,9 @@ button.satir:hover { background-color: var(--kum); }
 .yanlar { display: grid; gap: var(--space-4); }
 .yanlar section { display: grid; gap: var(--space-1); }
 .yanlar p { font-size: var(--text-small); }
-.izinler li { display: grid; grid-template-columns: var(--space-3) 1fr auto; gap: 0 var(--space-1); align-items: center; min-block-size: 3.25rem; border-block-start: var(--cizgi); font-size: var(--text-nav); }
+.izinler li { display: grid; grid-template-columns: var(--space-3) 1fr auto; gap: 0 var(--space-1); align-items: center; min-block-size: 3.25rem; padding-block: var(--space-half); border-block-start: var(--cizgi); font-size: var(--text-nav); }
+/* Düğme, adın altındaki satırda durur. */
+.izinler__kapat { grid-column: 2; min-block-size: 2.75rem; font-size: var(--text-small); }
 .izinler strong { font-weight: var(--weight-semibold); }
 .izinler span { text-align: end; font-size: var(--text-small); }
 .izinler b { display: block; font-size: var(--text-nav); font-weight: var(--weight-regular); }

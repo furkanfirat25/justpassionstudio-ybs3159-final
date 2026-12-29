@@ -10,7 +10,7 @@ import { teklifListesi, mesajListesi } from "./veri/kayitlar.mjs";
 import { teklifAyrintisi, teklifIlerlet } from "./veri/teklifler.mjs";
 import { bugunYapilacaklar } from "./veri/panel.mjs";
 import { panelRakamlari } from "./veri/rakamlar.mjs";
-import { musteriListesi, musteriKarti, musteriKaydet, musteriArsivle } from "./veri/musteriler.mjs";
+import { musteriListesi, musteriKarti, musteriKaydet, musteriArsivle, izinGeriAl } from "./veri/musteriler.mjs";
 import { musteriProfili } from "./veri/profil.mjs";
 import * as siparis from "./veri/siparisler.mjs";
 import * as tasarim from "./veri/tasarimlar.mjs";
@@ -66,6 +66,7 @@ const VERILER = {
 const YAZMALAR = {
   "musteri-kaydet": { ekran: "musteriler", yaz: musteriKaydet },
   "musteri-arsiv": { ekran: "musteriler", yaz: musteriArsivle },
+  "izin-geri": { ekran: "musteriler", yaz: izinGeriAl },
   "siparis-ekle": { ekran: "siparisler", roller: OFIS, yaz: siparis.siparisEkle },
   "siparis-ilerlet": { ekran: "siparisler", yaz: siparis.siparisIlerlet },
   "siparis-geri": { ekran: "siparisler", yaz: siparis.siparisGeri },

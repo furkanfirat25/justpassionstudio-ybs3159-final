@@ -1,6 +1,6 @@
 // Teklif formu: talebi denetler, veritabanına yazar, atölyenin e-postasına haber verir.
 // Veritabanı, e-posta ve kişi başı sınır iletişim formuyla ortaktır (iletisim.mjs).
-import { vt, birlikte, musteriNo, kisiDenetle, sinirda, hakYaz, epostaAcik, haberVer } from "./iletisim.mjs";
+import { vt, birlikte, musteriNo, kampanyaIzni, izinSatiri, kisiDenetle, sinirda, hakYaz, epostaAcik, haberVer } from "./iletisim.mjs";
 import { birKez } from "./crm/veri/bir-kez.mjs";
 import { gorselCoz, tasarimYaz, yerVar } from "./gorsel.mjs";
 
@@ -56,7 +56,7 @@ const teklifYaz = birKez((govde, { kim: ip }) => {
 
   const an = new Date().toISOString();
   const id = birlikte(() => { // talep, bedenleri ve müşteri kaydı birlikte yazılır
-    const musteri = musteriNo(v, an), tasarim = v.tasarim ? tasarimYaz(v.tasarim, { musteri, an }) : null;
+    const musteri = kampanyaIzni(musteriNo(v, an), v.kampanya, an), tasarim = v.tasarim ? tasarimYaz(v.tasarim, { musteri, an }) : null;
     const no = Number(teklifEkle.run(v.ad, v.eposta, v.telefon || null, v.kalip, v.renk, v.baski, v.teslim || null, v.aciklama || null, epostaAcik ? "bekliyor" : "kapali", an, an, musteri, tasarim).lastInsertRowid);
     for (const [beden, adet] of v.bedenler) bedenEkle.run(no, beden, adet);
     return no;
@@ -74,7 +74,7 @@ const teklifYaz = birKez((govde, { kim: ip }) => {
       `İstenen teslim: ${v.teslim ? v.teslim.split("-").reverse().join(".") : "belirtilmedi"}`,
       `Tasarım: ${v.tasarim ? `${v.tasarim.dosya}, CRM'deki Teklifler ekranında` : "dosya eklenmedi"}`,
       "", v.aciklama || "Açıklama yazılmadı.", "",
-      v.ad, v.eposta, ...(v.telefon ? [v.telefon] : []), `Kayıt: ${no}`
+      v.ad, v.eposta, ...(v.telefon ? [v.telefon] : []), izinSatiri(v), `Kayıt: ${no}`
     ].join("\n"), v.eposta);
   }
   return { durum: 201, veri: { kod: "kaydedildi", no } };
