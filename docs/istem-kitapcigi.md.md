@@ -2585,3 +2585,34 @@ KABUL KRİTERLERİ
 - Hareket azaltma modunda düzen aynı kalır.
 
 Sonuç notu: Dinlenme açısı 70 dereceden 34 dereceye indi, bisiklet yaka sweatshirt öne dönük başlar. Askının altındaki yazı nasıl bakılacağını söyler. Telefonda alttaki noktalar koyulaştı.
+
+## İSTEM 06-R1 — Fotoğraf şeridi güncellemesi: galeriden altı iş
+
+Parça: Web sitesi / Front-end (`website/index.html`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Ana sayfadaki şeritte altı fotoğrafın hepsinde atölyenin kendi adı ve dayanağı olmayan "EST. 2021" yazısı var. Renk adları da (Taş Bej, Mat Siyah) satılan beş renkte yok.
+
+O - OBJECTIVE / AMAÇ
+Şeride Galeri sayfasındaki farklı işlerden altı tanesini koy. Ziyaretçi, atölyenin başkalarının fikrini de bastığını görsün.
+
+S - STYLE / BİÇİM
+İstem 06'nın kart düzeni, kaydırma okları ve 3:4 kırpımı aynı kalır.
+
+T - TONE / TON
+Yalın: kalıbın adı, kumaş rengi ve baskı türü.
+
+A - AUDIENCE / HEDEF KİTLE
+Kendi tasarımını bastırmayı düşünen kişi ve kulüpler.
+
+R - RESPONSE / ÇIKTI
+Altı yeni kart, galeriyle aynı adlar ve ayrıntılar.
+
+KABUL KRİTERLERİ
+- Kart bilgisi galerideki kayıtla birebir aynıdır.
+- Hiçbir karede kuruluş yılı ya da atölyenin adı yoktur.
+- Kola ya da bileğe nakış gösterilmez.
+
+Sonuç notu: Gelincik, dağcılık, pelikan, astronomi, zeytin ve kırlangıç işleri şeride girdi. Eski altı fotoğraf klasörde duruyor, hiçbir sayfa kullanmıyor.
