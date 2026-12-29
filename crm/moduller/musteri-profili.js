@@ -177,7 +177,7 @@ export async function profilCiz({ api, no, baslikYaz }) {
           verildi ? el("button", { class: "dugme dugme--yazi izinler__kapat", type: "button", "aria-label": `${ad} iznini kapat`, onclick: () => izinKapat(kanal, ad) }, "İzni kapat") : null);
       }))),
       el("section", {}, el("h2", {}, "RFM puanı"), p.rfm ? el("p", { class: "rfm__puan" }, ...[["R", p.rfm.r], ["F", p.rfm.f], ["M", p.rfm.m]].filter(([, n]) => n).map(([ad, n]) => el("b", {}, `${ad}${n}`))) : null,
-        p.rfm ? el("p", {}, el("a", { class: "rfm__bag", href: `#/analitik/${p.rfm.grup}` }, p.rfm.ad), `. ${p.rfm.oneri}`) : el("p", {}, "Geçerli siparişi yok, puan almaz.")),
+        p.rfm ? el("p", {}, p.rfm.m ? el("a", { class: "rfm__bag", href: `#/analitik/${p.rfm.grup}` }, p.rfm.ad) : el("b", {}, p.rfm.ad), `. ${p.rfm.oneri}`) : el("p", {}, "Geçerli siparişi yok, puan almaz.")),
       el("section", {}, el("h2", {}, "Kayıt"), el("dl", {}, [["Kayıt no", `K-${p.no}`], ["Kaynak", p.kaynaklar[p.kaynak]], ["Kayıt tarihi", tamTarih(p.kayit)], ["Durum", p.durum === "aktif" ? "Aktif" : "Arşivde"]].map(([ad, deger]) => el("div", {}, el("dt", {}, ad), el("dd", {}, deger))))));
   }
 

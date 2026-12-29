@@ -20,7 +20,7 @@ Bandırma'daki tişört ve sweatshirt baskı/nakış atölyesinin yedi sayfalık
 ## CRM
 - `/crm/` paneli `crm/` klasöründedir, verisi `/api/crm/` adresinden gelir; anlatımı `docs/mimari.md`, istemleri `docs/crm-istemler.md`.
 - `sunucu/crm/crm.mjs` kapı (oturum 401, yetki 403, sonra veri), `sunucu/crm/kurallar/` iş kuralları, `sunucu/crm/veri/` sorgular. Yeni veri adresi `VERILER` listesine ekranıyla birlikte eklenir.
-- Ekran adları ve roller yalnızca `sunucu/crm/kurallar/yetki.mjs` içindedir. Ekrandaki rol adları Yönetici, Müşteri İlişkileri ve Baskı Personeli (`atolye`). Müşterinin e-postası ve telefonu `atolye` rolüne sunucudan gönderilmez.
+- Ekran adları ve roller yalnızca `sunucu/crm/kurallar/yetki.mjs` içindedir. Ekrandaki rol adları Yönetici, Müşteri İlişkileri ve Baskı Personeli (`atolye`). Müşterinin e-postası ve telefonu `atolye` rolüne sunucudan gönderilmez. İlk ekranlar: Yönetici Paneli, Müşteri Masası, Baskı Sırası (son ikisinin sorguları `sunucu/crm/veri/masalar.mjs`). Girişte seçilen rol yetki vermez, yalnızca ilk ekranı belirler (`ilkEkran`).
 - Veri değiştiren adresler `crm.mjs` içindeki `YAZMALAR` listesindedir. Müşteri formunun kuralları yalnızca `sunucu/crm/kurallar/musteri.mjs` içinde durur; müşteri silinmez, arşivlenir.
 - Sipariş aşaması, iptal ve iade kuralları yalnızca `sunucu/crm/kurallar/siparis.mjs` içindedir. Birim fiyatı sunucu katalogdan yazar, tarayıcıdan gelen fiyat kullanılmaz. `YAZMALAR` içindeki `roller`, işi ekrandan daha dar bir role açar; aynı liste `YETKILI_ISLER` ile Görev ve Yetki ekranında yazar.
 - Teklifin durum yolu ve siparişe dönme şartı yalnızca `sunucu/crm/kurallar/teklif.mjs` içindedir. "onaylandi" elle yazılmaz, siparişle birlikte yazılır. Müşterinin açıklaması `atolye` rolüne gönderilmez. Ekranda ve adreste T-1005 numarası kullanılır (kayıt numarası + 1000).
@@ -32,7 +32,7 @@ Bandırma'daki tişört ve sweatshirt baskı/nakış atölyesinin yedi sayfalık
 - Yönetici Asistanı: `crm/moduller/asistan.js` → `/api/crm/asistan` → `sunucu/crm/veri/asistan.mjs`; hedefin sayısı ve istemi yalnızca `sunucu/crm/kurallar/hedefler.mjs` içindedir, anlatımı `docs/yonetici-asistani.md`. Yalnızca yönetici sorar. Modele müşteri bilgisi gitmez, veride olmayan rakam gösterilmez.
 - Siparişler haritası `crm/moduller/siparis-haritasi.js`, coğrafya verisi `dunya.js` içindedir; yerleşim eşikleri `crm.css` ile aynı kalmalı.
 - Ekranlar `crm/moduller/`, ortak parçalar `crm/ortak.js`. Metin `el()` ile yazılır, `innerHTML` kullanılmaz. CRM'in güvenlik başlığı satır içi stil ve betiği engeller.
-- Kullanıcı `node tools/crm-kullanici.mjs` ile açılır. CRM kodu `JustAI.exe` içinde yüklenmez.
+- İlk kullanıcı `node tools/crm-kullanici.mjs` ile, diğer çalışanlar Görev ve Yetki ekranından açılır; kuralları yalnızca `sunucu/crm/kurallar/calisan.mjs` içindedir. CRM kodu `JustAI.exe` içinde yüklenmez.
 - `tools/site-kontrol.mjs` yalnızca `website/` klasörünü sınar, CRM'i görmez. CRM'in veri kuralları için `node tools/crm-kontrol.mjs` çalıştır.
 - Hocanın Ekim örneği `node tools/kabul-testi.mjs` ile çalışan sunucuda ve tarayıcıda sınanır; `--yaz`, `docs/kabul-testi.md` içindeki tabloyu ve iki görüntüyü yeniler. Tablo elle değiştirilmez.
 - Yedek (`#/yetki/yedek`) kuralları yalnızca `sunucu/crm/kurallar/yedek.mjs` içindedir, anlatımı `docs/yedek.md`. Yeni tablo eklenince `TABLOLAR` listesine de girer, bağlandığı tablodan sonra. Çalışan hesabı ve oturum yedeğe yazılmaz. Yedek dosyası müşteri bilgisi taşır, depoya girmez.

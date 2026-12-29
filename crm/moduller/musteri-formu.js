@@ -76,7 +76,7 @@ export function musteriFormu({ m: satir, kart, veri, sehirler, kaydet }) {
   return p;
 }
 
-function onayPenceresi({ baslik, metin, ozet = null, dugme, is }) {
+export function onayPenceresi({ baslik, metin, ozet = null, dugme, is }) {
   const p = pencere("kayit kayit--onay", "onay-baslik"), uyari = el("div", { class: "kayit__uyari" });
   const evet = el("button", {
     class: "dugme dugme--dolu", type: "button",

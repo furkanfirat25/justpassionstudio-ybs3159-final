@@ -43,7 +43,8 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 | Baskı masası | Sipariş açılınca koyu sahnede ürün gerçek kumaş renginde durur, tasarım basılacağı yerdedir; amber çizgiler enini ve yakadan uzaklığını yazar. Ön ve arka küçük resimlerle değişir. Sağda dosya, yeri, müşteri onayı, altta sıradaki iş durur |
 | Yıl kadranı | Her çizgi bir gün, boyu o günkü sipariş; amber olanlar kampanyanın dönüşüm süresidir. Çevresinde kampanyanın adı ve dönüşüm oranı yazar, ibre bugünü gösterir. Ada ya da çizgilere basınca kadran büyür, sola kayar ve o kampanyayı mesajın yanına çevirir. Dar ekranda adlar yalnızca listede durur |
 | Kampanya mesajı | Telefon çizimi müşterinin göreceği mesajdır, yanında izinli, ulaşan, ilgilenen ve sipariş veren sayıları ile oranın payı ve paydası durur. Altında "Bu sonuç nasıl hesaplandı?" atıf kuralını ve ROI'yi yazar |
-| Rolün ekranı | Baskı Personeli Siparişler ekranını haritasız açar, aşamalar ve liste ilk ekrandadır |
+| Rolün ekranı | Üç rol aynı açılışla başlar: gün, selam, sıradaki iş ve sayı kartları. Altında Yönetici rakamları, Müşteri İlişkileri bekleyen kişileri, Baskı Personeli dört aşamalı iş sırasını görür. Baskı Personeli Siparişler ekranını haritasız açar |
+| Çalışan hesapları | Üç rol kartı ne yaptığını ve ilk ekranını yazar, altında hesap listesi durur. Kimsesi olmayan rol dolu rozetle "Kimse yok" der |
 | Müşteri haritası | Koyu sahnede 5 × 5 kabartma: blok grup, boncuk müşteri, yükseklik satış. Açılışta bloklar yükselir, boncuklar yağar; "Yılı oynat" aylar arasında uçurur. Gruba basınca kamera yaklaşır, sağdaki kart ne yapılacağını söyler. Renk grubundur, sıraya göre değişmez. Hareket azaltma açıksa doğrudan son hâli çizilir |
 | Yapılmamış ekran | Menüde "Sırada" yazar. İçinde ne geleceği tek cümleyle ve şimdi gidilecek yer bir düğmeyle durur |
 | Hareket | Ekran değişince sağ taraf yarım saniyede erir, menüdeki seçili kutu basılan ekrana kayar. Müşteri kartında satırlar sırayla gelir, sipariş blokları düşüp yerine oturur, rakamlar önceki kişinin değerinden akar. Hareket azaltma açıksa hiçbiri oynamaz |
@@ -73,6 +74,6 @@ Panel, siteyle aynı markadır ama vitrin değil çalışma masasıdır. Marka s
 
 ## Kontrol adımları
 
-1. 1440 pikselde sekiz ekranı menüden aç, menüyü daralt ve genişlet.
+1. 1440 pikselde on ekranı menüden aç, menüyü daralt ve genişlet.
 2. 390 pikselde menüyü aç, Tab ile gez, Escape ile kapat.
-3. 320 pikselde sekiz ekranda yatay kaydırma çubuğu çıkmadığına bak.
+3. 320 pikselde on ekranda yatay kaydırma çubuğu çıkmadığına bak.

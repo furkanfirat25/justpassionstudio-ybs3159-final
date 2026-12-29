@@ -67,7 +67,7 @@ export function teklifDetayi({ api, no, degisti, kapandi }) {
       t.tasarim ? el("a", { class: "masa__indir", href: tasarimAdresi(t.tasarim), download: t.tasarim.dosya }, "Tasarım dosyasını indir") : el("small", {}, "Tasarım dosyası göndermedi")));
   }
   function bilgiler() {
-    const satir = (ad, deger) => el("div", {}, el("dt", {}, ad), el("dd", {}, deger)), bag = (tur, d) => (d ? el("a", { href: `${tur}:${tur === "tel" ? d.replace(/[^\d+]/g, "") : d}` }, d) : t.ornek ? "Yok" : "Yazmadı");
+    const satir = (ad, deger) => el("div", {}, el("dt", {}, ad), el("dd", {}, deger)), bag = (tur, d) => (d ? el("a", { href: `${tur}:${tur === "tel" ? d.replace(/[^\d+]/g, "") : d}` }, d) : t.ornek ? "Örnek kayıtta yok" : "Yazmadı");
     return el("dl", { class: "sip-hesap" }, satir("İstediği gün", t.teslim ? gunAy(t.teslim) : "Belirtmedi"),
       t.ofis ? [satir("E-posta", bag("mailto", t.eposta)), satir("Telefon", bag("tel", t.telefon)), ...(t.secenekler.length ? t.secenekler.map((s) => satir(`${BASKI[s.baski]} olursa`, lira(s.tutar))) : [satir("Liste fiyatı", t.liste === null ? "Bu ürün artık satılmıyor" : lira(t.liste))])] : null);
   }

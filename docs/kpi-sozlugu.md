@@ -51,7 +51,7 @@ Karşı örnek: S3 iptal edilmeseydi net satış 600 ₺, sipariş 3, ortalama s
 
 ## Kim görür?
 
-Net satış ve ortalama sepet yalnızca Yönetici rolüne gönderilir. Müşteri İlişkileri rolü bekleyen iş sayılarını ve tutar içermeyen altı rakamı görür. Baskı Personeli paneli açmaz, sipariş tutarı da ona gönderilmez.
+Net satış ve ortalama sepet yalnızca Yönetici rolüne gönderilir. Yönetici Paneli'ni yalnızca Yönetici açar. Müşteri İlişkileri bekleyen iş sayılarını Müşteri Masası'nda görür. İkisine de sipariş tutarı gönderilmez.
 
 ## Paneldeki dönem seçimi
 

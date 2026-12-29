@@ -39,6 +39,8 @@ Sitenin her sayfasında sağ altta duran sohbet penceresi. Müşterinin kumaş, 
 
 ## Canlı yayın
 
+**Site:** https://justpassionstudio-ybs3159-final-production.up.railway.app · **CRM:** https://justpassionstudio-ybs3159-final-production.up.railway.app/crm/ (giriş ister)
+
 Site ve CRM, Railway üzerinde tek sunucu ve kalıcı diskle yayınlanır; `main` dalına gönderilen değişiklik kendiliğinden canlıya geçer. Adımlar: [docs/canli-yayin.md](docs/canli-yayin.md)
 
 ## İletişim formu
@@ -53,18 +55,20 @@ SQLite seçildi, çünkü Node'un içinde hazır gelir: hesap, ücret ve ek pake
 
 ## CRM paneli
 
-CRM (müşteri ilişkileri yönetimi) atölyenin iç panelidir. Siteyle aynı sunucuda ve aynı veritabanında çalışır: sitede gönderilen teklif ya da mesaj, panel yenilenince görünür. Sekiz ekranın hepsi çalışır:
+CRM (müşteri ilişkileri yönetimi) atölyenin iç panelidir. Siteyle aynı sunucuda ve aynı veritabanında çalışır: sitede gönderilen teklif ya da mesaj, panel yenilenince görünür. On ekranın hepsi çalışır:
 
 | Ekran | Ne yapılır? |
 |---|---|
 | Yönetici Paneli | Bekleyen işler, dönem seçimi, rakamlar ve grafikler |
+| Müşteri Masası | Müşteri İlişkileri'nin ilk ekranı: bekleyen talep, teklif, teslimat ve mesajlar |
+| Baskı Sırası | Baskı Personeli'nin ilk ekranı: atölyedeki siparişler dört aşamada, en eskisi başta |
 | Müşteriler | Arama, süzme, harita, ekleme, düzenleme, arşiv, CSV; müşterinin bütün geçmişini gösteren profil |
 | Siparişler | Aylık liste ve harita, yeni sipariş, aşama ilerletme, iptal, iade, tasarımın ürün üstündeki yeri |
 | Teklifler | Müşterinin açıklaması ve bedenleri, teklif verildi ya da iptal işareti, siparişe çevirme |
 | Mesajlar ve Destek | Siteden gelen mesajlar, destek talepleri, yanıt ve çözüm hedefleri |
 | Kampanyalar | İzinli hedef liste, sonuç, dönüşüm oranı ve ROI |
 | Analitik | RFM müşteri grupları ve geri dönüş (kohort) haritası |
-| Görev ve Yetki | Kim neyi görür ve değiştirir; JSON yedek alma ve geri yükleme |
+| Görev ve Yetki | Çalışan hesabı açma, rol ve şifre değiştirme, kapatma; kim neyi görür ve değiştirir; JSON yedek alma ve geri yükleme |
 
 **Yönetici Asistanı:** Yönetici, üstteki "Asistan" düğmesinden rakamları sorar ve 30 ya da 90 günlük stratejik hedef alır. Hedefin sayısını CRM'in kuralı hesaplar, yapay zekâ nedenini ve ilk adımları yazar. Müşteri bilgisi yapay zekâya gitmez: [docs/yonetici-asistani.md](docs/yonetici-asistani.md).
 
@@ -75,7 +79,7 @@ Windows'ta ilk kurulum (Node 22.13 veya üstü):
 3. Sunucuyu başlat: `node sunucu/just-ai.mjs`
 4. `http://localhost:5518/crm/` adresini aç ve giriş yap.
 
-Şifre unutulursa aynı komutu aynı e-postayla çalıştır, yenilemeyi önerir. Depoda hazır hesap ya da şifre yoktur. Panel `JustAI.exe` içinde bulunmaz. Parçaların nasıl bağlandığı [docs/mimari.md](docs/mimari.md) dosyasındadır.
+Diğer çalışanların hesabı panelde, Görev ve Yetki ekranından açılır ve şifresi oradan yenilenir. Yöneticinin şifresi unutulursa aynı komutu aynı e-postayla çalıştır, yenilemeyi önerir. Depoda hazır hesap ya da şifre yoktur. Panel `JustAI.exe` içinde bulunmaz. Parçaların nasıl bağlandığı [docs/mimari.md](docs/mimari.md) dosyasındadır.
 
 ## Nasıl paketlenir?
 

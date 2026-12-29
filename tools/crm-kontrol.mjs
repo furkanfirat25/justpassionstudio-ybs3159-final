@@ -353,7 +353,7 @@ const { bugunYapilacaklar } = await import("../sunucu/crm/veri/panel.mjs"), tkl 
   ayni("Teklifin tasarımı yeniden yüklenmeden siparişe konur", tas.tasarimYerlestir({ no: tSipNo, yuz: "on", yer: "sol-gogus", en: 8, ust: 5, tasarim: teklifBak(tk1).tasarim.no, surum: null }).durum, 201);
   ayni("Vazgeçilen teklif iptal olur, yeniden açılınca yine yanıt bekler", [tGec(tk2, "yeni", "iptal"), tSiparis(tk2).durum, tGec(tk2, "iptal", "yeni"), teklifBak(tk2).durum].join(), "200,409,200,yeni");
   bak("Profildeki teklif numarası müşterinin gördüğü numaradır", profil(tMusteri).teklifler.some((t) => t.no === tk1) && profil(tMusteri).siparisler[0].teklif === tk1);
-  ayni("Baskı Personeli teklifi okur, durumunu değiştiremez", [await kapilar("atolye", [`teklif?no=${tk2}`]), await kapilar("atolye", ["teklif-ilerlet"], { no: tk2 }), await kapilar("musteri_iliskileri", ["teklif-ilerlet"], { no: 999999 })].join(), "200,403,404");
+  ayni("Baskı Personeli teklifi okuyamaz, durumunu değiştiremez", [await kapilar("atolye", [`teklif?no=${tk2}`]), await kapilar("atolye", ["teklif-ilerlet"], { no: tk2 }), await kapilar("musteri_iliskileri", ["teklif-ilerlet"], { no: 999999 })].join(), "403,403,404");
   bak("Olmayan ya da bozuk numaralı teklif açılmaz", [999999, 5, "x", ""].every((n) => teklifBak(n) === null) && tkl.teklifIlerlet(null).durum === 404);
 }
 
@@ -485,7 +485,7 @@ bak("Arşivdeki müşteri haritaya girmez", !rBul(rd));
 const rP = musteriProfili({ rol: "yonetici", sorgu: new URLSearchParams({ no: ra }), simdi: RS }).rfm;
 ayni("Profil ile harita aynı puanı verir", [rP.r, rP.f, rP.m, rP.grup], [rBul(ra).r, rBul(ra).f, rBul(ra).m, rGrup(ra)]);
 bak("Tutarı görmeyen rol M puanını, payı ve harcamayı almaz", !/"(m|harcama|pay|tutar)":[[\d]/.test(JSON.stringify({ ...rH("musteri_iliskileri"), gruplar: 0 })));
-ayni("Analitiği Baskı Personeli açamaz, ofis açar", [await kapilar("atolye", ["rfm"]), await kapilar("musteri_iliskileri", ["rfm"])], ["403", "200"]);
+ayni("Analitiği yalnızca Yönetici açar", [await kapilar("atolye", ["rfm"]), await kapilar("musteri_iliskileri", ["rfm"]), await kapilar("yonetici", ["rfm"])], ["403", "403", "200"]);
 yap("INSERT INTO izinler (musteri_id, kanal, durum, zaman) VALUES (?, 'sms', 'verildi', ?)", ra, rGun(50));
 ayni("Kampanya hedefi olarak grup: yalnızca o gruptakiler, izni olan listeye girer", (({ izinli, izinsiz }) => [izinli, izinsiz])(kmp.hedefSayisi({ sorgu: new URLSearchParams({ kanal: "sms", hedef: "rfm-sampiyon" }), simdi: RS })), [1, rH().kareler.at(-1).sayi[2] - 1]);
 
@@ -508,7 +508,7 @@ bak("İptal edilen ilk sipariş ayı başlatmaz, grup ilk geçerli siparişin ay
 const kTum = geriDonus({}), ayinYenileri = (ay) => vt.prepare("SELECT musteri_id FROM siparisler WHERE asama NOT IN ('iptal','iade') GROUP BY musteri_id HAVING strftime('%Y-%m', min(siparis_zamani), '+3 hours') = ?").all(ay).length;
 bak("Grup büyüklükleri siparişlerden ayrıca sayılınca aynıdır", kTum.kohortlar.every((g) => g.uyeler.length === ayinYenileri(g.ay)));
 bak("Geri dönüş verisinde tutar yoktur", !/tutar|harcama|telefon|eposta/.test(JSON.stringify(kTum)));
-ayni("Geri dönüşü Baskı Personeli açamaz, ofis açar", [await kapilar("atolye", ["kohort"]), await kapilar("musteri_iliskileri", ["kohort"])], ["403", "200"]);
+ayni("Geri dönüşü yalnızca Yönetici açar", [await kapilar("atolye", ["kohort"]), await kapilar("musteri_iliskileri", ["kohort"]), await kapilar("yonetici", ["kohort"])], ["403", "403", "200"]);
 
 console.log("\nÖrnek veri");
 const ornek = await import("../database/ornek-veri.mjs");
@@ -591,6 +591,39 @@ bak("Modele müşteri adı, e-postası ve telefonu gitmez", giden.includes("CRM 
 bak("Uydurma rakamlı yanıt gösterilmez, kuralın hedefleri gelir", (await aSor("Satış nasıl?", sahteModel(() => ({ yanit: "Satış 987.654.321 ₺ oldu.", sure: 30, hedefler: [], ekranlar: [], sorular: [] })))).veri.hazir === true);
 bak("Boş soru 422, saatte 41. soru 429 alır", (await aSor(" ", null)).durum === 422 && await (async () => { let d; const model = sahteModel(() => ({ yanit: "Tamam.", sure: 30, hedefler: [], ekranlar: [], sorular: [] })); for (let i = 0; i < 41; i++) d = (await aSor("Nasıl gidiyor?", model, 77)).durum; return d; })() === 429);
 ayni("Asistana yalnızca Yönetici sorar", [await kapilar("musteri_iliskileri", ["asistan"], { soru: "Hedef ver" }), await kapilar("atolye", ["asistan"], { soru: "Hedef ver" }), await kapilar("", ["asistan"], { soru: "Hedef ver" })], ["403", "403", "401"]);
+
+console.log("\nÇalışan hesapları ve rol ekranları");
+{
+  const cal = await import("../sunucu/crm/veri/calisanlar.mjs"), masa = await import("../sunucu/crm/veri/masalar.mjs"), { ekranlari, ROLLER, EKRANLAR } = await import("../sunucu/crm/kurallar/yetki.mjs"), { sifreDogru } = await import("../sunucu/crm/kurallar/giris.mjs");
+  await kapi("yonetici", "calisanlar"); // deneme yöneticisinin hesabı açılsın
+  const yon = { kim: kul.kullaniciNo("yonetici@kapi.test") }, SIFRE = "deneme-sifre-1", yeniH = { ad: "Yeni  Çalışan", eposta: " Yeni@Kapi.test ", rol: "atolye", sifre: SIFRE };
+  const h1 = await cal.calisanKaydet(yeniH, yon), hNo = h1.veri.no, hBul = () => cal.calisanListesi(yon).kayitlar.find((k) => k.no === hNo), ac = () => kul.oturumAc("deneme-oturumu", hNo, 600), acikMi = () => Boolean(kul.oturumBul("deneme-oturumu"));
+  bak("Yönetici hesap açar, çalışan şifresiyle girebilir", h1.durum === 201 && hBul().ad === "Yeni Çalışan" && await sifreDogru(SIFRE, kul.kullaniciBul("yeni@kapi.test").sifre_ozeti));
+  bak("Çalışan listesinde şifre özeti yoktur, örnek personel görünmez", !/scrypt|ozet|giris-yok/.test(JSON.stringify(cal.calisanListesi(yon))));
+  const hatali = await cal.calisanKaydet({ ad: "a", eposta: "x", rol: "patron", sifre: "kisa" }, yon);
+  ayni("Hatalı formun her alanı ayrı söylenir, kayıtlı e-posta ikinci kez açılmaz", [hatali.durum, Object.keys(hatali.veri.alanlar).join("+"), Object.keys((await cal.calisanKaydet({ ...yeniH, sifre: "baska-sifre-2" }, yon)).veri.alanlar).join()].join(), "422,ad+eposta+rol+sifre,eposta");
+  ayni("Bir şifre iki çalışana verilmez, kişi kendi şifresini yeniden yazabilir", [Object.keys((await cal.calisanKaydet({ ...yeniH, eposta: "ikinci@kapi.test" }, yon)).veri.alanlar).join(), (await cal.calisanKaydet({ ...yeniH, no: hNo }, yon)).durum].join(), "sifre,200");
+  ac();
+  await cal.calisanKaydet({ no: hNo, ad: "Yeni Çalışan", eposta: "yeni@kapi.test", rol: "atolye", sifre: "" }, yon);
+  bak("Boş bırakılan şifre değişmez, oturum açık kalır", acikMi() && await sifreDogru(SIFRE, kul.kullaniciBul("yeni@kapi.test").sifre_ozeti));
+  await cal.calisanKaydet({ no: hNo, ad: "Yeni Çalışan", eposta: "yeni@kapi.test", rol: "musteri_iliskileri", sifre: "" }, yon);
+  bak("Rol değişince açık oturum kapanır", hBul().rol === "musteri_iliskileri" && !acikMi());
+  ac();
+  bak("Kapatılan hesabın oturumu biter ve giriş yapamaz, yeniden açılabilir", cal.calisanDurumu({ no: hNo, aktif: false }, yon).durum === 200 && !acikMi() && !kul.kullaniciBul("yeni@kapi.test") && cal.calisanDurumu({ no: hNo, aktif: true }, yon).durum === 200 && !!kul.kullaniciBul("yeni@kapi.test"));
+  ayni("Yönetici kendi hesabını kapatamaz, kendi rolünü değiştiremez", [cal.calisanDurumu({ no: yon.kim, aktif: false }, yon).durum, (await cal.calisanKaydet({ no: yon.kim, ad: "Kapı Deneme", eposta: "yonetici@kapi.test", rol: "atolye" }, yon)).durum].join(), "422,422");
+  ayni("Yönetici olmayanın yazma isteği işlenmez", [cal.calisanDurumu({ no: yon.kim, aktif: false }, { kim: hNo }).durum, (await cal.calisanKaydet({ ...yeniH, eposta: "baska@kapi.test" }, { kim: hNo })).durum].join(), "403,403");
+  ayni("Hesapları yalnızca Yönetici görür ve değiştirir", [await kapilar("musteri_iliskileri", ["calisanlar"]), await kapilar("atolye", ["calisanlar"]), await kapilar("musteri_iliskileri", ["calisan-kaydet", "calisan-durum"], { no: 1 }), await kapilar("atolye", ["calisan-kaydet", "calisan-durum"], { no: 1 }), await kapilar("", ["calisan-kaydet"], { no: 1 })].join(), "403,403,403,403,403,403,401");
+  ayni("Her rol kendi ekranıyla açılır ve o ekran menüsünde başta durur", Object.keys(ROLLER).map((r) => ekranlari(r)[0].id === ROLLER[r].ilk && ekranlari(r)[0].id).join(), "panel,musteri-masasi,baski-sirasi");
+  ayni("Yönetici bütün ekranları, öteki roller yalnızca kendi ekranlarını açar", [ekranlari("yonetici").length === EKRANLAR.length, ...["musteri_iliskileri", "atolye"].map((r) => ekranlari(r).map((e) => e.id).join("+"))].join(), "true,musteri-masasi+musteriler+siparisler+teklifler+destek+kampanyalar,baski-sirasi+siparisler");
+  ayni("Yönetici Paneli'nin verisi öteki rollere kapalıdır", [await kapilar("musteri_iliskileri", ["rakamlar", "bugun"]), await kapilar("atolye", ["rakamlar", "bugun", "teklifler"])].join(), "403,403,403,403,403");
+  ayni("Rol ekranının verisi yalnızca kendi rolüne ve Yönetici'ye açılır", (await Promise.all(["yonetici", "musteri_iliskileri", "atolye"].map((r) => kapilar(r, ["musteri-masasi", "baski-sirasi"])))).join(), "200,200,200,403,403,200");
+  const { ilkEkran } = await import("../sunucu/crm/kurallar/yetki.mjs");
+  ayni("Girişte seçilen rol yetki vermez: çalışan yalnızca kendi rolüyle, Yönetici her rolün ekranıyla başlar", ["yonetici", "musteri_iliskileri", "atolye"].map((r) => ["", "yonetici", "musteri_iliskileri", "atolye", "patron"].map((s) => ilkEkran(r, s) ?? "-").join("+")).join(), "panel+panel+musteri-masasi+baski-sirasi+-,musteri-masasi+-+musteri-masasi+-+-,baski-sirasi+-+-+baski-sirasi+-");
+  const sira = masa.baskiSirasi(), mm = masa.musteriMasasi(yon);
+  bak("Baskı Sırası tutar, telefon, e-posta ve müşteri numarası göndermez", !/"(net|fiyat|tutar|toplam|eposta|telefon|musteri)":/.test(JSON.stringify(sira)));
+  ayni("Baskı Sırası atölyedeki siparişlerin hepsini en eskiden yeniye dizer", [sira.kayitlar.length, sira.kayitlar.every((s, i, l) => !i || l[i - 1].zaman <= s.zaman)].join(), `${sipListe().kayitlar.filter((s) => sira.asamalar.includes(s.asama)).length},true`);
+  bak("Müşteri Masası'ndaki sayılar panelin sayılarıyla aynıdır, tutar içermez", mm.talepler.toplam === mm.isler.find((i) => i.id === "sikayet").sayi && mm.teklifler.kayitlar.length === Math.min(6, mm.teklifler.toplam) && !/"(net|fiyat|tutar|liste|eposta|telefon)":/.test(JSON.stringify(mm)));
+}
 
 vt.close();
 fs.rmSync(klasor, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

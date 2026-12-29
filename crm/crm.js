@@ -1,6 +1,8 @@
 // Panelin girişi: oturumu sorar, menüyü kurar, adresteki ekranı açar.
 import { el, simge, simgeleriYukle, yukleniyor, bosDurum, hataBildirimi, formAlani } from "./ortak.js";
 import * as panel from "./moduller/panel.js";
+import * as musteriMasasi from "./moduller/musteri-masasi.js";
+import * as baskiSirasi from "./moduller/baski-sirasi.js";
 import * as musteriler from "./moduller/musteriler.js";
 import * as siparisler from "./moduller/siparisler.js";
 import * as teklifler from "./moduller/teklifler.js";
@@ -10,7 +12,7 @@ import * as analitik from "./moduller/analitik.js";
 import * as yetki from "./moduller/yetki.js";
 import { asistanAc, asistaniUnut } from "./moduller/asistan.js";
 
-const MODULLER = { panel, musteriler, siparisler, teklifler, destek, kampanyalar, analitik, yetki };
+const MODULLER = { panel, "musteri-masasi": musteriMasasi, "baski-sirasi": baskiSirasi, musteriler, siparisler, teklifler, destek, kampanyalar, analitik, yetki };
 const kok = document.getElementById("uygulama");
 const genis = matchMedia("(min-width: 960px)");
 let oturum = null; // { ad, rol, ilk, ekranlar } sunucudan gelir; menü yalnızca izinli ekranları gösterir
@@ -41,6 +43,26 @@ const sablon = (ad) => document.getElementById(`sablon-${ad}`).content.cloneNode
 
 const pencereleriKapat = () => { for (const p of document.querySelectorAll("dialog[open]")) p.close(); };
 
+// Son seçilen giriş bu bilgisayarda hatırlanır. Rol adları sunucudan gelir; gelmezse giriş seçeneksiz de çalışır.
+const ROL = "crm-giris-rol";
+const rolOku = () => { try { return localStorage.getItem(ROL) || ""; } catch { return ""; } };
+const rolYaz = (rol) => { try { localStorage.setItem(ROL, rol); } catch { /* seçim hatırlanmaz */ } };
+let roller = [];
+
+function rolSecimi() {
+  if (!roller.length) return null;
+  const aciklama = el("p", { class: "giris__is", "aria-live": "polite" });
+  const kutular = roller.map((r) => el("label", {}, el("input", { type: "radio", name: "rol", value: r.id }), el("span", {}, simge(r.ilk), r.ad)));
+  const kok = el("fieldset", { class: "giris__rol" }, el("legend", {}, "Nasıl giriyorsun?"), el("div", {}, kutular), aciklama);
+  const secili = () => kok.querySelector("input:checked")?.value ?? "";
+  const yaz = () => { aciklama.textContent = roller.find((r) => r.id === secili())?.is ?? "Seçmezsen hesabının kendi ekranı açılır."; };
+  const onceki = kutular.find((k) => k.firstChild.value === rolOku());
+  if (onceki) onceki.firstChild.checked = true;
+  kok.addEventListener("change", yaz);
+  yaz();
+  return { kok, secili };
+}
+
 function girisGoster(uyari = "") {
   pencereleriKapat();
   asistaniUnut();
@@ -62,7 +84,8 @@ function girisGoster(uyari = "") {
     }
   }, "Şifreyi göster");
   const gir = el("button", { class: "dugme dugme--dolu" }, "Giriş yap");
-  form.append(eposta.kok, sifre.kok, goster, gir);
+  const rol = rolSecimi();
+  form.append(...(rol ? [rol.kok] : []), eposta.kok, sifre.kok, goster, gir);
 
   form.addEventListener("submit", async (o) => {
     o.preventDefault();
@@ -74,8 +97,10 @@ function girisGoster(uyari = "") {
     gir.setAttribute("aria-disabled", "true");
     gir.textContent = "Giriş yapılıyor";
     try {
-      oturum = await api("giris", { govde: { eposta: eposta.girdi.value, sifre: sifre.girdi.value } });
-      if (!oturum.ekranlar.some((e) => e.id === adrestekiEkran())) history.replaceState(null, "", `#/${oturum.ilk}`);
+      oturum = await api("giris", { govde: { eposta: eposta.girdi.value, sifre: sifre.girdi.value, rol: rol?.secili() } });
+      const secilen = rol?.secili() ?? "", degisti = secilen !== rolOku();
+      rolYaz(secilen);
+      if (degisti || !oturum.ekranlar.some((e) => e.id === adrestekiEkran())) history.replaceState(null, "", `#/${oturum.ilk}`);
       panelGoster();
       ekranGoster(true);
     } catch (e) {
@@ -267,10 +292,11 @@ addEventListener("hashchange", () => { if (oturum) ekranGoster(true); });
 
 async function basla() {
   kok.replaceChildren(el("div", { class: "acilis" }, yukleniyor()));
+  const rollerHazir = api("giris").then((y) => { roller = y.roller; }).catch(() => {});
   try {
     [oturum] = await Promise.all([api("oturum"), simgeleriYukle()]);
   } catch (e) {
-    if (e.durum === 401) girisGoster();
+    if (e.durum === 401) { await rollerHazir; girisGoster(); }
     else kok.replaceChildren(el("div", { class: "acilis" }, hataBildirimi(e.message, basla)));
     return;
   }

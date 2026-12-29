@@ -32,7 +32,7 @@ flowchart LR
 2. Sunucu bilgileri denetler, `teklifler` ve `teklif_bedenleri` tablolarına yazar, müşteriye T-1001 gibi bir numara verir.
 3. Çalışan CRM'de Teklifler ekranını açar. Tarayıcı `/api/crm/teklifler` adresini ister.
 4. Sunucu oturumu ve rolü denetler, en yeni kaydı en üstte gönderir.
-5. Satıra basınca `GET /api/crm/teklif?no=1005` ile ayrıntı gelir: ürün, bedenler, tasarım, müşterinin açıklaması ve iletişim bilgisi. Açıklamaya müşteri telefonunu da yazabildiği için Baskı Personeli'ne açıklama gönderilmez.
+5. Satıra basınca `GET /api/crm/teklif?no=1005` ile ayrıntı gelir: ürün, bedenler, tasarım, müşterinin açıklaması ve iletişim bilgisi. Baskı Personeli teklifleri açamaz.
 6. Çalışan fiyatı müşteriye kendisi iletir, sonra "Fiyatı ilettim" der (`teklif-ilerlet`). Panelde bekleyen teklif sayısı o anda azalır. Vazgeçilen teklif iptal edilir ve gerekirse yeniden açılır.
 7. Müşteri kabul edince "Siparişe çevir" formu müşteri, ürün, beden, not ve tasarımla dolu açılır. `siparis-ekle` siparişi ve teklifin "onaylandı" durumunu tek işlemde yazar. Bir teklif ikinci kez siparişe dönmez.
 
@@ -111,13 +111,24 @@ Kampanyaları Yönetici ile Müşteri İlişkileri kullanır. Maliyet, satış v
 
 | Koddaki rol | Ekrandaki adı | İlk ekran | Açabildiği ekranlar |
 |---|---|---|---|
-| `yonetici` | Yönetici | Yönetici Paneli | Sekiz ekranın hepsi |
-| `musteri_iliskileri` | Müşteri İlişkileri | Yönetici Paneli | Görev ve Yetki dışındakiler |
-| `atolye` | Baskı Personeli | Siparişler | Siparişler ve Teklifler |
+| `yonetici` | Yönetici | Yönetici Paneli | On ekranın hepsi |
+| `musteri_iliskileri` | Müşteri İlişkileri | Müşteri Masası | Müşteri Masası, Müşteriler, Siparişler, Teklifler, Mesajlar ve Destek, Kampanyalar |
+| `atolye` | Baskı Personeli | Baskı Sırası | Baskı Sırası ve Siparişler |
 
 Bu tablonun kaynağı `sunucu/crm/kurallar/yetki.mjs` dosyasıdır. Menü, sunucu denetimi ve Görev ve Yetki ekranı aynı listeyi okur.
 
 Müşterinin e-postası ve telefonu `atolye` rolüne gönderilmez. Listeler bu iki bilgiyi hiçbir role göndermez; yalnızca tek müşteri kartı açılınca Yönetici ve Müşteri İlişkileri rollerine gelir.
+
+### Çalışan hesabı
+
+1. Yönetici Görev ve Yetki ekranında "Bu rolde hesap aç" der; ad, e-posta, rol ve şifre yazar. Tarayıcı `POST /api/crm/calisan-kaydet` gönderir. Kurallar `sunucu/crm/kurallar/calisan.mjs` içindedir.
+2. Herkes kendi e-postası ve şifresiyle girer; başka hesapta kullanılan şifre kabul edilmez. Şifrenin yalnızca özeti saklanır, sonradan kimse göremez; yönetici yenisini yazar.
+3. Şifre ya da rol değişince o kişinin açık oturumu kapanır. Hesap silinmez, kapatılır (`calisan-durum`); kapanan hesap o anda çıkar, yaptığı işlerde adı kalır.
+4. Yönetici kendi hesabını kapatamaz ve kendi rolünü değiştiremez, bu yüzden panel yöneticisiz kalmaz.
+
+### Rol ekranları
+
+Müşteri Masası (`GET /api/crm/musteri-masasi`) bekleyen talep, teklif, teslimat ve mesajı kişi kişi dizer. Baskı Sırası (`GET /api/crm/baski-sirasi`) atölyedeki siparişleri dört aşamada, en eskiden yeniye dizer. İkisi yalnızca okur, tutar göndermez; işler var olan sipariş, teklif ve talep pencerelerinde yapılır. Sorgular `sunucu/crm/veri/masalar.mjs` içindedir.
 
 ## Kararlar
 
@@ -141,7 +152,7 @@ Müşterinin e-postası ve telefonu `atolye` rolüne gönderilmez. Listeler bu i
 
 ## Bir müşterinin grubunun yolu
 
-1. Tarayıcı `GET /api/crm/rfm` ister. Baskı Personeli 403 alır.
+1. Tarayıcı `GET /api/crm/rfm` ister. Yönetici dışındaki roller 403 alır.
 2. `sunucu/crm/veri/rfm.mjs` geçerli siparişleri okur, bugün ve son ay sonları için her müşterinin özetini çıkarır. Puan ve grup `sunucu/crm/kurallar/rfm.mjs` içinden gelir, hiçbiri saklanmaz.
 3. Yanıtta her müşterinin aylık yolu tek satırlık bir dizidir. `crm/moduller/musteri-kabartmasi.js` bununla boncukları gruptan gruba uçurur; WebGL2 kullanır, kütüphane yoktur. WebGL2 yoksa ekran tabloyla çalışır.
 4. "Mesaj hazırla" kampanya formunu o grupla açar; profildeki puan aynı kuraldan hesaplanır ve haritaya bağlanır.
@@ -150,7 +161,7 @@ Harcama, satış payı ve M puanı yalnızca Yönetici'nin yanıtında bulunur.
 
 ## Geri dönüş haritasının yolu
 
-1. `#/analitik/kohort` açılınca tarayıcı `GET /api/crm/kohort` ister. Baskı Personeli 403 alır.
+1. `#/analitik/kohort` açılınca tarayıcı `GET /api/crm/kohort` ister. Yönetici dışındaki roller 403 alır.
 2. `sunucu/crm/veri/kohort.mjs` geçerli siparişlerin müşteri numarasını ve zamanını okur. `sunucu/crm/kurallar/kohort.mjs` ilk aya göre grupları kurar, her ayı tam, kısmi ya da gözlenmedi diye işaretler. Hiçbir oran saklanmaz.
 3. `crm/moduller/kohort-sehri.js` haritayı 3B şehir olarak çizer: WebGL2 kullanır, kütüphane yoktur. Bloklar yükselirken hızlı ışık hesabı çalışır, durunca ışık yolları üst üste toplanır; toplama bitince çizim durur. Düğmeler tablonun kendi düğmeleridir, blokların üstüne yerleştirilir; bu yüzden klavye ve ekran okuyucu aynı kalır. 1059 piksel ve altında ya da WebGL2 yokken tablo görünür.
 4. `crm/moduller/kohort.js` seçilen kutunun kartını ve dönmeyenlerin listesini çizer. Yanıtta tutar bulunmaz.

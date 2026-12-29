@@ -163,7 +163,7 @@ try {
   await sina("C", "Yanlış şifre", adla([401]), "POST giris", () => kodlar([["giris", { cerezsiz: true, govde: { eposta: kullanici.atolye.eposta, sifre: "yanlis-sifre" } }]]));
   await sina("C", "Baskı Personeli panel, müşteri, destek, kampanya ve analitik verisini alamaz", adla([403, 403, 403, 403, 403]), "GET rakamlar, musteriler, destek, kampanyalar, rfm", () => kodlar(["rakamlar", "musteriler", "destek", "kampanyalar", "rfm"].map((ad) => [ad, { rol: "atolye" }])));
   await sina("C", "Baskı Personeli iptal edemez, sipariş açamaz, fiyat değiştiremez", adla([403, 403, 403]), "POST siparis-iptal, siparis-ekle, urun-fiyat", () => kodlar(["siparis-iptal", "siparis-ekle", "urun-fiyat"].map((ad) => [ad, { rol: "atolye", govde: { no: c1a } }])));
-  await sina("C", "Müşteri İlişkileri tutar görmez", "Tutar alanı yok", "GET rakamlar, musteriler, profil", async () => (/"(satis|net|sepet|harcama|ciro)"/.test(JSON.stringify([await oku("rakamlar?donem=30", "musteri_iliskileri"), await oku("musteriler", "musteri_iliskileri"), await oku(`profil?no=${no.C1}`, "musteri_iliskileri")])) ? "Tutar sızdı" : "Tutar alanı yok"));
+  await sina("C", "Müşteri İlişkileri tutar görmez", "Tutar alanı yok", "GET musteri-masasi, musteriler, profil", async () => (/"(satis|net|sepet|harcama|ciro)"/.test(JSON.stringify([await oku("musteri-masasi", "musteri_iliskileri"), await oku("musteriler", "musteri_iliskileri"), await oku(`profil?no=${no.C1}`, "musteri_iliskileri")])) ? "Tutar sızdı" : "Tutar alanı yok"));
   await sina("C", "Başka siteden gelen yazma isteği", adla([403]), "POST musteri-kaydet, Origin: baska.test", async () => adla([(await fetch(`${ADRES}/api/crm/musteri-kaydet`, { method: "POST", headers: { cookie: cerez.yonetici, "content-type": "application/json", origin: "https://baska.test" }, body: "{}" })).status]));
 
   console.log("\nD. Geçersiz giriş");
@@ -241,7 +241,7 @@ try {
 
   console.log("\nH. Ekranda");
   t = await tarayiciAc();
-  if (!t) for (const ad of ["Giriş ve panel", "Sekiz ekran", "Dört genişlikte taşma"]) calismadi("H", ad, "Ekran açılır", "Bu bilgisayarda Chrome ya da Edge bulunamadı");
+  if (!t) for (const ad of ["Giriş ve panel", "On ekran", "Dört genişlikte taşma"]) calismadi("H", ad, "Ekran açılır", "Bu bilgisayarda Chrome ya da Edge bulunamadı");
   else {
     await t.boyut(1440);
     await sina("H", "Formdan giriş yapılır, panelin kartları Ekim rakamlarını yazar", "Net satış 500 ₺, Sipariş 2, Ortalama sepet 250 ₺, Aktif müşteri 1", "Tarayıcı, #/panel; ilk görüntü", async () => {
@@ -268,7 +268,7 @@ try {
       return `${/(^|\s)0 ₺/.test(metin) ? "0 ₺ yazar" : "0 ₺ yok"}, ${/NaN|undefined|Infinity/.test(metin) ? "NaN var" : "NaN yok"}`;
     });
     const ekranlar = await t.calistir("[...document.querySelectorAll('.yan .menu a')].map((a) => [a.hash, a.textContent.trim()])");
-    await sina("H", "Sekiz ekran menüden açılır, hata çıkmaz", "8 ekran, 0 hata", "Tarayıcı, menü bağlantıları", async () => {
+    await sina("H", "On ekran menüden açılır, hata çıkmaz", "10 ekran, 0 hata", "Tarayıcı, menü bağlantıları", async () => {
       let acilan = 0;
       for (const [adres, ad] of ekranlar) {
         await t.calistir(`document.querySelector('.yan .menu a[href="${adres}"]').click()`);
@@ -287,7 +287,7 @@ try {
       return `Yalnızca ${["C1", "C2", "C3", "C4"].filter((x) => metin.includes(`Test ${x}`)).map((x) => `Test ${x}`).join(", ")}`;
     });
     await sina("H", "Yenileyince aynı ekran kalır", "Müşteriler", "Tarayıcı, sayfa yenileme", async () => { await t.yenile(); await bekle(300); await t.olana(`document.querySelector('h1') && ${HAZIR}`); return t.calistir("document.querySelector('h1').textContent"); });
-    await sina("H", "Sekiz ekran dört genişlikte yana taşmaz", "32 görünüm, 0 taşma", `Tarayıcı, ${GOZ.join(", ")} piksel`, async () => {
+    await sina("H", "On ekran dört genişlikte yana taşmaz", "40 görünüm, 0 taşma", `Tarayıcı, ${GOZ.join(", ")} piksel`, async () => {
       let say = 0;
       const tasan = [];
       for (const en of GOZ) {
@@ -302,7 +302,7 @@ try {
       }
       return `${say} görünüm, ${tasan.length} taşma${tasan.length ? ` (${tasan.join(", ")})` : ""}`;
     });
-    await sina("H", "Baskı Personeli yalnızca kendi ekranlarını görür, tutar görmez", "Siparişler: ₺ yok, Teklifler: ₺ yok", "Tarayıcı, ikinci oturum, iki ekran da açıldı", async () => {
+    await sina("H", "Baskı Personeli yalnızca kendi ekranlarını görür, tutar görmez", "Baskı Sırası: ₺ yok, Siparişler: ₺ yok", "Tarayıcı, ikinci oturum, iki ekran da açıldı", async () => {
       await t.boyut(1440);
       await paneleGir(t, "atolye");
       const sonuc = [];

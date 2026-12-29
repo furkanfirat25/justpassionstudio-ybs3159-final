@@ -23,6 +23,8 @@ Site ve CRM aynı sunucuda çalışır, aynı veritabanına yazar. Netlify ve Ve
 5. Deploy'a bas. Settings, Networking altında Generate Domain ile adresi al.
 6. `adres/crm/` ile giriş yap, sonra `YONETICI_SIFRE` değişkenini sil. İletişim formundan bir deneme mesajı gönder: CRM'de Destek ekranında ve e-postada görünmeli.
 
+7. Çalışanların hesabını CRM'de Görev ve Yetki ekranından aç.
+
 ## Sonradan değişiklik
 
 `main` dalına gönderilen her commit kendiliğinden yayınlanır. Müşteri kayıtları `/veri` diskinde durduğu için silinmez. Hatalı bir yayın, Deployments ekranından öncekine döndürülür.

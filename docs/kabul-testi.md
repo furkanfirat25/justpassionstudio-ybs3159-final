@@ -26,7 +26,7 @@ Panelde aynı rakamlar şu adlarla durur: geçerli sipariş "Sipariş", AOV "Ort
 Aşağıdaki bölümü test yazar, elle değiştirilmez. PASS geçti, FAIL başarısız oldu, NOT RUN çalıştırılmadı demektir. Parantez içindeki sayı sunucunun yanıt kodudur. Bir isteğin reddedilmesi beklenen sonuçsa reddedilince satır PASS olur.
 
 <!-- sonuc:bas -->
-**48 PASS, 0 FAIL, 2 NOT RUN.** Çalıştırma: 29 Aralık 2026 02:28, Windows, Node 26.15.0. Sınanan sürüm: `4d42137` (Adım 15), site ve CRM kodunda commit edilmemiş değişiklik yok.
+**48 PASS, 0 FAIL, 2 NOT RUN.** Çalıştırma: 29 Aralık 2026 16:08, Windows, Node 26.15.0. Sınanan sürüm: `5a118c3` (İstem 37) ve commit edilmemiş değişiklikler.
 
 ### Hocanın Ekim örneği
 
@@ -56,7 +56,7 @@ Aşağıdaki bölümü test yazar, elle değiştirilmez. PASS geçti, FAIL başa
 | 12 | Yanlış şifre | giriş yapılmamış (401) | giriş yapılmamış (401) | POST giris | **PASS** |
 | 13 | Baskı Personeli panel, müşteri, destek, kampanya ve analitik verisini alamaz | 5 isteğin hepsi: yetki yok (403) | 5 isteğin hepsi: yetki yok (403) | GET rakamlar, musteriler, destek, kampanyalar, rfm | **PASS** |
 | 14 | Baskı Personeli iptal edemez, sipariş açamaz, fiyat değiştiremez | 3 isteğin hepsi: yetki yok (403) | 3 isteğin hepsi: yetki yok (403) | POST siparis-iptal, siparis-ekle, urun-fiyat | **PASS** |
-| 15 | Müşteri İlişkileri tutar görmez | Tutar alanı yok | Tutar alanı yok | GET rakamlar, musteriler, profil | **PASS** |
+| 15 | Müşteri İlişkileri tutar görmez | Tutar alanı yok | Tutar alanı yok | GET musteri-masasi, musteriler, profil | **PASS** |
 | 16 | Başka siteden gelen yazma isteği | yetki yok (403) | yetki yok (403) | POST musteri-kaydet, Origin: baska.test | **PASS** |
 
 ### Geçersiz giriş
@@ -114,17 +114,17 @@ Aşağıdaki bölümü test yazar, elle değiştirilmez. PASS geçti, FAIL başa
 | 40 | Formdan giriş yapılır, panelin kartları Ekim rakamlarını yazar | Net satış 500 ₺, Sipariş 2, Ortalama sepet 250 ₺, Aktif müşteri 1 | Net satış 500 ₺, Sipariş 2, Ortalama sepet 250 ₺, Aktif müşteri 1 | Tarayıcı, #/panel; ilk görüntü | **PASS** |
 | 41 | 'Nasıl hesaplandı?' penceresi tekrar alımı payı ve paydasıyla yazar | 1 ÷ 1 = %100 | 1 ÷ 1 = %100 | Tarayıcı, #/panel; ikinci görüntü | **PASS** |
 | 42 | Son 7 gün seçilince boş dönem anlaşılır yazar | 0 ₺ yazar, NaN yok | 0 ₺ yazar, NaN yok | Tarayıcı, dönem seçimi | **PASS** |
-| 43 | Sekiz ekran menüden açılır, hata çıkmaz | 8 ekran, 0 hata | 8 ekran, 0 hata | Tarayıcı, menü bağlantıları | **PASS** |
+| 43 | On ekran menüden açılır, hata çıkmaz | 10 ekran, 0 hata | 10 ekran, 0 hata | Tarayıcı, menü bağlantıları | **PASS** |
 | 44 | Müşteri araması süzer | Yalnızca Test C2 | Yalnızca Test C2 | Tarayıcı, #/musteriler | **PASS** |
 | 45 | Yenileyince aynı ekran kalır | Müşteriler | Müşteriler | Tarayıcı, sayfa yenileme | **PASS** |
-| 46 | Sekiz ekran dört genişlikte yana taşmaz | 32 görünüm, 0 taşma | 32 görünüm, 0 taşma | Tarayıcı, 320, 390, 768, 1440 piksel | **PASS** |
-| 47 | Baskı Personeli yalnızca kendi ekranlarını görür, tutar görmez | Siparişler: ₺ yok, Teklifler: ₺ yok | Siparişler: ₺ yok, Teklifler: ₺ yok | Tarayıcı, ikinci oturum, iki ekran da açıldı | **PASS** |
+| 46 | On ekran dört genişlikte yana taşmaz | 40 görünüm, 0 taşma | 40 görünüm, 0 taşma | Tarayıcı, 320, 390, 768, 1440 piksel | **PASS** |
+| 47 | Baskı Personeli yalnızca kendi ekranlarını görür, tutar görmez | Baskı Sırası: ₺ yok, Siparişler: ₺ yok | Baskı Sırası: ₺ yok, Siparişler: ₺ yok | Tarayıcı, ikinci oturum, iki ekran da açıldı | **PASS** |
 
 ### Otomatik kontroller ve kapsam dışı
 
 | No | Adım | Beklenen | Gerçekleşen | Kanıt | Sonuç |
 |---|---|---|---|---|---|
-| 48 | CRM iş kuralları | 0 FAIL | 0 FAIL | tools/crm-kontrol.mjs, 241 kontrol | **PASS** |
+| 48 | CRM iş kuralları | 0 FAIL | 0 FAIL | tools/crm-kontrol.mjs, 286 kontrol | **PASS** |
 | 49 | Mesajın Gmail'e düşmesi | E-posta gelir | Çalıştırılmadı | Test sırasında gerçek e-posta gönderilmez; e-posta ayarı bilerek kapalıdır | **NOT RUN** |
 | 50 | Safari, Firefox ve gerçek telefon | Ekranlar açılır | Çalıştırılmadı | Bu bilgisayarda yalnızca Chrome ile denendi; telefon genişliği taklit edildi | **NOT RUN** |
 <!-- sonuc:son -->

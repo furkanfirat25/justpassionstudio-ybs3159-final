@@ -25,6 +25,7 @@ const donemOzeti = (id, simdi) => { const d = donemBul(id, new Date(simdi)); ret
 export const destekListesi = ({ simdi = new Date().toISOString() } = {}) => ({
   simdi, hedefler: HEDEF, donemler: Object.fromEntries(["30", "90", "yil"].map((id) => [id, donemOzeti(id, simdi)])), kayitlar: liste.all({ simdi }).map((t) => hedefli(t, simdi))
 });
+export const acikTalepler = (simdi) => liste.all({ simdi }).filter((t) => ["acik", "islemde"].includes(t.durum)).map((t) => hedefli(t, simdi));
 export function destekAyrintisi({ sorgu, simdi = new Date().toISOString() }) {
   const t = biri.get({ no: kayitNo(sorgu.get("no")), simdi });
   if (!t) return null;

@@ -3,9 +3,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ROLLER, EKRANLAR, acabilir, ekranlari } from "./kurallar/yetki.mjs";
+import { girisRolleri, ilkEkran, ROLLER, EKRANLAR, acabilir, ekranlari } from "./kurallar/yetki.mjs";
 import * as giris from "./kurallar/giris.mjs";
 import * as kisi from "./veri/kullanicilar.mjs";
+import { calisanListesi, calisanKaydet, calisanDurumu } from "./veri/calisanlar.mjs";
+import { baskiSirasi, musteriMasasi } from "./veri/masalar.mjs";
 import { teklifListesi, mesajListesi } from "./veri/kayitlar.mjs";
 import { teklifAyrintisi, teklifIlerlet } from "./veri/teklifler.mjs";
 import { bugunYapilacaklar } from "./veri/panel.mjs";
@@ -30,6 +32,8 @@ const CEREZ = "jps_oturum";
 const VERILER = {
   bugun: { ekran: "panel", getir: () => bugunYapilacaklar() },
   rakamlar: { ekran: "panel", getir: ({ rol, sorgu }) => panelRakamlari({ rol, donem: sorgu.get("donem") ?? "30" }) },
+  "musteri-masasi": { ekran: "musteri-masasi", getir: musteriMasasi },
+  "baski-sirasi": { ekran: "baski-sirasi", getir: baskiSirasi },
   musteriler: { ekran: "musteriler", getir: ({ rol }) => musteriListesi({ rol }) },
   musteri: { ekran: "musteriler", getir: ({ rol, sorgu }) => musteriKarti({ rol, sorgu }) },
   profil: { ekran: "musteriler", yok: "Bu numarada bir müşteri yok.", getir: ({ rol, sorgu }) => musteriProfili({ rol, sorgu }) },
@@ -51,6 +55,7 @@ const VERILER = {
   "kampanya-hedef": { ekran: "kampanyalar", getir: kampanya.hedefSayisi },
   rfm: { ekran: "analitik", getir: rfmHaritasi },
   kohort: { ekran: "analitik", getir: geriDonus },
+  calisanlar: { ekran: "yetki", getir: calisanListesi },
   "yedek-ozet": { ekran: "yetki", getir: yedek.kayitOzeti },
   yedek: { ekran: "yetki", getir: yedek.yedekAl },
   yetkiler: {
@@ -89,6 +94,8 @@ const YAZMALAR = {
   "kampanya-sil": { ekran: "kampanyalar", yaz: kampanya.kampanyaSil },
   "urun-fiyat": { ekran: "siparisler", roller: ["yonetici"], yaz: siparis.urunFiyati },
   asistan: { ekran: "panel", roller: ["yonetici"], yaz: asistanaSor }, // veri yazmaz; soru uzun olabildiği için POST ile gelir
+  "calisan-kaydet": { ekran: "yetki", yaz: calisanKaydet },
+  "calisan-durum": { ekran: "yetki", yaz: calisanDurumu },
   "yedek-dene": { ekran: "yetki", enCok: EN_COK_YEDEK, yaz: yedek.yedekDene },
   "yedek-yukle": { ekran: "yetki", enCok: EN_COK_YEDEK, yaz: yedek.yedekYukle }
 };
@@ -127,12 +134,15 @@ async function girisYap(q, y, { Hata, json, govdeOku }) {
     throw new Hata(401, "giris", "E-posta ya da şifre yanlış.");
   }
   giris.denemeSil(eposta);
+  // Şifre doğrulanmadan hesabın rolü söylenmez.
+  const ilk = ilkEkran(k.rol, typeof govde.rol === "string" ? govde.rol : undefined);
+  if (!ilk) throw new Hata(403, "rol", `Bu hesap ${ROLLER[k.rol].ad} hesabı. ${ROLLER[k.rol].ad} seçeneğini işaretle.`);
   const eski = cerezOku(q);
   if (eski) kisi.oturumSil(giris.anahtarOzeti(eski));
   const anahtar = giris.yeniAnahtar();
   kisi.oturumAc(giris.anahtarOzeti(anahtar), k.id, giris.OTURUM_SANIYE);
   cerezYaz(q, y, anahtar, giris.OTURUM_SANIYE);
-  json(y, 200, kimlik(k));
+  json(y, 200, { ...kimlik(k), ilk });
 }
 
 // Yazma isteği JSON olmalı ve panelin kendi adresinden gelmelidir; başka site ziyaretçi adına istek atamaz.
@@ -147,6 +157,8 @@ async function api(q, y, ad, araclar) {
   const { Hata, json } = araclar;
   const yazma = q.method === "POST";
   if (ad === "giris" && yazma) { yazmaDenetle(q, Hata); await girisYap(q, y, araclar); return; }
+
+  if (ad === "giris" && q.method === "GET") { json(y, 200, { roller: girisRolleri() }); return; } // yalnızca rol adları; hesap bilgisi yoktur
 
   const anahtar = cerezOku(q);
   const k = anahtar && kisi.oturumBul(giris.anahtarOzeti(anahtar));

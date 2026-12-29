@@ -3284,4 +3284,40 @@ KABUL KRİTERLERİ
 - Anahtar ve şifre kodda ya da depoda yoktur.
 - KVKK metni barındıran ve e-posta ileten servisleri söyler.
 
-Sonuç notu: Canlı koşulları bilgisayarda taklit edilerek denendi: disksiz açılış durdu, ilk yönetici giriş yaptı, form CRM'e ve sahte e-posta servisine ulaştı, sunucu yeniden açılınca kayıtlar durdu. Gerçek Railway ve Resend hesabıyla deneme, hesaplar açılınca yapılacak.
+Sonuç notu: Canlı koşulları bilgisayarda taklit edilerek denendi: disksiz açılış durdu, ilk yönetici giriş yaptı, form CRM'e ve sahte e-posta servisine ulaştı, sunucu yeniden açılınca kayıtlar durdu. Aynı gün Railway'de yayınlandı (https://justpassionstudio-ybs3159-final-production.up.railway.app): sayfalar, Atölye Asistanı ve Just AI görseli canlıda çalıştı, form mesajı Resend ile atölyenin e-postasına düştü.
+
+## İSTEM 38 — Çalışan hesapları ve üç rolün kendi ekranı
+
+Parça: CRM, Görev ve Yetki (`calisanlar.js`), Müşteri Masası (`musteri-masasi.js`), Baskı Sırası (`baski-sirasi.js`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+CRM'de üç rol tanımlı ama tek etkin hesap yöneticinin. Yeni hesap yalnızca terminalden açılıyor, canlı sitede terminal yok. Müşteri İlişkileri "Yönetici Paneli" adlı ekranla başlıyor.
+
+O - OBJECTIVE / AMAÇ
+Yönetici çalışanına panelden rol verip hesap açsın; yönetici, müşteriyle ilgilenen kişi ve baskı personeli kendi işini gösteren ekranla başlasın.
+
+S - STYLE / BİÇİM
+CRM'in var olan açılış alanı, kartları ve pencereleri kullanılır.
+
+T - TONE / TON
+Kısa, iş söyleyen cümleler.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölyenin sahibi, müşteriyle ilgilenen çalışan ve baskı personeli.
+
+R - RESPONSE / ÇIKTI
+Çalışanlar bölümü, Müşteri Masası, Baskı Sırası, kuralları ve kontrolleri.
+
+KABUL KRİTERLERİ
+- Hesabı yalnızca Yönetici açar, düzenler ve kapatır; öteki roller 403 alır.
+- Şifrenin özeti dışında hiçbir şey saklanmaz, yanıtta özet de bulunmaz.
+- Herkes kendi e-postası ve şifresiyle girer; bir şifre iki hesapta kullanılamaz.
+- Kapatılan hesap o anda çıkar; Yönetici kendi hesabını kapatamaz.
+- Her rol kendi ekranıyla başlar; Yönetici Paneli, Analitik ve tutarlar yalnızca Yönetici'ye, Teklifler Baskı Personeli dışındakilere açılır.
+- Giriş ekranında Yönetici, Müşteri İlişkileri ve Baskı Personeli seçenekleri vardır; seçim yetki vermez, çalışan yalnızca kendi rolüyle girer.
+- Baskı Sırası telefon, e-posta ve müşteri numarası göndermez.
+- 320, 390, 768 ve 1440 pikselde taşma yoktur.
+
+Sonuç notu: Roller sunucuda zaten vardı, eksik olan hesap açma ekranı ve role özel açılıştı. Üç rolle gerçek tarayıcıda denendi: hesap açıldı, yeni çalışan kendi ekranına girdi, hesap kapatılınca çıktı; teklif ve sipariş ilerletilince ekranlardaki sayılar yenilendi. Giriş ekranına üç rolün seçimi eklendi; yanlış rolü seçen çalışan içeri alınmıyor, hangi seçeneği işaretleyeceği söyleniyor. `crm-kontrol` içine 18 kural eklendi.
