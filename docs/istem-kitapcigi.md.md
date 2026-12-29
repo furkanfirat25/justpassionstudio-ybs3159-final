@@ -3117,3 +3117,35 @@ KABUL KRİTERLERİ
 - 390 ve 1440 pikselde taşma yoktur.
 
 Sonuç notu: Cümle 32 pikselden 40 piksele çıktı, telefonda 26 piksel. Atölye satırı gövde yazı tipiyle altına alındı.
+
+## İSTEM 10-R2 — Just AI güncellemesi: fotoğraflı "Baskıdan önce" bölümü
+
+Parça: Web sitesi / Front-end (`website/tasarla.html`, `website/css/style.css`, `website/assets/images/just-ai/`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Just AI sayfasının sonundaki "Baskıdan önce" bölümü üç düz yazı sütunundan oluşuyor; sayfanın kalanının yanında basit duruyor. "Marka logosu çizmiyoruz" cümlesi kendi markası için gelen müşteriyi de geri çeviriyor gibi okunuyor.
+
+O - OBJECTIVE / AMAÇ
+Bölüm modern ve premium dursun, her bilgi kendi fotoğrafıyla anlatılsın. Kural, başkasının logosu ile kişinin kendi armasını ayırsın.
+
+S - STYLE / BİÇİM
+Koyu panel üzerinde üç fotoğraflı kart. Yazı fotoğrafın üstüne binmez, fotoğraf karta doğru yumuşakça erir.
+
+T - TONE / TON
+Kısa ve açık; yasağı söyledikten sonra neyin olduğunu da söyler.
+
+A - AUDIENCE / HEDEF KİTLE
+Tasarımını yeni çizmiş müşteri; öğrenci kulüpleri ve küçük markalar.
+
+R - RESPONSE / ÇIKTI
+Ölçülü eskiz, o eskizden işlenmiş yuvarlak arma ve kırlangıç nakışı fotoğraflarıyla üç kart.
+
+KABUL KRİTERLERİ
+- Eskizdeki ölçü oku ve renk örnekleri görünür.
+- Üç başlık masaüstünde aynı hizadadır.
+- Tablette fotoğraf solda, yazı sağda durur; 320, 390, 768 ve 1440 pikselde taşma yoktur.
+- Yazılar koyu düz zemindedir ve rahat okunur.
+
+Sonuç notu: İlk denemede yazı fotoğrafın üstündeydi; bağımsız bir göz karartmanın eskizdeki ölçü ve renkleri kapattığını buldu, fotoğraf ile yazı ayrıldı. Başlık "Özgün fikirler" yerine "Logo ve arma" oldu. Fotoğraflar sitedeki temsilî görsellerden seçildi, yeni görsel üretilmedi; üstünde kuruluş yılı yazan görsel kullanılmadı.
