@@ -3056,3 +3056,33 @@ KABUL KRİTERLERİ
 - 320 pikselde taşma yoktur.
 
 Sonuç notu: Yazı 16 pikselden 22 piksele çıktı; düğmenin yüksekliği, iç boşluğu ve yazısı aynı oranda büyüdü.
+
+## İSTEM 01-R3 — Tipografi güncellemesi: sayfa geçişinde yazı değişmez
+
+Parça: Web sitesi / Front-end (yedi sayfa ve `404.html`, `<head>` bölümü)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Sayfalar arasında gezerken başlık bir an başka bir yazı tipiyle görünüyor, sonra Fraunces'e dönüyor. Yedek yazı tipi daha geniş olduğu için satır sayısı da değişiyor ve sayfa oynuyor.
+
+O - OBJECTIVE / AMAÇ
+Başlık ilk göründüğü anda doğru yazı tipiyle görünsün.
+
+S - STYLE / BİÇİM
+Yazı tipleri, boyları ve renkleri değişmez.
+
+T - TONE / TON
+Yeni metin yok.
+
+A - AUDIENCE / HEDEF KİTLE
+Sitede sayfalar arasında gezen herkes.
+
+R - RESPONSE / ÇIKTI
+Yazı tipi yükleme ayarının değişmesi (`display=swap` yerine `display=block`).
+
+KABUL KRİTERLERİ
+- Sayfa geçişlerinde yedek yazı tipiyle boyanmış başlık görünmez.
+- Yazı tipi 3 saniyede gelmezse metin yedekle görünür, sayfa boş kalmaz.
+
+Sonuç notu: Düzeltmeden önce geçişlerin birinde başlık 0,2 saniye Georgia ile dört satır ölçüldü. Yavaşlatılmış bağlantıda kare kare bakıldı: başlık yazı tipi gelene kadar boş, geldiği anda doğru görünüyor.

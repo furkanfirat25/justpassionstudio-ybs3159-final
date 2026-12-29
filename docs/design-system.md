@@ -90,7 +90,7 @@ Oranlar WCAG göreli parlaklık formülüyle hesaplanmıştır. Eşikler: normal
 | Gövde | **Plus Jakarta Sans** (`--font-body`) | 400 · 500 · 600 · 700 | Temiz sans-serif; uzun metinde okunur |
 | Yedek | Başlık: `Georgia, serif` · Gövde: `sans-serif` | | |
 
-Yükleme: Google Fonts, `preconnect` + `display=swap` (font gelene kadar metin yedek fontla görünür, boş ekran olmaz).
+Yükleme: Google Fonts, `preconnect` + `display=block` (font gelene kadar metin boş durur, 3 saniyede gelmezse yedek fontla görünür).
 
 ```
 family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700
