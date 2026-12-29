@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sayfa bulunamadı | JustPassionStudio</title>
+  <meta name="description" content="Aradığın sayfa bulunamadı. JustPassionStudio ana sayfasına ya da ürünlere dönebilirsin.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#FEF3E2">
+  <link rel="icon" href="assets/images/favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="apple-touch-icon" href="assets/images/favicon-180.png">
+
+  <!-- Fontlar: Fraunces (başlık ve üst etiket; normal + gerçek italik) + Plus Jakarta Sans (gövde). Türkçe karakterler latin-ext alt kümesiyle gelir. display=swap: font gelene kadar metin yedek fontla görünür. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+
+  <!-- Ortak stiller: her sayfa aynı iki dosyayı aynı sırayla yükler. -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- JavaScript çalışıyorsa <html>'e "js" sınıfı eklenir; mobil menü bu sınıfı kullanır. -->
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="js/script.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/waves-bg.js" defer></script>
+</head>
+<!-- data-waves-bg: tam sayfa dalgalı arka planı açar (js/waves-bg.js, style.css §4b). -->
+<body data-waves-bg>
+  <a class="skip-link" href="#icerik">İçeriğe geç</a>
+
+  <!-- HEADER · Dalgalı sayfalardaki şeffaf sürüm (.site-header--overlay); kaydırınca krem zemine geçer. Yalnızca aria-current="page" yer değiştirir. -->
+  <header class="site-header site-header--overlay site-header--mark-current">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="JustPassionStudio Ana Sayfa">
+        <!-- Tek dosya: koyu zeminde beyaz, krem zeminde style.css'teki filtreyle koyu espresso görünür. -->
+        <img class="brand__logo" src="assets/images/brand/logo-white-560.webp" width="560" height="230" alt="JustPassionStudio">
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Ana menü">
+        <ul class="site-nav__list" role="list">
+          <li><a class="site-nav__link" href="index.html">Ana Sayfa</a></li>
+          <li><a class="site-nav__link" href="hakkimizda.html">Hakkımızda</a></li>
+          <li><a class="site-nav__link" href="urunler.html">Ürünler</a></li>
+          <li><a class="site-nav__link" href="galeri.html">Galeri</a></li>
+          <li><a class="site-nav__link" href="iletisim.html">İletişim</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-header__actions">
+        <a class="btn ai-btn site-header__ai" href="tasarla.html"><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span>Just AI<span class="site-header__ai-ek"> ile Tasarla</span></span></a>
+        <a class="btn site-header__cta" href="teklif.html">Teklif Al</a>
+      </div>
+      <!-- Mobil menü düğmesi: yalnızca 960px altında ve JavaScript çalışırken görünür. -->
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav-panel">
+        <span class="nav-toggle-icon" aria-hidden="true">≡</span>
+        <span class="nav-toggle-label">Menü</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ORTAK MOBİL MENÜ · her sayfada aynıdır; yalnızca aria-current="page" yer değiştirir. -->
+  <div class="mobile-nav-backdrop" hidden></div>
+  <div id="mobile-nav-panel" class="mobile-nav-panel" role="dialog" aria-modal="true" aria-label="Mobil navigasyon menüsü" hidden>
+    <div class="container mobile-nav__top">
+      <p class="mobile-nav__brand">
+        <img class="mobile-nav__logo" src="assets/images/brand/logo-white-560.webp" width="560" height="230" alt="JustPassionStudio">
+      </p>
+      <button class="mobile-nav__close" type="button" aria-label="Menüyü kapat">
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <nav class="container" aria-label="Mobil sayfa menüsü">
+      <ul class="mobile-nav__list" role="list">
+        <li><a class="mobile-nav__link" href="index.html">Ana Sayfa</a></li>
+        <li><a class="mobile-nav__link" href="hakkimizda.html">Hakkımızda</a></li>
+        <li><a class="mobile-nav__link" href="urunler.html">Ürünler</a></li>
+        <li><a class="mobile-nav__link" href="galeri.html">Galeri</a></li>
+        <li><a class="mobile-nav__link" href="iletisim.html">İletişim</a></li>
+      </ul>
+    </nav>
+    <div class="container mobile-nav__bottom">
+      <a class="btn ai-btn mobile-nav__ai" href="tasarla.html"><svg class="ai-btn__ikon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3.5 11.9 9.1 17.5 11 11.9 12.9 10 18.5 8.1 12.9 2.5 11 8.1 9.1Z"/><path d="M18.5 14.5 19.4 17.1 22 18 19.4 18.9 18.5 21.5 17.6 18.9 15 18 17.6 17.1Z"/></svg><span>Just AI ile Tasarla</span></a>
+      <a class="btn mobile-nav__cta" href="teklif.html">Teklif Al</a>
+      <p class="mobile-nav__note">Bandırma · DTG, DTF &amp; Özel Nakış Atölyesi</p>
+    </div>
+  </div>
+
+  <main id="icerik">
+    <!-- BULUNAMAYAN SAYFA (İstem 34) · Sunucu, olmayan her adreste bu sayfayı 404 koduyla gönderir. -->
+    <section class="products-hero kayip surface-dark" aria-labelledby="sayfa-basligi">
+      <div class="container products-hero__inner kayip__ic">
+        <div class="kayip__metin">
+          <h1 class="products-hero__title" id="sayfa-basligi">Bu sayfa bizde yok</h1>
+          <p class="products-hero__lead">Adres yanlış yazılmış veya sayfa taşınmış olabilir. Ana sayfadan ya da ürünlerden devam edebilirsin.</p>
+          <div class="kayip__dugmeler">
+            <a class="btn" href="index.html">Ana sayfaya dön</a>
+            <a class="btn btn--outline" href="urunler.html">Ürünlere bak</a>
+          </div>
+          <p class="kayip__not">Bu adrese sitemizdeki bir bağlantıdan geldiysen <a href="https://wa.me/905524373925?text=Merhaba%2C%20sitenizde%20a%C3%A7%C4%B1lmayan%20bir%20ba%C4%9Flant%C4%B1ya%20denk%20geldim%3A%20" target="_blank" rel="noopener">WhatsApp'tan haber ver</a>, düzeltelim.</p>
+        </div>
+        <div class="kayip__urun" aria-hidden="true">
+          <img src="assets/images/rail/regular-tisort-on-bos.webp" width="1040" height="1560" alt="">
+          <span class="kayip__baski">404</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ORTAK KURUMSAL FOOTER (İstem 07) · yedi sayfada aynıdır. Farklar: aria-current="page" bulunulan sayfadadır;
+       ana sayfanın bölümlerine ana sayfada "#…", diğer sayfalarda "index.html#…" ile gidilir. -->
+  <footer class="site-footer site-footer--full surface-dark" id="iletisim">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img class="footer-brand__logo" src="assets/images/brand/logo-white-560.webp" width="560" height="230" loading="lazy" decoding="async" alt="JustPassionStudio">
+          <p class="footer-brand__text">Ağır gramajlı pamuk kalıplar, zamansız DTG/DTF baskı ve özel nakış işçiliğiyle kendi stilini üreten bağımsız atölye.</p>
+          <ul class="footer-social" role="list" aria-label="Sosyal medya">
+            <li>
+              <a class="footer-social__link" href="https://www.instagram.com/justpassionstudio/" target="_blank" rel="noopener" aria-label="Instagram (yeni sekmede açılır)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.6 7.4h.01"/></svg>
+              </a>
+            </li>
+            <li>
+              <a class="footer-social__link" href="https://wa.me/905524373925" target="_blank" rel="noopener" aria-label="WhatsApp (yeni sekmede açılır)">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m4 20 1.2-4.2A8.2 8.2 0 1 1 8.3 19L4 20Z"/><path d="M9.2 8.3c-.5 3.2 3.4 7 6.5 6.5l.6-1.8-2-1-.9.9a5.3 5.3 0 0 1-2.3-2.3l.9-.9-1-2-1.8.6Z"/></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <nav aria-labelledby="footer-kesfet">
+          <p class="site-footer__heading" id="footer-kesfet">Keşfet</p>
+          <ul class="footer-links" role="list">
+            <li><a href="urunler.html">Ürünler</a></li>
+            <li><a href="galeri.html">Galeri</a></li>
+            <li><a href="tasarla.html">Just AI ile Tasarla</a></li>
+            <li><a href="teklif.html">Teklif Al</a></li>
+            <li><a href="hakkimizda.html">Hakkımızda</a></li>
+            <li><a href="iletisim.html">İletişim</a></li>
+          </ul>
+        </nav>
+
+        <nav aria-labelledby="footer-hizmetler">
+          <p class="site-footer__heading" id="footer-hizmetler">Atölye &amp; Hizmetler</p>
+          <ul class="footer-links" role="list">
+            <li><a href="hakkimizda.html#baski-sistemleri">DTG &amp; DTF Baskı</a></li>
+            <li><a href="hakkimizda.html#baski-sistemleri">Özel Nakış İşleme</a></li>
+            <li><a href="urunler.html">6 Temel Kalıp</a></li>
+            <li><a href="teklif.html">Kulüp &amp; Ekip Toplu Sipariş</a></li>
+          </ul>
+        </nav>
+
+        <address class="footer-contact">
+          <p class="site-footer__heading">İletişim &amp; Atölye</p>
+          <ul class="footer-contact__list" role="list">
+            <li><span class="footer-contact__label">E-posta</span> <a href="mailto:justpassionstudio.ban@gmail.com">justpassionstudio.ban@gmail.com</a></li>
+            <li><span class="footer-contact__label">WhatsApp Hattı</span> <a href="https://wa.me/905524373925" target="_blank" rel="noopener">+90 552 437 39 25</a></li>
+            <li><span class="footer-contact__label">Instagram</span> <a href="https://www.instagram.com/justpassionstudio/" target="_blank" rel="noopener">@justpassionstudio</a></li>
+            <li><span class="footer-contact__label">Çalışma Saatleri</span> <span>Pzt – Cmt · 09:30 – 19:00</span></li>
+            <li><span class="footer-contact__label">Konum &amp; Gönderim</span> <span>Bandırma, Balıkesir · Tüm Türkiye'ye Kargo</span></li>
+          </ul>
+        </address>
+      </div>
+
+      <div class="footer-legal">
+        <p class="footer-legal__copy">© 2026 JustPassionStudio. Tüm hakları saklıdır.</p>
+        <nav aria-label="Yasal bilgiler">
+          <ul class="footer-legal__links" role="list">
+            <li><a href="iletisim.html#kvkk-metni">Gizlilik ve KVKK Aydınlatma Metni</a></li>
+          </ul>
+        </nav>
+        <!-- "#top" JavaScript olmadan da sayfanın en üstüne götürür. -->
+        <a class="footer-top" href="#top">Yukarı Çık <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

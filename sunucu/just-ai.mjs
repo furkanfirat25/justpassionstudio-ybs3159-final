@@ -10,6 +10,8 @@ import http from "node:http";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import zlib from "node:zlib";
+import { createHash } from "node:crypto";
 import sea from "node:sea";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -445,6 +447,7 @@ function json(y, durum, veri) {
 function dosyaBul(yol) {
   let ad;
   try { ad = path.posix.normalize(decodeURIComponent(yol === "/" ? "/index.html" : yol)).slice(1); } catch { return null; }
+  if (ad.includes("\0") || ad.endsWith("/")) return null; // "/urunler.html/" açılırsa göreli yollar bozulur
   if (EXE) {
     try { const veri = Buffer.from(sea.getRawAsset(ad)); return { ad, boy: veri.length, veri }; } catch { return null; }
   }
@@ -453,10 +456,43 @@ function dosyaBul(yol) {
   return bilgi?.isFile() ? { ad, boy: bilgi.size, dosya } : null;
 }
 
+// Sayfa yalnızca kendi dosyalarını ve Google yazı tiplerini yükler. Satır içi betiklere özetiyle izin verilir.
+function guvenlik(html) {
+  const ozetler = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash("sha256").update(m[1].replace(/\r\n/g, "\n")).digest("base64")}'`);
+  return {
+    "Content-Security-Policy": ["default-src 'self'", `script-src 'self' ${ozetler.join(" ")}`, "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "font-src https://fonts.gstatic.com", "img-src 'self' data: blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"].join("; "),
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+  };
+}
+
+// Metin dosyaları sıkıştırılır; aynı dosya her istekte yeniden sıkıştırılmasın diye son hâli bellekte durur.
+const sikismis = new Map();
+function metinGonder(q, y, durum, basliklar, metin, ad) {
+  const etiket = `"${createHash("sha256").update(metin).digest("base64url").slice(0, 22)}"`;
+  const b = { ...basliklar, "Cache-Control": durum === 200 ? "no-cache" : "no-store", ETag: etiket, Vary: "Accept-Encoding" };
+  if (durum === 200 && q.headers["if-none-match"] === etiket) { y.writeHead(304, b).end(); return; }
+  let govde = Buffer.from(metin);
+  if (/\bgzip\b/.test(q.headers["accept-encoding"] || "") && govde.length > 1024) {
+    const eski = sikismis.get(ad);
+    govde = eski?.etiket === etiket ? eski.govde : zlib.gzipSync(govde);
+    sikismis.set(ad, { etiket, govde });
+    b["Content-Encoding"] = "gzip";
+  }
+  y.writeHead(durum, { ...b, "Content-Length": govde.length });
+  y.end(q.method === "HEAD" ? undefined : govde);
+}
+
 function dosyaGonder(q, y, yol) {
-  const d = dosyaBul(yol);
-  if (!d) { y.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Sayfa bulunamadı"); return; }
-  const basliklar = { "Content-Type": TUR[path.extname(d.ad).toLowerCase()] || "application/octet-stream", "X-Content-Type-Options": "nosniff" };
+  let d = dosyaBul(yol), durum = 200;
+  if (!d) {
+    // Olmayan bir görsel ya da betik için sayfa gönderilmez; yalnızca adres çubuğundan gelen kişi 404 sayfasını görür.
+    const uzanti = path.extname(yol).toLowerCase();
+    d = uzanti !== ".html" && Object.hasOwn(TUR, uzanti) ? null : dosyaBul("/404.html");
+    durum = 404;
+    if (!d) { y.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Sayfa bulunamadı"); return; }
+  }
+  const uzanti = path.extname(d.ad).toLowerCase();
+  const basliklar = { "Content-Type": TUR[uzanti] || "application/octet-stream", "X-Content-Type-Options": "nosniff" };
 
   // Sayfa hangi modda açılacağını buradan öğrenir. Anahtar ekranı yalnızca kendi bilgisayarında çalışır.
   if (d.ad === "tasarla.html") {
@@ -466,7 +502,7 @@ function dosyaGonder(q, y, yol) {
       .replace('data-gorsel="yok"', `data-gorsel="${gorselAcik() ? "acik" : "yok"}"`)
       .replace('data-anahtar="yok"', `data-anahtar="${ekran}"`)
       .replace('data-teklif-yolu="form"', `data-teklif-yolu="${EXE ? "whatsapp" : "form"}"`);
-    y.writeHead(200, { ...basliklar, "Cache-Control": "no-store" });
+    y.writeHead(200, { ...basliklar, ...guvenlik(html), "Cache-Control": "no-store" });
     y.end(q.method === "HEAD" ? undefined : html);
     return;
   }
@@ -478,9 +514,18 @@ function dosyaGonder(q, y, yol) {
     return;
   }
 
+  if ([".html", ".css", ".js", ".json", ".svg"].includes(uzanti)) {
+    let metin = (d.veri ?? fs.readFileSync(d.dosya)).toString("utf8");
+    // 404 sayfası /a/b gibi iç adreslerde de açılır; göreli yollar kökten başlatılır.
+    if (durum === 404) metin = metin.replace(/(\s(?:href|src)=")(?![a-z]+:|#|\/)/gi, "$1/");
+    metinGonder(q, y, durum, uzanti === ".html" ? { ...basliklar, ...guvenlik(metin) } : basliklar, metin, d.ad);
+    return;
+  }
+
   // Video için parça isteği (Safari bunu şart koşar).
+  basliklar["Cache-Control"] = "public, max-age=3600"; // görsel ve video bir saat yeniden istenmez
   const m = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || "");
-  let bas = 0, son = d.boy - 1, durum = 200;
+  let bas = 0, son = d.boy - 1;
   basliklar["Accept-Ranges"] = "bytes";
   if (m && Number(m[1]) < d.boy && (!m[2] || Number(m[2]) >= Number(m[1]))) {
     bas = Number(m[1]); son = m[2] ? Math.min(Number(m[2]), d.boy - 1) : son; durum = 206;
@@ -515,7 +560,7 @@ function pencereAc(adres) {
 
 const sunucu = http.createServer(async (q, y) => {
   try {
-    const yol = new URL(q.url, "http://yerel").pathname;
+    const yol = new URL("http://yerel" + (q.url.startsWith("/") ? q.url : "/")).pathname; // "//" gibi adresler de çözülür
     if (/^\/(?:api\/)?crm(?:\/|$)/.test(yol)) {
       // CRM atölyenin bilgisayarında çalışır; müşteriye verilen .exe içinde yoktur.
       if (EXE) { y.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Sayfa bulunamadı"); return; }

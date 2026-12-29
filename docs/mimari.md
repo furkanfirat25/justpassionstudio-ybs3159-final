@@ -16,7 +16,7 @@ flowchart LR
 
 | Parça | Görevi |
 |---|---|
-| `website/` | Müşterinin gördüğü yedi sayfa |
+| `website/` | Müşterinin gördüğü yedi sayfa ve bulunamayan adreslerin 404 sayfası |
 | `crm/` | Panelin sayfası. `crm.js` girişi, menüyü ve adresi yönetir. `ortak.js` tablo, form, rozet gibi ortak parçaları tutar. `moduller/` içinde her ekranın bir dosyası vardır |
 | `sunucu/just-ai.mjs` | Tek sunucu. Siteyi yayınlar, istekleri ilgili dosyaya iletir |
 | `sunucu/crm/crm.mjs` | CRM'in kapısı. Önce oturuma, sonra yetkiye bakar, en son veriyi verir |

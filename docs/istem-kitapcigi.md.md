@@ -2868,3 +2868,35 @@ KABUL KRİTERLERİ
 - Formdaki kalıp, renk ve bedenler products.js'ten saparsa site-kontrol hata verir.
 
 Sonuç notu: 1000 adet yazılınca uyarı hemen çıkıyor ve sayı olduğu gibi duruyor. Açılıştaki yer değiştirme 390 pikselde 0,000, 1440 pikselde 0,001 ölçüldü. Aynı anahtarla iki kez gönderilen talep tek numara döndürdü. Kart fotoğrafları 1040 yerine 280 piksellik kopyadan geliyor.
+
+## İSTEM 34 — Yayın hazırlığı: 404 sayfası, paylaşım bilgileri, hız ve güvenlik başlıkları
+
+Parça: Web sitesi / Front-end ve sunucu (`website/404.html`, yedi sayfanın `<head>` bölümü, `sunucu/just-ai.mjs`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Yanlış adrese gelen ziyaretçi düz beyaz zeminde tek satır yazı görüyor. Sayfa bağlantısı paylaşılınca başlık ve açıklama garanti değil. Sunucu dosyaları sıkıştırmadan gönderiyor, `//` ve `/%00` gibi adreslerde 500 hatası veriyor.
+
+O - OBJECTIVE / AMAÇ
+Site yayına hazır davransın: kaybolan ziyaretçi yolunu bulsun, bağlantı düzgün başlıkla paylaşılsın, sayfalar daha az veriyle açılsın, sayfaya yabancı betik giremesin.
+
+S - STYLE / BİÇİM
+404 sayfası sitenin dilindedir: koyu dalgalı zemin, göğsünde "404" basılı gerçek ürün fotoğrafı. Süs eklenmez.
+
+T - TONE / TON
+Suçlamayan ve yol gösteren; tek cümlede ne olduğu, sonra ne yapılacağı.
+
+A - AUDIENCE / HEDEF KİTLE
+Eski ya da yanlış bağlantıdan gelen ziyaretçi; siteyi arama motorunda ya da WhatsApp'ta gören müşteri.
+
+R - RESPONSE / ÇIKTI
+404 sayfası, paylaşım etiketleri, kısa sayfa başlıkları, işletme bilgisi (LocalBusiness), gzip ve ETag, güvenlik başlıkları.
+
+KABUL KRİTERLERİ
+- Olmayan her adres 404 kodu ve markalı sayfayla döner, `/a/b/c` gibi iç adreslerde de görünüş bozulmaz.
+- Yedi sayfada tarayıcı güvenlik kuralına takılan dosya yoktur.
+- `//`, `/%00` ve `/%zz` 500 vermez.
+- Bilinmeyen bilgi uydurulmaz: açık adres, alan adı ve paylaşım görseli yazılmaz.
+
+Sonuç notu: Stil dosyası 158 KB yerine 35 KB iniyor; değişmeyen dosya ikinci açılışta yeniden inmiyor (304). Yedi sayfa ve 404 sayfası 390 ve 1440 pikselde açıldı, güvenlik kuralına takılan dosya çıkmadı. Bağımsız bir göz `/eski.php` gibi adreslerde sayfanın açılmadığını buldu, düzeltildi. Alan adı alınınca paylaşım görseli (og:image), canonical ve site haritası eklenecek. `JustAI.exe` yeniden paketlenmelidir.

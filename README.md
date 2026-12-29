@@ -111,6 +111,7 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `website/js/just-ai-ornek.js` | İnternetsiz çalışan örnek mod |
 | `sunucu/just-ai.mjs` | Gemini ve Cloudflare bağlantısı, sistem talimatları, anahtar ve uygulama penceresi |
 | `website/iletisim.html`, `website/js/iletisim.js` | İletişim sayfası ve form |
+| `website/404.html` | Olmayan adreste 404 koduyla açılan sayfa |
 | `website/teklif.html`, `website/js/teklif.js`, `sunucu/teklif.mjs` | Teklif sayfası, form ve kaydı |
 | `sunucu/iletisim.mjs`, `database/schema.sql` | Mesaj kaydı, e-posta bildirimi ve veritabanı şeması |
 | `crm/`, `sunucu/crm/` | CRM paneli, kuralları ve sorguları |

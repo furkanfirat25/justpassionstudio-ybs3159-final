@@ -6366,3 +6366,76 @@ html:not(.js) .ai-kontrol {
     inline-size: 100%;
   }
 }
+
+/* ==========================================================================
+   BULUNAMAYAN SAYFA (404.html) · Sayı, tişörtün göğsüne basılmış gibi durur.
+   ========================================================================== */
+.kayip__ic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: var(--space-5);
+  min-block-size: 100svh;
+}
+
+.kayip__dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
+.kayip__not {
+  max-inline-size: 34rem;
+  margin-block-start: var(--space-3);
+  color: var(--lookbook-text-soft);
+}
+
+.kayip__not a {
+  color: var(--color-amber);
+  white-space: nowrap;
+}
+
+.kayip .btn--outline {
+  border-color: currentColor;
+  color: var(--color-cream);
+}
+
+.kayip__urun {
+  position: relative;
+  container-type: inline-size;
+  justify-self: center;
+  inline-size: min(100%, 560px);
+}
+
+.kayip__urun img {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: drop-shadow(0 28px 36px rgb(0 0 0 / 0.38));
+}
+
+.kayip__baski {
+  position: absolute;
+  inset-block-start: 36%;
+  inset-inline: 0;
+  color: var(--color-terracotta);
+  font-family: var(--font-display);
+  font-size: 19cqi;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  mix-blend-mode: multiply; /* kumaşın kıvrımı sayının içinden görünür */
+}
+
+@media (max-width: 47.99em) {
+  .kayip__ic {
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: 0;
+  }
+
+  .kayip__urun {
+    inline-size: min(100%, 340px);
+  }
+}
