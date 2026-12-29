@@ -13,7 +13,7 @@ export const EN_COK_YANLIS = 5;
 export const BEKLEME_DK = 15;
 
 export const epostaDuzelt = (d) => (typeof d === "string" ? d.trim().toLowerCase() : "");
-export const epostaGecerli = (d) => d.length <= 120 && /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(d);
+export const epostaGecerli = (d) => d.length <= 120 && /^[^\s@<>,;]+@(?:[^\s@<>,;.]+\.)+[^\s@<>,;.]{2,}$/.test(d);
 
 // Biçim: scrypt$N$r$p$tuz$özet. Ayar ileride değişse de eski şifreler okunur.
 export async function sifreOzeti(sifre) {

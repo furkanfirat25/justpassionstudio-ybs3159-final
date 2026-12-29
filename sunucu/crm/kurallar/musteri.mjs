@@ -26,7 +26,7 @@ export function musteriDenetle(g) {
   if (!v.tur) h.tur = "Müşterinin türünü seç.";
   if (!v.kaynak) h.kaynak = "Bizi nereden bulduğunu seç.";
   if (v.sehir.length > 40) h.sehir = "Şehir en fazla 40 karakter olabilir.";
-  if (v.eposta && (v.eposta.length > 120 || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(v.eposta))) h.eposta = "Adres eksik görünüyor. Örnek: ad@ornek.com";
+  if (v.eposta && (v.eposta.length > 120 || !/^[^\s@<>,;]+@(?:[^\s@<>,;.]+\.)+[^\s@<>,;.]{2,}$/.test(v.eposta))) h.eposta = "Adres eksik görünüyor. Örnek: ad@ornek.com";
   const rakam = v.telefon.replace(/\D/g, "").length;
   if (v.telefon && (v.telefon.length > 25 || !/^\+?[\d\s()-]+$/.test(v.telefon) || rakam < 10 || rakam > 15)) h.telefon = "Telefonu alan koduyla yaz. Örnek: 0500\u00a0000\u00a000\u00a000";
   for (const alan of ["sehir", "eposta", "telefon"]) v[alan] ||= null;

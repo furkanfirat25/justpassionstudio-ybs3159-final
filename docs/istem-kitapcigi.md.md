@@ -2804,3 +2804,35 @@ KABUL KRİTERLERİ
 - Sunucudaki talimatla belgedeki kopya aynıdır.
 
 Sonuç notu: Süzgeç on yedi cümleyle denendi. Canlı moddaki talimat da aynı kuralı söyler; canlı model bu turda yeni cümleyle denenmedi, çünkü denemeler anahtarsız sunucuda yapıldı.
+
+## İSTEM 13-R1 — İletişim formu güncellemesi: aynı mesaj iki kez kaydedilmez
+
+Parça: Web sitesi / Form ve sunucu (`website/js/iletisim.js`, `sunucu/iletisim.mjs`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Mesaj kaydedilip yanıtı yolda kaybolursa ziyaretçi "gönderilmedi" yazısını görüyor, yeniden basınca aynı mesaj ikinci kez kaydoluyor. `ad@ornek..com` gibi bozuk adres kabul ediliyor. Adına tek bir emoji yazan kişi sunucu hatası görüyor.
+
+O - OBJECTIVE / AMAÇ
+Yeniden gönderilen aynı mesaj tek kayıt olsun, yanlış yazılan adres gönderilmeden yakalansın.
+
+S - STYLE / BİÇİM
+İstem 13'ün alanları, metinleri ve görünüşü değişmez. Denetim tarayıcıda ve sunucuda aynı kalır.
+
+T - TONE / TON
+Hata, nasıl düzeltileceğini örnekle söyler.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölyeye yazan ziyaretçi; kutuyu yöneten Müşteri İlişkileri çalışanı.
+
+R - RESPONSE / ÇIKTI
+Güncellenen denetim ve tek kayıt koruması.
+
+KABUL KRİTERLERİ
+- Aynı anahtarla iki kez gelen mesaj tek satır yazar ve aynı M numarasını döndürür.
+- Metni değiştirilip yeniden gönderilen mesaj yeni kayıttır.
+- `ad@ornek..com` iki formda ve CRM'de reddedilir.
+- Tek emojilik ad, 500 yerine "Adını yaz" uyarısı alır.
+
+Sonuç notu: Koruma, CRM'deki formların kullandığı `bir-kez.mjs` ile aynıdır. Adres kuralı teklif formunda, CRM girişinde ve müşteri formunda da birlikte güncellendi.

@@ -6,6 +6,7 @@ import path from "node:path";
 import tls from "node:tls";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { birKez } from "./crm/veri/bir-kez.mjs";
 
 const KLASOR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "database");
 const SMTP = process.env.SMTP_SUNUCU || "smtp.gmail.com:465";
@@ -92,10 +93,10 @@ const tekSatir = (d) => (typeof d === "string" ? d.replace(/\s+/g, " ").trim() :
 export function kisiDenetle(g) {
   const v = { ad: tekSatir(g?.ad), eposta: tekSatir(g?.eposta) };
   const h = {};
-  if (v.ad.length < 2) h.ad = "Adını yaz.";
+  if ([...v.ad].length < 2) h.ad = "Adını yaz.";
   else if (v.ad.length > 80) h.ad = "Ad en fazla 80 karakter olabilir.";
   if (!v.eposta) h.eposta = "E-posta adresini yaz.";
-  else if (v.eposta.length > 120 || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(v.eposta)) h.eposta = "E-posta adresi eksik görünüyor. Örnek: ad@ornek.com";
+  else if (v.eposta.length > 120 || !/^[^\s@<>,;]+@(?:[^\s@<>,;.]+\.)+[^\s@<>,;.]{2,}$/.test(v.eposta)) h.eposta = "E-posta adresi eksik görünüyor. Örnek: ad@ornek.com";
   if (g?.kvkk !== true) h.kvkk = "Göndermek için aydınlatma metnini okuduğunu işaretle.";
   return { v, h };
 }
@@ -122,7 +123,9 @@ export function sinirda(ip) {
 export const hakYaz = (ip) => gelenler.set(ip, [...(gelenler.get(ip) ?? []), Date.now()]);
 
 // Yanıt { durum, veri } biçimindedir; HTTP tarafı just-ai.mjs'tedir.
-export function mesajAl(govde, ip) {
+// Yanıtı yolda kaybolan mesaj yeniden gönderilirse ikinci kez kaydedilmez, ilk numara döner.
+export const mesajAl = (govde, ip) => mesajYaz(govde, { kim: ip });
+const mesajYaz = birKez((govde, { kim: ip }) => {
   // Tuzak alanı insan görmez; doluysa gönderen bottur.
   if (govde?.web_sitesi) return { durum: 400, veri: { kod: "gecersiz", mesaj: "Mesaj gönderilemedi. Bize WhatsApp'tan yazabilirsin." } };
   const { v, h } = denetle(govde);
@@ -136,7 +139,7 @@ export function mesajAl(govde, ip) {
   const no = `M-${1000 + id}`;
   if (epostaAcik) haberVer("mesajlar", id, no, `${no} · ${KONULAR[v.konu]} · ${v.ad}`, `${v.mesaj}\n\n${v.ad}\n${v.eposta}\nKonu: ${KONULAR[v.konu]}\nKayıt: ${no}`, v.eposta);
   return { durum: 201, veri: { kod: "kaydedildi", no } };
-}
+});
 
 // Ziyaretçi e-postayı beklemez; kayıt zaten veritabanındadır.
 export async function haberVer(tablo, id, no, konu, metin, yanitAdresi) {

@@ -183,7 +183,7 @@
     bedenler: () => !toplam() && "En az bir bedene adet yaz.",
     teslim: () => (alan.teslim.validity.badInput && "Tarihi gün, ay ve yıl olarak yaz.") || (alan.teslim.value && (alan.teslim.value < gun(1) || alan.teslim.value > gun(365)) && "Yarından başlayan, bir yıl içinde bir tarih seç."),
     ad: () => alan.ad.value.trim().length < 2 && "Adını yaz.",
-    eposta: () => { const d = alan.eposta.value.trim(); return (!d && "E-posta adresini yaz.") || (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(d) && "E-posta adresi eksik görünüyor. Örnek: ad@ornek.com"); },
+    eposta: () => { const d = alan.eposta.value.trim(); return (!d && "E-posta adresini yaz.") || (!/^[^\s@<>,;]+@(?:[^\s@<>,;.]+\.)+[^\s@<>,;.]{2,}$/.test(d) && "E-posta adresi eksik görünüyor. Örnek: ad@ornek.com"); },
     telefon: () => { const d = alan.telefon.value.trim(); return d && !(/^[\d\s()+-]+$/.test(d) && /^\d{10,15}$/.test(d.replace(/\D/g, ""))) && "Telefon numarası eksik görünüyor. Örnek: 0532 000 00 00"; },
     kvkk: () => !alan.kvkk.checked && "Göndermek için aydınlatma metnini okuduğunu işaretle."
   };

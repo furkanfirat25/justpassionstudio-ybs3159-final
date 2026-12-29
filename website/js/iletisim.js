@@ -12,8 +12,8 @@
 
   // Kurallar sunucudakiyle aynıdır (sunucu/iletisim.mjs).
   const kurallar = {
-    ad: (d) => d.length < 2 && "Adını yaz.",
-    eposta: (d) => (!d && "E-posta adresini yaz.") || (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(d) && "E-posta adresi eksik görünüyor. Örnek: ad@ornek.com"),
+    ad: (d) => [...d].length < 2 && "Adını yaz.",
+    eposta: (d) => (!d && "E-posta adresini yaz.") || (!/^[^\s@<>,;]+@(?:[^\s@<>,;.]+\.)+[^\s@<>,;.]{2,}$/.test(d) && "E-posta adresi eksik görünüyor. Örnek: ad@ornek.com"),
     konu: (d) => !d && "Bir konu seç.",
     mesaj: (d) => d.length < 10 && "Mesajını biraz daha aç, en az 10 karakter yaz.",
     kvkk: () => !alan.kvkk.checked && "Göndermek için aydınlatma metnini okuduğunu işaretle."
@@ -40,6 +40,11 @@
     if (whatsapp) yedek.href = `https://wa.me/905524373925?text=${encodeURIComponent(alan.mesaj.value.trim())}`;
   };
 
+  // Aynı mesaj iki kez kaydedilmesin diye gönderimin anahtarı vardır; bir alan değişince mesaj da yenidir.
+  const yeniAnahtar = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  let anahtar = yeniAnahtar();
+  form.addEventListener("input", () => { anahtar = yeniAnahtar(); });
+
   form.addEventListener("submit", async (olay) => {
     olay.preventDefault();
     if (dugme.getAttribute("aria-disabled") === "true") return;
@@ -54,7 +59,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ad: alan.ad.value, eposta: alan.eposta.value, konu: alan.konu.value, mesaj: alan.mesaj.value,
-          kvkk: alan.kvkk.checked, web_sitesi: alan.web_sitesi.value
+          anahtar, kvkk: alan.kvkk.checked, web_sitesi: alan.web_sitesi.value
         }),
         signal: AbortSignal.timeout(15000)
       });
@@ -62,6 +67,7 @@
       if (yanit.status === 201 && veri?.no) {
         onay.querySelector("[data-no]").textContent = veri.no;
         form.reset();
+        anahtar = yeniAnahtar();
         form.hidden = true;
         onay.hidden = false;
         onay.focus();
