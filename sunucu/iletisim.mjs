@@ -115,10 +115,14 @@ export function kisiDenetle(g) {
   return { v, h };
 }
 
+export const telefonHatasi = (t) => (t && !(t.length <= 25 && /^[\d\s()+-]+$/.test(t) && /^\d{10,15}$/.test(t.replace(/\D/g, ""))) ? "Telefon numarası eksik görünüyor. Örnek: 0532 000 00 00" : "");
+
 // Tarayıcıdaki denetimin aynısı (website/js/iletisim.js); tarayıcı atlansa da burada durur.
 function denetle(g) {
   const { v, h } = kisiDenetle(g);
-  Object.assign(v, { konu: tekSatir(g?.konu), mesaj: typeof g?.mesaj === "string" ? g.mesaj.trim() : "" });
+  Object.assign(v, { konu: tekSatir(g?.konu), telefon: tekSatir(g?.telefon), mesaj: typeof g?.mesaj === "string" ? g.mesaj.trim() : "" });
+  // Telefonu asistan ve WhatsApp penceresi sorar; yalnızca yeni açılan müşteri kaydına yazılır.
+  if (telefonHatasi(v.telefon)) h.telefon = telefonHatasi(v.telefon);
   if (!Object.hasOwn(KONULAR, v.konu)) h.konu = "Bir konu seç.";
   if (v.mesaj.length < 10) h.mesaj = "Mesajını biraz daha aç, en az 10 karakter yaz.";
   else if (v.mesaj.length > 1500) h.mesaj = "Mesaj en fazla 1500 karakter olabilir.";

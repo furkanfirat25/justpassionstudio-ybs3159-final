@@ -45,7 +45,7 @@ Site ve CRM, Railway üzerinde tek sunucu ve kalıcı diskle yayınlanır; `main
 
 ## İletişim formu
 
-`iletisim.html` sayfasındaki mesaj `POST /api/iletisim` adresine gider. Sunucu bilgileri denetler, `database/justpassion.db` dosyasındaki `mesajlar` tablosuna yazar ve kayıt numarası verir. `.env` dosyasında `GMAIL_ADRES` ve `GMAIL_UYGULAMA_SIFRESI` varsa mesaj atölyenin Gmail kutusuna da düşer; "Yanıtla" denince yanıt müşteriye gider.
+`iletisim.html` sayfasındaki mesaj `POST /api/iletisim` adresine gider. Sunucu bilgileri denetler, `database/justpassion.db` dosyasındaki `mesajlar` tablosuna yazar ve kayıt numarası verir. `.env` dosyasında `GMAIL_ADRES` ve `GMAIL_UYGULAMA_SIFRESI` varsa mesaj atölyenin Gmail kutusuna da düşer; "Yanıtla" denince yanıt müşteriye gider. WhatsApp bağlantısına basan müşteriye de önce kısa bir pencere açılır; adı ve e-postası aynı yolla CRM'e düşer.
 
 SQLite seçildi, çünkü Node'un içinde hazır gelir: hesap, ücret ve ek paket gerektirmez, CRM aynı dosyayı okuyabilir. Veritabanı kişisel bilgi içerdiği için depoya girmez, yalnızca şeması (`database/schema.sql`) girer. Form `JustAI.exe` içinde kayıt almaz; oradan WhatsApp'a yönlendirir.
 
@@ -131,6 +131,7 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `tools/asistan-kontrol.mjs` | Asistanın bilgisini siteyle, güvenlik kurallarını örneklerle sınar |
 | `docs/prompts/` | Bütün istemlerin listesi ve iki asistanın CO-STAR istemi |
 | `website/iletisim.html`, `website/js/iletisim.js` | İletişim sayfası ve form |
+| `website/js/whatsapp.js` | WhatsApp'tan önce açılan bilgi penceresi |
 | `website/404.html` | Olmayan adreste 404 koduyla açılan sayfa |
 | `website/teklif.html`, `website/js/teklif.js`, `sunucu/teklif.mjs` | Teklif sayfası, form ve kaydı |
 | `sunucu/iletisim.mjs`, `database/schema.sql` | Mesaj kaydı, e-posta bildirimi ve veritabanı şeması |

@@ -1,6 +1,6 @@
 // Teklif formu: talebi denetler, veritabanına yazar, atölyenin e-postasına haber verir.
 // Veritabanı, e-posta ve kişi başı sınır iletişim formuyla ortaktır (iletisim.mjs).
-import { vt, birlikte, musteriNo, kampanyaIzni, izinSatiri, kisiDenetle, sinirda, hakYaz, epostaAcik, haberVer } from "./iletisim.mjs";
+import { telefonHatasi, vt, birlikte, musteriNo, kampanyaIzni, izinSatiri, kisiDenetle, sinirda, hakYaz, epostaAcik, haberVer } from "./iletisim.mjs";
 import { birKez } from "./crm/veri/bir-kez.mjs";
 import { gorselCoz, tasarimYaz, yerVar } from "./gorsel.mjs";
 
@@ -36,7 +36,7 @@ function denetle(g) {
   else if (!v.bedenler.length) h.bedenler = "En az bir bedene adet yaz.";
 
   if (v.teslim && (!/^\d{4}-\d\d-\d\d$/.test(v.teslim) || new Date(`${v.teslim}T00:00:00Z`).toJSON()?.slice(0, 10) !== v.teslim || v.teslim < gun(1) || v.teslim > gun(365))) h.teslim = "Yarından başlayan, bir yıl içinde bir tarih seç.";
-  if (v.telefon && !(v.telefon.length <= 25 && /^[\d\s()+-]+$/.test(v.telefon) && /^\d{10,15}$/.test(v.telefon.replace(/\D/g, "")))) h.telefon = "Telefon numarası eksik görünüyor. Örnek: 0532 000 00 00";
+  if (telefonHatasi(v.telefon)) h.telefon = telefonHatasi(v.telefon);
   if (v.aciklama.length > 1500) h.aciklama = "Açıklama en fazla 1500 karakter olabilir.";
   if (g?.tasarim != null && !Object.keys(h).length) { // büyük dosya ancak formun gerisi doğruysa çözülür
     v.tasarim = gorselCoz(g.tasarim);

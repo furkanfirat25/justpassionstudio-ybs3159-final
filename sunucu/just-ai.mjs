@@ -551,6 +551,9 @@ function dosyaGonder(q, y, yol) {
     return;
   }
 
+  // Aynı nedenle .exe'de WhatsApp penceresi de yoktur; bağlantılar doğrudan açılır.
+  if (EXE && d.ad === "js/whatsapp.js") { y.writeHead(200, basliklar).end(); return; }
+
   if ([".html", ".css", ".js", ".json", ".svg"].includes(uzanti)) {
     let metin = (d.veri ?? fs.readFileSync(d.dosya)).toString("utf8");
     // 404 sayfası /a/b gibi iç adreslerde de açılır; göreli yollar kökten başlatılır.

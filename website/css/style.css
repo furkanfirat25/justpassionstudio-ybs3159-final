@@ -7311,3 +7311,110 @@ html:not(.js) .ai-kontrol {
 @keyframes asistan-bekle {
   to { background-position: -200% 0; }
 }
+
+
+/* 8o. WHATSAPP PENCERESİ (İstem 39) ----------------------------------------- */
+/* js/whatsapp.js kurar. Alanların görünüşü .asistan-talep ile ortaktır. */
+.wp-pencere {
+  inline-size: min(27rem, 100vw - 2 * var(--gutter));
+  max-block-size: calc(100dvh - 2 * var(--space-2));
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  color: var(--text-main);
+  box-shadow: 0 24px 64px color-mix(in srgb, var(--color-ink) 34%, transparent);
+}
+
+.wp-pencere[open] {
+  animation: asistan-gel 220ms ease-out;
+}
+
+.wp-pencere::backdrop {
+  background-color: color-mix(in srgb, var(--color-ink) 62%, transparent);
+}
+
+.wp-pencere__govde {
+  display: grid;
+  gap: 0.75rem;
+  padding: var(--space-3);
+}
+
+.wp-pencere h2 {
+  padding-inline-end: var(--space-5);
+  font-size: var(--text-h3);
+}
+
+.wp-pencere h2:focus {
+  outline: none;
+}
+
+.wp-pencere__kapat {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
+  inline-size: var(--touch-min);
+  block-size: var(--touch-min);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font-size: var(--text-icon);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wp-pencere__kapat:hover {
+  background-color: var(--color-sand);
+}
+
+.wp-form {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.wp-pencere .btn {
+  inline-size: 100%;
+  padding-inline: var(--space-1);
+  font-size: min(1.0625rem, 5vw);
+}
+
+/* İki düğme uzun formda da görünür kalır; ekran çok kısaysa (klavye açık) yer kaplamaz. */
+.wp-form__son {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-1) var(--space-3);
+  margin-block-end: calc(-1 * var(--space-3));
+  margin-inline: calc(-1 * var(--space-half));
+  padding-inline: var(--space-half);
+  background-color: var(--bg-surface);
+}
+
+@media (min-height: 30em) {
+  .wp-form__son {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+  }
+}
+
+.wp-pencere__no {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.wp-pencere .btn:not(.asistan-talep *) {
+  color: var(--action-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-pencere[open] {
+    animation: none;
+  }
+}

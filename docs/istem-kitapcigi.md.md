@@ -3321,3 +3321,37 @@ KABUL KRİTERLERİ
 - 320, 390, 768 ve 1440 pikselde taşma yoktur.
 
 Sonuç notu: Roller sunucuda zaten vardı, eksik olan hesap açma ekranı ve role özel açılıştı. Üç rolle gerçek tarayıcıda denendi: hesap açıldı, yeni çalışan kendi ekranına girdi, hesap kapatılınca çıktı; teklif ve sipariş ilerletilince ekranlardaki sayılar yenilendi. Giriş ekranına üç rolün seçimi eklendi; yanlış rolü seçen çalışan içeri alınmıyor, hangi seçeneği işaretleyeceği söyleniyor. `crm-kontrol` içine 18 kural eklendi.
+
+## İSTEM 39 — WhatsApp'tan yazan müşterinin CRM'e düşmesi
+
+Parça: Web sitesi, WhatsApp penceresi (`website/js/whatsapp.js`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+Sitedeki formlardan gelen müşteri CRM'e düşüyor, WhatsApp bağlantısına basan müşteri düşmüyor. WhatsApp yazan kişinin e-postasını paylaşmaz.
+
+O - OBJECTIVE / AMAÇ
+WhatsApp'a geçmeden önce müşterinin adı ve e-postası alınsın, kayıt kendiliğinden CRM'e düşsün.
+
+S - STYLE / BİÇİM
+Sitenin renkleri, yazı tipi ve form alanlarıyla küçük bir pencere. Yeni bir servis ya da ücretli bağlantı yok.
+
+T - TONE / TON
+Samimi ve kısa; bilgiyi neden istediğini söyler, zorlamaz.
+
+A - AUDIENCE / HEDEF KİTLE
+Çoğu telefondan gelen, soru sormak ya da sipariş vermek isteyen müşteri.
+
+R - RESPONSE / ÇIKTI
+Bütün sayfalarda çalışan pencere, CRM'de Mesajlar ve Destek kaydı, güncel KVKK metni.
+
+KABUL KRİTERLERİ
+- Ad, e-posta ve aydınlatma onayı olmadan kayıt yapılmaz; telefon isteğe bağlıdır.
+- Kayıt CRM'e "WhatsApp'tan yazacak" notu ve M- numarasıyla düşer; numara WhatsApp mesajında hazır yazar.
+- Bilgi vermenin isteğe bağlı olduğu yazar, iki yol da düğmedir; geçen ya da pencereyi kapatan kişiye aynı sekmede ikinci kez sorulmaz.
+- Yazılan telefon yeni müşterinin kaydına geçer; var olan müşterinin bilgisi değişmez.
+- Sunucuya ulaşılamazsa WhatsApp'a geçiş engellenmez.
+- 320, 390, 768 ve 1440 pikselde taşma yoktur.
+
+Sonuç notu: Pencere sekiz sayfada, iletişim formunun adresiyle çalışıyor; yeni tablo açılmadı. Gerçek tarayıcıda kayıt, boş gönderim, bilgi vermeden geçiş ve sunucuya ulaşılamama durumları denendi. WhatsApp'taki yazışma ve numarayı rehberinden yazan müşteri CRM'e düşmez; bunun için Meta'nın WhatsApp Business bağlantısı gerekir.

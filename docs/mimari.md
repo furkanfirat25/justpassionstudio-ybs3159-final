@@ -38,7 +38,7 @@ flowchart LR
 
 Durum yolu yalnızca `sunucu/crm/kurallar/teklif.mjs` içindedir. Durumu Yönetici ve Müşteri İlişkileri değiştirir.
 
-Mesaj da aynı yolu `iletisim.html`, `mesajlar` tablosu ve M-1001 numarasıyla izler.
+Mesaj da aynı yolu `iletisim.html`, `mesajlar` tablosu ve M-1001 numarasıyla izler. WhatsApp bağlantısından önce açılan pencere de (`website/js/whatsapp.js`) aynı adrese yazar; WhatsApp'taki yazışma CRM'e gelmez.
 
 ## Bir müşteri kaydının yolu
 

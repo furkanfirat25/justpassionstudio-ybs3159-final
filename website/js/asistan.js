@@ -238,7 +238,7 @@
       yolla.setAttribute("aria-disabled", "true");
       sorun.textContent = "";
       try {
-        const y = await fetch("/api/iletisim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ad: d.ad.value, eposta: d.eposta.value, konu: "diger", mesaj: `Atölye Asistanı üzerinden:\n${d.mesaj.value.trim()}${d.telefon.value.trim() ? `\nTelefon: ${d.telefon.value.trim()}` : ""}`, kvkk: true, anahtar }), signal: AbortSignal.timeout(15000) });
+        const y = await fetch("/api/iletisim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ad: d.ad.value, eposta: d.eposta.value, telefon: d.telefon.value, konu: "diger", mesaj: `Atölye Asistanı üzerinden:\n${d.mesaj.value.trim()}${d.telefon.value.trim() ? `\nTelefon: ${d.telefon.value.trim()}` : ""}`, kvkk: true, anahtar }), signal: AbortSignal.timeout(15000) });
         const v = await y.json().catch(() => null);
         if (y.status === 201 && v?.no) {
           durum.konusma.push({ kim: "asistan", metin: `Mesajın atölyeye ulaştı. Sana ${d.telefon.value.trim() ? "telefonla ya da " : ""}e-postayla döneceğiz.`, no: v.no, eylem: "yok" });
