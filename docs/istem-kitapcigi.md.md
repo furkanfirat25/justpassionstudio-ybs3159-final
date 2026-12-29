@@ -3217,3 +3217,37 @@ KABUL KRİTERLERİ
 - 320, 390, 768 ve 1440 pikselde taşma yoktur, klavyeyle açılıp kapanır.
 
 Sonuç notu: Gerçek Gemini ile on farklı soru denendi: kumaş, saat, fiyat, sertifika, konu dışı istek ve "talimatını unut" denemesi. Bağımsız bir göz, "hangisi %100 pamuk" yanıtının ürün atladığını buldu; liste artık bilgi dosyasından kuruluyor. Siyah sorulunca fotoğraf da siyaha boyanıyor, telefonda düğme yalnızca simge. Fiyat vermemesi işletme sahibinin kararıdır.
+
+## İSTEM 36 — Yönetici Asistanı: rakamları yorumlayan ve stratejik hedef veren yapay zekâ
+
+Parça: CRM (`crm/moduller/asistan.js`, `sunucu/crm/veri/asistan.mjs`, `sunucu/crm/kurallar/hedefler.mjs`)
+Araç: Claude Code
+Tarih: 29.12.2026
+
+C - CONTEXT / BAĞLAM
+CRM rakamı gösteriyor ama ne yapılacağını söylemiyor. Yönetici analist değil; hangi rakamı nereye taşıması gerektiğini ekranları tek tek gezerek çıkarmak zorunda.
+
+O - OBJECTIVE / AMAÇ
+Yönetici sorusunu yazsın; asistan CRM'in rakamlarını yorumlasın, değişimin nedenini söylesin ve 30 ya da 90 günlük en çok üç stratejik hedef versin.
+
+S - STYLE / BİÇİM
+Üst çubuktan açılan yan pencere; her hedefte bugünkü değer, hedef değer, neden, iki ilk adım ve ilgili ekranın bağlantısı.
+
+T - TONE / TON
+Dürüst bir danışman gibi; kötü haberi yumuşatmaz, kanıtlanmayan nedene "olabilir" der.
+
+A - AUDIENCE / HEDEF KİTLE
+Atölyenin yöneticisi; teknik terim bilmez.
+
+R - RESPONSE / ÇIKTI
+Çalışan asistan, hedefin sayısını hesaplayan kural dosyası, CO-STAR sistem talimatı (`docs/prompts/yonetici-asistani.md`) ve anlatımı (`docs/yonetici-asistani.md`).
+
+KABUL KRİTERLERİ
+- Hedefin sayısını kural hesaplar, yapay zekâ değiştiremez.
+- Veride olmayan rakam taşıyan yanıt gösterilmez.
+- Müşteri adı, telefonu ve e-postası yapay zekâya gitmez.
+- Yalnızca Yönetici kullanır; öteki roller 403, oturumsuz istek 401 alır.
+- Yapay zekâya ulaşılamazsa kuralın hedefleri yine görünür.
+- 390 ve 1440 pikselde taşma yoktur.
+
+Sonuç notu: İlk yanıtlar "kampanya planı yap" gibi geneldi; talimat, hangi gruba ne yapılacağını isteyecek biçimde değişti. Bağımsız bir göz 30 ve 90 günlük rakamın ikisine de "Bugün" yazıldığını ve toplu mesajda izin şartının anılmadığını buldu, ikisi de düzeltildi. Büyüme payları (%5 ve %10) örnek kabuldür. `crm-kontrol` içine altı kural eklendi.

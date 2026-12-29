@@ -2175,3 +2175,77 @@ button.kohort__kutu:hover { translate: 0 -3px; box-shadow: inset 0 1px 0 color-m
 .kohort--sehir .kohort__renkler .kohort__kutu--4 { --kutu: #cc420a; }
 .kohort--sehir .kohort__renkler .kohort__kutu--5 { --kutu: #a31b09; }
 .kohort--sehir .kohort__renkler .kohort__kutu--6 { --kutu: #600d0a; }
+
+/* Yönetici Asistanı ---------------------------------------------------------- */
+.ust__asistan { grid-area: asistan; justify-self: end; gap: var(--space-1); border-radius: 1.375rem; padding-inline: 0.875rem var(--space-2); background: var(--ai-gradient); color: var(--color-ink); white-space: nowrap; }
+.ust__asistan:hover { box-shadow: var(--ai-glow-hover); }
+.ust:has(.ust__asistan) { grid-template-areas: "menu logo cikis" "baslik baslik asistan" "kisi kisi asistan"; }
+.danisman { inline-size: min(35rem, 100vw); max-inline-size: none; block-size: 100dvh; max-block-size: none; margin: 0 0 0 auto; padding: 0; overflow: clip; border: 0; background-color: var(--bg-surface); color: var(--text-main); }
+.danisman[open] { display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+.danisman::backdrop { background-color: var(--backdrop-color); }
+.danisman__ust { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3); background: radial-gradient(30rem 12rem at 100% 0, color-mix(in srgb, var(--color-amber) 30%, var(--color-ink)), var(--color-ink) 72%); color: var(--text-inverse); }
+.danisman__ust > div { flex: 1; }
+.danisman__ust h2 { font-size: 1.625rem; line-height: 1.2; }
+.danisman__ust h2:focus { outline: 0; }
+.danisman__ust p { font-size: var(--text-small); color: color-mix(in srgb, var(--color-ivory) 82%, transparent); }
+.danisman__ust button { display: grid; place-items: center; inline-size: var(--touch-min); block-size: var(--touch-min); border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.danisman__ust button:hover { background-color: color-mix(in srgb, var(--color-ivory) 16%, transparent); }
+.danisman__ust :focus-visible { outline-color: var(--focus-ring-dark); outline-offset: -3px; }
+.danisman__akis { overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3); mask-image: linear-gradient(#000 calc(100% - 1.75rem), transparent); scrollbar-width: thin; scrollbar-color: var(--color-sand) transparent; }
+.danisman__akis:focus-visible { outline-offset: -4px; }
+.danisman__bos { display: grid; gap: var(--space-2); }
+.danisman__bos > p { font-family: var(--font-display); font-size: 1.5rem; font-weight: var(--weight-semibold); line-height: 1.25; }
+.danisman__sorular { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.danisman__sorular button { min-block-size: var(--touch-min); padding: var(--space-1) var(--space-2); border: var(--border-width) solid color-mix(in srgb, var(--color-ink) 45%, transparent); border-radius: 1.375rem; background: none; color: inherit; font: inherit; font-size: var(--text-small); font-weight: var(--weight-semibold); line-height: 1.3; text-align: start; cursor: pointer; }
+.danisman__sorular button:hover { background-color: var(--bg-inverse); color: var(--text-inverse); }
+.danisman__bos .danisman__sorular { display: grid; grid-template-columns: 1fr 1fr; }
+.danisman__bos .danisman__sorular button { min-block-size: 5rem; padding: var(--space-2); border: 0; border-radius: var(--radius-lg); background-color: color-mix(in srgb, var(--color-sand) 40%, var(--color-cream)); font-size: var(--text-body); }
+.danisman__bos .danisman__sorular button:first-child { background: var(--ai-gradient); }
+.danisman__bos .danisman__sorular button:hover { background: var(--bg-inverse); }
+.danisman__liste, .danisman__o ol, .danisman__o ul { margin: 0; padding: 0; list-style: none; }
+.danisman__liste { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.danisman__ben { justify-self: end; max-inline-size: 86%; padding: 0.625rem var(--space-2); border-radius: 1.125rem 1.125rem 0.25rem; background-color: var(--bg-inverse); color: var(--text-inverse); overflow-wrap: anywhere; }
+.danisman__o { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); overflow-wrap: anywhere; }
+.danisman__o h3 { margin-block-end: var(--space-1); font-family: var(--font-display); font-size: 1.375rem; font-weight: var(--weight-semibold); }
+.danisman__o ol { display: grid; gap: var(--space-2); }
+.danisman__o a { display: inline-flex; align-items: center; min-block-size: var(--touch-min); color: var(--text-accent); font-weight: var(--weight-semibold); text-underline-offset: var(--space-half); }
+.danisman__ekran { display: flex; flex-wrap: wrap; column-gap: var(--space-3); }
+.danisman-hedef { display: grid; gap: 0.75rem; padding: var(--space-3); border-radius: var(--radius-lg); background-color: var(--bg-inverse); color: var(--text-inverse); }
+.danisman-hedef h4 { margin: 0; font-size: var(--text-body); font-weight: var(--weight-semibold); }
+.danisman-hedef__sayi { display: flex; align-items: stretch; gap: var(--space-2); font-variant-numeric: tabular-nums; }
+.danisman-hedef__sayi > :not(svg) { display: grid; grid-template-rows: auto 1fr; align-items: end; font-size: 1.25rem; line-height: 1.2; }
+.danisman-hedef__sayi strong { color: var(--color-amber); font-size: 1.875rem; }
+.danisman-hedef__sayi small { font-size: var(--text-eyebrow); font-weight: var(--weight-medium); color: color-mix(in srgb, var(--color-ivory) 80%, transparent); }
+.danisman-hedef__sayi .simge { flex: none; align-self: end; margin-block-end: 0.125rem; }
+.danisman-hedef progress { appearance: none; inline-size: 100%; block-size: 0.5rem; border: 0; border-radius: 0.25rem; overflow: hidden; background-color: color-mix(in srgb, var(--color-ivory) 18%, transparent); }
+.danisman-hedef progress::-webkit-progress-bar { background: none; }
+.danisman-hedef progress::-webkit-progress-value { border-radius: 0.25rem; background: var(--ai-gradient); }
+.danisman-hedef progress::-moz-progress-bar { border-radius: 0.25rem; background: var(--ai-gradient); }
+.danisman-hedef ul { display: grid; gap: var(--space-1); }
+.danisman-hedef li { position: relative; padding-inline-start: 1.25rem; }
+.danisman-hedef li::before { content: ""; position: absolute; inset: 0.6em auto auto 0; inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background-color: var(--color-amber); }
+.danisman-hedef__alt { display: grid; padding-block-start: 0.75rem; border-block-start: var(--border-width) solid color-mix(in srgb, var(--color-ivory) 20%, transparent); font-size: var(--text-small); }
+.danisman-hedef__alt a { color: var(--color-amber); justify-self: start; }
+.danisman-hedef :focus-visible { outline-color: var(--focus-ring-dark); }
+.danisman__bekle { color: color-mix(in srgb, var(--color-ink) 74%, var(--color-cream)); }
+.danisman__bekle::after { content: "…"; }
+.danisman__yaz { display: flex; align-items: end; gap: var(--space-1); margin-inline: var(--space-3); padding: 0.375rem; border: var(--border-width) solid color-mix(in srgb, var(--color-ink) 55%, transparent); border-radius: 1.75rem; background-color: #fff; }
+.danisman__yaz:focus-within { border-color: var(--action-bg); box-shadow: 0 0 0 1px var(--action-bg); }
+.danisman__yaz textarea { flex: 1; min-inline-size: 0; padding: 0.5625rem 0 0.5625rem 0.875rem; border: 0; background: none; color: inherit; font: inherit; resize: none; scrollbar-width: none; }
+.danisman__yaz textarea:focus { outline: 0; }
+.danisman__yaz textarea::placeholder { color: color-mix(in srgb, var(--color-ink) 68%, #fff); opacity: 1; }
+.danisman__gonder { display: grid; flex: none; place-items: center; inline-size: var(--touch-min); block-size: var(--touch-min); border: 0; border-radius: 50%; background-color: var(--action-bg); color: var(--action-text); cursor: pointer; }
+.danisman__gonder:hover { background-color: var(--bg-inverse); }
+.danisman__gonder[aria-disabled] { opacity: 0.5; cursor: progress; }
+.danisman__not { padding: 0.625rem var(--space-3) var(--space-2); font-size: var(--text-eyebrow); line-height: 1.45; color: color-mix(in srgb, var(--color-ink) 78%, var(--color-cream)); }
+@media (prefers-reduced-motion: no-preference) {
+  .danisman[open] { animation: pencere-gel 460ms cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@media (min-width: 960px) {
+  .ust:has(.ust__asistan) { grid-template: "baslik asistan kisi cikis" auto / 1fr auto auto auto; }
+}
+@media (max-width: 30em) {
+  .danisman__akis { padding: var(--space-2); }
+  .danisman__yaz { margin-inline: var(--space-2); }
+  .danisman-hedef { padding: var(--space-2); }
+}

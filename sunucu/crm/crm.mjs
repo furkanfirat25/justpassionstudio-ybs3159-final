@@ -19,6 +19,7 @@ import * as kampanya from "./veri/kampanyalar.mjs";
 import { rfmHaritasi } from "./veri/rfm.mjs";
 import { geriDonus } from "./veri/kohort.mjs";
 import * as yedek from "./veri/yedek.mjs";
+import { asistanaSor } from "./veri/asistan.mjs";
 import { EN_COK_YEDEK } from "./kurallar/yedek.mjs";
 import { OFIS, YETKILI_ISLER } from "./kurallar/siparis.mjs";
 
@@ -87,6 +88,7 @@ const YAZMALAR = {
   "kampanya-isaret": { ekran: "kampanyalar", yaz: kampanya.kampanyaIsaret },
   "kampanya-sil": { ekran: "kampanyalar", yaz: kampanya.kampanyaSil },
   "urun-fiyat": { ekran: "siparisler", roller: ["yonetici"], yaz: siparis.urunFiyati },
+  asistan: { ekran: "panel", roller: ["yonetici"], yaz: asistanaSor }, // veri yazmaz; soru uzun olabildiği için POST ile gelir
   "yedek-dene": { ekran: "yetki", enCok: EN_COK_YEDEK, yaz: yedek.yedekDene },
   "yedek-yukle": { ekran: "yetki", enCok: EN_COK_YEDEK, yaz: yedek.yedekYukle }
 };
@@ -105,7 +107,7 @@ function cerezYaz(q, y, deger, saniye) {
 }
 
 const girebilir = (rol, adres) => acabilir(rol, adres.ekran) && (!adres.roller || adres.roller.includes(rol));
-const kimlik = (k) => ({ ad: k.ad, rol: ROLLER[k.rol].ad, ilk: ROLLER[k.rol].ilk, ekranlar: ekranlari(k.rol) });
+const kimlik = (k) => ({ ad: k.ad, rol: ROLLER[k.rol].ad, ilk: ROLLER[k.rol].ilk, ekranlar: ekranlari(k.rol), asistan: girebilir(k.rol, YAZMALAR.asistan) });
 
 async function girisYap(q, y, { Hata, json, govdeOku }) {
   const govde = await govdeOku(q);
@@ -161,7 +163,7 @@ async function api(q, y, ad, araclar) {
   if (yazar && yazma) {
     yazmaDenetle(q, Hata);
     if (!girebilir(k.rol, yazar)) throw new Hata(403, "yetki", "Bu değişikliği yapma yetkin yok.");
-    const { durum, veri } = yazar.yaz(await araclar.govdeOku(q, yazar.enCok ?? (yazar.dosya ? araclar.EN_COK_DOSYA : undefined)), { kim: k.id, rol: k.rol });
+    const { durum, veri } = await yazar.yaz(await araclar.govdeOku(q, yazar.enCok ?? (yazar.dosya ? araclar.EN_COK_DOSYA : undefined)), { kim: k.id, rol: k.rol }, araclar);
     json(y, durum, veri);
     return;
   }

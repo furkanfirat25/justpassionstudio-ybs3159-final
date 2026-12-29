@@ -8,6 +8,7 @@ import * as destek from "./moduller/destek.js";
 import * as kampanyalar from "./moduller/kampanyalar.js";
 import * as analitik from "./moduller/analitik.js";
 import * as yetki from "./moduller/yetki.js";
+import { asistanAc, asistaniUnut } from "./moduller/asistan.js";
 
 const MODULLER = { panel, musteriler, siparisler, teklifler, destek, kampanyalar, analitik, yetki };
 const kok = document.getElementById("uygulama");
@@ -42,6 +43,7 @@ const pencereleriKapat = () => { for (const p of document.querySelectorAll("dial
 
 function girisGoster(uyari = "") {
   pencereleriKapat();
+  asistaniUnut();
   oturum = null;
   acik?.abort();
   document.title = "Giriş · JustPassionStudio CRM";
@@ -146,6 +148,12 @@ function panelGoster() {
   s.querySelector(".ust__kisi span").textContent = oturum.rol;
   for (const menu of s.querySelectorAll(".menu")) menu.append(el("ul", {}, oturum.ekranlar.map((e) =>
     el("li", {}, el("a", { href: `#/${e.id}`, "data-ekran": e.id }, simge(e.id), el("span", {}, e.ad, e.sirada ? el("small", {}, " Sırada") : null))))));
+
+  // Yönetici Asistanı yalnızca sunucunun izin verdiği rolde görünür.
+  if (oturum.asistan) s.querySelector(".ust h1").after(el("button", { class: "dugme ust__asistan", type: "button", "aria-haspopup": "dialog", onclick: () => asistanAc({
+    ekranlar: oturum.ekranlar,
+    api: async (yol, govde) => { try { return await api(yol, { govde }); } catch (e) { if (e.durum === 401) girisGoster("Oturumun bitti. Yeniden giriş yap."); throw e; } }
+  }) }, simge("sohbet"), "Asistan"));
 
   menuIsareti(s.querySelector(".yan .menu"));
 

@@ -20,6 +20,7 @@ flowchart LR
 | `crm/` | Panelin sayfası. `crm.js` girişi, menüyü ve adresi yönetir. `ortak.js` tablo, form, rozet gibi ortak parçaları tutar. `moduller/` içinde her ekranın bir dosyası vardır |
 | `sunucu/just-ai.mjs` | Tek sunucu. Siteyi yayınlar, istekleri ilgili dosyaya iletir |
 | `sunucu/asistan.mjs` | Atölye Asistanı: `POST /api/asistan`; bilgisi `atolye-bilgisi.json`, talebi iletişim formuyla aynı yoldan CRM'e düşer |
+| `sunucu/crm/veri/asistan.mjs` | Yönetici Asistanı: `POST /api/crm/asistan`; toplam rakamları okur, hedefi `kurallar/hedefler.mjs` hesaplar |
 | `sunucu/crm/crm.mjs` | CRM'in kapısı. Önce oturuma, sonra yetkiye bakar, en son veriyi verir |
 | `sunucu/crm/kurallar/` | Kurallar: hangi rol neyi açar (`yetki.mjs`), şifre ve oturum (`giris.mjs`), rakamlar (`kpi.mjs`), müşteri formu (`musteri.mjs`) |
 | `sunucu/crm/veri/` | Veritabanı sorguları |

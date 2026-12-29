@@ -62,6 +62,8 @@ CRM (müşteri ilişkileri yönetimi) atölyenin iç panelidir. Siteyle aynı su
 | Analitik | RFM müşteri grupları ve geri dönüş (kohort) haritası |
 | Görev ve Yetki | Kim neyi görür ve değiştirir; JSON yedek alma ve geri yükleme |
 
+**Yönetici Asistanı:** Yönetici, üstteki "Asistan" düğmesinden rakamları sorar ve 30 ya da 90 günlük stratejik hedef alır. Hedefin sayısını CRM'in kuralı hesaplar, yapay zekâ nedenini ve ilk adımları yazar. Müşteri bilgisi yapay zekâya gitmez: [docs/yonetici-asistani.md](docs/yonetici-asistani.md).
+
 Windows'ta ilk kurulum (Node 22.13 veya üstü):
 
 1. Depo klasöründe PowerShell aç ve ilk kullanıcıyı kur: `node tools/crm-kullanici.mjs`. E-posta, ad, rol ve şifreyi sorar. Şifre en az 10 karakterdir, yazarken yıldız olarak görünür. İlk kullanıcı için rol olarak 1 (Yönetici) seç.
@@ -117,6 +119,9 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `website/js/just-ai-ornek.js` | İnternetsiz çalışan örnek mod |
 | `sunucu/just-ai.mjs` | Gemini ve Cloudflare bağlantısı, sistem talimatları, anahtar ve uygulama penceresi |
 | `website/js/asistan.js`, `sunucu/asistan.mjs`, `sunucu/atolye-bilgisi.json` | Atölye Asistanı: ekranı, kuralları ve bilgi kaynağı |
+| `crm/moduller/asistan.js`, `sunucu/crm/veri/asistan.mjs`, `sunucu/crm/kurallar/hedefler.mjs` | Yönetici Asistanı: ekranı, okuduğu rakamlar ve hedef kuralı |
+| `tools/asistan-kontrol.mjs` | Asistanın bilgisini siteyle, güvenlik kurallarını örneklerle sınar |
+| `docs/prompts/` | Bütün istemlerin listesi ve iki asistanın CO-STAR istemi |
 | `website/iletisim.html`, `website/js/iletisim.js` | İletişim sayfası ve form |
 | `website/404.html` | Olmayan adreste 404 koduyla açılan sayfa |
 | `website/teklif.html`, `website/js/teklif.js`, `sunucu/teklif.mjs` | Teklif sayfası, form ve kaydı |

@@ -576,6 +576,22 @@ const yEskiDene = yed.yedekDene({ yedek: yEski });
 bak("Saklama süresi dolan kayıt yedekten geri gelmez", yEskiDene.durum === 200 && yEskiDene.veri.dosyada.ayiklanan >= 1, JSON.stringify(yEskiDene.veri).slice(0, 300));
 ayni("Yedeği yalnızca Yönetici indirir ve yükler", [await kapilar("musteri_iliskileri", ["yedek", "yedek-ozet"]), await kapilar("musteri_iliskileri", ["yedek-dene", "yedek-yukle"], {}), await kapilar("atolye", ["yedek"]), await kapilar("", ["yedek"])], ["403,403", "403,403", "403", "401"]);
 
+console.log("\nYönetici Asistanı");
+const asi = await import("../sunucu/crm/veri/asistan.mjs");
+class ModelHatasi extends Error {}
+let giden = null;
+const sahteModel = (yanit) => async ({ sistem, metin, gecerli }) => { giden = sistem + metin; const y = gecerli(yanit(metin)); if (!y) throw new ModelHatasi("uygunsuz"); return y; };
+const aSor = (soru, geminiyeSor, kim = 1) => asi.asistanaSor({ soru }, { kim }, { geminiyeSor, Hata: ModelHatasi });
+const aVeri = asi.yoneticiVerisi(), aHazir = await aSor("Stratejik hedef ver", null);
+bak("Hedef sayısı kuraldan gelir, aynı şeyi ölçen iki hedef birlikte verilmez", aHazir.durum === 200 && aHazir.veri.hazir && aHazir.veri.hedefler.length === 3 && aHazir.veri.hedefler.filter((h) => ["satis", "sepet", "siparis"].includes(h.id)).length <= 1 && Object.values(aVeri.adaylar).flat().every((a) => a.id === "teklif" ? a.hedef === 0 : a.hedef > a.simdi));
+const aIlk = aVeri.adaylar[90][0], aYanit = await aSor("Hedef ver. Beni 0532 111 22 33 ya da ali@ornek.test ile ara", sahteModel(() => ({ yanit: "Önce kaybı durdur.", sure: 90, hedefler: [{ id: aIlk.id, neden: "Geriledi.", adimlar: ["Ara", "%20 indirim öner bütün eski müşterilere hemen"] }, { id: "uydurma", neden: "x", adimlar: [] }], ekranlar: ["panel", "gizli"], sorular: [] })));
+bak("Model hedefi seçer, sayısını ve indirim kararını yazamaz", !aYanit.veri.hazir && aYanit.veri.hedefler[0].id === aIlk.id && aYanit.veri.hedefler.every((h) => h.id !== "uydurma" && h.adimlar.every((a) => !/indirim|^Ara$/.test(a))) && aYanit.veri.ekranlar.join() === "panel");
+const aKisiler = vt.prepare("SELECT ad, eposta, telefon FROM musteriler").all().flatMap((m) => [m.ad, m.eposta, m.telefon]).filter((x) => x && x.length > 3);
+bak("Modele müşteri adı, e-postası ve telefonu gitmez", giden.includes("CRM RAKAMLARI") && !aKisiler.some((x) => giden.includes(x)) && !/0532|ali@ornek/.test(giden), aKisiler.filter((x) => giden.includes(x)).slice(0, 3).join());
+bak("Uydurma rakamlı yanıt gösterilmez, kuralın hedefleri gelir", (await aSor("Satış nasıl?", sahteModel(() => ({ yanit: "Satış 987.654.321 ₺ oldu.", sure: 30, hedefler: [], ekranlar: [], sorular: [] })))).veri.hazir === true);
+bak("Boş soru 422, saatte 41. soru 429 alır", (await aSor(" ", null)).durum === 422 && await (async () => { let d; const model = sahteModel(() => ({ yanit: "Tamam.", sure: 30, hedefler: [], ekranlar: [], sorular: [] })); for (let i = 0; i < 41; i++) d = (await aSor("Nasıl gidiyor?", model, 77)).durum; return d; })() === 429);
+ayni("Asistana yalnızca Yönetici sorar", [await kapilar("musteri_iliskileri", ["asistan"], { soru: "Hedef ver" }), await kapilar("atolye", ["asistan"], { soru: "Hedef ver" }), await kapilar("", ["asistan"], { soru: "Hedef ver" })], ["403", "403", "401"]);
+
 vt.close();
 fs.rmSync(klasor, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 console.log(hata ? `\n${hata} kontrol başarısız.` : "\nBütün kontroller geçti.");
