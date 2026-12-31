@@ -40,7 +40,10 @@ try {
   execFileSync(process.execPath, ["--build-sea", ayar], { stdio: "inherit" });
 } finally { fs.rmSync(gecici, { recursive: true, force: true }); }
 
-// 4. Konsolsuz yap: PE başlığındaki alt sistem 3 (konsol) → 2 (pencere).
+// 4. Kendi simgesi: Node'un simgesinin yerine logonunki yazılır (tools/just-ai.ico, favicon.png'den küçültüldü).
+execFileSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(DEPO, "tools", "exe-simge.ps1"), "-Exe", CIKTI, "-Ico", path.join(DEPO, "tools", "just-ai.ico")], { stdio: "inherit" });
+
+// 5. Konsolsuz yap: PE başlığındaki alt sistem 3 (konsol) → 2 (pencere).
 const f = fs.openSync(CIKTI, "r+");
 const b = Buffer.alloc(4);
 fs.readSync(f, b, 0, 4, 0x3c);
