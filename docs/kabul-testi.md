@@ -151,7 +151,7 @@ node tools/kabul-testi.mjs --yaz    # bu dosyadaki tabloyu ve görüntüyü de y
 ## Bilinen sorunlar
 
 - Yedek kendiliğinden alınmaz; Yönetici'nin Yedek bölümünden indirmesi gerekir (`docs/yedek.md`).
-- CRM henüz internette yayında değil, atölyenin bilgisayarında çalışır.
+- CRM 29 Aralık 2026'dan beri canlıda. Bu test canlı adreste değil, bilgisayardaki sunucuda ve geçici veritabanında çalışır.
 - 3B haritaların ilk açılışı ekran kartına göre yarım saniye ile bir saniye sürebilir. Sonraki girişlerde beklemez.
 - CRM'de değişen ürün fiyatı siteye kendiliğinden geçmez.
 - Diğer sınırlar `docs/mimari.md` içindeki "Bilinen sınırlar" bölümündedir.

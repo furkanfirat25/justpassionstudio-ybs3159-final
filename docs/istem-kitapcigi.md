@@ -1,32 +1,58 @@
-ORTAK KISITLAR (her istemde geçerli)- Önce docs/design-system.md, css/tokens.css ve ilgili HTML dosyalarını oku.- Proje klasik çok sayfalı HTML sitesidir (MPA). SPA, React, Vue, Next.js
+# İstem kitapçığı
 
-kullanma.- Yalnızca bu istemin konusu olan bileşeni geliştir; diğer bölümlere dokunma.- Renk, font, boşluk ve radius değerlerini yalnızca tokens.css
+JustPassionStudio sitesini, CRM'ini ve yapay zekâ uygulamasını yaptırırken verilen CO-STAR istemleri. Düzeltmeler ayrı kayıttır (R1, R2).
 
-değişkenlerinden al.- Semantik HTML kullan; klavye odağı her zaman görünür kalsın.- Animasyonlarda prefers-reduced-motion tercihine uy.- Var olmayan işletme bilgisini gerçekmiş gibi yazma; açık yer tutucu kullan.- Sonda değiştirdiğin dosyaları ve doğruladığın / doğrulayamadığın kabul
+## Ortak kısıtlar ve skill kuralları
+
+ORTAK KISITLAR (her istemde geçerli)
+- Önce docs/design-system.md, css/tokens.css ve ilgili HTML dosyalarını oku.
+- Proje klasik çok sayfalı HTML sitesidir (MPA). SPA, React, Vue, Next.js
+
+kullanma.
+- Yalnızca bu istemin konusu olan bileşeni geliştir; diğer bölümlere dokunma.
+- Renk, font, boşluk ve radius değerlerini yalnızca tokens.css
+
+değişkenlerinden al.
+- Semantik HTML kullan; klavye odağı her zaman görünür kalsın.
+- Animasyonlarda prefers-reduced-motion tercihine uy.
+- Var olmayan işletme bilgisini gerçekmiş gibi yazma; açık yer tutucu kullan.
+- Sonda değiştirdiğin dosyaları ve doğruladığın / doğrulayamadığın kabul
 
 kriterlerini ayrı listele.
 
 SKILL KURALLARI (Claude'a yüklü skill'ler: Design DNA, Taste Skill, Frontend
 
-Design, Scrollcraft, Modern Web Guidance, UI UX Pro Max)- Bu istemde adı geçen skill'leri kullan; adı geçmeyenleri devreye sokma.- Öncelik sırası: bu istemdeki kısıtlar > docs/design-system.md ve design
+Design, Scrollcraft, Modern Web Guidance, UI UX Pro Max)
+- Bu istemde adı geçen skill'leri kullan; adı geçmeyenleri devreye sokma.
+- Öncelik sırası: bu istemdeki kısıtlar > docs/design-system.md ve design
 
 dna.json (Design DNA) > Taste Skill > Frontend Design / Scrollcraft
 
 önerileri. UI UX Pro Max yalnızca danışmandır: önerdiği palet veya font marka
 
-DNA'sının yerine geçmez.- Bir web API'si veya CSS özelliği kullanmadan önce Modern Web Guidance ile
+DNA'sının yerine geçmez.
+- Bir web API'si veya CSS özelliği kullanmadan önce Modern Web Guidance ile
 
-güncel en iyi uygulamayı ve tarayıcı desteğini kontrol et (yüklüyse).- Skill React, Tailwind, GSAP, Lenis gibi bir kütüphane önerirse kullanma;
+güncel en iyi uygulamayı ve tarayıcı desteğini kontrol et (yüklüyse).
+- Skill React, Tailwind, GSAP, Lenis gibi bir kütüphane önerirse kullanma;
 
 aynı etkiyi HTML5, CSS3 ve Vanilla JavaScript ile kur (CSS scroll-driven
 
 animation, IntersectionObserver). Gerçekten gerekiyorsa önce gerekçesini yaz
 
-ve onay iste.- Skill doğrudan uygulamaya geçmek istese bile önce kısa uygulama planını
+ve onay iste.
+- Skill doğrudan uygulamaya geçmek istese bile önce kısa uygulama planını
 
-göster.- Raporun sonunda hangi skill'in hangi kararı etkilediğini tek satırla yaz.
+göster.
+- Raporun sonunda hangi skill'in hangi kararı etkilediğini tek satırla yaz.
 
-Istem 01 · Tasarım sistemi ve proje iskeleti
+## İSTEM 01 — Tasarım sistemi ve proje iskeleti
+
+Parça: Web sitesi / Front-end
+
+Araç: Claude
+
+Tarih: 12.12.2026
 
 C - CONTEXT / BAĞLAM
 
@@ -35,10 +61,6 @@ Sen kıdemli bir UI/UX tasarımcısı, sanat yönetmeni ve frontend mimarısın.
 Bandırma'da konumlandırılmış çağdaş modern şekilde müşterilere hem magazadan hem de websitesi üzerinde hizmet verecek olan bir tişört ve de sweatshirt atölyesi olacak. Müşterilere Premium bir his yaratmak amacım. Markalar, topluluklar ve bağımsız tasarımcılar için farklı kumaş gramajlarında hızlı üretim yapan tasarım ve baskı atölyesi JustPassionStudio için çok sayfalı bir web sitesi geliştiriyoruz. Atölyemizde paralel çalışan 2× Epson DTG, 2× DTF baskı istasyonu ve özel nakış altyapısı bulunuyor. Orijinal logo assets/images/logo.png yolundadır: \[daha minimal ve sade şık his uyandıran sarı tonlarının bulunduğu geçişli bir logo]. Bu aşamada siteyi bitirmeyeceğiz; yalnızca tasarım sistemini ve 6 sayfalık proje iskeletini kuracağız." O - OBJECTIVE / AMAÇ
 
 1\) Klasörü incele. 2) Kısa bir tasarım gerekçesi yaz. 3) Renk, tipografi, 8px
-
-Page 6 of 25
-
-Hafta 9 Case Study: Kendi Start-up'ın İçin Web Sitesi
 
 boşluk, grid (en fazla 1200px), radius, gölge, hareket ve responsive
 
@@ -128,37 +150,61 @@ Teklif formu için backend kurma; siteyi yayına alma.
 
 eklenir]
 
-KABUL KRITERLERI- Altı bağımsız HTML dosyası var ve hepsi lang="tr".- Navigasyon bağlantıları gerçek .html dosyalarına gidiyor.- Bütün sayfalar aynı tokens.css ve style.css dosyalarını kullanıyor.- 320px genişlikte yatay taşma yok.- Terracotta / krem metin kontrastı en az 4,5:1.- Tasarım kararları design-system.md içinde belgelenmiş.ORTAK KISITLAR (her istemde geçerli)- Önce docs/design-system.md, css/tokens.css ve ilgili HTML dosyalarını oku.- Proje klasik çok sayfalı HTML sitesidir (MPA). SPA, React, Vue, Next.js
+KABUL KRITERLERI
+- Altı bağımsız HTML dosyası var ve hepsi lang="tr".
+- Navigasyon bağlantıları gerçek .html dosyalarına gidiyor.
+- Bütün sayfalar aynı tokens.css ve style.css dosyalarını kullanıyor.
+- 320px genişlikte yatay taşma yok.
+- Terracotta / krem metin kontrastı en az 4,5:1.
+- Tasarım kararları design-system.md içinde belgelenmiş.
 
-kullanma.- Yalnızca bu istemin konusu olan bileşeni geliştir; diğer bölümlere dokunma.- Renk, font, boşluk ve radius değerlerini yalnızca tokens.css
+ORTAK KISITLAR (her istemde geçerli)
+- Önce docs/design-system.md, css/tokens.css ve ilgili HTML dosyalarını oku.
+- Proje klasik çok sayfalı HTML sitesidir (MPA). SPA, React, Vue, Next.js
 
-değişkenlerinden al.- Semantik HTML kullan; klavye odağı her zaman görünür kalsın.- Animasyonlarda prefers-reduced-motion tercihine uy.- Var olmayan işletme bilgisini gerçekmiş gibi yazma; açık yer tutucu kullan.- Sonda değiştirdiğin dosyaları ve doğruladığın / doğrulayamadığın kabul
+kullanma.
+- Yalnızca bu istemin konusu olan bileşeni geliştir; diğer bölümlere dokunma.
+- Renk, font, boşluk ve radius değerlerini yalnızca tokens.css
+
+değişkenlerinden al.
+- Semantik HTML kullan; klavye odağı her zaman görünür kalsın.
+- Animasyonlarda prefers-reduced-motion tercihine uy.
+- Var olmayan işletme bilgisini gerçekmiş gibi yazma; açık yer tutucu kullan.
+- Sonda değiştirdiğin dosyaları ve doğruladığın / doğrulayamadığın kabul
 
 kriterlerini ayrı listele.
 
 SKILL KURALLARI (Claude'a yüklü skill'ler: Design DNA, Taste Skill, Frontend
 
-Design, Scrollcraft, Modern Web Guidance, UI UX Pro Max)- Bu istemde adı geçen skill'leri kullan; adı geçmeyenleri devreye sokma.- Öncelik sırası: bu istemdeki kısıtlar > docs/design-system.md ve design
+Design, Scrollcraft, Modern Web Guidance, UI UX Pro Max)
+- Bu istemde adı geçen skill'leri kullan; adı geçmeyenleri devreye sokma.
+- Öncelik sırası: bu istemdeki kısıtlar > docs/design-system.md ve design
 
 dna.json (Design DNA) > Taste Skill > Frontend Design / Scrollcraft
 
 önerileri. UI UX Pro Max yalnızca danışmandır: önerdiği palet veya font marka
 
-DNA'sının yerine geçmez.- Bir web API'si veya CSS özelliği kullanmadan önce Modern Web Guidance ile
+DNA'sının yerine geçmez.
+- Bir web API'si veya CSS özelliği kullanmadan önce Modern Web Guidance ile
 
-güncel en iyi uygulamayı ve tarayıcı desteğini kontrol et (yüklüyse).- Skill React, Tailwind, GSAP, Lenis gibi bir kütüphane önerirse kullanma;
+güncel en iyi uygulamayı ve tarayıcı desteğini kontrol et (yüklüyse).
+- Skill React, Tailwind, GSAP, Lenis gibi bir kütüphane önerirse kullanma;
 
 aynı etkiyi HTML5, CSS3 ve Vanilla JavaScript ile kur (CSS scroll-driven
 
 animation, IntersectionObserver). Gerçekten gerekiyorsa önce gerekçesini yaz
 
-ve onay iste.- Skill doğrudan uygulamaya geçmek istese bile önce kısa uygulama planını
+ve onay iste.
+- Skill doğrudan uygulamaya geçmek istese bile önce kısa uygulama planını
 
-göster.- Raporun sonunda hangi skill'in hangi kararı etkilediğini tek satırla yaz
+göster.
+- Raporun sonunda hangi skill'in hangi kararı etkilediğini tek satırla yaz
 
 
 
-İstem 01-R1. Ana yazı fontu güncellemesi
+Sonuç notu: Renkler, altı sayfanın iskeleti ve tasarım belgeleri kuruldu. Ana yazı tipi marka kimliğine tam oturmadığı için İstem 01-R1 ve 01-R2 ile değiştirildi. (Bu not 31.12.2026'da sonraki istemlerden çıkarılarak yazıldı.)
+
+## İSTEM 01-R1 — Ana yazı fontu güncellemesi
 
 Parça: Web sitesi / Front-end
 
@@ -177,7 +223,7 @@ T - TONE: Açıklamaları kısa ve öğretici Türkçe ile yaz.
 A - AUDIENCE: Masaüstü ve mobil ziyaretçiler.
 
 R - RESPONSE: Güncellenen dosyaların listesi ve Türkçe karakter (ğ, ş, ı, İ, ö, ü, ç) kontrol raporu.
-**Sonuç notu**-Bana vermiş olduğu sonuç istediğim gibi ama hala tam değil.-**
+Sonuç notu: Bana vermiş olduğu sonuç istediğim gibi ama hala tam değil.
 
 ## İSTEM 01-R2 — Editoryal tipografi güncellemesi (Fraunces + Plus Jakarta Sans)
 **Parça:** Web sitesi / Front-end
@@ -215,12 +261,8 @@ KABUL KRİTERLERİ
 - Üst etiket monospace değil, büyük harfli Fraunces ile ve solunda ince çizgiyle görünüyor.
 - Gövde metni Plus Jakarta Sans ve #2A1A0E renginde, Türkçe harflerde kayma yok.
 
-*sonuc-gayet isteeediğim gibi verdi. bu şekilde devam edeceğim-*
+Sonuç notu: gayet isteeediğim gibi verdi. bu şekilde devam edeceğim
 
-## İSTEM 02 — Editoryal Header, Navigasyon ve Orijinal Logo Entegrasyonu
-**Parça:** Web sitesi / Front-end
-**Araç:** Claude Code
-**Tarih:** 12.12.2026
 ## İSTEM 02 — Editoryal Header, Navigasyon ve Orijinal Logo Entegrasyonu
 **Parça:** Web sitesi / Front-end
 **Araç:** Claude Code
@@ -262,15 +304,26 @@ R - RESPONSE / ÇIKTI
 4) Kenar boşlukları kırpılmış website/assets/images/justpassion-logo-header.webp ve website/assets/images/favicon.png
 5) Yapılan değişikliklerin ve kabul kriterlerinin madde madde doğrulama raporu
 
-SKILL KULLANIMI (Frontend Design + Design DNA)- Frontend Design: header ve navbar'ı sıradan bir şablon gibi değil, 
+SKILL KULLANIMI (Frontend Design + Design DNA)
+- Frontend Design: header ve navbar'ı sıradan bir şablon gibi değil, 
 editoryal ve rafine bir bileşen olarak tasarla; tipografi hiyerarşisi ve 
-boşluklara özen göster.- Design DNA: yalnızca design-dna.json ve tokens.css'teki renk, font ve 
+boşluklara özen göster.
+- Design DNA: yalnızca design-dna.json ve tokens.css'teki renk, font ve 
 boşluk değerlerini kullan; yeni renk uydurma.
-ÖZEL KISITLAR- Mobil menüyü bu istemde yapma (Istem 03).- href="#" kullanma; bütün hedefler gerçek .html dosyaları.- Logoyu yeniden çizme, filtreyle renklendirme veya gerdirme.
+ÖZEL KISITLAR- Mobil menüyü bu istemde yapma (Istem 03).- href="#" kullanma; bütün hedefler gerçek .html dosyaları.
+- Logoyu yeniden çizme, filtreyle renklendirme veya gerdirme.
 [ORTAK KISITLAR + SKILL KURALLARI: yukarıdaki ortak blok aynen buraya 
 eklenir]
-KABUL KRITERLERI- Altı sayfada header aynı sırada ve aynı görünümde.- Logo her sayfadan index.html'e gidiyor; alt="MOLO".- Her sayfada yalnızca bir bağlantıda aria-current="page" var.- Rezervasyon CTA'sı rezervasyon.html'e gidiyor.- Sticky header içerik başlıklarını örtmüyor (scroll-padding-top tanımlı).- 1024px ve üzerinde linkler tek satırda, yatay taşma yok
-**sonuç:istediğim şekilde bana verdi 3. den yola devam ediyoruz-**
+KABUL KRITERLERI
+- Altı sayfada header aynı sırada ve aynı görünümde.
+- Logo her sayfadan index.html'e gidiyor; alt="MOLO".
+- Her sayfada yalnızca bir bağlantıda aria-current="page" var.
+- Rezervasyon CTA'sı rezervasyon.html'e gidiyor.
+- Sticky header içerik başlıklarını örtmüyor (scroll-padding-top tanımlı).
+- 1024px ve üzerinde linkler tek satırda, yatay taşma yok
+Sonuç notu: istediğim şekilde bana verdi 3. den yola devam ediyoruz
+
+Not (31.12.2026): Kabul kriterlerindeki "MOLO" ve rezervasyon.html, ders örneğinden kalmıştı. Sitede logonun açıklaması "JustPassionStudio", düğmenin hedefi teklif.html'dir.
 
 ## İSTEM 03 — Mobil Menü (Tam Genişlik Panel) ve Responsive Navigasyon
 **Parça:** Web sitesi / Front-end
@@ -350,7 +403,8 @@ KABUL KRİTERLERİ
 - Kapatma (×) düğmesi, karartma alanı (backdrop) ve Escape (ESC) tuşu paneli kapatıyor; kapandığında klavye odağı menü düğmesine geri dönüyor.
 - Panel açıkken arka plandaki sayfa kaymıyor, Tab / Shift+Tab odağı panel içinde kalıyor (focus trap) ve ekran masaüstüne büyütülünce panel otomatik kapanıyor.
 - Geçiş süresi en fazla 200ms; prefers-reduced-motion: reduce altında geçiş tamamen kapalı ve konsolda sıfır JS hatası var.
---sonuç:gayet yeterli beğendim verdiği çıktıyı ama daha iyi olabilirdi tokenım yok--**
+
+Sonuç notu: gayet yeterli beğendim verdiği çıktıyı ama daha iyi olabilirdi tokenım yok
 
 ## İSTEM 04 — Ana Sayfa Tam Ekran Hero (H01 Masaüstü, H02 Mobil & V01 Video)
 **Parça:** Web sitesi / Front-end (`website/index.html`, `website/css/style.css`, `website/js/script.js`)
@@ -597,21 +651,36 @@ KABUL KRİTERLERİ
 - Beyaz logo ve "SENİN FİKRİN, SENİN STİLİN" başlığı ortalanmış ve net okunmaktadır.
 - 6 mankenli lookbook fotoğrafı masaüstünde büyük editoryal boyutta (yan yana ~2.5 kart) ve mobilde (`84vw`) sıfır taşma ile pürüzsüz kaymaktadır.
 
-ORTAK KISITLAR (her istemde geçerli)- Önce docs/design-system.md, css/tokens.css ve ilgili HTML dosyalarını oku.- Proje klasik çok sayfalı HTML sitesidir (MPA). SPA, React, Vue, Next.js 
-kullanma.- Yalnızca bu istemin konusu olan bileşeni geliştir; diğer bölümlere dokunma.- Renk, font, boşluk ve radius değerlerini yalnızca tokens.css 
-değişkenlerinden al.- Semantik HTML kullan; klavye odağı her zaman görünür kalsın.- Animasyonlarda prefers-reduced-motion tercihine uy.- Var olmayan işletme bilgisini gerçekmiş gibi yazma; açık yer tutucu kullan.- Sonda değiştirdiğin dosyaları ve doğruladığın / doğrulayamadığın kabul 
+ORTAK KISITLAR (her istemde geçerli)
+- Önce docs/design-system.md, css/tokens.css ve ilgili HTML dosyalarını oku.
+- Proje klasik çok sayfalı HTML sitesidir (MPA). SPA, React, Vue, Next.js 
+kullanma.
+- Yalnızca bu istemin konusu olan bileşeni geliştir; diğer bölümlere dokunma.
+- Renk, font, boşluk ve radius değerlerini yalnızca tokens.css 
+değişkenlerinden al.
+- Semantik HTML kullan; klavye odağı her zaman görünür kalsın.
+- Animasyonlarda prefers-reduced-motion tercihine uy.
+- Var olmayan işletme bilgisini gerçekmiş gibi yazma; açık yer tutucu kullan.
+- Sonda değiştirdiğin dosyaları ve doğruladığın / doğrulayamadığın kabul 
 kriterlerini ayrı listele.
 SKILL KURALLARI (Claude'a yüklü skill'ler: Design DNA, Taste Skill, Frontend 
-Design, Scrollcraft, Modern Web Guidance, UI UX Pro Max)- Bu istemde adı geçen skill'leri kullan; adı geçmeyenleri devreye sokma.- Öncelik sırası: bu istemdeki kısıtlar > docs/design-system.md ve design
+Design, Scrollcraft, Modern Web Guidance, UI UX Pro Max)
+- Bu istemde adı geçen skill'leri kullan; adı geçmeyenleri devreye sokma.
+- Öncelik sırası: bu istemdeki kısıtlar > docs/design-system.md ve design
 dna.json (Design DNA) > Taste Skill > Frontend Design / Scrollcraft 
 önerileri. UI UX Pro Max yalnızca danışmandır: önerdiği palet veya font marka 
-DNA'sının yerine geçmez.- Bir web API'si veya CSS özelliği kullanmadan önce Modern Web Guidance ile 
-güncel en iyi uygulamayı ve tarayıcı desteğini kontrol et (yüklüyse).- Skill React, Tailwind, GSAP, Lenis gibi bir kütüphane önerirse kullanma; 
+DNA'sının yerine geçmez.
+- Bir web API'si veya CSS özelliği kullanmadan önce Modern Web Guidance ile 
+güncel en iyi uygulamayı ve tarayıcı desteğini kontrol et (yüklüyse).
+- Skill React, Tailwind, GSAP, Lenis gibi bir kütüphane önerirse kullanma; 
 aynı etkiyi HTML5, CSS3 ve Vanilla JavaScript ile kur (CSS scroll-driven 
 animation, IntersectionObserver). Gerçekten gerekiyorsa önce gerekçesini yaz 
-ve onay iste.- Skill doğrudan uygulamaya geçmek istese bile önce kısa uygulama planını 
-göster.- Raporun sonunda hangi skill'in hangi kararı etkilediğini tek satırla yaz.
-**sonuç satırı-henüz isteidigm gibi ilerlemiyor ayrıca yapmış olduğu renk geçişini biraz daha ssoft yapmasını istiyorum**
+ve onay iste.
+- Skill doğrudan uygulamaya geçmek istese bile önce kısa uygulama planını 
+göster.
+- Raporun sonunda hangi skill'in hangi kararı etkilediğini tek satırla yaz.
+
+Sonuç notu: henüz isteidigm gibi ilerlemiyor ayrıca yapmış olduğu renk geçişini biraz daha ssoft yapmasını istiyorum
 
 ## İSTEM 04-R — Header ve Hero Görsel İyileştirme Revizyonu
 **Parça:** Web sitesi / Front-end (`website/index.html`, `website/css/style.css`, `website/js/main.js`)
@@ -643,6 +712,8 @@ KABUL KRİTERLERİ
 - Şeffaf Header kaydırma ile krem zemine yumuşakça geçmekte ve tek büyük beyaz logo net görünmektedir.
 - Üstteki küçük turuncu etiket kaldırılmış, sağdaki video asimetrik geçişle belirginleşmiştir.
 - 3'lü özellik şeridi butonlara yakın, daha büyük ve dengeli kontrastta görünmektedir.
+
+Sonuç notu: Header tek beyaz logoyla sadeleşti, sağdaki video görünür oldu, özellik şeridi düğmelere yaklaştı. Telefonda gereksiz inen dosyalar kaldı; İstem 04-R2 ile giderildi. (Bu not 31.12.2026'da sonraki istemlerden ve commit geçmişinden çıkarılarak yazıldı.)
 
 ## İSTEM 07 — "Nasıl Çalışır?" Premium Süreç Kartları, Hakkımızda Yönlendirmesi ve Kurumsal Footer
 **Parça:** Web sitesi / Front-end (`website/index.html`, `website/css/style.css`, `website/js/main.js`)
@@ -740,6 +811,8 @@ KABUL KRİTERLERİ
 - 4 sütunlu koyu espresso Footer (logo, sosyal ikonlar, hızlı linkler, hizmetler, Bandırma iletişim bilgileri, yasal şerit ve çalışan Yukarı Çık ↑ butonu) eksiksiz çalışmaktadır.
 - `prefers-reduced-motion` ayarına ve `design-dna.json` token'larına tam uyulmaktadır.
 
+Sonuç notu: Üç süreç kartı, "Hakkımızda" düğmesi ve koyu footer eklendi; footer bütün sayfalara taşındı. Telefonda sayfa altı uzun, bazı bağlantılar içeriksiz kaldı; İstem 07-R1 ile düzeltildi. (Bu not 31.12.2026'da sonraki istemlerden ve commit geçmişinden çıkarılarak yazıldı.)
+
 ## İSTEM 08 — "Hakkımızda" Sayfası: Editoryal Giriş, Marka Hikâyesi ve 3 Baskı Sistemi
 **Parça:** Web sitesi / Front-end (`website/hakkimizda.html`, `website/css/style.css`, `website/js/main.js`)
 **Araç:** Claude Code
@@ -834,6 +907,8 @@ KABUL KRİTERLERİ
 - DTG, DTF ve Özel Nakış sistemleri 3'lü premium bilgilendirme kartları halinde (doku, ideal kullanım, dayanıklılık detaylarıyla) masaüstünde 3, mobilde 1 sütun olarak net okunmaktadır.
 - Sayfa sonunda yönlendirici CTA bloğu bulunmamakta, sade manifesto alıntısının ardından doğrudan kurumsal Footer gelmektedir.
 - `prefers-reduced-motion` ayarına ve `design-dna.json` token'larına tam uyulmaktadır.
+
+Sonuç notu: Hikâye ve baskı bölümleri istenen gibi oldu. Giriş fotoğrafı koyu perdenin altında çamurlaştı, geçiş bandı onu ortadan kesti ve kaydırınca header üstten kırpıldı; üçü İstem 08-R1 ile düzeltildi. (Bu not 31.12.2026'da sonraki istemlerden ve commit geçmişinden çıkarılarak yazıldı.)
 
 ## İSTEM 08-R1 — "Hakkımızda" Sayfası Revizyonu: WebGL1 "Waves" Shader Arka Planı, Karartmasız 16:9 Editoryal Vitrin ve Header Düzeltmesi
 **Parça:** Web sitesi / Front-end (`website/hakkimizda.html`, `website/css/style.css`, `website/js/about-shader.js`)
@@ -1144,7 +1219,7 @@ KABUL KRİTERLERİ
 
 Sonuç notu: İlk sürümde (İstem 08) aydınlık atölye fotoğrafı koyu karartma altında çamurlaşmış, alt geçiş bandı görseli ortadan kesmiş ve kaydırılan Header üstten kırpılmıştı. İstem 08-R1 ile kütüphanesiz WebGL1 "Waves" shader arka planına geçilerek renk akışı üstten alta (#2A1A0E → #FEF3E2) hizalandı, 16:9 fotoğraf karartmasız editoryal vitrine alındı ve Header hizalaması düzeltildi.
 
-## İSTEM 08-R1 — "Hakkımızda" Sayfası Revizyonu: Tüm Sayfaya Yayılan Modüler WebGL1 "Waves" Arka Planı, Editoryal Yüzeyler ve Header Düzeltmesi
+## İSTEM 08-R1 (ikinci sürüm) — "Hakkımızda" Sayfası Revizyonu: Tüm Sayfaya Yayılan Modüler WebGL1 "Waves" Arka Planı, Editoryal Yüzeyler ve Header Düzeltmesi
 **Parça:** Web sitesi / Front-end (`website/hakkimizda.html`, `website/css/style.css`, `website/js/waves-bg.js`)
 **Araç:** Claude Code
 **Tarih:** 15.12.2026
@@ -3357,3 +3432,35 @@ KABUL KRİTERLERİ
 - 320, 390, 768 ve 1440 pikselde taşma yoktur.
 
 Sonuç notu: Pencere sekiz sayfada, iletişim formunun adresiyle çalışıyor; yeni tablo açılmadı. Gerçek tarayıcıda kayıt, boş gönderim, bilgi vermeden geçiş ve sunucuya ulaşılamama durumları denendi. İlk sürüm, pencereyi bir kez kapatan kişiyi sonraki basışta doğrudan WhatsApp'a gönderiyordu; canlıda görülünce düzeltildi. WhatsApp'taki yazışma ve numarayı rehberinden yazan müşteri CRM'e düşmez; bunun için Meta'nın WhatsApp Business bağlantısı gerekir.
+
+## İSTEM 40 — Teslim hazırlığı: README, kitapçık ve uygulama simgesi
+
+Parça: Bütün proje (`README.md`, `docs/`, `ai-app/`, `tools/exe-paketle.mjs`)
+Araç: Claude Code
+Tarih: 31.12.2026
+
+C - CONTEXT / BAĞLAM
+Site, CRM ve yapay zekâ araçları çalışıyor. Ders yönergesiyle karşılaştırınca README'de bazı maddeler, kitapçıkta dört sonuç notu ve uygulamada kendi simgesi eksik çıktı.
+
+O - OBJECTIVE / AMAÇ
+Depoyu yönergedeki teslim listesine tamamla: README'nin yedi maddesi, tek biçimli kitapçık, kendi simgesiyle açılan `JustAI.exe`.
+
+S - STYLE / BİÇİM
+Yönergedeki dosya adları ve klasörler. Simge var olan logodan küçültülür, yeniden çizilmez.
+
+T - TONE / TON
+Sade ve dürüst; yapılmayan iş yapılmış gibi yazılmaz.
+
+A - AUDIENCE / HEDEF KİTLE
+Projeyi ilk kez açan öğretim elemanı.
+
+R - RESPONSE / ÇIKTI
+Güncel README, ekran görüntüleri ve tanıtım videosu, düzenlenmiş kitapçık, simgeli uygulama dosyası.
+
+KABUL KRİTERLERİ
+- README ad ve tanımı, canlı bağlantıları, ekran görüntülerini, teknolojileri ve nedenlerini, çalıştırma adımlarını, demo hesabın yerini ve ekibi yazar.
+- Kitapçıkta her istemin sonuç notu vardır; eski istemlerin sözleri değişmez.
+- `JustAI.exe` Windows'ta logonun simgesiyle görünür ve çalışır.
+- Depoda şifre, anahtar ya da müşteri bilgisi yoktur.
+
+Sonuç notu: README yedi maddeye tamamlandı; tek eksik, güvenlik nedeniyle Classroom notunda verilen demo hesap. Üç dakikalık altyazılı tanıtım videosu, yalnızca örnek veri olan geçici bir veritabanında otomatik çekildi. İlk incelemede notsuz sanılan kayıtların dördünde not başka biçimde yazılmıştı; sözleri korunup başlıkları birleştirildi, gerçekten eksik olan dört not eklendi. Paketlenen uygulama logonun simgesiyle açıldı.

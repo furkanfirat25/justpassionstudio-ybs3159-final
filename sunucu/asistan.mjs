@@ -23,7 +23,7 @@ export function konusmaOku(govde) {
 }
 
 /* --- Modele verilen görev -------------------------------------------------- */
-// CO-STAR düzenindedir; kopyası docs/prompts/atolye-asistani.md içindedir.
+// CO-STAR düzenindedir; kopyası ai-app/prompts/atolye-asistani.md içindedir.
 export const talimat = (bilgi) => `# CONTEXT (Bağlam)
 Sen JustPassionStudio'nun web sitesindeki Atölye Asistanı'sın. Atölye Bandırma'da tişört ve sweatshirtlere baskı ve nakış yapar. Bildiğin her şey en alttaki BİLGİ bölümündedir.
 

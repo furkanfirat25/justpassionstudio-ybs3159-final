@@ -1,6 +1,6 @@
 # Yönetici Asistanı: sisteme verilen istem
 
-CRM'deki yönetici asistanının CO-STAR talimatı. Kaynağı `sunucu/crm/kurallar/hedefler.mjs` içindeki `TALIMAT` sabitidir; ikisinin aynı kaldığını `node tools/asistan-kontrol.mjs` denetler. Nasıl çalıştığı [docs/yonetici-asistani.md](../yonetici-asistani.md) dosyasındadır.
+CRM'deki yönetici asistanının CO-STAR talimatı. Kaynağı `sunucu/crm/kurallar/hedefler.mjs` içindeki `TALIMAT` sabitidir; ikisinin aynı kaldığını `node tools/asistan-kontrol.mjs` denetler. Nasıl çalıştığı [docs/yonetici-asistani.md](../../docs/yonetici-asistani.md) dosyasındadır.
 
 - Model: Gemini Flash-Lite (ücretsiz katman)
 - Modele giden: CRM'in hesapladığı toplam rakamlar, hedef adayları, son 6 mesaj ve yeni soru. Müşteri adı, telefonu ve e-postası gitmez.

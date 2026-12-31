@@ -1,12 +1,72 @@
-# Just AI · JustPassionStudio
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="website/assets/images/brand/logo-white-560.webp">
+  <img src="website/assets/images/justpassion-logo-header.webp" alt="JustPassionStudio" width="220">
+</picture>
 
-**JustPassionStudio, tasarım bilmeyen müşterilerin "aklımdaki baskıyı anlatamıyorum" sorununu çözen bir baskı atölyesidir; Just AI, yazılan fikri birkaç cümleden baskı tasarımına çeviren yapay zekâ özelliğidir.**
+# JustPassionStudio
 
-![Just AI: yazılan fikir sweatshirtün arka yüzünde](docs/just-ai-ekran.png)
+**JustPassionStudio, Bandırma'da tişört ve sweatshirt üzerine baskı ve nakış yapan, aklındaki fikri çizemeyen müşterinin tasarımını yapay zekâyla hazırlayan bir atölyedir.**
 
-*Görüntü, internet gerektirmeyen örnek modda alınmıştır.*
+YBS3159 final projesi: birbirine bağlı bir web sitesi, bir CRM ve yapay zekâ araçları.
 
-## Ne yapar?
+| | |
+|---|---|
+| **Canlı site** | https://justpassionstudio-ybs3159-final-production.up.railway.app |
+| **CRM** | https://justpassionstudio-ybs3159-final-production.up.railway.app/crm/ |
+| **Tanıtım videosu** | [docs/tanitim-videosu.mp4](docs/tanitim-videosu.mp4) |
+| **CRM demo hesabı** | Giriş bilgisi Classroom teslim notundadır. Panel siteden gelen müşterilerin iletişim bilgisini de gösterdiği için buraya yazılmaz |
+
+## Ekran görüntüleri
+
+| Ana sayfa, masaüstü | Ana sayfa, telefon |
+|---|---|
+| <img src="docs/screenshots/ana-sayfa-masaustu.webp" alt="Ana sayfanın masaüstü görünümü" width="600"> | <img src="docs/screenshots/ana-sayfa-mobil.webp" alt="Ana sayfanın telefon görünümü" width="180"> |
+
+**CRM, Yönetici Paneli** (satışlar örnek veridir)
+
+![Yönetici Paneli: bekleyen işler ve rakamlar](docs/screenshots/crm-panel.webp)
+
+**Just AI:** "Dağların arkasından doğan güneş ve önünde yelkenli bir tekne" fikrinden üretilen tasarım
+
+![Just AI: yapay zekânın çizdiği yelkenli tişörtün üstünde](docs/screenshots/just-ai.webp)
+
+**Masaüstü uygulaması:** Just AI, Windows masaüstünde kendi simgesiyle açılır
+
+| Masaüstündeki simge | Açık uygulama |
+|---|---|
+| <img src="docs/screenshots/masaustu-simge.webp" alt="Masaüstündeki Just AI simgesi" width="90"> | <img src="docs/screenshots/masaustu-uygulama.webp" alt="Kendi penceresinde açılan Just AI" width="640"> |
+
+## Kullanılan teknolojiler ve nedenleri
+
+| Teknoloji | Neden? |
+|---|---|
+| HTML, CSS, JavaScript | Derleme adımı ve kütüphane gerektirmez |
+| Node.js | Site, CRM ve yapay zekâ istekleri tek sunucudan yürür; anahtarlar tarayıcıya inmez |
+| SQLite | Node'un içinde hazır gelir, ücretsizdir; site ve CRM aynı veritabanını kullanır |
+| Railway | Sunucuyu ve kalıcı diski birlikte verir, kayıtlar yeni yayında silinmez |
+| Resend | Railway'in ücretsiz planında e-posta portu kapalıdır; Resend HTTPS ile gönderir |
+| Gemini | Metin üretimi için ücretsiz katmanı vardır |
+| Cloudflare Workers AI (FLUX.2 klein) | Gerçek görseli ücretsiz planda üretir |
+
+## Bilgisayarında çalıştırma
+
+Node 22.13 veya üstü gerekir, ek paket kurulmaz.
+
+1. Depoyu indir ve klasöründe PowerShell aç.
+2. CRM'in ilk kullanıcısını kur: `node tools/crm-kullanici.mjs`. İstersen örnek veriyi de yükle: `node database/ornek-veri.mjs`
+3. Sunucuyu başlat: `node sunucu/just-ai.mjs`. Site `http://localhost:5518`, CRM `http://localhost:5518/crm/` adresinde açılır.
+
+Yapay zekâ için `.env.example` dosyasını `.env` adıyla kopyalayıp anahtarlarını yaz. Anahtar yoksa Just AI örnek modda, Atölye Asistanı hazır yanıtlarla çalışır.
+
+## Ekip
+
+Bireysel proje. **Nihat Furkan Fırat:** fikir, istemler, tasarım ve iş kuralı kararları, deneme ve canlı yayın. Kod, Claude Code'a CO-STAR istemleriyle yazdırıldı; istemlerin tamamı [docs/istem-kitapcigi.md](docs/istem-kitapcigi.md) içindedir.
+
+## Just AI
+
+Yazılan fikri birkaç cümleden baskı tasarımına çeviren yapay zekâ özelliği.
+
+### Ne yapar?
 
 1. Müşteri fikrini yazar; baskı türünü (Epson DTG, DTF, Özel Nakış), kalıbını ve beş temel kumaş renginden birini seçer.
 2. Gemini sanat yönetmeni gibi çalışır: fikri çizim tarifine çevirir; ad, slogan, açıklama, önerilen baskı yöntemi ve nedenini JSON olarak verir. Tarifi Cloudflare'daki FLUX.2 klein modeli gerçek görsele dönüştürür. Uygulama zemini siler, yazıyı Türkçe harfleri bozulmasın diye gerçek yazı tipiyle ekler.
@@ -15,21 +75,13 @@
 
 Aynı kod hem web sitesindeki `tasarla.html` sayfasıdır hem de tek dosyalık Windows uygulaması `JustAI.exe`'dir.
 
-## Nasıl çalıştırılır?
+### Windows uygulaması
 
 **Windows uygulaması:** `JustAI.exe` dosyasını [Releases](https://github.com/furkanfirat25/justpassionstudio-ybs3159-final/releases) bölümünden indir ve çift tıkla. Python, Node ya da başka bir kurulum gerekmez. Pencere, Windows'ta hazır gelen Microsoft Edge ile (yoksa Chrome ile) açılır.
 
 - **İlk açılış:** Uygulama Gemini API anahtarını sorar. Ücretsiz anahtar [Google AI Studio](https://aistudio.google.com/apikey)'dan alınır. "Şimdilik geç" dersen örnek mod çalışır.
 - **Gerçek görsel için:** Aynı pencereye ücretsiz Cloudflare hesabının kimliği (Account ID) ve Workers AI jetonu da girilir. Girilmezse Gemini tasarımı çizgi (SVG) olarak çizer.
 - **"Tanınmayan uygulama" uyarısı:** Dosya imzasız olduğu için Windows uyarabilir. "Ek bilgi" ve "Yine de çalıştır" seçeneklerini yalnızca dosyayı bu deponun sahibinden aldıysan kullan.
-
-**Kaynak koddan (Node 22.13 veya üstü):**
-
-```
-node sunucu/just-ai.mjs
-```
-
-Sonra `http://localhost:5518/tasarla.html` adresini aç.
 
 ## Atölye Asistanı
 
@@ -38,8 +90,6 @@ Sonra `http://localhost:5518/tasarla.html` adresini aç.
 Sitenin her sayfasında sağ altta duran sohbet penceresi. Müşterinin kumaş, pamuk oranı, beden, baskı ve çalışma saati sorularını `sunucu/atolye-bilgisi.json` dosyasındaki bilgiyle yanıtlar; ürünü fotoğrafı ve pamuk çubuğuyla gösterir. Fiyat, teslim süresi ve bilmediği konularda uydurmaz, WhatsApp ve telefon düğmeleriyle personele yönlendirir. Müşteri isterse mesajı formla CRM'e düşer. Gemini anahtarı yoksa ya da servis yanıt vermezse aynı bilgi dosyasından hazır yanıt verir.
 
 ## Canlı yayın
-
-**Site:** https://justpassionstudio-ybs3159-final-production.up.railway.app · **CRM:** https://justpassionstudio-ybs3159-final-production.up.railway.app/crm/ (giriş ister)
 
 Site ve CRM, Railway üzerinde tek sunucu ve kalıcı diskle yayınlanır; `main` dalına gönderilen değişiklik kendiliğinden canlıya geçer. Adımlar: [docs/canli-yayin.md](docs/canli-yayin.md)
 
@@ -72,7 +122,7 @@ CRM (müşteri ilişkileri yönetimi) atölyenin iç panelidir. Siteyle aynı su
 
 **Yönetici Asistanı:** Yönetici, üstteki "Asistan" düğmesinden rakamları sorar ve 30 ya da 90 günlük stratejik hedef alır. Hedefin sayısını CRM'in kuralı hesaplar, yapay zekâ nedenini ve ilk adımları yazar. Müşteri bilgisi yapay zekâya gitmez: [docs/yonetici-asistani.md](docs/yonetici-asistani.md).
 
-Windows'ta ilk kurulum (Node 22.13 veya üstü):
+CRM'i ilk kez kurma:
 
 1. Depo klasöründe PowerShell aç ve ilk kullanıcıyı kur: `node tools/crm-kullanici.mjs`. E-posta, ad, rol ve şifreyi sorar. Şifre en az 10 karakterdir, yazarken yıldız olarak görünür. İlk kullanıcı için rol olarak 1 (Yönetici) seç.
 2. İstersen örnek veriyi yükle: `node database/ornek-veri.mjs`. Yaklaşık 800 müşterilik uydurma kayıt gelir, ekranlar dolu açılır. Komut yeniden çalışınca yalnızca örnek kayıtlar yenilenir, gerçek kayıtlara dokunulmaz.
@@ -87,9 +137,9 @@ Diğer çalışanların hesabı panelde, Görev ve Yetki ekranından açılır v
 node tools/exe-paketle.mjs
 ```
 
-Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri tek dosyaya koyar, konsol penceresini kapatır ve `dist/JustAI.exe` dosyasını üretir. Ödev belgesindeki PyInstaller yerine Node'un kendi paketleyicisi kullanıldı, çünkü uygulama zaten web sitesinin JavaScript koduyla çalışıyor.
+Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri tek dosyaya koyar, atölyenin simgesini ekler, konsol penceresini kapatır ve `dist/JustAI.exe` dosyasını üretir. Ödev belgesindeki PyInstaller yerine Node'un kendi paketleyicisi kullanıldı, çünkü uygulama zaten web sitesinin JavaScript koduyla çalışıyor.
 
-`.exe` yaklaşık 107 MB'tır. GitHub depoya 100 MB üstü dosya kabul etmediği için depoda değil, **Releases** bölümünde paylaşılır.
+`.exe` yaklaşık 125 MB'tır. GitHub depoya 100 MB üstü dosya kabul etmediği için depoda değil, **Releases** bölümünde paylaşılır.
 
 ## API anahtarı nerede durur?
 
@@ -129,7 +179,7 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `website/js/asistan.js`, `sunucu/asistan.mjs`, `sunucu/atolye-bilgisi.json` | Atölye Asistanı: ekranı, kuralları ve bilgi kaynağı |
 | `crm/moduller/asistan.js`, `sunucu/crm/veri/asistan.mjs`, `sunucu/crm/kurallar/hedefler.mjs` | Yönetici Asistanı: ekranı, okuduğu rakamlar ve hedef kuralı |
 | `tools/asistan-kontrol.mjs` | Asistanın bilgisini siteyle, güvenlik kurallarını örneklerle sınar |
-| `docs/prompts/` | Bütün istemlerin listesi ve iki asistanın CO-STAR istemi |
+| `ai-app/prompts/` | Bütün istemlerin listesi ve iki asistanın CO-STAR istemi |
 | `website/iletisim.html`, `website/js/iletisim.js` | İletişim sayfası ve form |
 | `website/js/whatsapp.js` | WhatsApp'tan önce açılan bilgi penceresi |
 | `website/js/kvkk.js` | KVKK metnini bulunulan sayfada açan pencere |
@@ -144,8 +194,8 @@ Windows'ta Node 26 ile çalışır, ek paket istemez. Sayfaları ve görselleri 
 | `tools/crm-kontrol.mjs` | Veri kurallarını geçici veritabanında sınar |
 | `docs/kabul-testi.md`, `tools/kabul-testi.mjs` | Uçtan uca kabul testi ve PASS/FAIL tablosu |
 | `docs/rfm-stratejileri.md`, `docs/yedek.md` | Müşteri gruplarının önerileri, yedek alma ve geri yükleme |
-| `docs/crm-istemler.md`, `docs/istem-kitapcigi.md.md` | CRM'in ve projenin istemleri |
+| `docs/crm-istemler.md`, `docs/istem-kitapcigi.md` | CRM'in ve projenin istemleri |
 | `docs/mimari.md` | Site, sunucu, veritabanı ve CRM'in bağlantısı |
-| `tools/exe-paketle.mjs` | `.exe` paketleyici |
+| `tools/exe-paketle.mjs`, `tools/exe-simge.ps1`, `tools/just-ai.ico` | `.exe` paketleyici, simgeyi ekleyen betik ve simge |
 | `docs/just-ai-istemler.md` | CO-STAR istemleri |
 | `docs/just-ai-rapor.md` | Kısa rapor |

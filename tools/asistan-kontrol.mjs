@@ -36,7 +36,7 @@ bak("Beden ve adet yazısı maskelenmez", asistan.kisiselGizle("30 adet, 10 M 20
 bak("Boş ve çok uzun soru kabul edilmez", asistan.konusmaOku({ soru: "  " }) === null && asistan.konusmaOku({ soru: "a".repeat(401) }) === null && asistan.konusmaOku(null) === null);
 const talimat = asistan.talimat(bilgi);
 bak("İki talimatta da altı CO-STAR bölümü vardır", [talimat, hedef.TALIMAT].every((t) => ["CONTEXT", "OBJECTIVE", "STYLE", "TONE", "AUDIENCE", "RESPONSE"].every((b) => t.includes(`# ${b}`))));
-bak("docs/prompts içindeki kopyalar aynıdır", oku("docs/prompts/yonetici-asistani.md").replaceAll("\r\n", "\n").includes(hedef.TALIMAT) && oku("docs/prompts/atolye-asistani.md").replaceAll("\r\n", "\n").includes(asistan.talimat({}).split("# BİLGİ")[0].trim()));
+bak("ai-app/prompts içindeki kopyalar aynıdır", oku("ai-app/prompts/yonetici-asistani.md").replaceAll("\r\n", "\n").includes(hedef.TALIMAT) && oku("ai-app/prompts/atolye-asistani.md").replaceAll("\r\n", "\n").includes(asistan.talimat({}).split("# BİLGİ")[0].trim()));
 const liste = asistan.listeYaniti({ soru: "Hangisi %100 pamuk?" }, bilgi);
 bak("Pamuk listesi eksiksizdir, ürün ya da fiyat sorusuna karışmaz", liste?.urunler.length === 6 && bilgi.urunler.every((u) => liste.yanit.includes(u.ad)) && ["Polo yaka %100 pamuk mu?", "Hangi pamuklu ürün ne kadar?", "Pamuk nedir?"].every((soru) => asistan.listeYaniti({ soru }, bilgi) === null));
 bak("Personel kutusu hangi kısmın yanıtlanmadığını söyler", asistan.personelKonusu("30 hoodie ne kadar tutar, ne zaman hazır olur?") === "Fiyat ve teslim süresi" && asistan.personelKonusu("Organik mi?") === "");

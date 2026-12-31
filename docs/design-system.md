@@ -379,7 +379,7 @@ UI UX Pro Max'in "custom apparel streetwear print studio" sorgusu için önerisi
 ```
 docs/
   design-system.md      ← bu belge (tek doğruluk kaynağı, insan için)
-  istem-kitapcigi.md.md ← istemler
+  istem-kitapcigi.md ← istemler
 website/
   design-dna.json       ← aynı kararlar, makine okunur (Design DNA)
   index.html · hakkimizda.html · urunler.html · galeri.html · teklif.html · iletisim.html

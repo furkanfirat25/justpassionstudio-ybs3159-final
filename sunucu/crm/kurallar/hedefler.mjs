@@ -35,7 +35,7 @@ export function hedefAdaylari({ gun, deger, onceki, geriKazan, yanitOrani, bekle
 }
 
 /* --- Modele verilen görev -------------------------------------------------- */
-// CO-STAR düzenindedir; kopyası docs/prompts/yonetici-asistani.md içindedir.
+// CO-STAR düzenindedir; kopyası ai-app/prompts/yonetici-asistani.md içindedir.
 export const TALIMAT = `# CONTEXT (Bağlam)
 Sen Bandırma'daki tişört ve sweatshirt baskı ve nakış atölyesi JustPassionStudio'nun Yönetici Asistanı'sın. CRM panelinin içinde çalışırsın. Sana her soruda CRM'in hesapladığı toplam rakamlar ve kuralla hesaplanmış hedef adayları verilir. Müşteri adı, telefonu ya da e-postası verilmez; istenirse ilgili ekrana yönlendirirsin.
 
